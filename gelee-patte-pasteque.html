@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Gelée patte de pastèque · Watermelon Paw Jelly</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#5a2a3a;
+    background:linear-gradient(180deg,#fff0f3 0%,#ffe1e8 60%,#c9f0c0 60%,#b4e6a8 100%);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#fff;font-size:23px;box-shadow:0 4px 0 #f3a6b8;flex:none}
+  #count{margin-left:auto;background:#fff;border-radius:24px;padding:6px 14px;font-size:18px;font-weight:800;box-shadow:0 4px 0 #f3a6b8;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:84px;box-shadow:0 3px 0 #f3a6b8}
+  #fr{font-size:clamp(16px,4.2vw,23px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,16px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  #coral{position:absolute;right:3%;top:2%;width:min(30%,120px);cursor:pointer}
+  #coral svg,#work svg{width:100%;display:block;overflow:visible}
+  #bubble{position:absolute;right:30%;top:4%;background:#fff;border-radius:14px;padding:4px 10px;font-weight:800;font-size:14px;box-shadow:0 2px 0 #f3a6b8;white-space:nowrap}
+  #work{position:absolute;left:50%;top:22%;width:min(66%,270px);transform:translateX(-50%);cursor:pointer}
+  #ings{position:absolute;left:3%;right:3%;bottom:3%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .ing{background:#fff;border-radius:16px;padding:6px 2px;box-shadow:0 4px 0 #f3a6b8;display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:13px;line-height:1.1;text-align:center}
+  .ing .e{font-size:32px}.ing small{font-weight:600;opacity:.6;font-size:11px}
+  .ing.used{opacity:.3;pointer-events:none}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:#ff5f7f;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #d23f60;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🍉 0 / 6</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="coral"><svg viewBox="0 0 140 150">
+      <path d="M34 60 L28 22 L60 44Z" fill="#ff7f6e"/><path d="M36 52 L33 32 L50 44Z" fill="#ffc7bd"/>
+      <ellipse cx="98" cy="34" rx="11" ry="28" fill="#ff7f6e" transform="rotate(14 98 34)"/><ellipse cx="98" cy="36" rx="5" ry="18" fill="#ffc7bd" transform="rotate(14 98 36)"/>
+      <ellipse cx="70" cy="90" rx="50" ry="48" fill="#ff8f7f"/>
+      <ellipse cx="70" cy="108" rx="26" ry="20" fill="#ffd9d2"/>
+      <path d="M70 46 q-10 8 -2 16 q8 4 8 -6" stroke="#ff6a57" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <g id="bEyes"><ellipse cx="52" cy="88" rx="8" ry="10" fill="#3a2a2a"/><ellipse cx="88" cy="88" rx="8" ry="10" fill="#3a2a2a"/><circle cx="55" cy="84" r="3" fill="#fff"/><circle cx="91" cy="84" r="3" fill="#fff"/></g>
+      <ellipse cx="70" cy="102" rx="5" ry="4" fill="#e8667a"/>
+      <ellipse id="bMouth" cx="70" cy="112" rx="5" ry="3" fill="#7a3d3d"/>
+      <circle cx="42" cy="104" r="7" fill="#ff5f8f" opacity=".5"/><circle cx="98" cy="104" r="7" fill="#ff5f8f" opacity=".5"/>
+      <path d="M62 128 q8 8 16 0" stroke="#fff" stroke-width="0" fill="none"/>
+    </svg></div>
+    <div id="bubble">Miam ? 😋</div>
+    <div id="work"><svg viewBox="0 0 200 170">
+      <defs><clipPath id="bowlClip"><path d="M20 70 Q20 150 100 150 Q180 150 180 70Z"/></clipPath>
+      <linearGradient id="gJ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fa3"/><stop offset="1" stop-color="#ff4f6f"/></linearGradient></defs>
+      <!-- bol -->
+      <g id="bowl">
+        <g clip-path="url(#bowlClip)"><rect id="liq" x="10" y="150" width="180" height="90" fill="#ff6f8a"/>
+          <g id="swirl" opacity="0"><path d="M60 110 q40 -20 80 0 q-40 20 -80 0" stroke="#fff" stroke-width="4" fill="none" opacity=".6"/><path d="M75 125 q25 -10 50 0" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/></g></g>
+        <path d="M20 70 Q20 150 100 150 Q180 150 180 70Z" fill="none" stroke="#fff" stroke-width="5"/>
+        <path d="M20 70 Q20 150 100 150 Q180 150 180 70Z" fill="#cfefff" opacity=".35"/>
+        <ellipse cx="100" cy="70" rx="80" ry="10" fill="none" stroke="#fff" stroke-width="5"/>
+        <g id="whisk" opacity="0"><line x1="140" y1="10" x2="110" y2="95" stroke="#b07a4a" stroke-width="8" stroke-linecap="round"/><path d="M104 88 q-14 30 6 40 q20 -6 10 -38" stroke="#c9ccd2" stroke-width="3" fill="none"/><path d="M110 90 q-4 30 4 36" stroke="#c9ccd2" stroke-width="3" fill="none"/></g>
+      </g>
+      <!-- moule patte -->
+      <g id="mold" opacity="0">
+        <rect x="25" y="30" width="150" height="130" rx="30" fill="#ffd1dc" stroke="#ff9fb4" stroke-width="5"/>
+        <g fill="#f6aabd"><ellipse cx="100" cy="115" rx="38" ry="30"/><ellipse cx="58" cy="78" rx="14" ry="17"/><ellipse cx="84" cy="56" rx="14" ry="17"/><ellipse cx="116" cy="56" rx="14" ry="17"/><ellipse cx="142" cy="78" rx="14" ry="17"/></g>
+        <g id="moldFill" fill="url(#gJ)" opacity="0"><ellipse cx="100" cy="115" rx="36" ry="28"/><ellipse cx="58" cy="78" rx="12" ry="15"/><ellipse cx="84" cy="56" rx="12" ry="15"/><ellipse cx="116" cy="56" rx="12" ry="15"/><ellipse cx="142" cy="78" rx="12" ry="15"/></g>
+      </g>
+      <!-- frigo -->
+      <g id="fridge" opacity="0">
+        <rect x="30" y="0" width="140" height="168" rx="18" fill="#e8f4ff" stroke="#a9cbe8" stroke-width="5"/>
+        <line x1="30" y1="56" x2="170" y2="56" stroke="#a9cbe8" stroke-width="4"/>
+        <rect x="148" y="18" width="8" height="26" rx="4" fill="#a9cbe8"/><rect x="148" y="72" width="8" height="40" rx="4" fill="#a9cbe8"/>
+        <text x="100" y="40" font-size="26" text-anchor="middle">❄️</text>
+        <rect id="frBar" x="50" y="140" width="0" height="12" rx="6" fill="#7ec8ff"/><rect x="50" y="140" width="100" height="12" rx="6" fill="none" stroke="#a9cbe8" stroke-width="2"/>
+      </g>
+      <!-- assiette + gelée -->
+      <g id="plate" opacity="0">
+        <ellipse cx="100" cy="140" rx="90" ry="24" fill="#fff" stroke="#ffd1dc" stroke-width="5"/>
+        <g id="jelly" transform="translate(0,20)">
+          <g fill="url(#gJ)" stroke="#ff4f6f" stroke-width="2">
+            <ellipse class="bite" cx="100" cy="100" rx="38" ry="30"/>
+            <ellipse class="bite" cx="58" cy="63" rx="14" ry="17"/><ellipse class="bite" cx="84" cy="41" rx="14" ry="17"/><ellipse class="bite" cx="116" cy="41" rx="14" ry="17"/><ellipse class="bite" cx="142" cy="63" rx="14" ry="17"/></g>
+          <g fill="#2a2a2a" opacity=".8"><ellipse cx="90" cy="96" rx="2" ry="3.5"/><ellipse cx="108" cy="104" rx="2" ry="3.5"/><ellipse cx="98" cy="112" rx="2" ry="3.5"/></g>
+          <g fill="#fff" opacity=".5"><ellipse cx="82" cy="90" rx="8" ry="4"/><ellipse cx="53" cy="56" rx="4" ry="3"/><ellipse cx="79" cy="34" rx="4" ry="3"/><ellipse cx="111" cy="34" rx="4" ry="3"/><ellipse cx="137" cy="56" rx="4" ry="3"/></g>
+        </g>
+      </g>
+    </svg></div>
+    <div id="ings">
+      <button class="ing" data-i="0"><span class="e">🍉</span>jus de pastèque<small>watermelon juice</small></button>
+      <button class="ing" data-i="1"><span class="e">🍋</span>jus de citron<small>lemon juice</small></button>
+      <button class="ing" data-i="2"><span class="e">🍯</span>miel<small>honey</small></button>
+      <button class="ing" data-i="3"><span class="e">🫙</span>gélatine<small>gelatine</small></button>
+    </div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ING=[['jus de pastèque','watermelon juice','#ff5f7a',['💧','🍉']],['jus de citron','lemon juice','#fff176',['💧','🍋']],['miel','honey','#ffb300',['🍯','✨']],['gélatine','gelatine','#ffffff',['✨','🤍']]];
+let soundOn=true,line=['',''],ac=null,state='add',added=0,mixN=0,bites=0,idleT=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const sPour=()=>{for(let k=0;k<5;k++)tone(600-k*60,.08,'sine',.08,k*.07);};
+const sStir=()=>tone(300,.12,'triangle',.08,0,500);
+const sBoing=()=>{tone(200,.25,'sine',.15,0,500);tone(500,.2,'sine',.1,.2,250);};
+const sNom=()=>{tone(330,.08,'square',.06);tone(250,.08,'square',.06,.12);};
+const sYay=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.2,'sine',.12,k*.13));};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+function step(n){$('count').textContent=`🍉 ${n} / 6`;}
+function show(id){['bowl','mold','fridge','plate'].forEach(k=>$(k).setAttribute('opacity',k===id?1:0));}
+function wob(el){if(!RM)el.animate([{transform:'scale(1,1)'},{transform:'scale(1.08,.92)'},{transform:'scale(.95,1.05)'},{transform:'scale(1,1)'}],{duration:450});}
+function happy(t){$('bubble').textContent=t;const m=$('bMouth');m.setAttribute('ry',6);m.setAttribute('rx',8);setTimeout(()=>{m.setAttribute('ry',3);m.setAttribute('rx',5);},600);
+  if(!RM)$('coral').animate([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:400});}
+/* 1. ingrédients */
+document.querySelectorAll('.ing').forEach(b=>b.onclick=()=>{unlock();clearHint();idle();if(state!=='add')return;const i=+b.dataset.i;b.classList.add('used');
+  const [fr,en,c,E]=ING[i],r=rel(b),w=rel($('work'));const f=document.createElement('div');f.className='fx';f.textContent=b.querySelector('.e').textContent;f.style.fontSize='40px';
+  f.style.left=(r.x-20)+'px';f.style.top=(r.y-20)+'px';stage.appendChild(f);
+  f.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${w.x-r.x}px,${w.y-r.y-40}px) rotate(-40deg)`}],{duration:RM?100:650,fill:'forwards'}).onfinish=()=>{f.remove();sPour();burst(w.x,w.y,E,6);
+    added++;const liq=$('liq');liq.setAttribute('y',150-added*16);if(i===0)liq.setAttribute('fill','#ff6f8a');wob($('bowl'));
+    if(added<4)talk(`${i===3?'La':'Le'} ${fr} ! Glou glou !`,`The ${en}! Glug glug!`.replace('The gelatine','The gelatine'));
+    else{state='mix';step(1);$('whisk').setAttribute('opacity',1);talk('Tout est dans le bol ! Touche le bol pour bien mélanger !','Everything is in the bowl! Tap the bowl to mix it up!');setTimeout(hint,2500);}};});
+/* étapes sur l'objet central */
+$('work').onclick=()=>{unlock();clearHint();idle();const w=rel($('work'));
+  if(state==='mix'){mixN++;sStir();const wh=$('whisk');if(!RM)wh.animate([{transform:'translate(0,0)'},{transform:'translate(-30px,6px)'},{transform:'translate(20px,-4px)'},{transform:'translate(0,0)'}],{duration:350});
+    $('swirl').setAttribute('opacity',Math.min(1,mixN/3));$('liq').setAttribute('fill',['#ff6f8a','#ff6a85','#ff6580','#ff5f7a','#ff5a76','#ff4f6f'][mixN-1]);burst(w.x,w.y,['💫','✨'],3);
+    if(mixN<6)talk(['On mélange !','Encore !','Tourne, tourne !','Ça devient tout rose !','Encore un peu !'][mixN-1],['Mix it!','Again!','Stir, stir!','It\'s turning all pink!','A little more!'][mixN-1]);
+    else{state='pour';step(2);$('whisk').setAttribute('opacity',0);talk('C\'est bien mélangé ! Touche le bol pour verser dans le moule en forme de patte !','All mixed up! Tap the bowl to pour into the paw mold!');}}
+  else if(state==='pour'){state='wait';sPour();setTimeout(sPour,400);show('mold');$('moldFill').animate([{opacity:0},{opacity:1}],{duration:RM?100:1200,fill:'forwards'});
+    setTimeout(()=>{state='fridge';step(3);talk('Une patte toute rose ! 🐾 Touche le moule pour le mettre au frigo !','A pink paw! 🐾 Tap the mold to put it in the fridge!');},1300);}
+  else if(state==='fridge'){state='wait';show('fridge');tone(180,.3,'sine',.1);const bar=$('frBar');let t=0;
+    talk('Au frigo ! Il fait tout froid… brrr ! La gelée devient toute ferme !','Into the fridge! It\'s so cold… brrr! The jelly is setting!');
+    const iv=setInterval(()=>{t++;bar.setAttribute('width',t*10);burst(w.x,w.y-40,['❄️'],1);if(t>=10){clearInterval(iv);tone(880,.2,'sine',.12);state='unmold';step(4);
+      talk('Ding ! C\'est prêt ! Touche le frigo pour démouler la gelée !','Ding! It\'s ready! Tap the fridge to unmold the jelly!');}},RM?120:400);}
+  else if(state==='unmold'){state='eat';step(5);show('plate');sBoing();const j=$('jelly');if(!RM)j.animate([{transform:'translate(0,-40px)'},{transform:'translate(0,20px) scale(1.08,.9)'},{transform:'translate(0,12px) scale(.96,1.05)'},{transform:'translate(0,20px)'}],{duration:700});
+    burst(w.x,w.y,['🐾','💖','✨'],8);happy('Waouh ! 🤩');talk('Boing ! Une gelée patte de pastèque toute tremblotante ! Touche la gelée pour que bébé Coral la mange !','Boing! A wobbly watermelon paw jelly! Tap the jelly so baby Coral can eat it!');}
+  else if(state==='eat')eat();};
+$('coral').onclick=()=>{unlock();if(state==='eat'){clearHint();idle();eat();}else{happy('Coucou ! 👋');tone(700,.12,'sine',.1);}};
+function eat(){const parts=[...document.querySelectorAll('#jelly .bite')];const order=[1,2,3,4,0];const p=parts[order[bites]];bites++;sNom();
+  if(!RM)$('jelly').animate([{transform:'translate(0,20px) scale(1,1)'},{transform:'translate(0,20px) scale(1.05,.94)'},{transform:'translate(0,20px)'}],{duration:300});
+  p.style.transition='opacity .3s';p.style.opacity=0;const c=rel($('coral'));burst(c.x,c.y,['😋','💕'],3);happy('Miam ! 😋');
+  if(bites<5)talk(['Miam ! Un petit doigt de patte !','Encore un ! C\'est sucré au miel !','Hmm, ça pique un peu le citron !','Le dernier petit doigt !'][bites-1],['Yum! A little toe!','Another one! Sweet with honey!','Mmm, a little lemony!','The last little toe!'][bites-1]);
+  else{state='end';step(6);setTimeout(finish,700);}}
+function finish(){sYay();happy('Délicieux ! 💖');const c=rel($('coral'));for(let k=0;k<3;k++)setTimeout(()=>burst(c.x,c.y,['🍉','🐾','💖','✨'],12),k*350);
+  talk('Tout mangé ! Jus de pastèque, jus de citron, miel et gélatine : la gelée patte de pastèque ! Bébé Coral dit merci ! Bravo Evelyn !','All eaten! Watermelon juice, lemon juice, honey and gelatine: watermelon paw jelly! Baby Coral says thank you! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},3500);}
+function start(){state='add';added=0;mixN=0;bites=0;step(0);$('go').style.display='none';show('bowl');$('liq').setAttribute('y',150);$('liq').setAttribute('fill','#ff6f8a');
+  $('swirl').setAttribute('opacity',0);$('whisk').setAttribute('opacity',0);$('moldFill').getAnimations().forEach(a=>a.cancel());$('frBar').setAttribute('width',0);
+  document.querySelectorAll('#jelly .bite').forEach(p=>p.style.opacity=1);document.querySelectorAll('.ing').forEach(b=>b.classList.remove('used'));$('bubble').textContent='Miam ? 😋';
+  talk('On fait une gelée patte de pastèque pour bébé Coral ! Mets les quatre ingrédients dans le bol : jus de pastèque, jus de citron, miel et gélatine !','Let\'s make watermelon paw jelly for baby Coral! Put the four ingredients in the bowl: watermelon juice, lemon juice, honey and gelatine!');setTimeout(hint,4000);}
+/* main d'aide */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let el=null;if(state==='add')el=document.querySelector('.ing:not(.used)');else if(['mix','pour','fridge','unmold','eat'].includes(state))el=$('work');if(!el)return;
+  const r=rel(el),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:800,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

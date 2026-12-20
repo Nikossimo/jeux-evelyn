@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Crée ton Sprunki</title>
+<style>
+  :root{ --ink:#F3EEFA; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#2E2A54,#463E74 60%,#584E88);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,30px);margin:6px 0 2px;text-shadow:0 0 16px rgba(200,190,255,.4);}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.9;font-weight:700;margin:0 0 4px;}
+
+  .stage{position:relative;display:flex;justify-content:center;min-height:180px;align-items:flex-end;margin:2px 0;}
+  .big{width:clamp(150px,42vw,200px);}
+  .big svg{width:100%;height:auto;display:block;overflow:visible;}
+  .big.pop{animation:pop .4s ease;}
+  .now{font-size:clamp(15px,3.8vw,19px);font-weight:800;min-height:1.1em;margin:4px 0;opacity:.92;transition:color .3s ease;}
+
+  .panel{background:rgba(255,255,255,.06);border-radius:16px;padding:8px;margin:6px 0;}
+  .label{font-size:12px;font-weight:800;opacity:.7;text-align:left;margin:2px 4px 5px;letter-spacing:.02em;}
+  .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+  .opt{cursor:pointer;border:none;background:rgba(255,255,255,.12);border-radius:12px;min-width:44px;height:44px;
+    padding:0 8px;font-size:15px;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:4px;
+    box-shadow:inset 0 0 0 2px transparent;transition:transform .08s ease;}
+  .opt:active{transform:scale(.94);}
+  .opt.active{box-shadow:inset 0 0 0 3px #FBD46A;background:rgba(255,255,255,.2);}
+  .opt:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+  .sw{width:26px;height:26px;border-radius:50%;box-shadow:inset -3px -3px 0 rgba(0,0,0,.12);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:#40376a;background:rgba(255,255,255,.92);box-shadow:0 5px 0 rgba(0,0,0,.22);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22);}
+  .btn.sing{background:#FBD46A;}
+  .btn.dice{background:#B7C7F0;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.66;font-weight:700;}
+  @keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.06);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .big.pop{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Crée ton Sprunki 🎨✨</h1>
+    <p class="subtitle">Choisis la couleur, les yeux, la bouche et un accessoire !</p>
+
+    <div class="stage"><div class="big" id="big"></div></div>
+    <div class="now" id="now">Touche les boutons pour créer 👇</div>
+
+    <div class="panel">
+      <div class="label">🎨 COULEUR · COLOUR</div>
+      <div class="row" id="rowColor"></div>
+    </div>
+    <div class="panel">
+      <div class="label">👀 YEUX · EYES</div>
+      <div class="row" id="rowEyes"></div>
+    </div>
+    <div class="panel">
+      <div class="label">👄 BOUCHE · MOUTH</div>
+      <div class="row" id="rowMouth"></div>
+    </div>
+    <div class="panel">
+      <div class="label">🎩 ACCESSOIRE · ACCESSORY</div>
+      <div class="row" id="rowAcc"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn dice" id="dice">🎲 Surprise</button>
+      <button class="btn sing" id="sing">🎵 Chante</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {fr:"Rouge",en:"Red",css:"#E8484A",eye:"#5a1a1c",cheek:"#C0393B",note:262},
+    {fr:"Orange",en:"Orange",css:"#F39A3E",eye:"#6a3d16",cheek:"#E07C2A",note:294},
+    {fr:"Jaune",en:"Yellow",css:"#F4CE2E",eye:"#6a5810",cheek:"#DDB81E",note:330},
+    {fr:"Vert",en:"Green",css:"#6DBE5A",eye:"#2a4a24",cheek:"#57A346",note:349},
+    {fr:"Bleu",en:"Blue",css:"#3B82D6",eye:"#12294a",cheek:"#2A6DC0",note:392},
+    {fr:"Cyan",en:"Cyan",css:"#4FD6E0",eye:"#0e4a52",cheek:"#38C0CA",note:440},
+    {fr:"Violet",en:"Purple",css:"#7B4FD0",eye:"#2e1a52",cheek:"#6A3EBE",note:494},
+    {fr:"Rose",en:"Pink",css:"#F58FBE",eye:"#5a2440",cheek:"#F27DAF",note:523},
+    {fr:"Marron",en:"Brown",css:"#8A5A2B",eye:"#3a2410",cheek:"#754A22",note:220},
+    {fr:"Gris",en:"Grey",css:"#9AA0AA",eye:"#3a3f47",cheek:"#868C96",note:247}
+  ];
+  const EYES=[
+    {id:"grands",emo:"⚫"},{id:"contents",emo:"^^"},{id:"endormis",emo:"˘˘"},{id:"etoiles",emo:"✦"}
+  ];
+  const MOUTHS=[
+    {id:"sourire",emo:"‿"},{id:"rond",emo:"o"},{id:"grand",emo:"O"},{id:"petit",emo:"·"}
+  ];
+  const ACCS=[
+    {id:"aucun",emo:"∅",fr:"aucun"},{id:"chapeau",emo:"🎩",fr:"chapeau"},{id:"noeud",emo:"🎀",fr:"nœud"},
+    {id:"antenne",emo:"📡",fr:"antenne"},{id:"crete",emo:"🐔",fr:"crête"},{id:"lunettes",emo:"🕶️",fr:"lunettes"}
+  ];
+
+  let st={color:0, eyes:"grands", mouth:"sourire", acc:"aucun"};
+  let soundOn=true;
+  const big=document.getElementById("big");
+  const now=document.getElementById("now");
+
+  function eyesSVG(type,c){
+    if(type==="contents"){
+      return '<path d="M40 62 q8 -10 16 0" stroke="#2b2430" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+           + '<path d="M66 62 q8 -10 16 0" stroke="#2b2430" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+    } else if(type==="endormis"){
+      return '<path d="M40 62 q8 7 16 0" stroke="#2b2430" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+           + '<path d="M66 62 q8 7 16 0" stroke="#2b2430" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+    } else if(type==="etoiles"){
+      function star(cx){ let p=""; for(let i=0;i<5;i++){ const a=-Math.PI/2+i*2*Math.PI/5;
+          const x=cx+Math.cos(a)*9, y=60+Math.sin(a)*9; const a2=a+Math.PI/5;
+          const x2=cx+Math.cos(a2)*4, y2=60+Math.sin(a2)*4; p+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)+" L"+x2.toFixed(1)+" "+y2.toFixed(1)+" "; }
+        return '<path d="'+p+'Z" fill="#FBD46A" stroke="#E8A93E" stroke-width="1"/>'; }
+      return star(48)+star(74);
+    }
+    // grands (default)
+    return '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+         + '<circle cx="48" cy="64" r="5.4" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.4" fill="'+c.eye+'"/>'
+         + '<circle cx="46" cy="62" r="1.7" fill="#fff"/><circle cx="72" cy="62" r="1.7" fill="#fff"/>';
+  }
+  function mouthSVG(type){
+    if(type==="rond") return '<ellipse class="mouth" cx="60" cy="94" rx="7" ry="7" fill="#3a2030"/>';
+    if(type==="grand") return '<ellipse class="mouth" cx="60" cy="95" rx="12" ry="9" fill="#3a2030"/><ellipse cx="60" cy="99" rx="7" ry="4" fill="#E8607A"/>';
+    if(type==="petit") return '<circle class="mouth" cx="60" cy="94" r="3.4" fill="#3a2030"/>';
+    return '<path class="mouth" d="M50 92 Q60 102 70 92" stroke="#2b2430" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  }
+  function accSVG(type,c){
+    if(type==="chapeau"){
+      return '<rect x="40" y="2" width="40" height="8" rx="3" fill="#333"/><rect x="48" y="-14" width="24" height="20" rx="3" fill="#333"/><rect x="48" y="0" width="24" height="4" fill="#E8484A"/>';
+    } else if(type==="noeud"){
+      return '<path d="M60 10 L44 2 L44 18 Z" fill="#F27DAF"/><path d="M60 10 L76 2 L76 18 Z" fill="#F27DAF"/><circle cx="60" cy="10" r="5" fill="#E8607A"/>';
+    } else if(type==="antenne"){
+      return '<line x1="60" y1="24" x2="60" y2="4" stroke="'+c.css+'" stroke-width="4"/><circle cx="60" cy="2" r="6" fill="#FBD46A"/>';
+    } else if(type==="crete"){
+      return '<path d="M44 24 q6 -14 10 0 q6 -14 10 0 q6 -14 10 0" fill="#E8484A"/>';
+    } else if(type==="lunettes"){
+      return '<circle cx="48" cy="60" r="15" fill="rgba(30,30,40,.75)"/><circle cx="74" cy="60" r="15" fill="rgba(30,30,40,.75)"/><line x1="61" y1="58" x2="61" y2="58" stroke="#222" stroke-width="3"/><path d="M61 58 h0" stroke="#222"/><line x1="60" y1="59" x2="62" y2="59" stroke="#222" stroke-width="3"/>';
+    }
+    return "";
+  }
+  function render(pop){
+    const c=COLORS[st.color];
+    const glasses = st.acc==="lunettes";
+    const svg='<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" style="color:'+c.css+'">'
+      + accSVG(st.acc,c)
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"'
+        + (c.fr==="Blanc"?' stroke="#ddd" stroke-width="2"':'') + '/>'
+      + (glasses? accSVG("lunettes",c) : eyesSVG(st.eyes,c))
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".55"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".55"/>'
+      + mouthSVG(st.mouth)
+      + '</svg>';
+    big.innerHTML=svg;
+    if(pop){ big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop"); }
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    master=ctx.createGain(); master.gain.value=0.55; lp.connect(master); master.connect(ctx.destination); }
+  function blip(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=freq||440;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.18); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.2); }
+  function sing(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const base=COLORS[st.color].note; const seq=[base,base*1.25,base*1.5,base*1.25];
+    let t=ctx.currentTime;
+    seq.forEach((f,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.18,t+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.34); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.36); t+=0.26; });
+    big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop");
+  }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.95; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.95; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function markActive(rowId, val){
+    document.querySelectorAll("#"+rowId+" .opt").forEach(el=>el.classList.toggle("active", el.dataset.val===String(val)));
+  }
+
+  // build rows
+  const rowColor=document.getElementById("rowColor");
+  COLORS.forEach((c,i)=>{ const b=document.createElement("button"); b.className="opt"+(i===st.color?" active":"");
+    b.dataset.val=i; b.setAttribute("aria-label",c.fr);
+    b.innerHTML='<span class="sw" style="background:'+c.css+'"></span>';
+    b.addEventListener("click",()=>{ st.color=i; render(true); markActive("rowColor",i); blip(c.note);
+      now.textContent="Sprunki "+c.fr+" ! · "+c.en; now.style.color=c.css; say("Sprunki "+c.fr, c.en+" Sprunki"); });
+    rowColor.appendChild(b); });
+
+  const rowEyes=document.getElementById("rowEyes");
+  EYES.forEach(e=>{ const b=document.createElement("button"); b.className="opt"+(e.id===st.eyes?" active":"");
+    b.dataset.val=e.id; b.textContent=e.emo; b.setAttribute("aria-label","Yeux "+e.id);
+    b.addEventListener("click",()=>{ st.eyes=e.id; render(true); markActive("rowEyes",e.id); blip(520); });
+    rowEyes.appendChild(b); });
+
+  const rowMouth=document.getElementById("rowMouth");
+  MOUTHS.forEach(m=>{ const b=document.createElement("button"); b.className="opt"+(m.id===st.mouth?" active":"");
+    b.dataset.val=m.id; b.textContent=m.emo; b.setAttribute("aria-label","Bouche "+m.id);
+    b.addEventListener("click",()=>{ st.mouth=m.id; render(true); markActive("rowMouth",m.id); blip(480); });
+    rowMouth.appendChild(b); });
+
+  const rowAcc=document.getElementById("rowAcc");
+  ACCS.forEach(a=>{ const b=document.createElement("button"); b.className="opt"+(a.id===st.acc?" active":"");
+    b.dataset.val=a.id; b.textContent=a.emo; b.setAttribute("aria-label",a.fr);
+    b.addEventListener("click",()=>{ st.acc=a.id; render(true); markActive("rowAcc",a.id); blip(560); });
+    rowAcc.appendChild(b); });
+
+  document.getElementById("dice").addEventListener("click",()=>{
+    st.color=Math.floor(Math.random()*COLORS.length);
+    st.eyes=EYES[Math.floor(Math.random()*EYES.length)].id;
+    st.mouth=MOUTHS[Math.floor(Math.random()*MOUTHS.length)].id;
+    st.acc=ACCS[Math.floor(Math.random()*ACCS.length)].id;
+    render(true); markActive("rowColor",st.color); markActive("rowEyes",st.eyes); markActive("rowMouth",st.mouth); markActive("rowAcc",st.acc);
+    const c=COLORS[st.color]; blip(c.note);
+    now.textContent="Un nouveau Sprunki "+c.fr+" ! 🎉"; now.style.color=c.css;
+    say("Surprise ! Un Sprunki "+c.fr, "Surprise! A "+c.en+" Sprunki");
+  });
+  document.getElementById("sing").addEventListener("click",()=>{ sing();
+    now.textContent="🎵 Ton Sprunki chante !"; now.style.color=COLORS[st.color].css;
+    say("Je chante !","I'm singing!"); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render(false);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

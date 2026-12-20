@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le relooking de Simon</title>
+<style>
+  :root{ --ink:#6A5810; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFEF2,#FBF4D6 50%,#F6EEC6);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .zones{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0;}
+  .zone{cursor:pointer;border:none;border-radius:13px;padding:9px 16px;font-weight:800;font-size:14px;color:#6A5810;
+    background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 2px transparent;transition:transform .08s ease;}
+  .zone.active{background:#F4E39A;box-shadow:inset 0 0 0 3px #DDB81E;}
+  .zone:active{transform:scale(.95);}
+
+  .now{font-size:clamp(18px,4.8vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 4px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .charWrap{display:flex;justify-content:center;margin:2px 0;}
+  .simon{width:clamp(150px,44vw,205px);}
+  .simon svg{width:100%;height:auto;display:block;overflow:visible;}
+  .simon.shimmer{animation:shim .55s ease;}
+  .simon.joy{animation:joy .6s ease;}
+  .spark{position:fixed;pointer-events:none;z-index:20;font-size:20px;}
+
+  .palette{display:flex;justify-content:center;gap:14px;margin:12px 0 6px;}
+  .col{cursor:pointer;border:none;border-radius:50%;width:56px;height:56px;box-shadow:0 5px 0 rgba(0,0,0,.16), inset -4px -4px 0 rgba(0,0,0,.1);
+    display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font-weight:800;font-size:9px;color:#3a3a48;transition:transform .1s ease;}
+  .col:active{transform:scale(.9);}
+  .col:focus-visible,.zone:focus-visible,.btn:focus-visible{outline:3px solid #DDB81E;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#6A5810;background:#fff;box-shadow:0 5px 0 rgba(160,140,40,.28);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(160,140,40,.28);}
+  .btn.joy{background:#F4E39A;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes shim{0%{transform:scale(1);}40%{transform:scale(1.03);filter:brightness(1.12);}100%{transform:scale(1);}}
+  @keyframes joy{0%,100%{transform:translateY(0) rotate(0);}30%{transform:translateY(-16px) rotate(-4deg);}60%{transform:translateY(-6px) rotate(4deg);}}
+  @media (prefers-reduced-motion: reduce){ .simon.shimmer,.simon.joy{animation:none;} .spark{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Le relooking de Simon 💛💄</h1>
+    <p class="subtitle">Choisis quoi maquiller, puis une couleur !</p>
+
+    <div class="zones">
+      <button class="zone active" id="zDress">👗 Robe</button>
+      <button class="zone" id="zLips">💄 Lèvres</button>
+      <button class="zone" id="zHair">💇 Cheveux</button>
+    </div>
+
+    <div class="now" id="now">Choisis une couleur 👇</div>
+
+    <div class="charWrap"><div class="simon" id="simon"></div></div>
+
+    <div class="palette" id="palette"></div>
+
+    <div class="actions">
+      <button class="btn joy" id="joy">😄 Joie !</button>
+      <button class="btn" id="dice">🎲 Surprise</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {fr:"Bleu",en:"Blue",css:"#3B82D6"},
+    {fr:"Vert clair",en:"Light green",css:"#B8E6C0"},
+    {fr:"Rose clair",en:"Light pink",css:"#F7BBD4"}
+  ];
+  let dress="#EDE6EE", lips="#E86A88", hair="#8A5A2B", zone="dress", soundOn=true;
+  const simon=document.getElementById("simon");
+  const now=document.getElementById("now");
+  const pal=document.getElementById("palette");
+
+  function lighten(hex,a){ const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.round(r+(255-r)*a);g=Math.round(g+(255-g)*a);b=Math.round(b+(255-b)*a); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+  function simonSVG(){
+    const c="#F4CE2E", eye="#6a5810";
+    function braid(x){ let s=''; for(let i=0;i<3;i++){ s+='<circle cx="'+x+'" cy="'+(104+i*15)+'" r="'+(9-i*0.8)+'" fill="'+hair+'"/>'; } return s; }
+    return '<svg viewBox="0 0 170 195" xmlns="http://www.w3.org/2000/svg">'
+      + '<ellipse cx="72" cy="186" rx="14" ry="7" fill="'+c+'"/><ellipse cx="98" cy="186" rx="14" ry="7" fill="'+c+'"/>'
+      + '<g id="hairBack">'+braid(40)+braid(130)+'</g>'
+      + '<rect x="46" y="32" width="78" height="94" rx="36" fill="'+c+'"/>'
+      + '<g id="dress"><path d="M52 108 L118 108 L136 178 Q136 184 126 184 L44 184 Q34 184 34 178 Z" fill="'+dress+'"/>'
+      + '<rect x="56" y="94" width="60" height="18" rx="6" fill="'+dress+'"/>'
+      + '<path d="M62 94 L56 78 M110 94 L116 78" stroke="'+dress+'" stroke-width="6" stroke-linecap="round"/>'
+      + '<path d="M44 178 q10 8 18 0 q10 8 18 0 q10 8 18 0 q10 8 18 0" fill="none" stroke="'+lighten(dress,.35)+'" stroke-width="4"/></g>'
+      + '<g id="hairTop"><path d="M48 50 Q44 20 85 18 Q126 20 122 50 Q110 36 85 38 Q60 36 48 50 Z" fill="'+hair+'"/></g>'
+      // yeux joyeux
+      + '<ellipse cx="62" cy="60" rx="12" ry="15" fill="#fff"/><ellipse cx="90" cy="60" rx="12" ry="15" fill="#fff"/>'
+      + '<circle cx="62" cy="63" r="5" fill="'+eye+'"/><circle cx="90" cy="63" r="5" fill="'+eye+'"/>'
+      + '<circle cx="60" cy="61" r="1.6" fill="#fff"/><circle cx="88" cy="61" r="1.6" fill="#fff"/>'
+      + '<circle cx="50" cy="78" r="6" fill="#DDB81E" opacity=".6"/><circle cx="102" cy="78" r="6" fill="#DDB81E" opacity=".6"/>'
+      // sourire (lèvres)
+      + '<path d="M64 90 Q76 104 88 90" stroke="'+lips+'" stroke-width="6" fill="none" stroke-linecap="round"/>'
+      + '</svg>';
+  }
+  function render(){ simon.innerHTML=simonSVG(); }
+  render();
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function shimmer(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[659,880,1175]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.11,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.3); t+=0.06; }); }
+  function cheer(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[523,659,784,1047]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.13,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); t+=0.09; }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+  function sparkle(n){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r=simon.getBoundingClientRect();
+    for(let i=0;i<(n||8);i++){ const s=document.createElement("div"); s.className="spark"; s.textContent=Math.random()<0.5?"✨":"🌟";
+      s.style.left=(r.left+r.width*(0.15+Math.random()*0.7))+"px"; s.style.top=(r.top+r.height*(0.1+Math.random()*0.6))+"px"; document.body.appendChild(s);
+      s.animate([{transform:"scale(0)",opacity:1},{transform:"scale(1.2) translateY(-26px)",opacity:0}],{duration:850,delay:i*40,easing:"ease-out"}).onfinish=()=>s.remove(); } }
+
+  const ZL={dress:["Robe","dress"],lips:["Rouge à lèvres","lipstick"],hair:["Cheveux","hair"]};
+  function setZone(z){ zone=z;
+    document.getElementById("zDress").classList.toggle("active",z==="dress");
+    document.getElementById("zLips").classList.toggle("active",z==="lips");
+    document.getElementById("zHair").classList.toggle("active",z==="hair");
+    now.innerHTML="Colorie : "+ZL[z][0]+"<small>choisis une couleur 👇</small>"; now.style.color="var(--ink)"; }
+
+  function dye(c){
+    if(zone==="dress") dress=c.css; else if(zone==="lips") lips=c.css; else hair=c.css;
+    render(); simon.classList.remove("shimmer"); void simon.offsetWidth; simon.classList.add("shimmer"); shimmer(); sparkle(6);
+    now.innerHTML=ZL[zone][0]+" "+c.fr.toLowerCase()+" ! ✨<small>"+ZL[zone][1]+" · "+c.en+"</small>"; now.style.color=c.css;
+    say(ZL[zone][0]+" "+c.fr, ZL[zone][1]+" "+c.en);
+  }
+
+  COLORS.forEach(c=>{ const b=document.createElement("button"); b.className="col"; b.style.background=c.css; b.setAttribute("aria-label",c.fr);
+    b.textContent=c.fr; b.addEventListener("click",()=>dye(c)); pal.appendChild(b); });
+
+  document.getElementById("zDress").addEventListener("click",()=>setZone("dress"));
+  document.getElementById("zLips").addEventListener("click",()=>setZone("lips"));
+  document.getElementById("zHair").addEventListener("click",()=>setZone("hair"));
+  document.getElementById("joy").addEventListener("click",()=>{ simon.classList.remove("joy"); void simon.offsetWidth; simon.classList.add("joy"); cheer(); sparkle(12);
+    now.innerHTML="Simon saute de joie ! 😄🎉<small>joy</small>"; now.style.color="#DDB81E"; say("Youpi ! Simon saute de joie !","Yay! Simon jumps for joy!"); });
+  document.getElementById("dice").addEventListener("click",()=>dye(COLORS[Math.floor(Math.random()*COLORS.length)]));
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

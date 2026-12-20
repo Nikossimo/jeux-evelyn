@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La potion des couleurs</title>
+<style>
+  :root{
+    --bg1:#1F1B38; --bg2:#352C5A; --bg3:#463C72;
+    --ink:#F4F0FF;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px;text-align:center;}
+  h1{font-size:clamp(21px,5.2vw,34px);margin:6px 0 2px;text-shadow:0 0 18px rgba(180,150,255,.5);}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.9;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(24px,6.4vw,38px);font-weight:900;min-height:1.15em;margin:6px 0 2px;transition:color .3s ease;
+    text-shadow:0 2px 12px rgba(0,0,0,.3);}
+  .now small{display:block;font-size:clamp(13px,3.4vw,16px);font-weight:800;opacity:.72;color:var(--ink);text-shadow:none;}
+
+  .flaskArea{position:relative;display:flex;justify-content:center;min-height:220px;align-items:flex-end;margin:6px 0;}
+  .flask{width:clamp(150px,44vw,210px);}
+  .flask svg{width:100%;height:auto;display:block;overflow:visible;}
+  .drop{position:absolute;top:0;left:50%;width:20px;height:26px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+    transform:translateX(-50%);pointer-events:none;z-index:4;}
+  .bub{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);pointer-events:none;z-index:3;}
+
+  .colors{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px 0 12px;}
+  .col{border:none;cursor:pointer;border-radius:18px;padding:10px 8px 8px;background:rgba(255,255,255,.1);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink);
+    transition:transform .1s ease;width:74px;}
+  .col:active{transform:scale(.92);}
+  .col:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+  .col .sw{width:clamp(34px,9vw,44px);height:clamp(34px,9vw,44px);border-radius:50%;box-shadow:inset -4px -5px 0 rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.25);}
+  .col .lbl{font-weight:800;font-size:clamp(11px,2.9vw,13px);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:#3a2f5e;background:rgba(255,255,255,.9);box-shadow:0 5px 0 rgba(0,0,0,.24);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.24);}
+
+  footer{margin-top:20px;font-size:14px;opacity:.66;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .drop,.bub{display:none !important;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La potion des couleurs 🧪✨</h1>
+    <p class="subtitle">Ajoute des gouttes et regarde-les se mélanger !</p>
+
+    <div class="now" id="now">Ajoute une couleur 👇</div>
+
+    <div class="flaskArea" id="flaskArea">
+      <div class="flask" id="flask"></div>
+    </div>
+
+    <div class="colors" id="colors"></div>
+
+    <div class="actions">
+      <button class="btn" id="empty">🔁 Vider la fiole</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const DROPS=[
+    {id:"rouge",fr:"Rouge",en:"Red",   css:"#E8484A", freq:262},
+    {id:"jaune",fr:"Jaune",en:"Yellow",css:"#F4CE2E", freq:330},
+    {id:"bleu", fr:"Bleu", en:"Blue",  css:"#3B82D6", freq:392},
+    {id:"blanc",fr:"Blanc",en:"White", css:"#F3F3F6", freq:494},
+  ];
+  // couleurs nommées pour retrouver le nom du mélange
+  const NAMES=[
+    {fr:"Rouge",en:"Red",      rgb:[232,72,74]},
+    {fr:"Orange",en:"Orange",  rgb:[243,140,50]},
+    {fr:"Jaune",en:"Yellow",   rgb:[244,206,46]},
+    {fr:"Vert",en:"Green",     rgb:[95,180,80]},
+    {fr:"Bleu",en:"Blue",      rgb:[59,130,214]},
+    {fr:"Violet",en:"Purple",  rgb:[123,79,208]},
+    {fr:"Rose",en:"Pink",      rgb:[245,143,190]},
+    {fr:"Marron",en:"Brown",   rgb:[130,85,45]},
+    {fr:"Turquoise",en:"Teal", rgb:[70,200,200]},
+    {fr:"Gris",en:"Gray",      rgb:[160,164,172]},
+    {fr:"Blanc",en:"White",    rgb:[240,240,244]},
+  ];
+
+  let r=0,y=0,b=0,w=0, soundOn=true;
+  const flask=document.getElementById("flask");
+  const flaskArea=document.getElementById("flaskArea");
+  const now=document.getElementById("now");
+
+  // RYB -> RGB (interpolation trilinéaire)
+  function rybToRgb(cr,cy,cb){
+    const c000=[1,1,1], c100=[1,0,0], c010=[1,1,0], c001=[0.163,0.373,0.6],
+          c110=[1,0.5,0], c101=[0.5,0,0.5], c011=[0,0.66,0.2], c111=[0.2,0.094,0.0];
+    function tl(i){
+      const v000=c000[i],v100=c100[i],v010=c010[i],v001=c001[i],v110=c110[i],v101=c101[i],v011=c011[i],v111=c111[i];
+      const x=cr,yy=cy,z=cb;
+      return v000*(1-x)*(1-yy)*(1-z)+v100*x*(1-yy)*(1-z)+v010*(1-x)*yy*(1-z)+v001*(1-x)*(1-yy)*z
+           + v110*x*yy*(1-z)+v101*x*(1-yy)*z+v011*(1-x)*yy*z+v111*x*yy*z;
+    }
+    return [tl(0),tl(1),tl(2)];
+  }
+  function currentRGB(){
+    const maxc=Math.max(r,y,b);
+    if(maxc===0 && w===0) return null;
+    let rr,gg,bb;
+    if(maxc===0){ rr=gg=bb=1; } // que du blanc
+    else {
+      const cr=r/maxc, cy=y/maxc, cb=b/maxc;
+      const rgb=rybToRgb(cr,cy,cb); rr=rgb[0]; gg=rgb[1]; bb=rgb[2];
+    }
+    // éclaircir avec le blanc
+    const total=r+y+b+w;
+    const wf = total? (w/total)*0.85 : 0;
+    rr=rr*(1-wf)+1*wf; gg=gg*(1-wf)+1*wf; bb=bb*(1-wf)+1*wf;
+    return [Math.round(rr*255),Math.round(gg*255),Math.round(bb*255)];
+  }
+  function nearestName(rgb){
+    let best=null,bd=1e9;
+    NAMES.forEach(n=>{ const dr=n.rgb[0]-rgb[0],dg=n.rgb[1]-rgb[1],db=n.rgb[2]-rgb[2];
+      const d=dr*dr+dg*dg+db*db; if(d<bd){bd=d;best=n;} });
+    return best;
+  }
+  function rgbCss(rgb){ return "rgb("+rgb[0]+","+rgb[1]+","+rgb[2]+")"; }
+
+  function flaskSVG(liquidColor, level){
+    // level 0..1 hauteur du liquide dans le corps
+    const bodyTop=70, bodyBot=150;
+    const ly = bodyBot - (bodyBot-bodyTop)*level;
+    const liquid = liquidColor || "rgba(255,255,255,0.06)";
+    return '<svg viewBox="0 0 120 170" xmlns="http://www.w3.org/2000/svg">'
+      + '<defs><clipPath id="bodyclip"><path d="M46 60 L46 40 L74 40 L74 60 Q100 78 100 118 Q100 158 60 158 Q20 158 20 118 Q20 78 46 60 Z"/></clipPath></defs>'
+      // verre
+      + '<path d="M46 60 L46 40 L74 40 L74 60 Q100 78 100 118 Q100 158 60 158 Q20 158 20 118 Q20 78 46 60 Z" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.4)" stroke-width="3"/>'
+      // liquide (clippé)
+      + '<g clip-path="url(#bodyclip)"><rect x="12" y="'+ly+'" width="96" height="120" fill="'+liquid+'"/>'
+      + '<ellipse cx="60" cy="'+ly+'" rx="48" ry="7" fill="rgba(255,255,255,0.18)"/></g>'
+      // col
+      + '<rect x="44" y="34" width="32" height="8" rx="4" fill="rgba(255,255,255,0.5)"/>'
+      // reflets
+      + '<path d="M30 100 Q28 130 44 148" stroke="rgba(255,255,255,0.25)" stroke-width="4" fill="none" stroke-linecap="round"/>'
+      + '</svg>';
+  }
+  function render(){
+    const rgb=currentRGB();
+    const level = Math.min(1, 0.25 + (r+y+b+w)*0.09);
+    flask.innerHTML=flaskSVG(rgb?rgbCss(rgb):null, rgb?level:0.25);
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    master=ctx.createGain(); master.gain.value=0.6; lp.connect(master); master.connect(ctx.destination); }
+  function plop(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(freq*1.4,t); o.frequency.exponentialRampToValueAtTime(freq*0.8,t+0.15);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.2,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.25); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.28); }
+  function sparkleSound(){ if(!soundOn) return; if(!ctx) initAudio(); const t=ctx.currentTime;
+    [660,880,1100].forEach((f,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); const tt=t+i*0.06; g.gain.setValueAtTime(0.0001,tt); g.gain.linearRampToValueAtTime(0.1,tt+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,tt+0.3); o.connect(g); g.connect(lp); o.start(tt); o.stop(tt+0.32); }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function dropAnim(color){
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const d=document.createElement("div"); d.className="drop"; d.style.background=color;
+    flaskArea.appendChild(d);
+    d.animate([{transform:"translateX(-50%) translateY(0) scale(1)",opacity:1},
+               {transform:"translateX(-50%) translateY(120px) scale(.6)",opacity:0}],
+      {duration:420,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>d.remove();
+  }
+  function bubbles(){
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for(let i=0;i<5;i++){ const s=document.createElement("div"); s.className="bub";
+      const sz=4+Math.random()*7; s.style.width=sz+"px"; s.style.height=sz+"px";
+      s.style.left=(42+Math.random()*16)+"%"; s.style.bottom="8%"; flaskArea.appendChild(s);
+      s.animate([{transform:"translateY(0)",opacity:0},{opacity:.7,offset:.3},{transform:"translateY(-70px)",opacity:0}],
+        {duration:800+Math.random()*400,delay:i*70,easing:"ease-out"}).onfinish=()=>s.remove(); }
+  }
+
+  function addDrop(dp){
+    if(dp.id==="rouge") r++; else if(dp.id==="jaune") y++; else if(dp.id==="bleu") b++; else w++;
+    dropAnim(dp.css); plop(dp.freq); render(); bubbles();
+    const rgb=currentRGB();
+    if(rgb){
+      const n=nearestName(rgb);
+      now.innerHTML=n.fr+" · "+n.en+"<small>ta potion est "+n.fr.toLowerCase()+" ✨</small>";
+      now.style.color=rgbCss(rgb);
+      // si c'est un vrai mélange (au moins 2 couleurs), petit son magique
+      const kinds=[r>0,y>0,b>0].filter(Boolean).length;
+      if(kinds>=2){ setTimeout(sparkleSound,180); say(n.fr, n.en); }
+      else say(n.fr, n.en);
+    }
+  }
+
+  const colors=document.getElementById("colors");
+  DROPS.forEach(dp=>{
+    const b2=document.createElement("button");
+    b2.className="col"; b2.setAttribute("aria-label","Ajouter "+dp.fr);
+    const border = dp.id==="blanc" ? "border:2px solid #D6D9E0;" : "";
+    b2.innerHTML='<span class="sw" style="background:'+dp.css+';'+border+'"></span><span class="lbl">'+dp.fr+'</span>';
+    b2.addEventListener("click",()=>addDrop(dp));
+    colors.appendChild(b2);
+  });
+  document.getElementById("empty").addEventListener("click",()=>{ r=y=b=w=0; render();
+    now.innerHTML="Ajoute une couleur 👇"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

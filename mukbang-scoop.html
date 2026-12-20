@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mukbang à la cuillère</title>
+<style>
+  :root{ --ink:#4A4A74; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFF1E6,#FCE8F2);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .eater{width:150px;margin:0 auto;position:relative;}
+  .eater svg{width:100%;height:auto;display:block;}
+  .eater.chew{animation:chew .3s ease 3;}
+  .spoon{width:90px;margin:-6px auto 4px;}
+  .spoon svg{width:100%;height:auto;display:block;}
+  .bowls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:440px;margin:6px auto;}
+  .bowl{cursor:pointer;border:none;background:rgba(255,255,255,.6);border-radius:16px;padding:4px 2px;font-weight:800;font-size:12px;color:var(--ink);}
+  .bowl svg{width:100%;height:auto;display:block;}
+  .bowl:disabled{opacity:.35;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:#4A4A74;background:#fff;box-shadow:0 5px 0 rgba(100,110,160,.3);}
+  .btn:active{transform:translateY(3px);}
+  .btn:disabled{opacity:.4;}
+  .btn:focus-visible,.bowl:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .conf{position:fixed;pointer-events:none;z-index:20;font-size:20px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes chew{0%,100%{transform:scale(1);}50%{transform:scale(1.05,.95);}}
+  @media (prefers-reduced-motion: reduce){ .eater.chew{animation:none;} .conf{display:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mukbang à la cuillère 🥄😋</h1>
+  <div class="now" id="now">Prends une cuillère dans un bol !<small>Scoop from a bowl!</small></div>
+  <div class="eater" id="eater"></div>
+  <div class="spoon" id="spoon"></div>
+  <div class="row"><button class="btn" id="eat" disabled>😋 Manger</button></div>
+  <div class="bowls" id="bowls"></div>
+  <div class="row"><button class="btn" id="reset">🔁 Remplir les bols</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const B=[
+    {fr:"la glace à la fraise",en:"strawberry ice cream",col:"rose",ce:"pink",c:"#F58FBE"},
+    {fr:"la purée de carottes",en:"carrot mash",col:"orange",ce:"orange",c:"#F39A3E"},
+    {fr:"la crème vanille",en:"vanilla custard",col:"jaune",ce:"yellow",c:"#F4CE2E"},
+    {fr:"la gelée à la pomme",en:"apple jelly",col:"verte",ce:"green",c:"#6DBE5A"},
+    {fr:"le yaourt myrtille",en:"blueberry yoghurt",col:"bleu",ce:"blue",c:"#3B82D6"},
+    {fr:"la glace au raisin",en:"grape ice cream",col:"violette",ce:"purple",c:"#7B4FD0"},
+    {fr:"la mousse au chocolat",en:"chocolate mousse",col:"marron",ce:"brown",c:"#8A5A2B"},
+    {fr:"le riz au lait",en:"rice pudding",col:"blanc",ce:"white",c:"#F6F2EA"}];
+  const left=B.map(()=>3);
+  let scoop=null, busy=false, soundOn=true, eaten=0;
+  const $=id=>document.getElementById(id), now=$("now");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function eater(open){ return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="10" width="80" height="104" rx="38" fill="#F58FBE"/>'
+    +'<ellipse cx="46" cy="46" rx="10" ry="12" fill="#fff"/><ellipse cx="74" cy="46" rx="10" ry="12" fill="#fff"/><circle cx="46" cy="48" r="5" fill="#5a2440"/><circle cx="74" cy="48" r="5" fill="#5a2440"/>'
+    +'<circle cx="36" cy="66" r="6" fill="#fff" opacity=".4"/><circle cx="84" cy="66" r="6" fill="#fff" opacity=".4"/>'
+    +(open?'<ellipse cx="60" cy="80" rx="13" ry="11" fill="#5a2440"/><ellipse cx="60" cy="86" rx="7" ry="4" fill="#E8484A"/>':'<path d="M48 78 Q60 90 72 78" stroke="#5a2440" stroke-width="3.5" fill="none" stroke-linecap="round"/>')
+    +'</svg>'; }
+  function spoon(c){ return '<svg viewBox="0 0 120 50" xmlns="http://www.w3.org/2000/svg"><rect x="50" y="21" width="66" height="8" rx="4" fill="#C0C4CC"/><ellipse cx="30" cy="25" rx="26" ry="18" fill="#D8DCE4" stroke="#B0B6C0" stroke-width="2"/>'
+    +(c?'<ellipse cx="30" cy="20" rx="22" ry="14" fill="'+c+'" stroke="rgba(0,0,0,.08)"/><circle cx="23" cy="15" r="3" fill="#fff" opacity=".6"/>':'')+'</svg>'; }
+  function bowl(b,n){ const h=n/3*30; return '<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">'
+    +(n>0?'<ellipse cx="50" cy="'+(42-h*0.4)+'" rx="40" ry="'+(8+h*0.4)+'" fill="'+b.c+'" stroke="rgba(0,0,0,.08)"/>':'')
+    +'<path d="M6 40 Q10 76 50 76 Q90 76 94 40 Z" fill="#fff" stroke="#E0D4E4" stroke-width="2"/><path d="M14 50 Q50 58 86 50" stroke="'+b.c+'" stroke-width="4" fill="none" opacity=".7"/></svg>'; }
+  function draw(){ $("eater").innerHTML=eater(!!scoop); $("spoon").innerHTML=spoon(scoop?scoop.c:null); $("eat").disabled=!scoop;
+    const g=$("bowls"); g.innerHTML="";
+    B.forEach((b,i)=>{ const x=document.createElement("button"); x.className="bowl"; x.disabled=left[i]===0; x.setAttribute("aria-label",b.fr);
+      x.innerHTML=bowl(b,left[i])+b.col; x.addEventListener("click",()=>take(i)); g.appendChild(x); }); }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  const txt=c=>c==="#F4CE2E"?"#B89A10":c==="#F6F2EA"?"#A89A80":c;
+  function take(i){ if(busy||scoop||left[i]===0){ if(scoop){ now.innerHTML="Mange d'abord ! 😋<small>eat first!</small>"; } return; }
+    left[i]--; scoop=B[i]; draw(); tone(400,250,0.18,0.12); tone(250,500,0.15,0.08,0.15);
+    now.innerHTML="Une cuillère "+scoop.col+" ! 🥄<small>"+scoop.fr+" · a "+scoop.ce+" scoop</small>"; now.style.color=txt(scoop.c);
+    say("Une cuillère de "+scoop.fr.replace(/^(la |le )/,"")+" ! C'est "+scoop.col+" !", "A scoop of "+scoop.en+"! It's "+scoop.ce+"!"); }
+  $("eat").addEventListener("click",()=>{ if(!scoop||busy) return; busy=true; const b=scoop; scoop=null; draw();
+    const e=$("eater"); e.classList.remove("chew"); void e.offsetWidth; e.classList.add("chew");
+    [0,.25,.5].forEach(t=>tone(180,140,0.12,0.14,t,"triangle")); eaten++;
+    now.innerHTML="Miam miam ! "+b.fr.charAt(0).toUpperCase()+b.fr.slice(1)+" 😋<small>Yummy "+b.en+"!</small>"; now.style.color=txt(b.c);
+    say("Miam miam ! C'est bon !","Yum yum! So good!");
+    setTimeout(()=>{ busy=false;
+      if(left.every(n=>n===0)){ [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.12,k*0.1,"triangle"));
+        now.innerHTML="Tous les bols sont vides ! Bravo ! 🎉<small>All bowls are empty!</small>"; now.style.color="#A868D0"; say("Tous les bols sont vides ! Bravo !","All the bowls are empty! Well done!");
+        if(!RM()) for(let k=0;k<14;k++){ const c=document.createElement("div"); c.className="conf"; c.textContent=["🥄","✨","😋"][k%3]; c.style.left=(Math.random()*innerWidth)+"px"; c.style.top="-20px"; document.body.appendChild(c);
+          c.animate([{transform:"translateY(0)"},{transform:"translateY("+(innerHeight*0.7)+"px) rotate(360deg)",opacity:0}],{duration:2000,delay:k*80}).onfinish=()=>c.remove(); } } },900); });
+  $("reset").addEventListener("click",()=>{ left.fill(3); scoop=null; busy=false; draw(); tone(600,900,0.25,0.08);
+    now.innerHTML="Les bols sont pleins ! 🥣<small>The bowls are full!</small>"; now.style.color="var(--ink)"; say("Les bols sont pleins !","The bowls are full!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

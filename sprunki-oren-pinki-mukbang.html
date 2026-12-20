@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Oren et Pinki adorent manger</title>
+<style>
+  :root{
+    --bg1:#3A2450; --bg2:#5A3A78; --bg3:#7A4E9A;
+    --cream:#FFF6E9; --ink:#FFF6E9; --card:rgba(255,255,255,.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--bg1),var(--bg2) 60%,var(--bg3));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:18px 16px 40px;text-align:center;}
+  h1{font-size:clamp(21px,5.4vw,36px);margin:6px 0 2px;text-shadow:0 0 16px rgba(245,143,190,.5);}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.9;font-weight:700;margin:0 0 6px;}
+
+  .pals{display:flex;justify-content:center;align-items:flex-end;gap:20px;margin:6px 0 2px;}
+  .pal{position:relative;cursor:pointer;border:none;background:none;padding:0;}
+  .charwrap{width:clamp(120px,32vw,150px);position:relative;}
+  .char{width:100%;animation:idle 2.6s ease-in-out infinite;}
+  .char.chomp{animation:chompb .45s ease;}
+  .char svg{width:100%;height:auto;display:block;}
+  .mouth{transform-box:fill-box;transform-origin:center;transition:transform .16s ease;}
+  .char.chomp .mouth{transform:scale(1.6,3.4);}
+  .pal .name{font-weight:800;font-size:15px;margin-top:2px;}
+  .pal .cnt{font-size:13px;font-weight:800;opacity:.8;}
+  .pal.sel .charwrap{filter:drop-shadow(0 0 12px #FBD46A);}
+  .pal.sel::after{content:"👇 à toi !";position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+    font-size:12px;font-weight:800;background:#FBD46A;color:#5a4520;border-radius:10px;padding:1px 8px;}
+  .foodfall{position:absolute;top:2px;left:50%;font-size:30px;pointer-events:none;z-index:3;}
+
+  .now{font-size:clamp(18px,4.8vw,24px);font-weight:900;min-height:1.2em;transition:color .3s ease;margin-top:6px;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 16px;}
+  .food{border:none;cursor:pointer;border-radius:20px;padding:12px 6px 10px;
+    background:var(--card);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .1s ease;}
+  .food:active{transform:scale(.92);}
+  .food:focus-visible,.btn:focus-visible,.pal:focus-visible{outline:3px solid #F5B8D4;outline-offset:2px;}
+  .food .emo{font-size:clamp(36px,9.5vw,48px);line-height:1;}
+  .food .lbl{font-weight:800;font-size:clamp(12px,3vw,14px);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:#4a2f45;background:#F5C6DC;box-shadow:0 5px 0 rgba(0,0,0,.2);
+    transition:transform .1s ease, box-shadow .1s ease;}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2);}
+  .btn.ghost{background:rgba(255,255,255,.85);}
+
+  footer{margin-top:22px;font-size:14px;opacity:.65;font-weight:700;}
+
+  @keyframes idle{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+  @keyframes chompb{0%{transform:translateY(0) scale(1);}30%{transform:translateY(-8px) scale(1.06);}100%{transform:translateY(0) scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .char,.char.chomp{animation:none !important;} .foodfall{display:none;} .food{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Oren et Pinki adorent manger ! 🍊🍓😋</h1>
+    <p class="subtitle">Choisis un copain, puis donne-lui à manger !</p>
+
+    <div class="pals">
+      <button class="pal sel" id="pal-oren" aria-label="Choisir Oren">
+        <div class="charwrap"><div class="char" id="char-oren"></div></div>
+        <div class="name">Oren</div>
+        <div class="cnt" id="cnt-oren">0 😋</div>
+      </button>
+      <button class="pal" id="pal-pinki" aria-label="Choisir Pinki">
+        <div class="charwrap"><div class="char" id="char-pinki"></div></div>
+        <div class="name">Pinki</div>
+        <div class="cnt" id="cnt-pinki">0 😋</div>
+      </button>
+    </div>
+
+    <div class="now" id="now">Touche un aliment 👇</div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="actions">
+      <button class="btn ghost" id="reset">🔁 Recommencer</button>
+      <button class="btn ghost" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FOODS=[
+    {emo:"🍓", fr:"Fraise",  en:"Strawberry", freq:261.63},
+    {emo:"🍎", fr:"Pomme",   en:"Apple",      freq:293.66},
+    {emo:"🍌", fr:"Banane",  en:"Banana",     freq:329.63},
+    {emo:"🍕", fr:"Pizza",   en:"Pizza",      freq:392.00},
+    {emo:"🍩", fr:"Donut",   en:"Donut",      freq:440.00},
+    {emo:"🍪", fr:"Biscuit", en:"Cookie",     freq:523.25},
+    {emo:"🍦", fr:"Glace",   en:"Ice cream",  freq:587.33},
+    {emo:"🍉", fr:"Pastèque",en:"Watermelon", freq:659.25},
+    {emo:"🍇", fr:"Raisin",  en:"Grapes",     freq:349.23},
+  ];
+
+  const CH={
+    oren:  {color:"#F39A3E", eye:"#6a3d16", cheek:"#E07C2A", counts:0},
+    pinki: {color:"#F58FBE", eye:"#5a2440", cheek:"#F27DAF", counts:0},
+  };
+  let selected="oren", soundOn=true;
+
+  function blobSVG(c){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="94" rx="9" ry="5" fill="#7a2b4e"/>'
+      + '</svg>';
+  }
+  document.getElementById("char-oren").innerHTML=blobSVG(CH.oren);
+  document.getElementById("char-pinki").innerHTML=blobSVG(CH.pinki);
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    master=ctx.createGain(); master.gain.value=0.7; lp.connect(master); master.connect(ctx.destination); }
+  function nom(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="triangle";
+    o.frequency.setValueAtTime(freq*0.8,t); o.frequency.exponentialRampToValueAtTime(freq,t+0.1);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.2,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.35); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.4); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.1; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.12; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  const now=document.getElementById("now");
+  function updateCounts(){
+    document.getElementById("cnt-oren").textContent=CH.oren.counts+" 😋";
+    document.getElementById("cnt-pinki").textContent=CH.pinki.counts+" 😋";
+  }
+  function select(who){
+    selected=who;
+    document.getElementById("pal-oren").classList.toggle("sel", who==="oren");
+    document.getElementById("pal-pinki").classList.toggle("sel", who==="pinki");
+    const name=who==="oren"?"Oren":"Pinki";
+    now.innerHTML="À toi, "+name+" ! 😋<small>touche un aliment</small>"; now.style.color=CH[who].color;
+  }
+
+  function foodFall(who,emo){
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const wrap=document.getElementById("char-"+who).parentElement;
+    const d=document.createElement("div"); d.className="foodfall"; d.textContent=emo;
+    d.style.transform="translateX(-50%)"; wrap.appendChild(d);
+    d.animate([{transform:"translate(-50%,0) scale(1)",opacity:1},
+               {transform:"translate(-50%,80px) scale(.5)",opacity:0}],
+      {duration:450,easing:"cubic-bezier(.4,0,.6,1)"}).onfinish=()=>d.remove();
+  }
+
+  function feed(f){
+    const who=selected; const name=who==="oren"?"Oren":"Pinki";
+    foodFall(who,f.emo);
+    const el=document.getElementById("char-"+who);
+    el.classList.remove("chomp"); void el.offsetWidth; el.classList.add("chomp");
+    CH[who].counts++; updateCounts();
+    now.innerHTML="Miam ! "+f.fr+" · "+f.en+"<small>"+name+" se régale ! 😋</small>"; now.style.color=CH[who].color;
+    nom(f.freq); say(f.fr+", miam !", f.en+", yummy!");
+  }
+
+  document.getElementById("pal-oren").addEventListener("click",()=>select("oren"));
+  document.getElementById("pal-pinki").addEventListener("click",()=>select("pinki"));
+
+  const grid=document.getElementById("grid");
+  FOODS.forEach(f=>{
+    const b=document.createElement("button");
+    b.className="food"; b.setAttribute("aria-label",f.fr);
+    b.innerHTML='<span class="emo">'+f.emo+'</span><span class="lbl">'+f.fr+'</span>';
+    b.addEventListener("click",()=>feed(f));
+    grid.appendChild(b);
+  });
+  document.getElementById("reset").addEventListener("click",()=>{ CH.oren.counts=0; CH.pinki.counts=0; updateCounts();
+    now.textContent="Touche un aliment 👇"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  updateCounts();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

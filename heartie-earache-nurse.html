@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cœurette a mal à l'oreille</title>
+<style>
+  :root{ --ink:#5A3A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFEEF6,#F4F0FF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .basket{width:min(70vw,280px);margin:8px auto 0;}.basket svg{width:100%;height:auto;display:block;}
+  .pk svg{width:100%;height:auto;display:block;}
+  .pk.sour svg{animation:sour .5s ease 2;}
+  .tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:440px;margin:10px auto 0;}
+  .c{cursor:pointer;border:none;background:rgba(255,255,255,.7);border-radius:16px;padding:4px 2px;font-weight:800;font-size:11px;color:var(--ink);}
+  .c svg{width:100%;height:auto;display:block;}
+  .c:disabled{opacity:.3;}
+  .count{font-weight:900;margin-top:6px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,150,.3);}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible,.c:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes sq{0%,100%{transform:scale(1)}35%{transform:scale(1.25,.7)}65%{transform:scale(.9,1.1)}}
+  .c.sq svg{animation:sq .45s ease;}
+  @keyframes sour{0%,100%{transform:scale(1)}30%{transform:scale(.92,1.08) rotate(-4deg)}60%{transform:scale(1.06,.94) rotate(4deg)}}
+  @media (prefers-reduced-motion: reduce){ .pk.sour svg,.c.sq svg{animation:none;} }
+  .pb{width:min(58vw,230px);margin:4px auto 0;}.pb svg{width:100%;height:auto;display:block;}
+  .tools{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .tool{border:none;cursor:pointer;border-radius:18px;padding:8px 10px;font-weight:900;font-size:14px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,150,.25);min-width:84px;}
+  .tool b{display:block;font-size:30px;}
+  .tool.on{outline:4px solid #F58FBE;}
+  .tool:disabled{opacity:.3;}
+  .steps{display:flex;justify-content:center;gap:6px;margin-top:8px;}.steps span{width:14px;height:14px;border-radius:50%;background:#EAD6E6;}.steps span.done{background:#F58FBE;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Cœurette a mal à l'oreille 👩‍⚕️🩹</h1>
+  <div class="now" id="now">Aïe ! Cœurette la petite fée a mal à l'oreille. Tu es l'infirmière !<small>Heartie the little fairy has an earache. You are the nurse!</small></div>
+  <div class="steps" id="steps"></div>
+  <button class="pb" id="pb" aria-label="Cœurette" style="border:none;background:none;padding:0;cursor:pointer"></button>
+  <div class="tools" id="tools"></div>
+  <div class="row"><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  let soundOn=true; const $=id=>document.getElementById(id), now=$("now");
+  const S=[{k:"wash",e:"🧼",fr:"Savon",en:"Soap",ask:["D'abord, l'infirmière se lave les mains ! Touche le savon.","First, the nurse washes her hands! Tap the soap."],done:["Frotte frotte ! Les mains sont toutes propres.","Scrub scrub! Clean hands!"]},
+    {k:"clean",e:"🧸",fr:"Linge tiède",en:"Warm cloth",ask:["Cœurette a mal à l'oreille. Touche son oreille avec le linge tiède, tout doucement.","Heartie has an earache. Gently tap her ear with the warm cloth."],done:["Ahhh, c'est tout chaud et tout doux sur l'oreille.","Ahhh, warm and soft on the ear."]},
+    {k:"plaster",e:"💧",fr:"Gouttes",en:"Drops",ask:["Les gouttes du docteur pour l'oreille. Touche l'oreille !","The doctor's ear drops. Tap the ear!"],done:["Plic ! Une petite goutte. C'est fini !","Drip! One little drop. All done!"]},
+    {k:"kiss",e:"🛋️",fr:"Coussin",en:"Cushion",ask:["Cœurette se repose sur un coussin tout doux. Touche le coussin.","Heartie rests on a soft cushion. Tap the cushion."],done:["Chut… Cœurette se repose. L'oreille va mieux.","Shh… Heartie rests. Her ear feels better."]},
+    {k:"snack",e:"💧",fr:"Eau",en:"Water",ask:["Un petit verre d'eau. Touche le verre !","A little glass of water. Tap the glass!"],done:["Glou glou… Merci !","Gulp gulp… Thank you!"]},
+    {k:"sticker",e:"⭐",fr:"Autocollant",en:"Sticker",ask:["Cœurette a été très courageuse. Donne-lui un autocollant !","Heartie was so brave. Give her a sticker!"],done:["Bravo l'infirmière ! Cœurette n'a plus mal à l'oreille !","Well done nurse! Heartie's ear is all better!"]}];
+  S[4].e="🥤";
+  let step=0, clean=false, plaster=false, kiss=false, fed=false, star=false;
+  function pinkberry(){ const happy=kiss, sad=!plaster, rest=kiss&&!fed;
+    let s='<svg viewBox="0 0 170 190" xmlns="http://www.w3.org/2000/svg"><ellipse cx="85" cy="184" rx="46" ry="6" fill="rgba(0,0,0,.1)"/>'
+    +'<path d="M40 120 Q8 96 18 72 Q34 86 52 112 Z M130 120 Q162 96 152 72 Q136 86 118 112 Z" fill="#E8F4FF" stroke="#B8D8F4" stroke-width="2" opacity=".9"/>'
+    +'<path d="M85 176 C30 140 28 96 50 80 C66 70 80 78 85 90 C90 78 104 70 120 80 C142 96 140 140 85 176 Z" fill="#F7A6C8"/>'
+    +'<path d="M60 22 C50 6 30 16 42 30 L60 44 L78 30 C90 16 70 6 60 22 Z" fill="#F58FBE" transform="translate(25 0) scale(.6)"/>'
+    +'<ellipse cx="85" cy="62" rx="40" ry="36" fill="#FFE4EE"/><path d="M48 52 Q50 22 85 22 Q120 22 122 52 Q104 38 85 44 Q66 38 48 52 Z" fill="#F58FBE"/>'
+    +'<path d="M85 18 C80 8 68 12 74 22 L85 30 L96 22 C102 12 90 8 85 18 Z" fill="#E85AA0"/>'
+    +'<g><ellipse cx="124" cy="66" rx="9" ry="13" fill="#FFE4EE" stroke="'+(sad?'#F0506A':'#F0B0C8')+'" stroke-width="'+(sad?3:2)+'"/><ellipse cx="124" cy="66" rx="4" ry="7" fill="'+(sad?'#F48AA0':'#F9C3DC')+'"/></g>'
+    +(sad&&!clean?'<path d="M138 54 l6 -4 M140 66 h7 M138 78 l6 4" stroke="#F0506A" stroke-width="2.5" stroke-linecap="round"/>':'')
+    +(clean&&!plaster?'<ellipse cx="128" cy="66" rx="12" ry="14" fill="#FFD8A8" opacity=".85"/>':'')
+    +'<ellipse cx="46" cy="66" rx="9" ry="13" fill="#FFE4EE" stroke="#F0B0C8" stroke-width="2"/>';
+    if(rest) s+='<path d="M64 64 Q72 70 80 64 M90 64 Q98 70 106 64" stroke="#5a2440" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    else s+='<ellipse cx="72" cy="62" rx="9" ry="11" fill="#fff"/><ellipse cx="98" cy="62" rx="9" ry="11" fill="#fff"/><circle cx="72" cy="65" r="5" fill="#7A3AA8"/><circle cx="98" cy="65" r="5" fill="#7A3AA8"/><circle cx="70" cy="62" r="1.8" fill="#fff"/><circle cx="96" cy="62" r="1.8" fill="#fff"/>'+(sad?'<path d="M62 48 Q72 44 80 50 M108 48 Q98 44 90 50" stroke="#5a2440" stroke-width="2.2" fill="none"/>':'');
+    s+='<circle cx="62" cy="78" r="6" fill="#F98AB0" opacity=".6"/><circle cx="108" cy="78" r="6" fill="#F98AB0" opacity=".6"/>'
+    +(happy?'<path d="M76 84 Q85 93 94 84" stroke="#5a2440" stroke-width="3" fill="#E8607A" stroke-linecap="round"/>':'<path d="M77 88 Q85 82 93 88" stroke="#5a2440" stroke-width="3" fill="none" stroke-linecap="round"/>')
+    +(star?'<text x="128" y="34" font-size="24">⭐</text>':'')+'<g data-eye="0"><rect x="108" y="46" width="38" height="42" fill="#fff" opacity="0"/></g>'
+    +'<text x="85" y="140" font-size="11" text-anchor="middle" font-weight="900" fill="#fff">Cœurette</text></svg>'; return s; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.2; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.2; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function draw(){ $("pb").innerHTML=pinkberry(); const t=$("tools"); t.innerHTML="";
+    S.forEach((st,i)=>{ const b=document.createElement("button"); b.className="tool"+(i===step?" on":""); b.disabled=i!==step; b.innerHTML="<b>"+st.e+"</b>"+st.fr; b.setAttribute("aria-label",st.fr);
+      b.addEventListener("click",()=>useTool(i)); t.appendChild(b); });
+    $("steps").innerHTML=S.map((_,i)=>'<span class="'+(i<step?"done":"")+'"></span>').join(''); }
+  function msg(a,c){ now.innerHTML=a[0]+"<small>"+a[1]+"</small>"; if(c) now.style.color=c; say(a[0],a[1]); }
+  function next(){ step++; draw(); if(step<S.length){ const k=step; setTimeout(()=>{ if(step===k) msg(S[k].ask); },1700); } else { [523,659,784,1047,1319].forEach((n,k)=>tone(n,n,0.3,0.1,k*0.1,"triangle")); } }
+  function useTool(i){ if(i!==step) return; const st=S[i];
+    if(st.k==="wash"){ [0,.15,.3,.45].forEach(t=>tone(300,500,0.12,0.06,t)); msg(st.done,"#5A9AC8"); next(); }
+    else if(st.k==="kiss"){ kiss=true; [523,440,392].forEach((n,k)=>tone(n,n,0.4,0.06,k*0.35,"sine")); msg(st.done,"#E0508A"); next(); }
+    else if(st.k==="snack"){ fed=true; [0,.4,.8].forEach(t=>tone(500,300,0.15,0.08,t)); msg(st.done,"#2AB4C0"); next(); }
+    else if(st.k==="sticker"){ star=true; tone(880,1320,0.2,0.1,0,"triangle"); msg(st.done,"#2AB4C0"); next(); }
+    else msg(st.ask); }
+  function tapEye(i){ const st=S[step]; if(!st) return;
+    if(st.k==="clean"&&!clean){ clean=true; tone(300,200,0.4,0.07); msg(st.done,"#2AB4C0"); next(); }
+    else if(st.k==="plaster"&&!plaster){ plaster=true; tone(1200,700,0.15,0.08,0,"sine"); msg(st.done,"#2AB4C0"); next(); } }
+  $("pb").addEventListener("click",e=>{ const g=e.target.closest("[data-eye]"); if(g) tapEye(+g.getAttribute("data-eye")); });
+  $("reset").addEventListener("click",()=>{ step=0; clean=false; plaster=false; kiss=false; fed=false; star=false; draw(); msg(["Aïe ! Cœurette la petite fée a mal à l'oreille. Tu es l'infirmière !","Heartie the little fairy has an earache. You are the nurse!"],"var(--ink)"); setTimeout(()=>{ if(step===0) msg(S[0].ask); },2200); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw(); setTimeout(()=>{ if(step===0) now.innerHTML=S[0].ask[0]+"<small>"+S[0].ask[1]+"</small>"; },2500);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

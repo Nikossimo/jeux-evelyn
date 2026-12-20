@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les parfums de glace en hindi</title>
+<style>
+  :root{ --ink:#3A3A50; }
+  *{box-sizing:border-box;} html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(180deg,#F2F6FF,#FFF0F6);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,27px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,23px);font-weight:900;min-height:2.3em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;}
+  .dr{border:none;background:#fff;border-radius:18px;padding:6px 2px 8px;cursor:pointer;box-shadow:0 5px 0 rgba(90,110,150,.2);font-weight:900;font-size:12px;color:var(--ink);}
+  .dr svg{width:100%;height:auto;display:block;}
+  .dr .cap{transform-box:fill-box;transform-origin:50% 50%;}
+  .dr.tw .cap{animation:lick .5s ease;}
+  .dr:focus-visible,.btn:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,110,150,.2);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes lick{0%,100%{transform:scale(1)}40%{transform:scale(1.12,.86)}}
+  @media (prefers-reduced-motion: reduce){ .dr.tw .cap{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les parfums de glace en hindi 🍦 आइसक्रीम</h1>
+  <div class="now" id="now">Touche une glace pour la goûter ! Glace = आइसक्रीम (āiskrīm)<small>Tap an ice cream to taste it! · ice cream = āiskrīm</small></div>
+  <div class="grid" id="grid"></div>
+  <div class="row"><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const D=[{fr:"vanille",en:"vanilla",hi:"वनीला",ro:"vanīlā",c:"#FFF4C8",d:"#D8C080"},{fr:"chocolat",ar:"au",en:"chocolate",hi:"चॉकलेट",ro:"chŏkleṭ",c:"#A8704A",d:"#6A4028"},
+    {fr:"fraise",en:"strawberry",hi:"स्ट्रॉबेरी",ro:"sṭrŏberī",c:"#FFA8C0",d:"#E0607A"},{fr:"mangue",en:"mango",hi:"आम",ro:"ām",c:"#FFC850",d:"#E09010"},
+    {fr:"pistache",en:"pistachio",hi:"पिस्ता",ro:"pistā",c:"#B8E09A",d:"#6AA04A"},{fr:"noix de coco",en:"coconut",hi:"नारियल",ro:"nāriyal",c:"#FFFFFF",d:"#B8A890"},
+    {fr:"banane",en:"banana",hi:"केला",ro:"kelā",c:"#FFF08A",d:"#C8B020"},{fr:"rose",en:"rose",hi:"गुलाब",ro:"gulāb",c:"#FFC0DC",d:"#D06098"}];
+  const lvl=D.map(()=>1); let soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  // ---- audio
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null,hiV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; hiV=vs.find(v=>/^hi/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en,hi){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z); if(hi){ const w=new SpeechSynthesisUtterance(hi); w.lang="hi-IN"; w.rate=0.85; if(hiV)w.voice=hiV; speechSynthesis.speak(w); } }catch(e){} }
+
+
+  function bottle(i){ const d=D[i], l=lvl[i], r=10+16*l;
+    return '<svg viewBox="0 0 60 120" xmlns="http://www.w3.org/2000/svg"><path d="M16 62 L44 62 L30 116 Z" fill="#F0C890" stroke="#C8985A" stroke-width="1.5"/><path d="M21 70 L39 70 M24 82 L36 82 M27 94 L33 94" stroke="#D8A868" stroke-width="1.5"/>'
+      +(l>0?'<g class="cap"><circle cx="30" cy="'+(62-r*.6)+'" r="'+r+'" fill="'+d.c+'" stroke="'+d.d+'" stroke-width="1.5"/><ellipse cx="'+(30-r*.4)+'" cy="'+(62-r*1.0)+'" rx="'+(r*.3)+'" ry="'+(r*.18)+'" fill="#fff" opacity=".6"/><circle cx="26" cy="'+(62-r*.5)+'" r="1.8" fill="#3A3A50"/><circle cx="34" cy="'+(62-r*.5)+'" r="1.8" fill="#3A3A50"/><path d="M27 '+(62-r*.5+5)+' Q30 '+(62-r*.5+8)+' 33 '+(62-r*.5+5)+'" stroke="#3A3A50" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>':'')
+      +'</svg>'; }
+  function draw(){ $("grid").innerHTML=D.map((d,i)=>'<button class="dr" data-i="'+i+'" aria-label="'+d.fr+'">'+bottle(i)+d.fr+'<br><span style="font-size:15px">'+d.hi+'</span><br><span style="font-weight:700;opacity:.7">'+d.ro+'</span></button>').join(''); }
+  function msg(fr,en,c){ now.innerHTML=fr+"<small>"+en+"</small>"; now.style.color=c; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+  $("grid").addEventListener("click",e=>{ const b=e.target.closest(".dr"); if(!b) return; const i=+b.dataset.i, d=D[i];
+    if(lvl[i]<=0){ msg("La glace "+(d.ar||"à la")+" "+d.fr+" est finie ! Touche 🔁 pour en reprendre.","The "+d.en+" ice cream is all gone!",d.d); return; }
+    b.classList.remove("tw"); void b.offsetWidth; b.classList.add("tw"); [0,.15].forEach(t=>tone(700,500,0.12,0.07,t,"triangle"));
+    setTimeout(()=>{ lvl[i]=Math.max(0,lvl[i]-0.34); if(lvl[i]<0.05) lvl[i]=0; draw(); },500);
+    msg("Miam ! Glace "+(d.ar||"à la")+" "+d.fr+" ! "+d.hi+" ("+d.ro+") 🍦","Yum! "+d.en.charAt(0).toUpperCase()+d.en.slice(1)+" ice cream! · "+d.hi,d.d);
+    sayHi(d.hi); });
+  function sayHi(h){ if(!soundOn||!("speechSynthesis" in window)) return; try{ const w=new SpeechSynthesisUtterance(h+" आइसक्रीम"); w.lang="hi-IN"; w.rate=0.85; if(hiV)w.voice=hiV; speechSynthesis.speak(w);}catch(e){} }
+  $("reset").addEventListener("click",()=>{ lvl.fill(1); draw(); tone(600,900,0.2,0.08); msg("Toutes les glaces sont prêtes !","All the ice creams are ready!","#6A4AC0"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

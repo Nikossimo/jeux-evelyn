@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le burger à empiler</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF6E6,#F2F8FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+#st svg{width:min(80vw,320px);display:block;margin:0 auto}#st.pop svg{animation:pop .45s ease}@keyframes pop{40%{transform:scale(1.05,.94)}}
+.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.r{font:inherit;font-weight:800;font-size:12px;border:none;border-radius:16px;padding:6px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #E8DCCB;cursor:pointer}
+.r svg{width:100%;display:block}.r.next{outline:4px solid #FFC860}.r:disabled{opacity:.3}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E8DCCB;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){#st.pop svg{animation:none}}</style></head><body>
+<div class="wrap"><h1>Le burger à empiler 🍔 Stacking burger</h1>
+<div class="now" id="now">On empile les anneaux pour faire un burger ! Commence par le pain du bas.<small>Stack the rings to make a burger! Start with the bottom bun.</small></div>
+<div id="st"></div><div class="pal" id="pal"></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const L=[{k:"bun0",fr:"pain du bas",en:"bottom bun",c:"#F4C27A",d:"#D89A4A",h:18,f:262},{k:"onion",fr:"oignon violet",en:"purple onion",c:"#C8A0E8",d:"#8A5AC0",h:10,f:294},
+{k:"pickle",fr:"cornichon vert",en:"green pickle",c:"#9ADC7A",d:"#4AA84A",h:9,f:330},{k:"patty",fr:"steak marron",en:"brown patty",c:"#A0704A",d:"#6A4428",h:20,f:349},
+{k:"cheese",fr:"fromage jaune",en:"yellow cheese",c:"#FFE070",d:"#E0B830",h:9,f:392},{k:"lettuce",fr:"salade",en:"lettuce",c:"#B8EC8A",d:"#6AC04A",h:11,f:440},
+{k:"tomato",fr:"tomate rouge",en:"red tomato",c:"#F87A7A",d:"#C84A4A",h:11,f:494},{k:"bun1",fr:"pain du haut",en:"top bun",c:"#F4C27A",d:"#D89A4A",h:44,f:523}];
+const $=id=>document.getElementById(id); let n=0, soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function layer(l,cx,y,w){ const hw=w/2; // y = bottom of layer
+ if(l.k==="bun0") return '<path d="M'+(cx-hw)+' '+(y-l.h)+' L'+(cx+hw)+' '+(y-l.h)+' Q'+(cx+hw)+' '+y+' '+(cx+hw-14)+' '+y+' L'+(cx-hw+14)+' '+y+' Q'+(cx-hw)+' '+y+' '+(cx-hw)+' '+(y-l.h)+' Z" fill="'+l.c+'" stroke="'+l.d+'" stroke-width="2"/>';
+ if(l.k==="bun1") { let s='<path d="M'+(cx-hw)+' '+y+' Q'+(cx-hw)+' '+(y-l.h*1.3)+' '+cx+' '+(y-l.h*1.3)+' Q'+(cx+hw)+' '+(y-l.h*1.3)+' '+(cx+hw)+' '+y+' Z" fill="'+l.c+'" stroke="'+l.d+'" stroke-width="2"/>';
+  [[-40,-26],[-14,-34],[14,-32],[40,-24],[0,-20],[-28,-14],[28,-14]].forEach(p=>s+='<ellipse cx="'+(cx+p[0]*w/180)+'" cy="'+(y+p[1]*l.h/44)+'" rx="3" ry="1.6" fill="#FFF8E8"/>'); return s; }
+ if(l.k==="lettuce"){ let s='<path d="M'+(cx-hw-6)+' '+(y-l.h/2); for(let i=0;i<=12;i++){ const x=cx-hw-6+i*(w+12)/12; s+=' Q'+(x-(w+12)/24)+' '+(y+(i%2?6:-2))+' '+x+' '+(y-(i%2?0:2)); } return s+' L'+(cx+hw)+' '+(y-l.h)+' L'+(cx-hw)+' '+(y-l.h)+' Z" fill="'+l.c+'" stroke="'+l.d+'" stroke-width="2"/>'; }
+ if(l.k==="cheese") return '<path d="M'+(cx-hw-4)+' '+(y-l.h)+' L'+(cx+hw+4)+' '+(y-l.h)+' L'+(cx+hw+4)+' '+y+' L'+(cx+30)+' '+y+' L'+(cx+22)+' '+(y+10)+' L'+(cx+14)+' '+y+' L'+(cx-40)+' '+y+' L'+(cx-46)+' '+(y+8)+' L'+(cx-52)+' '+y+' L'+(cx-hw-4)+' '+y+' Z" fill="'+l.c+'" stroke="'+l.d+'" stroke-width="2"/>';
+ if(l.k==="tomato"||l.k==="pickle"||l.k==="onion"){ const k=l.k==="pickle"?3:(l.k==="tomato"?2:2), sw=w/k; let s=''; for(let i=0;i<k;i++){ const x=cx-hw+sw*(i+.5); s+='<ellipse cx="'+x+'" cy="'+(y-l.h/2)+'" rx="'+(sw/2+4)+'" ry="'+(l.h/2+1)+'" fill="'+l.c+'" stroke="'+l.d+'" stroke-width="2"/>';
+   if(l.k==="onion") s+='<ellipse cx="'+x+'" cy="'+(y-l.h/2)+'" rx="'+(sw/2-8)+'" ry="'+(l.h/2-3)+'" fill="none" stroke="#fff" stroke-width="2"/>';
+   if(l.k==="tomato") s+='<circle cx="'+(x-10)+'" cy="'+(y-l.h/2)+'" r="1.6" fill="#FFE0A0"/><circle cx="'+(x+10)+'" cy="'+(y-l.h/2)+'" r="1.6" fill="#FFE0A0"/>';
+   if(l.k==="pickle") s+='<circle cx="'+(x-6)+'" cy="'+(y-l.h/2)+'" r="1.4" fill="#E8FFD8"/><circle cx="'+(x+6)+'" cy="'+(y-l.h/2)+'" r="1.4" fill="#E8FFD8"/>'; } return s; }
+ return '<rect x="'+(cx-hw-4)+'" y="'+(y-l.h)+'" width="'+(w+8)+'" height="'+l.h+'" rx="'+(l.h/2)+'" fill="'+l.c+'" stroke="'+l.d+'" stroke-width="2"/><path d="M'+(cx-hw+16)+' '+(y-l.h/2)+' h20 M'+(cx-10)+' '+(y-l.h/2-3)+' h24 M'+(cx+hw-40)+' '+(y-l.h/2+2)+' h20" stroke="'+l.d+'" stroke-width="2" stroke-linecap="round"/>'; }
+function draw(){ let s='<svg viewBox="0 0 300 250" xmlns="http://www.w3.org/2000/svg"><ellipse cx="150" cy="238" rx="120" ry="8" fill="rgba(0,0,0,.07)"/><ellipse cx="150" cy="232" rx="118" ry="10" fill="#fff" stroke="#E2D6EA" stroke-width="2"/>';
+ let y=228; for(let i=0;i<n;i++){ s+=layer(L[i],150,y,200); y-=L[i].h+(L[i].k==="bun1"?0:1); }
+ if(n===L.length) s+='<circle cx="134" cy="'+(y+30)+'" r="3.2" fill="#5A3A20"/><circle cx="166" cy="'+(y+30)+'" r="3.2" fill="#5A3A20"/><path d="M142 '+(y+38)+' Q150 '+(y+44)+' 158 '+(y+38)+'" stroke="#5A3A20" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="40" y="40" font-size="20">✨</text><text x="250" y="60" font-size="20">✨</text>';
+ $("st").innerHTML=s+'</svg>';
+ $("pal").innerHTML=L.map((l,i)=>'<button class="r'+(i===n?' next':'')+'" data-i="'+i+'"'+(i<n?' disabled':'')+'><svg viewBox="0 0 120 60">'+layer(l,60,l.k==="bun1"?52:40,90)+'</svg>'+l.fr+'</button>').join(''); }
+function nm(l){ return (["oignon violet"].includes(l.fr)?"l'":(["salade","tomate rouge"].includes(l.fr)?"la ":"le "))+l.fr; }
+$("pal").addEventListener("click",e=>{ const b=e.target.closest(".r"); if(!b) return; const i=+b.dataset.i;
+ if(i<n) return; if(i!==n){ tone(300,250,0.2,0.06); msg("Pas encore ! D'abord : "+nm(L[n])+".","Not yet! First: the "+L[n].en+".",L[n].d); return; }
+ const l=L[i]; n++; draw(); const el=$("st"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); tone(l.f*2,l.f,0.15,0.09); tone(l.f,l.f,0.2,0.07,0.12);
+ if(n===L.length){ [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.09,0.3+k*0.1)); msg("Ta-da ! Le burger est fini ! Miam miam ! 🍔","Ta-da! The burger is ready! Yum yum!","#D8802A"); }
+ else msg("Hop ! "+nm(l).replace(/^./,c=>c.toUpperCase())+" ! Maintenant : "+nm(L[n])+".","Hop! The "+l.en+"! Next: the "+L[n].en+".",l.d); });
+$("reset").addEventListener("click",()=>{ n=0; draw(); tone(600,900,0.2,0.08); msg("On empile les anneaux pour faire un burger ! Commence par le pain du bas.","Stack the rings to make a burger! Start with the bottom bun."); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

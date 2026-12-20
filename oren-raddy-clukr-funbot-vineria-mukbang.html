@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le mukbang des couleurs — Sprunki</title>
+<style>
+  :root{ --ink:#FFF6EC; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#2C2E52,#43406E 60%,#544C82);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:620px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;text-shadow:0 0 16px rgba(200,190,255,.4);}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.9;font-weight:700;margin:0 0 6px;}
+
+  .selector{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:6px 0;}
+  .pick{cursor:pointer;border:none;background:rgba(255,255,255,.08);border-radius:14px;padding:5px 4px 3px;
+    flex:1;min-width:66px;max-width:96px;transition:transform .1s ease;box-shadow:inset 0 0 0 2px transparent;}
+  .pick:active{transform:scale(.95);}
+  .pick.active{box-shadow:inset 0 0 0 3px #FBD46A;background:rgba(255,255,255,.16);}
+  .pick .mini{width:100%;}
+  .pick .mini svg{width:100%;height:auto;display:block;overflow:visible;}
+  .pick .pn{font-weight:800;font-size:11px;margin-top:1px;}
+
+  .now{font-size:clamp(19px,5vw,27px);font-weight:900;min-height:1.15em;margin:6px 0 4px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.75;color:var(--ink);}
+
+  .stage{position:relative;display:flex;justify-content:center;min-height:170px;align-items:flex-end;margin:2px 0;}
+  .big{width:clamp(140px,40vw,190px);}
+  .big svg{width:100%;height:auto;display:block;overflow:visible;}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .big.chomp .mouth{transform:scaleY(2.2);}
+  .big.happy{animation:hop .4s ease;}
+
+  .tray{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 6px;min-height:60px;}
+  .food{cursor:pointer;border:none;background:rgba(255,255,255,.14);border-radius:16px;width:60px;height:60px;
+    font-size:32px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.2);transition:transform .1s ease;}
+  .food:active{transform:translateY(3px) scale(.94);box-shadow:0 1px 0 rgba(0,0,0,.2);}
+  .food:focus-visible,.pick:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+  .flyer{position:fixed;pointer-events:none;z-index:20;font-size:34px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#40376a;background:rgba(255,255,255,.92);box-shadow:0 5px 0 rgba(0,0,0,.22);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22);}
+
+  footer{margin-top:16px;font-size:14px;opacity:.66;font-weight:700;}
+  @keyframes hop{0%,100%{transform:translateY(0);}40%{transform:translateY(-10px);}}
+  @media (prefers-reduced-motion: reduce){ .big.chomp .mouth{transform:none;} .big.happy{animation:none;} .flyer{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Le mukbang des couleurs 🍽️🌈</h1>
+    <p class="subtitle">Choisis un copain, puis donne-lui SA couleur !</p>
+
+    <div class="selector" id="selector"></div>
+
+    <div class="now" id="now">Choisis un copain 👆</div>
+
+    <div class="stage"><div class="big" id="big"></div></div>
+
+    <div class="tray" id="tray"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Remettre à zéro</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FRIENDS=[
+    {id:"oren", name:"Oren", colorFr:"orange", color:"#F39A3E", eye:"#6a3d16", cheek:"#E07C2A", extra:null,
+      foods:[["🍊","Orange","Orange"],["🥕","Carotte","Carrot"],["🎃","Citrouille","Pumpkin"],["🍑","Pêche","Peach"],["🥭","Mangue","Mango"]]},
+    {id:"raddy", name:"Raddy", colorFr:"rouge", color:"#E8484A", eye:"#5a1a1c", cheek:"#C0393B", extra:null,
+      foods:[["🍎","Pomme","Apple"],["🍓","Fraise","Strawberry"],["🍅","Tomate","Tomato"],["🌶️","Piment","Chili"],["🍒","Cerise","Cherry"]]},
+    {id:"clukr", name:"Clukr", colorFr:"jaune", color:"#F4CE2E", eye:"#6a5810", cheek:"#DDB81E", extra:"comb",
+      foods:[["🍌","Banane","Banana"],["🍋","Citron","Lemon"],["🌽","Maïs","Corn"],["🧀","Fromage","Cheese"],["🍍","Ananas","Pineapple"]]},
+    {id:"funbot", name:"Funbot", colorFr:"bleu", color:"#3B82D6", eye:"#12294a", cheek:"#2A6DC0", extra:"antenna",
+      foods:[["🫐","Myrtille","Blueberry"],["🍬","Bonbon","Candy"],["🧁","Gâteau","Cupcake"],["🥤","Boisson","Drink"],["🍭","Sucette","Lollipop"]]},
+    {id:"vineria", name:"Vineria", colorFr:"vert", color:"#6DBE5A", eye:"#2a4a24", cheek:"#57A346", extra:null,
+      foods:[["🥝","Kiwi","Kiwi"],["🍏","Pomme verte","Green apple"],["🥦","Brocoli","Broccoli"],["🥒","Concombre","Cucumber"],["🫑","Poivron","Pepper"]]}
+  ];
+  const F={}; FRIENDS.forEach(f=>{ f.count=0; F[f.id]=f; });
+
+  let selected=null, soundOn=true;
+  const selector=document.getElementById("selector");
+  const now=document.getElementById("now");
+  const big=document.getElementById("big");
+  const tray=document.getElementById("tray");
+
+  function blobSVG(c, mini){
+    let extra="";
+    if(c.extra==="antenna"){
+      extra='<line x1="60" y1="24" x2="60" y2="8" stroke="'+c.color+'" stroke-width="4"/><circle cx="60" cy="6" r="6" fill="#FBD46A"/>';
+    } else if(c.extra==="comb"){
+      extra='<path d="M44 26 q6 -12 10 0 q6 -12 10 0 q6 -12 10 0" fill="#E8484A"/>';
+    }
+    const eyesW = mini?0:1;
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + extra
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="94" rx="9" ry="5" fill="#3a2030"/></svg>';
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5000;
+    master=ctx.createGain(); master.gain.value=0.62; lp.connect(master); master.connect(ctx.destination); }
+  function chompSound(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(210,t); o.frequency.exponentialRampToValueAtTime(90,t+0.16);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.22,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.2); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+  function ding(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=freq||600;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.3); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function renderSelector(){
+    selector.innerHTML="";
+    FRIENDS.forEach(f=>{
+      const b=document.createElement("button"); b.className="pick"+(selected===f.id?" active":""); b.id="pick-"+f.id;
+      b.setAttribute("aria-label","Choisir "+f.name);
+      b.innerHTML='<div class="mini">'+blobSVG(f,true)+'</div><div class="pn">'+f.name+'</div>';
+      b.addEventListener("click",()=>select(f.id));
+      selector.appendChild(b);
+    });
+  }
+  function renderBig(){
+    if(!selected){ big.innerHTML=""; return; }
+    const f=F[selected]; big.innerHTML=blobSVG(f,false);
+  }
+  function renderTray(){
+    tray.innerHTML="";
+    if(!selected){ return; }
+    const f=F[selected];
+    f.foods.forEach(fd=>{
+      const b=document.createElement("button"); b.className="food"; b.textContent=fd[0];
+      b.setAttribute("aria-label",fd[1]); b.addEventListener("click",()=>feed(fd)); tray.appendChild(b);
+    });
+  }
+  function select(id){
+    selected=id; const f=F[id];
+    document.querySelectorAll(".pick").forEach(el=>el.classList.remove("active"));
+    document.getElementById("pick-"+id).classList.add("active");
+    renderBig(); renderTray(); ding(560);
+    now.innerHTML=f.name+" a faim ! 👇<small>donne-lui les aliments "+f.colorFr+"s</small>"; now.style.color=f.color;
+    say(f.name+" adore le "+f.colorFr+".", f.name+" loves "+f.colorFr+" food.");
+  }
+  function feed(fd){
+    if(!selected) return; const f=F[selected];
+    const bx=big.getBoundingClientRect();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="flyer"; el.textContent=fd[0];
+      const startX=bx.left+bx.width/2-17, startY=bx.top+bx.height+6;
+      el.style.left=startX+"px"; el.style.top=startY+"px"; document.body.appendChild(el);
+      el.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate(0,"+(-bx.height*0.5)+"px) scale(.5)",opacity:0}],
+        {duration:420,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove();
+    }
+    setTimeout(()=>{
+      big.classList.remove("chomp"); void big.offsetWidth; big.classList.add("chomp");
+      big.classList.remove("happy"); void big.offsetWidth; big.classList.add("happy");
+      chompSound(); f.count++;
+      now.innerHTML=f.name+" mange "+fd[1]+" ! "+fd[0]+"<small>Miam ! · "+fd[2]+" · "+f.count+" 😋</small>"; now.style.color=f.color;
+      say("Miam ! "+fd[1], fd[2]);
+      setTimeout(()=>big.classList.remove("chomp"),200);
+    }, 360);
+  }
+
+  document.getElementById("reset").addEventListener("click",()=>{ FRIENDS.forEach(f=>f.count=0);
+    if(selected){ const f=F[selected]; now.innerHTML=f.name+" a faim ! 👇<small>donne-lui les aliments "+f.colorFr+"s</small>"; }
+    else now.innerHTML="Choisis un copain 👆";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderSelector();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

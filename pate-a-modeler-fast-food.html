@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pâte à modeler fast-food · Dough Fast Food Toys</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#4a3020;
+    background:linear-gradient(180deg,#fff6e8 0%,#ffeef6 100%);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#fff;font-size:23px;box-shadow:0 4px 0 #f0c48a;flex:none}
+  #count{margin-left:auto;background:#fff;border-radius:24px;padding:6px 14px;font-size:18px;font-weight:800;box-shadow:0 4px 0 #f0c48a;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:104px;box-shadow:0 3px 0 #f0c48a}
+  #fr{font-size:clamp(16px,4.2vw,23px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,16px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  svg{display:block;overflow:visible;width:100%}
+  #baby{position:absolute;left:2%;top:1%;width:min(24%,96px);text-align:center;font-size:11px;font-weight:800;cursor:pointer}
+  #work{position:absolute;left:50%;top:6%;width:min(62%,250px);transform:translateX(-50%);cursor:pointer}
+  #toys{position:absolute;left:4%;right:4%;top:42%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .toy{background:#fff;border-radius:18px;box-shadow:0 4px 0 #f0c48a;padding:6px;cursor:pointer;text-align:center;font-weight:800;font-size:12px;min-height:110px}
+  .toy svg{width:90%;margin:0 auto}
+  .toy.empty svg{opacity:.25}
+  #pick{position:absolute;left:3%;right:3%;bottom:3%;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  .pk{border-radius:14px;padding:6px 1px;box-shadow:0 4px 0 #0002;font-weight:800;font-size:11px;color:#fff;text-shadow:0 1px 2px #0005;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+  .pk .e{font-size:24px}.pk small{font-size:10px;opacity:.9}
+  .pk.ing{background:#fff;color:#4a3020;text-shadow:none;box-shadow:0 4px 0 #f0c48a}
+  .pk.off{opacity:.25;pointer-events:none}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:30%;transform:translateX(-50%);background:#ff8c1a;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #d06a00;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🍔 0 / 3</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="baby"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M64 106 q6 5 12 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <ellipse id="bm" cx="70" cy="112" rx="0" ry="0" fill="#7a3d3d"/></svg>Bébé Lapin rose</div>
+    <div id="work"><svg viewBox="0 0 240 150">
+      <path d="M20 50 Q20 140 120 140 Q220 140 220 50Z" fill="#c9b6f2"/>
+      <g id="flour" opacity="0"><ellipse cx="120" cy="112" rx="70" ry="22" fill="#fffaf0"/></g>
+      <g id="water" opacity="0"><ellipse cx="120" cy="108" rx="40" ry="10" fill="#9fdcff" opacity=".8"/></g>
+      <g id="dye" opacity="0"><circle cx="120" cy="104" r="14" fill="#ef3b3b"/></g>
+      <g id="dough" opacity="0"><ellipse cx="120" cy="100" rx="60" ry="34" fill="#ef3b3b"/><ellipse cx="100" cy="86" rx="20" ry="8" fill="#fff" opacity=".35"/></g>
+      <ellipse cx="120" cy="50" rx="100" ry="16" fill="none" stroke="#b39ce8" stroke-width="6"/>
+      <g id="spoon" opacity="0"><rect x="170" y="-10" width="10" height="90" rx="4" fill="#c98a5a" transform="rotate(25 175 35)"/></g>
+    </svg></div>
+    <div id="toys"></div>
+    <div id="pick"></div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C=[["rouge", "red", "#ef3b3b"], ["violet", "purple", "#9b5de5"], ["rose", "pink", "#ff7fb8"], ["bleu", "blue", "#3d8bfd"], ["orange", "orange", "#ff8c1a"], ["jaune", "yellow", "#ffd84a"]];
+const TOYS=[['hamburger','hamburger'],['frites','French fries'],['hot-dog','hot dog']];
+let soundOn=true,line=['',''],ac=null,state='color',col=0,mixN=0,press=[0,0,0],made=0,sauced=[0,0,0],nsauce=0,bites=0,idleT=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const sPuff=()=>tone(300,.25,'sine',.08,0,200);
+const sPour=()=>{for(let k=0;k<4;k++)tone(650-k*60,.08,'sine',.08,k*.07);};
+const sSquish=()=>{tone(180,.18,'sine',.16,0,90);tone(420,.08,'triangle',.05,.08,200);};
+const sPress=()=>{tone(140,.15,'sine',.16,0,80);tone(900,.05,'square',.04,.1);};
+const sSauce=()=>{tone(200,.3,'sawtooth',.04,0,120);tone(500,.1,'sine',.06,.2,300);};
+const sNom=()=>{tone(330,.08,'square',.06);tone(250,.08,'square',.06,.12);};
+const sYay=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.2,'sine',.12,k*.13));};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+function hop(el){if(!RM)el.animate([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:400});}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;}
+function toySVG(t,c,sauce){const d=shade(c,.75),l=shade(c,1.25),ket=sauce?'<path d="M24 0 q8 -6 16 0 t16 0 t16 0 t16 0" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round"/><path class="ket" d="M24 0 q8 -6 16 0 t16 0 t16 0 t16 0" stroke="#c8102e" stroke-width="7" fill="none" stroke-linecap="round"/>':'';
+  if(t===0)return `<svg viewBox="0 0 110 90"><path d="M12 44 Q12 8 55 8 Q98 8 98 44Z" fill="${l}"/><g fill="#fff" opacity=".7"><ellipse cx="36" cy="22" rx="3" ry="2"/><ellipse cx="56" cy="16" rx="3" ry="2"/><ellipse cx="74" cy="24" rx="3" ry="2"/></g>
+    <path d="M8 48 q12 8 24 0 t24 0 t24 0 t24 0" stroke="${shade(c,1.1)}" stroke-width="8" fill="none"/><rect x="10" y="54" width="90" height="14" rx="7" fill="${d}"/><g transform="translate(0 52)">${ket}</g><path d="M12 72 h86 q0 12 -14 12 h-58 q-14 0 -14 -12z" fill="${l}"/></svg>`;
+  if(t===1)return `<svg viewBox="0 0 110 90"><g fill="${l}" stroke="${d}" stroke-width="2"><rect x="30" y="8" width="10" height="46" rx="3"/><rect x="42" y="2" width="10" height="52" rx="3"/><rect x="54" y="6" width="10" height="48" rx="3"/><rect x="66" y="10" width="10" height="44" rx="3"/></g>
+    <g transform="translate(14 30) scale(.85)">${ket}</g><path d="M24 40 L86 40 L78 88 L32 88Z" fill="${c}"/><path d="M40 58 q15 10 30 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 110 90"><rect x="6" y="38" width="98" height="32" rx="16" fill="${l}"/><rect x="12" y="30" width="86" height="20" rx="10" fill="${d}"/><g transform="translate(4 40)">${ket}</g><rect x="6" y="50" width="98" height="26" rx="13" fill="${l}"/></svg>`;}
+function buildToys(){$('toys').innerHTML=TOYS.map((t,k)=>`<div class="toy empty" data-k="${k}">${toySVG(k,'#cccccc')}${t[0]}</div>`).join('');
+  document.querySelectorAll('.toy').forEach(el=>el.onclick=()=>{unlock();clearHint();idle();toyTap(+el.dataset.k,el);});}
+function pickColors(){$('pick').innerHTML=C.map((c,i)=>`<button class="pk" data-i="${i}" style="background:${c[2]}"><span class="e">🎨</span>${c[0]}<small>${c[1]}</small></button>`).join('');
+  document.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{unlock();clearHint();idle();if(state!=='color')return;col=+b.dataset.i;const c=C[col][2];
+    $('dye').querySelector('circle').setAttribute('fill',c);$('dough').querySelector('ellipse').setAttribute('fill',c);hop($('baby'));
+    talk(`${C[col][0][0].toUpperCase()+C[col][0].slice(1)} ! On fait de la pâte à modeler ${C[col][0]} ! D'abord, la farine !`,`${C[col][1][0].toUpperCase()+C[col][1].slice(1)}! Let's make ${C[col][1]} play dough! First, the flour!`);
+    state='ing';ings();hint();});}
+const ING=[['🌾','farine','flour'],['💧','eau','water'],['🎨','colorant','color']];let ingN=0;
+function ings(){ingN=0;$('pick').innerHTML=ING.map((g,i)=>`<button class="pk ing${i?' off':''}" data-i="${i}" style="grid-column:span 2"><span class="e">${g[0]}</span>${g[1]}<small>${g[2]}</small></button>`).join('');
+  document.querySelectorAll('.pk.ing').forEach(b=>b.onclick=()=>{unlock();clearHint();idle();if(state!=='ing'||+b.dataset.i!==ingN)return;b.classList.add('off');const r=rel($('work'));
+    if(ingN===0){sPuff();$('flour').setAttribute('opacity',1);burst(r.x,r.y,['🤍','💨'],5);talk('La farine ! Pouf ! Maintenant l\'eau !','The flour! Poof! Now the water!');}
+    else if(ingN===1){sPour();$('water').setAttribute('opacity',1);burst(r.x,r.y,['💧'],4);talk('L\'eau ! Glou glou ! Et le colorant !','The water! Glug glug! And the color!');}
+    else{sPour();$('dye').setAttribute('opacity',1);$('spoon').setAttribute('opacity',1);burst(r.x,r.y,['🎨','✨'],4);state='mix';mixN=0;talk('Touche le bol pour mélanger et pétrir la pâte !','Tap the bowl to mix and knead the dough!');}
+    ingN++;const nb=document.querySelector(`.pk.ing[data-i="${ingN}"]`);if(nb)nb.classList.remove('off');hint();});}
+$('work').onclick=()=>{unlock();clearHint();idle();if(state!=='mix')return;mixN++;sSquish();const r=rel($('work'));burst(r.x,r.y,['💫'],2);
+  if(!RM)$('spoon').animate([{transform:'translate(0,0)'},{transform:'translate(-30px,6px)'},{transform:'translate(10px,-4px)'},{transform:'translate(0,0)'}],{duration:350});
+  if(mixN===2){['flour','water','dye'].forEach(k=>$(k).setAttribute('opacity',0));$('dough').setAttribute('opacity',1);}
+  if(!RM&&mixN>=2)$('dough').animate([{transform:'scale(1,1)'},{transform:'scale(1.1,.88)'},{transform:'scale(1,1)'}],{duration:350,transformOrigin:'120px 120px'});
+  if(mixN<5)talk(['On mélange !','Ça devient une boule ! Pétris !','Squish squish !','Encore un peu !'][mixN-1],['Mix it!','It\'s a ball! Knead it!','Squish squish!','A little more!'][mixN-1]);
+  else{state='mold';$('spoon').setAttribute('opacity',0);$('pick').innerHTML='';talk(`Voilà la pâte à modeler ${C[col][0]} ! Touche chaque moule trois fois pour faire les jouets : le hamburger, les frites et le hot-dog !`,`Here's the ${C[col][1]} play dough! Tap each mold three times to make the toys: the hamburger, the fries and the hot dog!`);hint();}};
+function toyTap(k,el){const c=C[col][2],r=rel(el);
+  if(state==='mold'){if(press[k]>=3)return;press[k]++;sPress();if(!RM)el.animate([{transform:'scale(1,1)'},{transform:'scale(1.06,.9)'},{transform:'scale(1,1)'}],{duration:250});
+    if(press[k]===3){made++;el.classList.remove('empty');el.innerHTML=toySVG(k,c)+TOYS[k][0];burst(r.x,r.y,['✨','⭐'],6);$('count').textContent=`🍔 ${made} / 3`;
+      if(made<3)talk(`Pop ! Un ${TOYS[k][0]} en pâte à modeler !`.replace('Un frites','Des frites'),`Pop! A play dough ${TOYS[k][1]}!`);
+      else{state='sauce';talk('Trois jouets fast-food ! Maintenant, la sauce tomate pour faire semblant ! Touche chaque jouet pour mettre la sauce !','Three fast food toys! Now, pretend tomato sauce! Tap each toy to add the sauce!');}}
+    else talk(['Appuie !','Encore !'][press[k]-1],['Press!','Again!'][press[k]-1]);hint();}
+  else if(state==='sauce'){if(sauced[k])return;sauced[k]=1;nsauce++;sSauce();el.innerHTML=toySVG(k,c,true)+TOYS[k][0];const kp=el.querySelector('.ket');
+    if(kp&&!RM){const L=kp.getTotalLength();kp.style.strokeDasharray=L;kp.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:600});}burst(r.x,r.y,['🍅','💦'],4);
+    if(nsauce<3)talk('Pschhh ! La sauce tomate ! Le flacon est vide, c\'est pour de faux !','Squirt! Tomato sauce! The bottle is empty, it\'s pretend!');
+    else{state='play';talk('Tout est prêt ! Touche bébé Lapin rose pour qu\'elle joue à manger. Attention, on ne mange pas la pâte à modeler, on fait semblant !','All ready! Tap baby Pink Bunny so she pretends to eat. Remember, we don\'t eat play dough, we just pretend!');}hint();}}
+$('baby').onclick=()=>{unlock();clearHint();idle();hop($('baby'));if(state!=='play'){tone(800,.1,'sine',.1);return;}
+  bites++;sNom();const m=$('bm');m.setAttribute('rx',8);m.setAttribute('ry',7);setTimeout(()=>{m.setAttribute('rx',0);m.setAttribute('ry',0);},400);
+  const t=document.querySelector(`.toy[data-k="${bites-1}"]`),r=rel($('baby'));burst(r.x,r.y,['😋','💖'],3);if(t&&!RM)t.animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'},{transform:'translateY(0)'}],{duration:350});
+  if(bites<3)talk([`Miam miam… pour de faux ! Le hamburger ${C[col][0]} !`,'Crounch… pour de faux ! Les frites !'][bites-1],[`Yum yum… just pretend! The ${C[col][1]} hamburger!`,'Crunch… just pretend! The fries!'][bites-1]);
+  else{state='end';setTimeout(finish,600);}hint();};
+function finish(){sYay();hop($('baby'));document.querySelectorAll('.toy').forEach((t,k)=>setTimeout(()=>{const r=rel(t);burst(r.x,r.y,['⭐','💖','✨'],8);},k*250));
+  talk(`Et le hot-dog, pour de faux ! Bébé Lapin rose adore sa dînette en pâte à modeler ${C[col][0]} ! Bravo Evelyn !`,`And the hot dog, just pretend! Baby Pink Bunny loves her ${C[col][1]} play dough fast food! Well done, Evelyn!`);
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},4000);}
+function start(){state='color';col=0;mixN=0;press=[0,0,0];made=0;sauced=[0,0,0];nsauce=0;bites=0;$('go').style.display='none';$('count').textContent='🍔 0 / 3';
+  ['flour','water','dye','dough','spoon'].forEach(k=>$(k).setAttribute('opacity',0));buildToys();pickColors();
+  talk('Bébé Lapin rose veut des jouets fast-food en pâte à modeler ! Choisis une couleur : rouge, violet, rose, bleu, orange ou jaune ?','Baby Pink Bunny wants play dough fast food toys! Choose a color: red, purple, pink, blue, orange or yellow?');setTimeout(hint,5000);}
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let el=null;if(state==='color')el=document.querySelector('.pk');else if(state==='ing')el=document.querySelector('.pk.ing:not(.off)');else if(state==='mix')el=$('work');
+  else if(state==='mold'){const k=press.findIndex(p=>p<3);if(k>=0)el=document.querySelector(`.toy[data-k="${k}"]`);}else if(state==='sauce'){const k=sauced.findIndex(p=>!p);if(k>=0)el=document.querySelector(`.toy[data-k="${k}"]`);}
+  else if(state==='play')el=$('baby');if(!el)return;
+  const r=rel(el),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:800,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

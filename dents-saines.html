@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Les dents en bonne santé · Healthy Teeth</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#3a4a5a;
+    background:linear-gradient(170deg,#e6f7ff,#f0fff4);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffe0;font-size:23px;box-shadow:0 4px 0 #b8d8e8;flex:none}
+  #count{margin-left:auto;background:#ffffffe0;border-radius:24px;padding:6px 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #b8d8e8;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:62px;box-shadow:0 3px 0 #b8d8e8}
+  #fr{font-size:clamp(16px,4.2vw,24px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,17px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden;touch-action:none}
+  #kit{position:absolute;left:50%;top:1%;width:min(42%,170px);transform:translateX(-50%);z-index:3}
+  #kit svg{width:100%;display:block;overflow:visible}
+  #item{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#fff;border-radius:24px;padding:8px 18px;text-align:center;box-shadow:0 6px 0 #b8d8e8;z-index:5;min-width:130px;cursor:grab;touch-action:none}
+  #item .e{font-size:64px;line-height:1.1}
+  #item .n{font-weight:900;font-size:20px}#item .n small{display:block;font-weight:600;font-size:14px;opacity:.6}
+  .zone{position:absolute;bottom:3%;width:44%;height:30%;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;text-align:center;font-weight:900;font-size:17px;cursor:pointer;line-height:1.1}
+  .zone small{display:block;font-weight:600;font-size:13px;opacity:.7}
+  .zone .big{font-size:40px}
+  .zone .pile{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;font-size:24px;margin-top:4px}
+  #yes{left:4%;background:#d8f5d0;box-shadow:inset 0 0 0 4px #7cd35a,0 5px 0 #5aa83f}
+  #no{right:4%;background:#ffe3e3;box-shadow:inset 0 0 0 4px #ff9a9a,0 5px 0 #d96a6a}
+  .zone.glow{animation:gl .9s ease-in-out 3}@keyframes gl{50%{transform:scale(1.06)}}
+  #brush{position:absolute;width:120px;left:0;top:0;z-index:9;pointer-events:none;opacity:0}
+  #bar{position:absolute;left:20%;right:20%;top:44%;height:14px;background:#ffffff99;border-radius:8px;overflow:hidden;opacity:0;box-shadow:0 0 0 2px #b8d8e8}
+  #barFill{height:100%;width:0;background:linear-gradient(90deg,#8fd3ff,#7cd35a)}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:52%;transform:translateX(-50%);background:#3d8bfd;color:#fff;font-size:20px;font-weight:800;border-radius:24px;padding:12px 22px;box-shadow:0 5px 0 #2a6fd6;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🦷 0 / 9</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="kit"><svg viewBox="0 0 140 150">
+        <path d="M28 56 L22 10 L60 36Z" fill="#ff9a3d"/><path d="M112 56 L118 10 L80 36Z" fill="#ff9a3d"/>
+        <path d="M32 46 L28 22 L50 38Z" fill="#ffd2a8"/><path d="M108 46 L112 22 L90 38Z" fill="#ffd2a8"/>
+        <ellipse cx="70" cy="80" rx="56" ry="54" fill="#ffad5c"/>
+        <path d="M54 30 q6 10 0 18 M70 28 q6 10 0 18 M86 30 q6 10 0 18" stroke="#ff8a24" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="70" cy="100" rx="30" ry="24" fill="#ffe0c2"/>
+        <g><ellipse cx="50" cy="78" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="78" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="74" r="2.5" fill="#fff"/><circle cx="92" cy="74" r="2.5" fill="#fff"/></g>
+        <path d="M65 92 L75 92 L70 98Z" fill="#e8667a"/>
+        <g id="closed"><path d="M70 98 q-6 8 -12 2 M70 98 q6 8 12 2" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<g id="open" opacity="0"><path d="M46 102 Q70 136 94 102 Z" fill="#8a2a3a" stroke="#7a3d3d" stroke-width="2.5"/><ellipse cx="70" cy="122" rx="10" ry="5" fill="#ff7f9a"/>
+<g id="teeth" fill="#fff" stroke="#e8e0d8" stroke-width="1"><rect x="51" y="102" width="9" height="8" rx="2"/><rect x="61" y="102" width="9" height="9" rx="2"/><rect x="71" y="102" width="9" height="9" rx="2"/><rect x="81" y="102" width="8" height="7" rx="2"/></g>
+<g id="bugs" opacity="0"><circle cx="56" cy="106" r="3.2" fill="#9bd36a"/><circle cx="55" cy="105" r=".8" fill="#2a2a2a"/><circle cx="57.5" cy="105" r=".8" fill="#2a2a2a"/><circle cx="75" cy="107" r="3.2" fill="#c49bf0"/><circle cx="74" cy="106" r=".8" fill="#2a2a2a"/><circle cx="76.5" cy="106" r=".8" fill="#2a2a2a"/><circle cx="85" cy="105" r="2.8" fill="#9bd36a"/><circle cx="84" cy="104" r=".7" fill="#2a2a2a"/><circle cx="86.2" cy="104" r=".7" fill="#2a2a2a"/></g></g>
+        <path d="M20 94 L44 98 M20 104 L44 102 M120 94 L96 98 M120 104 L96 102" stroke="#c06a2a" stroke-width="2" stroke-linecap="round"/>
+        <circle class="blush" cx="40" cy="92" r="7" fill="#ff8fb8" opacity=".55"/><circle class="blush" cx="100" cy="92" r="7" fill="#ff8fb8" opacity=".55"/>
+      </svg></div>
+    <div id="item"><div class="e"></div><div class="n"></div></div>
+    <div id="bar"><div id="barFill"></div></div>
+    <div class="zone" id="yes"><span class="big">😁🦷</span>Oui ! Bon pour les dents<small>Yes! Healthy for teeth</small><div class="pile"></div></div>
+    <div class="zone" id="no"><span class="big">🍬⏳</span>Non, pas tous les jours<small>No, not every day</small><div class="pile"></div></div>
+    <svg id="brush" viewBox="0 0 120 40"><rect x="34" y="16" width="84" height="10" rx="5" fill="#3d8bfd"/><rect x="4" y="12" width="34" height="16" rx="4" fill="#8fd3ff"/><g fill="#fff" stroke="#cde"><rect x="6" y="2" width="5" height="11" rx="2"/><rect x="13" y="2" width="5" height="11" rx="2"/><rect x="20" y="2" width="5" height="11" rx="2"/><rect x="27" y="2" width="5" height="11" rx="2"/></g><g fill="#a6e6ff"><circle cx="10" cy="1" r="3"/><circle cx="20" cy="0" r="3.5"/><circle cx="29" cy="1" r="3"/></g></svg>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FOOD=[['🥛','Le lait','Milk',1,'Le lait rend les dents fortes !','Milk makes teeth strong!'],['🍫','Le chocolat','Chocolate',0,'Le chocolat a beaucoup de sucre. Pas tous les jours !','Chocolate has lots of sugar. Not every day!'],
+ ['🍇','Le raisin','Grapes',1,'Le raisin, c\'est un fruit. Miam !','Grapes are a fruit. Yum!'],['🍬','Les bonbons','Candy',0,'Les bonbons collent aux dents. Pas tous les jours !','Candy sticks to your teeth. Not every day!'],
+ ['🥜','Les cacahuètes','Peanuts',1,'Les cacahuètes, c\'est croquant et bon pour les dents !','Peanuts are crunchy and good for teeth!'],['🍦','La glace','Ice cream',0,'La glace a beaucoup de sucre. Pas tous les jours !','Ice cream has lots of sugar. Not every day!'],
+ ['🍅','La tomate','Tomato',1,'La tomate, c\'est un légume tout frais !','Tomatoes are nice and fresh!'],['🍩','Le donut','Donut',0,'Le donut a beaucoup de sucre. Pas tous les jours !','Donuts have lots of sugar. Not every day!'],
+ ['💧','L\'eau','Water',1,'L\'eau, c\'est la meilleure boisson pour les dents !','Water is the best drink for your teeth!']];
+let soundOn=true,line=['',''],ac=null,k=0,state='sort',busy=false,clean=0,last=null,idleT=null,drag=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+function scrub(){if(!soundOn||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*.12,ac.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*.6;
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=2500;g.gain.value=.08;s.buffer=n;s.connect(f).connect(g).connect(ac.destination);s.start();}
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height,top:r.top-p.top,left:r.left-p.left};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=40+Math.random()*70;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+function mouthOpen(o){$('open').setAttribute('opacity',o?1:0);$('closed').setAttribute('opacity',o?0:1);}
+function hop(){if(!RM)$('kit').animate([{transform:'translateX(-50%) translateY(0)'},{transform:'translateX(-50%) translateY(-14px)'},{transform:'translateX(-50%) translateY(0)'}],{duration:420});}
+function showItem(){const it=$('item'),[e,fr,en]=FOOD[k];it.style.display='';it.style.left='50%';it.style.top='40%';it.style.transform='translate(-50%,-50%)';
+  it.querySelector('.e').textContent=e;it.querySelector('.n').innerHTML=`${fr}<small>${en}</small>`;
+  if(!RM)it.animate([{transform:'translate(-50%,-50%) scale(0)'},{transform:'translate(-50%,-50%) scale(1.1)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:400});
+  talk(`${fr} : bon pour les dents ? Oui ou non ?`,`${en}: healthy for teeth? Yes or no?`);setTimeout(hint,3200);}
+function choose(z){if(state!=='sort'||busy)return;busy=true;clearHint();const [e,fr,en,ok,why,whyen]=FOOD[k],right=(z==='yes')===!!ok,zone=$(ok?'yes':'no');
+  const it=$('item'),a=rel(it),b=rel(zone);
+  if(!right){talk(`Hmm, pas tout à fait ! ${why}`,`Hmm, not quite! ${whyen}`);tone(330,.2,'sine',.08,0,280);}
+  else{talk((ok?'Oui ! ':'Bien vu ! ')+why,(ok?'Yes! ':'Good thinking! ')+whyen);for(let i=0;i<3;i++)tone([659,784,1047][i],.15,'sine',.12,i*.08);}
+  const go=()=>{it.animate([{transform:it.style.transform},{transform:`translate(-50%,-50%) translate(${b.x-a.x}px,${b.y-a.y}px) scale(.3)`,opacity:0}],{duration:RM?80:500,fill:'forwards'}).onfinish=()=>{
+      it.getAnimations().forEach(x=>x.cancel());it.style.display='none';const s=document.createElement('span');s.textContent=e;zone.querySelector('.pile').appendChild(s);
+      if(ok){mouthOpen(true);hop();const kr=rel($('kit'));burst(kr.x,kr.y+kr.h*.25,['✨','🦷'],6);setTimeout(()=>mouthOpen(false),900);}
+      k++;$('count').textContent=`🦷 ${k} / 9`;busy=false;
+      if(k<FOOD.length)setTimeout(showItem,RM?400:2600);else setTimeout(brushTime,2400);};};
+  setTimeout(go,right?200:1400);}
+$('yes').onclick=()=>{unlock();choose('yes');};$('no').onclick=()=>{unlock();choose('no');};
+/* glisser l'aliment */
+$('item').addEventListener('pointerdown',e=>{unlock();if(state!=='sort'||busy)return;clearHint();const r=rel($('item')),s=stage.getBoundingClientRect();drag={dx:e.clientX-s.left-r.x,dy:e.clientY-s.top-r.y};try{$('item').setPointerCapture(e.pointerId)}catch(_){}});
+$('item').addEventListener('pointermove',e=>{if(!drag)return;const s=stage.getBoundingClientRect(),it=$('item');it.style.left=(e.clientX-s.left-drag.dx)+'px';it.style.top=(e.clientY-s.top-drag.dy)+'px';});
+$('item').addEventListener('pointerup',e=>{if(!drag)return;drag=null;const a=rel($('item'));for(const z of ['yes','no']){const b=$(z).getBoundingClientRect(),s=stage.getBoundingClientRect();
+  if(a.x>b.left-s.left&&a.x<b.right-s.left&&a.y>b.top-s.top-40){choose(z);return;}}const it=$('item');it.style.left='50%';it.style.top='40%';});
+/* ---------- brossage ---------- */
+function brushTime(){state='brush';clean=0;mouthOpen(true);$('bugs').setAttribute('opacity',1);$('bar').style.opacity=1;$('barFill').style.width='0';
+  talk('Après manger, on se brosse les dents ! Frotte les dents du chaton orange avec la brosse à dents !','After eating, we brush our teeth! Rub the orange kitten\'s teeth with the toothbrush!');setTimeout(hint,3000);}
+stage.addEventListener('pointerdown',e=>{if(state!=='brush'||e.target.closest('button'))return;unlock();clearHint();last={x:e.clientX,y:e.clientY};try{stage.setPointerCapture(e.pointerId)}catch(_){}moveBrush(e);});
+stage.addEventListener('pointermove',e=>{if(state!=='brush'||!last)return;moveBrush(e);const kr=$('kit').getBoundingClientRect();
+  if(e.clientX>kr.left-30&&e.clientX<kr.right+30&&e.clientY>kr.top+kr.height*.4&&e.clientY<kr.bottom+40){clean=Math.min(1,clean+Math.hypot(e.clientX-last.x,e.clientY-last.y)/1200);
+    $('barFill').style.width=(clean*100)+'%';$('bugs').setAttribute('opacity',1-clean);if(Math.random()<.4)scrub();
+    if(Math.random()<.15){const s=stage.getBoundingClientRect();burst(e.clientX-s.left,e.clientY-s.top,['🫧'],1);}
+    if(clean>=1)done();}
+  last={x:e.clientX,y:e.clientY};});
+stage.addEventListener('pointerup',()=>{last=null;if(state!=='brush')$('brush').style.opacity=0;});
+function moveBrush(e){const s=stage.getBoundingClientRect(),b=$('brush');b.style.opacity=1;b.style.transform=`translate(${e.clientX-s.left-10}px,${e.clientY-s.top-12}px) rotate(${Math.sin(performance.now()/60)*8}deg)`;}
+function done(){state='end';last=null;$('brush').style.opacity=0;$('bar').style.opacity=0;$('bugs').setAttribute('opacity',0);hop();
+  const kr=rel($('kit'));for(let i=0;i<3;i++)setTimeout(()=>burst(kr.x,kr.y+kr.h*.2,['✨','🦷','⭐','😁'],12),i*350);for(let i=0;i<6;i++)tone([523,659,784,1047,784,1047][i],.2,'sine',.12,i*.15);
+  talk('Ding ! Des dents toutes propres et brillantes ! Le chaton orange a un super sourire ! Bravo Evelyn !','Ding! Clean, shiny teeth! The orange kitten has a great smile! Well done, Evelyn!');
+  setTimeout(()=>{mouthOpen(false);const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},3500);}
+function start(){k=0;state='sort';busy=false;$('go').style.display='none';$('count').textContent='🦷 0 / 9';document.querySelectorAll('.pile').forEach(p=>p.innerHTML='');mouthOpen(false);$('bugs').setAttribute('opacity',0);
+  talk('Le chaton orange veut des dents en bonne santé ! Pour chaque aliment, touche oui ou non !','The orange kitten wants healthy teeth! For each food, tap yes or no!');setTimeout(showItem,RM?600:4200);}
+/* ---------- main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);document.querySelectorAll('.zone').forEach(z=>z.classList.remove('glow'));}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();const h=$('hand');let r;
+  if(state==='sort'&&!busy&&k<FOOD.length){const z=$(FOOD[k][3]?'yes':'no');z.classList.add('glow');r=rel(z);}
+  else if(state==='brush'){const kr=rel($('kit'));h.style.left=(kr.x-18)+'px';h.style.top=(kr.y+kr.h*.25)+'px';h.animate([{opacity:1,transform:'translateX(-40px)'},{opacity:1,transform:'translateX(40px)'},{opacity:1,transform:'translateX(-40px)'}],{duration:800,iterations:RM?1:3});idle();return;}
+  else return;h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:900,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

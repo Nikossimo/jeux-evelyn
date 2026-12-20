@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bonne nuit les Sprunki</title>
+<style>
+  :root{ --ink:#E9EEF8; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#161A3E,#242A58 55%,#33305E);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+    transition:filter .5s ease;
+  }
+  body.dim{filter:brightness(.8);}
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
+  .wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 12px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,30px);margin:6px 0 2px;text-shadow:0 0 18px rgba(180,200,255,.5);}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 6px;}
+  .moon{font-size:40px;filter:drop-shadow(0 0 14px rgba(255,240,180,.6));}
+
+  .now{font-size:clamp(19px,5vw,26px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(13px,3.3vw,16px);font-weight:800;opacity:.75;}
+
+  .grid{display:flex;justify-content:center;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:12px 0 8px;}
+  .pal{position:relative;cursor:pointer;border:none;background:none;padding:2px;flex:1;min-width:76px;max-width:112px;}
+  .cw{width:100%;position:relative;}
+  .char{width:100%;animation:idle 3s ease-in-out infinite;}
+  .char.asleep{animation:breathe 3.5s ease-in-out infinite;}
+  .char.yawn{animation:yawn .6s ease;}
+  .char svg{width:100%;height:auto;display:block;}
+  .pal .name{font-weight:800;font-size:12px;margin-top:2px;}
+  .zzz{position:absolute;font-size:22px;pointer-events:none;z-index:5;top:0;left:56%;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:#2b335e;background:rgba(255,255,255,.92);box-shadow:0 5px 0 rgba(0,0,0,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3);}
+  .btn.night{background:#B7C7F0;}
+  .btn:focus-visible,.pal:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+
+  footer{margin-top:18px;font-size:14px;opacity:.66;font-weight:700;}
+  @keyframes idle{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+  @keyframes breathe{0%,100%{transform:scale(1);}50%{transform:scale(1.03);}}
+  @keyframes yawn{0%{transform:scale(1);}40%{transform:scale(1.08) translateY(-4px);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .char,.char.asleep,.char.yawn{animation:none !important;} .zzz{display:none;} .stars{display:none;} body.dim{filter:none;} }
+</style>
+</head>
+<body>
+  <canvas class="stars" id="stars"></canvas>
+  <div class="wrap">
+    <h1>Bonne nuit les Sprunki 🌙⭐</h1>
+    <div class="moon">🌙</div>
+    <p class="subtitle">Touche un copain pour lui dire bonne nuit…</p>
+
+    <div class="now" id="now">Touche un Sprunki 👇</div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="actions">
+      <button class="btn night" id="all">🌙 Bonne nuit tout le monde</button>
+      <button class="btn" id="wake">☀️ Réveiller</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FRIENDS=[
+    {id:"raddy", name:"Raddy", color:"#E8484A", eye:"#5a1a1c", cheek:"#C0393B", note:262},
+    {id:"simon", name:"Simon", color:"#F4CE2E", eye:"#6a5810", cheek:"#DDB81E", note:294},
+    {id:"vineria",name:"Vineria",color:"#6DBE5A", eye:"#2a4a24", cheek:"#57A346", note:330},
+    {id:"bloo",  name:"Bloo",  color:"#3B82D6", eye:"#12294a", cheek:"#2A6DC0", note:392},
+    {id:"pinki", name:"Pinki", color:"#F58FBE", eye:"#5a2440", cheek:"#F27DAF", note:494}
+  ];
+  FRIENDS.forEach(f=>f.asleep=false);
+  const F={}; FRIENDS.forEach(f=>F[f.id]=f);
+
+  let soundOn=true;
+  const now=document.getElementById("now");
+  const grid=document.getElementById("grid");
+
+  function blobSVG(c, asleep){
+    let eyes;
+    if(asleep){
+      eyes='<path d="M42 62 q6 5 12 0" stroke="#2b2430" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+          +'<path d="M66 62 q6 5 12 0" stroke="#2b2430" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+    } else {
+      eyes='<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+          +'<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+          +'<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>';
+    }
+    const mouth = asleep ? '<ellipse cx="60" cy="92" rx="5" ry="4" fill="#2b2030"/>'
+                         : '<path d="M52 92 Q60 98 68 92" stroke="#2b2430" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + eyes
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + mouth
+      + (asleep?'<path d="M20 40 l6 -8 l-8 0 l6 -8" stroke="#EAE0FF" stroke-width="0" fill="none"/>':'')
+      + '</svg>';
+  }
+
+  /* étoiles */
+  const canvas=document.getElementById("stars"); const cx2=canvas.getContext("2d"); let stars=[];
+  function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; stars=[];
+    const n=Math.min(70,Math.floor(innerWidth/12));
+    for(let i=0;i<n;i++) stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height*0.7,r:Math.random()*1.6+0.4,p:Math.random()*6.28}); }
+  function twinkle(){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      cx2.clearRect(0,0,canvas.width,canvas.height); stars.forEach(s=>{ cx2.globalAlpha=.7; cx2.fillStyle="#fff"; cx2.beginPath(); cx2.arc(s.x,s.y,s.r,0,6.28); cx2.fill(); }); return; }
+    cx2.clearRect(0,0,canvas.width,canvas.height); const t=Date.now()/700;
+    stars.forEach(s=>{ cx2.globalAlpha=0.4+0.4*Math.sin(t+s.p); cx2.fillStyle="#fff"; cx2.beginPath(); cx2.arc(s.x,s.y,s.r,0,6.28); cx2.fill(); });
+    requestAnimationFrame(twinkle); }
+  addEventListener("resize",resize); resize(); twinkle();
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3400;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function bell(freq,dur,when,amp){ if(!ctx) return; const t=(when||ctx.currentTime);
+    [1,2].forEach((h,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=freq*h;
+      const g=ctx.createGain(); const a=(amp||0.15)*[1,0.28][i];
+      g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(a,t+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.9)); o.connect(g); g.connect(lp); o.start(t); o.stop(t+(dur||0.9)+0.05); }); }
+  function goodnightChime(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    bell(freq,0.9,ctx.currentTime,0.14); bell(freq*0.75,1.0,ctx.currentTime+0.25,0.1); }
+
+  /* voix bilingue douce */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.84; u1.pitch=1.05; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.84; u2.pitch=1.08; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function zzz(el){
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const wrap=el.querySelector(".cw");
+    for(let i=0;i<3;i++){ const s=document.createElement("div"); s.className="zzz"; s.textContent="💤";
+      s.style.left=(52+i*6)+"%"; s.style.top="0%"; wrap.appendChild(s);
+      s.animate([{transform:"translate(0,0) scale(.6)",opacity:0},{transform:"translate(8px,-26px) scale(1)",opacity:.9,offset:.4},
+                 {transform:"translate(16px,-54px) scale(1.1)",opacity:0}],{duration:1700,delay:i*220,easing:"ease-out"}).onfinish=()=>s.remove(); }
+  }
+
+  function renderOne(f){
+    const el=document.getElementById("pal-"+f.id);
+    const ch=el.querySelector(".char");
+    ch.innerHTML=blobSVG(f, f.asleep);
+    ch.classList.toggle("asleep", f.asleep);
+  }
+  function goodnight(f, silent){
+    if(f.asleep) return;
+    const el=document.getElementById("pal-"+f.id); const ch=el.querySelector(".char");
+    ch.classList.remove("yawn"); void ch.offsetWidth; ch.classList.add("yawn");
+    setTimeout(()=>{ f.asleep=true; renderOne(f); zzz(el); goodnightChime(f.note);
+      now.innerHTML="Bonne nuit, "+f.name+" 😴💤<small>good night · dors bien</small>"; now.style.color=f.color;
+      if(!silent) say("Bonne nuit, "+f.name+".","Good night, "+f.name+".");
+    }, 300);
+  }
+
+  FRIENDS.forEach(f=>{
+    const b=document.createElement("button");
+    b.className="pal"; b.id="pal-"+f.id; b.setAttribute("aria-label","Bonne nuit "+f.name);
+    b.innerHTML='<div class="cw"><div class="char">'+blobSVG(f,false)+'</div></div><div class="name">'+f.name+'</div>';
+    b.addEventListener("click",()=>{ if(F[f.id].asleep){ now.innerHTML=f.name+" dort déjà 😴💤<small>chut…</small>"; return; } goodnight(F[f.id]); });
+    grid.appendChild(b);
+  });
+
+  document.getElementById("all").addEventListener("click",()=>{
+    document.body.classList.add("dim");
+    if(!ctx) initAudio(); if(ctx && ctx.state==="suspended") ctx.resume();
+    let i=0;
+    (function step(){ if(i>=FRIENDS.length){ now.innerHTML="Tout le monde dort 😴🌙<small>bonne nuit · sweet dreams</small>"; now.style.color="#C9D6FF";
+        say("Bonne nuit tout le monde.","Good night, everyone."); return; }
+      const f=FRIENDS[i]; if(!f.asleep) goodnight(f,true); i++; setTimeout(step,600); })();
+  });
+  document.getElementById("wake").addEventListener("click",()=>{
+    document.body.classList.remove("dim");
+    FRIENDS.forEach(f=>{ f.asleep=false; renderOne(f); });
+    now.innerHTML="Coucou ! Tout le monde est réveillé ☀️<small>touche un copain pour recommencer</small>"; now.style.color="var(--ink)";
+    if(soundOn){ if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume(); bell(523,0.4); bell(659,0.4,ctx.currentTime+0.12); }
+    say("Coucou tout le monde !","Good morning, everyone!");
+  });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

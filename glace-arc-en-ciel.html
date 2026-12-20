@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La glace arc-en-ciel qui chante</title>
+<style>
+  :root{
+    --bg1:#EAF6FF; --bg2:#F3EAFB; --ink:#43506A; --cream:#FFFFFF;
+    --cone:#E0A96D; --cone2:#C98B4E; --shadow:0 10px 24px rgba(70,80,120,.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 480px at 50% -8%,#FFFFFF,var(--bg1) 45%,var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:16px 16px 40px;text-align:center;}
+  h1{font-size:clamp(21px,5.4vw,36px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 8px;}
+
+  .icecream{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:250px;margin:6px auto 2px;}
+  .scoops{display:flex;flex-direction:column-reverse;align-items:center;}
+  .scoop{width:clamp(72px,21vw,90px);height:clamp(42px,13vw,52px);border-radius:50% 50% 46% 46%;margin-top:-18px;
+    box-shadow:inset -8px -9px 0 rgba(0,0,0,.10),0 4px 8px rgba(0,0,0,.10);}
+  .scoop:first-child{margin-top:0;}
+  .scoop.drop{animation:drop .45s cubic-bezier(.34,1.3,.5,1);}
+  .cone{width:clamp(64px,18vw,80px);height:clamp(80px,23vw,100px);margin-top:-6px;
+    background:repeating-linear-gradient(60deg,rgba(0,0,0,.10) 0 2px,transparent 2px 15px),
+      repeating-linear-gradient(-60deg,rgba(0,0,0,.10) 0 2px,transparent 2px 15px),
+      linear-gradient(var(--cone),var(--cone2));
+    clip-path:polygon(0 0,100% 0,50% 100%);}
+  .empty-note{color:#A9B4CC;font-weight:800;font-size:15px;margin-bottom:6px;}
+
+  .now{font-size:clamp(19px,5.2vw,26px);font-weight:900;min-height:1.25em;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.68;}
+
+  .colors{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 14px;}
+  @media(min-width:480px){ .colors{grid-template-columns:repeat(7,1fr);} }
+  .color{position:relative;border:none;cursor:pointer;border-radius:16px;padding:10px 3px 8px;
+    background:var(--cream);box-shadow:0 5px 12px rgba(70,80,120,.14);
+    display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink);transition:transform .1s ease;}
+  .color:active{transform:scale(.92);}
+  .color:focus-visible,.btn:focus-visible,.sing:focus-visible{outline:3px solid #7FB4E6;outline-offset:2px;}
+  .color .sw{width:clamp(28px,7.5vw,38px);height:clamp(28px,7.5vw,38px);border-radius:50%;
+    box-shadow:inset -4px -5px 0 rgba(0,0,0,.10),0 4px 6px rgba(0,0,0,.12);}
+  .color .lbl{font-weight:800;font-size:clamp(11px,2.7vw,13px);}
+  .color .chk{position:absolute;top:4px;right:6px;font-size:13px;opacity:0;transition:opacity .2s;}
+  .color.added .chk{opacity:1;}
+  .color.added{box-shadow:0 5px 12px rgba(70,80,120,.14),0 0 0 3px #FBD46A;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .sing{border:none;cursor:pointer;border-radius:22px;padding:14px 22px;font-weight:900;
+    font-size:clamp(16px,4.4vw,20px);color:#fff;
+    background:linear-gradient(90deg,#E84C4C,#F4CE2E,#F58FBE,#54C071,#9B6BD6,#F39A3E,#4C93E0);
+    box-shadow:0 6px 0 rgba(70,80,120,.2);transition:transform .1s ease, box-shadow .1s ease;}
+  .sing:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(70,80,120,.2);}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 16px;font-weight:800;font-size:15px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(70,80,120,.14);
+    transition:transform .1s ease, box-shadow .1s ease;}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(70,80,120,.14);}
+
+  .verse{font-size:clamp(14px,3.6vw,17px);font-weight:800;max-width:470px;margin:14px auto 2px;line-height:1.4;}
+  .verse-fr{font-size:clamp(12px,3.1vw,15px);opacity:.72;font-style:italic;max-width:470px;margin:0 auto;line-height:1.4;}
+
+  footer{margin-top:22px;font-size:14px;opacity:.62;font-weight:700;}
+
+  @keyframes drop{0%{transform:translateY(-50px);opacity:0;}60%{opacity:1;}100%{transform:translateY(0);}}
+  @media (prefers-reduced-motion: reduce){ .scoop.drop{animation:none !important;} .color{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La glace arc-en-ciel qui chante 🌈🍦</h1>
+    <p class="subtitle">Ajoute les couleurs de la chanson — chacune chante sa note !</p>
+
+    <div class="icecream">
+      <div class="empty-note" id="emptyNote">Le cornet est prêt 🍦</div>
+      <div class="scoops" id="scoops"></div>
+      <div class="cone" aria-hidden="true"></div>
+    </div>
+
+    <div class="now" id="now">Touche une couleur 🌈</div>
+
+    <div class="colors" id="colors"></div>
+
+    <div class="actions">
+      <button class="sing" id="sing">🎵 Chanter l'arc-en-ciel</button>
+      <button class="btn" id="restart">🍦 Nouvelle glace</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <p class="verse" id="verse"></p>
+    <p class="verse-fr" id="verseFr"></p>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  // couleurs de la chanson "I Can Sing a Rainbow"
+  const COLORS=[
+    {id:"red",   fr:"Rouge", en:"Red",    hex:"#E84C4C", freq:261.63},
+    {id:"yellow",fr:"Jaune", en:"Yellow", hex:"#F4CE2E", freq:293.66},
+    {id:"pink",  fr:"Rose",  en:"Pink",   hex:"#F58FBE", freq:329.63},
+    {id:"green", fr:"Vert",  en:"Green",  hex:"#54C071", freq:392.00},
+    {id:"purple",fr:"Violet",en:"Purple", hex:"#9B6BD6", freq:440.00},
+    {id:"orange",fr:"Orange",en:"Orange", hex:"#F39A3E", freq:523.25},
+    {id:"blue",  fr:"Bleu",  en:"Blue",   hex:"#4C93E0", freq:587.33},
+  ];
+
+  const added=new Set();
+  let soundOn=true, singing=false;
+
+  document.getElementById("verse").textContent   = 'Red and yellow and pink and green, purple and orange and blue. I can sing a rainbow, sing a rainbow, sing a rainbow too. 🌈🍦';
+  document.getElementById("verseFr").textContent = 'Rouge et jaune et rose et vert, violet et orange et bleu. Je peux chanter un arc-en-ciel, chanter un arc-en-ciel avec toi.';
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5000;
+    master=ctx.createGain(); master.gain.value=0.8; lp.connect(master); master.connect(ctx.destination); }
+  function note(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime;
+    [["sine",0.2],["triangle",0.09]].forEach(([type,gv])=>{
+      const o=ctx.createOscillator(); o.type=type; o.frequency.value=freq;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
+      g.gain.linearRampToValueAtTime(gv,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.8);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.9);
+    }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function sayTwo(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.9; u1.pitch=1.05; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.9; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+  function sayOne(t,lang){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang=lang; u.rate=0.9; u.pitch=1.05;
+      if(lang.startsWith("fr")&&frVoice)u.voice=frVoice; if(lang.startsWith("en")&&enVoice)u.voice=enVoice;
+      speechSynthesis.speak(u);
+    }catch(e){} }
+
+  const scoopsEl=document.getElementById("scoops");
+  const emptyNote=document.getElementById("emptyNote");
+  const now=document.getElementById("now");
+
+  function render(newId){
+    emptyNote.style.display = added.size ? "none":"block";
+    // afficher les boules dans l'ordre de la chanson (rouge en bas -> bleu en haut)
+    scoopsEl.innerHTML = COLORS.filter(c=>added.has(c.id)).map(c=>{
+      const isNew = c.id===newId;
+      return `<div class="scoop${isNew?' drop':''}" style="background:${c.hex}"></div>`;
+    }).join("");
+  }
+
+  function addColor(c, speakBoth){
+    const isNew=!added.has(c.id);
+    added.add(c.id);
+    document.getElementById("col-"+c.id).classList.add("added");
+    render(isNew?c.id:null);
+    now.innerHTML=`${c.fr} · ${c.en}<small>${added.size} couleur(s) 🍦</small>`; now.style.color=c.hex;
+    note(c.freq);
+    if(speakBoth) sayTwo(c.fr,c.en);
+    if(added.size===COLORS.length){
+      setTimeout(()=>{ now.innerHTML=`Glace arc-en-ciel ! 🌈🍦<small>Bravo Neavah !</small>`; now.style.color="#9B6BD6"; }, 700);
+    }
+  }
+
+  function sing(){
+    if(singing) return; singing=true;
+    if(!ctx) initAudio(); else if(ctx.state==="suspended") ctx.resume();
+    let i=0;
+    (function step(){
+      if(i>=COLORS.length){ setTimeout(()=>{ sayOne("I can sing a rainbow too!","en-GB"); singing=false; }, 300); return; }
+      addColor(COLORS[i], false); i++; setTimeout(step, 720);
+    })();
+  }
+
+  function restart(){
+    added.clear();
+    COLORS.forEach(c=>document.getElementById("col-"+c.id).classList.remove("added"));
+    render(null); now.textContent="Touche une couleur 🌈"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel();
+  }
+
+  const colorsBox=document.getElementById("colors");
+  COLORS.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="color"; b.id="col-"+c.id; b.setAttribute("aria-label",c.fr);
+    b.innerHTML='<span class="chk">✅</span><span class="sw" style="background:'+c.hex+'"></span><span class="lbl">'+c.fr+'</span>';
+    b.addEventListener("click",()=>{ if(!singing) addColor(c,true); });
+    colorsBox.appendChild(b);
+  });
+  document.getElementById("sing").addEventListener("click", sing);
+  document.getElementById("restart").addEventListener("click", restart);
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render(null);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

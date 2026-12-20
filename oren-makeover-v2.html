@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le relooking d'Oren</title>
+<style>
+  :root{ --ink:#6A3D16; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFAF2,#FBEEDA 50%,#F6E4C8);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .zones{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:4px 0;}
+  .zone{cursor:pointer;border:none;border-radius:12px;padding:7px 11px;font-weight:800;font-size:12.5px;color:#6A3D16;
+    background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 2px transparent;transition:transform .08s ease;}
+  .zone.active{background:#F6D6A6;box-shadow:inset 0 0 0 3px #E0954A;}
+  .zone:active{transform:scale(.95);}
+
+  .now{font-size:clamp(18px,4.8vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 4px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .charWrap{display:flex;justify-content:center;margin:2px 0;}
+  .oren{width:clamp(150px,44vw,205px);}
+  .oren svg{width:100%;height:auto;display:block;overflow:visible;}
+  .oren.shimmer{animation:shim .55s ease;}
+  .spark{position:fixed;pointer-events:none;z-index:20;font-size:20px;}
+
+  .palette{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0 6px;}
+  .col{cursor:pointer;border:none;border-radius:50%;width:54px;height:54px;box-shadow:0 5px 0 rgba(0,0,0,.16), inset -4px -4px 0 rgba(0,0,0,.1);
+    display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;font-weight:800;font-size:8.5px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);transition:transform .1s ease;}
+  .col:active{transform:scale(.9);}
+  .col:focus-visible,.zone:focus-visible,.btn:focus-visible{outline:3px solid #E0954A;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#6A3D16;background:#fff;box-shadow:0 5px 0 rgba(180,130,60,.28);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(180,130,60,.28);}
+  .btn.face{background:#F6D6A6;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes shim{0%{transform:scale(1);}40%{transform:scale(1.03);filter:brightness(1.12);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .oren.shimmer{animation:none;} .spark{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Le relooking d'Oren 🟠👕</h1>
+    <p class="subtitle">Choisis quoi colorier, puis une couleur !</p>
+
+    <div class="zones">
+      <button class="zone active" id="zSweater">👕 Pull</button>
+      <button class="zone" id="zLines">〰️ Rayures</button>
+      <button class="zone" id="zHair">💇 Cheveux</button>
+      <button class="zone" id="zEyes">👁️ Yeux</button>
+      <button class="zone" id="zPants">👖 Pantalon</button>
+      <button class="zone" id="zShoes">👟 Chaussures</button>
+    </div>
+
+    <div class="now" id="now">Choisis une couleur 👇</div>
+
+    <div class="charWrap"><div class="oren" id="oren"></div></div>
+
+    <div class="palette" id="palette"></div>
+
+    <div class="actions">
+      <button class="btn face" id="face">😟 Anxieux</button>
+      <button class="btn" id="dice">🎲 Surprise</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {fr:"Vert",en:"Green",css:"#6DBE5A"},
+    {fr:"Orange",en:"Orange",css:"#F39A3E"},
+    {fr:"Blanc",en:"White",css:"#F2F2F5"},
+    {fr:"Foncé",en:"Dark",css:"#3A3A42"},
+    {fr:"Marron",en:"Brown",css:"#8A5A2B"}
+  ];
+  let eyesC="#6a3d16", sweater="#F39A3E", lines="#F2F2F5", pants="#3A3A42", hair="#8A5A2B", shoes="#8A5A2B", zone="sweater", expr="happy", soundOn=true;
+  const oren=document.getElementById("oren");
+  const now=document.getElementById("now");
+  const pal=document.getElementById("palette");
+
+  function orenSVG(){
+    const c="#F39A3E"; const hStroke=(hair==="#F2F2F5")?' stroke="#DcDce4" stroke-width="1"':'';
+    let brows="",eyes,mouth,extra="";
+    if(expr==="happy"){
+      eyes='<ellipse cx="66" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="104" cy="60" rx="13" ry="16" fill="#fff"/>'
+          +'<circle cx="66" cy="62" r="8" fill="'+eyesC+'"/><circle cx="104" cy="62" r="8" fill="'+eyesC+'"/>'
+          +'<circle cx="66" cy="62" r="4" fill="#2b2030"/><circle cx="104" cy="62" r="4" fill="#2b2030"/>'
+          +'<circle cx="63" cy="59" r="1.7" fill="#fff"/><circle cx="101" cy="59" r="1.7" fill="#fff"/>';
+      mouth='<path d="M74 90 Q85 100 96 90" stroke="#6a3d16" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      extra='<circle cx="52" cy="80" r="6" fill="#E07C2A" opacity=".6"/><circle cx="118" cy="80" r="6" fill="#E07C2A" opacity=".6"/>';
+    } else {
+      // anxieux : sourcils inquiets (intérieur relevé), petits yeux, bouche ondulée, goutte
+      brows='<path d="M56 50 Q66 44 70 50" stroke="#6a3d16" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M114 50 Q104 44 100 50" stroke="#6a3d16" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      eyes='<ellipse cx="66" cy="62" rx="11" ry="13" fill="#fff"/><ellipse cx="104" cy="62" rx="11" ry="13" fill="#fff"/>'
+          +'<circle cx="66" cy="64" r="6" fill="'+eyesC+'"/><circle cx="104" cy="64" r="6" fill="'+eyesC+'"/>'
+          +'<circle cx="66" cy="64" r="3" fill="#2b2030"/><circle cx="104" cy="64" r="3" fill="#2b2030"/>';
+      mouth='<path d="M72 94 q6 -5 12 0 q6 5 12 0" stroke="#6a3d16" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      extra='<path d="M118 52 q-3 8 0 12 q3 -4 0 -12 Z" fill="#7FB0E8"/>';
+    }
+    return '<svg viewBox="0 0 170 210" xmlns="http://www.w3.org/2000/svg">'
+      + '<ellipse cx="64" cy="200" rx="20" ry="10" fill="'+shoes+'"/><ellipse cx="106" cy="200" rx="20" ry="10" fill="'+shoes+'"/>'
+      + '<g id="pants"><rect x="54" y="150" width="24" height="46" rx="8" fill="'+pants+'"/><rect x="92" y="150" width="24" height="46" rx="8" fill="'+pants+'"/></g>'
+      + '<g id="sweater"><rect x="42" y="96" width="86" height="60" rx="20" fill="'+sweater+'"/>'
+      + '<ellipse cx="40" cy="118" rx="10" ry="24" fill="'+sweater+'"/><ellipse cx="130" cy="118" rx="10" ry="24" fill="'+sweater+'"/></g>'
+      + '<g id="lines"><rect x="44" y="106" width="82" height="6" fill="'+lines+'"/><rect x="44" y="122" width="82" height="6" fill="'+lines+'"/><rect x="44" y="138" width="82" height="6" fill="'+lines+'"/></g>'
+      + '<rect x="46" y="30" width="78" height="76" rx="36" fill="'+c+'"/>'
+      // cheveux (frange)
+      + '<g id="hair"><path d="M50 46 Q46 20 85 18 Q124 20 120 46 Q108 34 85 36 Q62 34 50 46 Z" fill="'+hair+'"'+hStroke+'/></g>'
+      + brows + eyes + extra + mouth
+      + '</svg>';
+  }
+  function render(){ oren.innerHTML=orenSVG(); }
+  render();
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function shimmer(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[659,880,1175]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.11,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.3); t+=0.06; }); }
+  function calm(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[523,659,784]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12,t+0.04); g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.42); t+=0.14; }); }
+  function soft(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(440,t); o.frequency.linearRampToValueAtTime(340,t+0.3);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.1,t+0.04); g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.42); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+  function sparkle(){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r=oren.getBoundingClientRect();
+    for(let i=0;i<7;i++){ const s=document.createElement("div"); s.className="spark"; s.textContent="✨";
+      s.style.left=(r.left+r.width*(0.2+Math.random()*0.6))+"px"; s.style.top=(r.top+r.height*(0.15+Math.random()*0.6))+"px"; document.body.appendChild(s);
+      s.animate([{transform:"scale(0)",opacity:1},{transform:"scale(1.2) translateY(-22px)",opacity:0}],{duration:800,delay:i*40,easing:"ease-out"}).onfinish=()=>s.remove(); } }
+
+  const ZL={sweater:["Pull","sweater"],lines:["Rayures","stripes"],hair:["Cheveux","hair"],eyes:["Yeux","eyes"],pants:["Pantalon","pants"],shoes:["Chaussures","shoes"]};
+  function setZone(z){ zone=z;
+    ["Sweater","Lines","Hair","Eyes","Pants","Shoes"].forEach(k=>{ const el=document.getElementById("z"+k); if(el) el.classList.toggle("active",("z"+k)===("z"+z.charAt(0).toUpperCase()+z.slice(1))); });
+    now.innerHTML="Colorie : "+ZL[z][0]+"<small>choisis une couleur 👇</small>"; now.style.color="var(--ink)"; }
+
+  function dye(c){
+    if(zone==="sweater") sweater=c.css; else if(zone==="lines") lines=c.css; else if(zone==="hair") hair=c.css; else if(zone==="eyes") eyesC=c.css; else if(zone==="pants") pants=c.css; else shoes=c.css;
+    render(); oren.classList.remove("shimmer"); void oren.offsetWidth; oren.classList.add("shimmer"); shimmer(); sparkle();
+    now.innerHTML=ZL[zone][0]+" "+c.fr.toLowerCase()+" ! ✨<small>"+ZL[zone][1]+" · "+c.en+"</small>"; now.style.color=(c.css==="#F2F2F5")?"#B0985A":(c.css==="#3A3A42")?"#7a6a5a":c.css;
+    say(ZL[zone][0]+" "+c.fr, ZL[zone][1]+" "+c.en);
+  }
+
+  COLORS.forEach(c=>{ const b=document.createElement("button"); b.className="col"; b.style.background=c.css; b.setAttribute("aria-label",c.fr);
+    b.style.color=(c.css==="#F2F2F5")?"#5a4a30":"#fff"; if(c.css==="#F2F2F5") b.style.boxShadow="0 5px 0 rgba(0,0,0,.1), inset 0 0 0 2px #DcDce4";
+    b.textContent=c.fr; b.addEventListener("click",()=>dye(c)); pal.appendChild(b); });
+
+  document.getElementById("zSweater").addEventListener("click",()=>setZone("sweater"));
+  document.getElementById("zLines").addEventListener("click",()=>setZone("lines"));
+  document.getElementById("zHair").addEventListener("click",()=>setZone("hair"));
+  document.getElementById("zEyes").addEventListener("click",()=>setZone("eyes"));
+  document.getElementById("zPants").addEventListener("click",()=>setZone("pants"));
+  document.getElementById("zShoes").addEventListener("click",()=>setZone("shoes"));
+  document.getElementById("face").addEventListener("click",function(){
+    expr=(expr==="happy")?"anxious":"happy"; render(); oren.classList.remove("shimmer"); void oren.offsetWidth; oren.classList.add("shimmer");
+    if(expr==="anxious"){ this.textContent="😊 Calme"; soft(); now.innerHTML="Oren est un peu anxieux 😟<small>on respire… tout va bien · anxious</small>"; now.style.color="#8a7f96"; say("Oren est un peu anxieux. On respire, tout va bien.","Oren feels a bit anxious. Let's breathe, it's okay."); }
+    else { this.textContent="😟 Anxieux"; calm(); now.innerHTML="Oren se sent mieux ! 😊<small>calme et content · calm</small>"; now.style.color="#6DBE5A"; say("Oren se sent mieux, il est calme et content.","Oren feels better, calm and happy."); }
+  });
+  document.getElementById("dice").addEventListener("click",()=>dye(COLORS[Math.floor(Math.random()*COLORS.length)]));
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

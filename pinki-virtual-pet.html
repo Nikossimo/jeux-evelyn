@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pinki, mon animal virtuel</title>
+<style>
+  :root{ --ink:#6A3A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFE8F2,#FFF6FA);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;transition:background .8s;}
+  body.night{background:linear-gradient(180deg,#2E2A5A,#4A3A7A);color:#F4E8FF;}
+  .wrap{max-width:480px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.75;}
+  .screen{position:relative;width:min(76vw,260px);margin:0 auto;background:rgba(255,255,255,.6);border-radius:40px;padding:14px;border:6px solid #F58FBE;}
+  body.night .screen{background:rgba(255,255,255,.12);}
+  .pet{cursor:pointer;border:none;background:none;padding:0;width:100%;}
+  .pet svg{width:100%;height:auto;display:block;}
+  .pet.bounce svg{animation:bounce .6s ease;}
+  .fx{position:absolute;top:8px;right:14px;font-size:30px;}
+  .bars{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;max-width:340px;margin:12px auto 0;text-align:left;font-weight:800;font-size:14px;}
+  .bar{height:12px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:2px;}
+  .bar i{display:block;height:100%;border-radius:6px;background:#F58FBE;transition:width .6s;}
+  .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:12px auto 0;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 6px;font-weight:900;font-size:15px;color:#6A3A5A;background:#fff;box-shadow:0 5px 0 rgba(200,100,150,.3);}
+  .btn b{display:block;font-size:26px;}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible,.pet:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .row{display:flex;justify-content:center;margin-top:12px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}70%{transform:translateY(0) scale(1.05,.95)}}
+  @media (prefers-reduced-motion: reduce){ .pet.bounce svg{animation:none;} .bar i{transition:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pinki, mon animal virtuel 💗🐾</h1>
+  <div class="now" id="now">Coucou ! Je suis Pinki !<small>Hi! I'm Pinki!</small></div>
+  <div class="screen"><button class="pet" id="pet" aria-label="Pinki"></button><div class="fx" id="fx"></div></div>
+  <div class="bars" id="bars"></div>
+  <div class="acts">
+    <button class="btn" data-a="eat"><b>🍓</b>Manger</button>
+    <button class="btn" data-a="drink"><b>🥛</b>Boire</button>
+    <button class="btn" data-a="bath"><b>🛁</b>Bain</button>
+    <button class="btn" data-a="play"><b>⚽</b>Jouer</button>
+    <button class="btn" data-a="hug"><b>🤗</b>Câlin</button>
+    <button class="btn" data-a="sleep" id="sleepBtn"><b>🌙</b>Dodo</button>
+  </div>
+  <div class="row"><button class="btn" id="sound" aria-pressed="true" style="padding:11px 16px">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const N=[{k:"eat",fr:"Faim",e:"🍓"},{k:"drink",fr:"Soif",e:"🥛"},{k:"bath",fr:"Propre",e:"🛁"},{k:"play",fr:"Jeu",e:"⚽"},{k:"hug",fr:"Câlins",e:"🤗"},{k:"sleep",fr:"Énergie",e:"🌙"}];
+  const v={eat:80,drink:80,bath:80,play:80,hug:80,sleep:80};
+  let asleep=false, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function mood(){ const low=N.filter(n=>v[n.k]<35); return low.length?low[0]:null; }
+  function pet(){ const m=mood(), happy=!m;
+    let s='<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="124" rx="34" ry="5" fill="rgba(0,0,0,.1)"/>';
+    s+='<rect x="24" y="22" width="72" height="98" rx="34" fill="#F58FBE"/><path d="M60 22 L50 8 L60 14 L70 8 Z" fill="#E86AA6"/>';
+    s+='<path d="M60 20 L47 12 L47 28 Z" fill="#fff"/><path d="M60 20 L73 12 L73 28 Z" fill="#fff"/><circle cx="60" cy="20" r="4.5" fill="#E86AA6"/>';
+    if(v.bath<35) s+='<circle cx="40" cy="96" r="5" fill="#A87A5A" opacity=".5"/><circle cx="78" cy="104" r="4" fill="#A87A5A" opacity=".5"/>';
+    if(asleep) s+='<path d="M40 62 Q48 68 56 62 M64 62 Q72 68 80 62" stroke="#5a2440" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="88" rx="5" ry="4" fill="#5a2440"/>';
+    else { s+='<ellipse cx="48" cy="60" rx="11" ry="13" fill="#fff"/><ellipse cx="72" cy="60" rx="11" ry="13" fill="#fff"/><circle cx="48" cy="62" r="5.5" fill="#5a2440"/><circle cx="72" cy="62" r="5.5" fill="#5a2440"/><circle cx="46" cy="60" r="1.8" fill="#fff"/><circle cx="70" cy="60" r="1.8" fill="#fff"/>';
+      s+=happy?'<path d="M48 84 Q60 98 72 84" stroke="#5a2440" stroke-width="3.5" fill="#E8484A" stroke-linecap="round"/>':'<path d="M50 90 Q60 84 70 90" stroke="#5a2440" stroke-width="3.5" fill="none" stroke-linecap="round"/>'; }
+    s+='<circle cx="36" cy="78" r="6" fill="#fff" opacity=".35"/><circle cx="84" cy="78" r="6" fill="#fff" opacity=".35"/>';
+    return s+'</svg>'; }
+  function draw(){ $("pet").innerHTML=pet(); const m=mood(); $("fx").textContent=asleep?"💤":(m?m.e+"?":"💗");
+    $("bars").innerHTML=N.map(n=>'<div>'+n.e+' '+n.fr+'<div class="bar"><i style="width:'+v[n.k]+'%;background:'+(v[n.k]<35?"#F4A04A":"#F58FBE")+'"></i></div></div>').join("");
+    document.body.classList.toggle("night",asleep); $("sleepBtn").innerHTML=asleep?"<b>☀️</b>Réveil":"<b>🌙</b>Dodo"; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(x=>/^fr/i.test(x.lang))||null; enV=vs.find(x=>/en[-_]?GB/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.3; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.3; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function bounce(){ const p=$("pet"); p.classList.remove("bounce"); void p.offsetWidth; p.classList.add("bounce"); }
+  const ACT={
+    eat:["Miam ! Une fraise ! Merci !","Yummy! A strawberry! Thank you!","🍓",()=>[0,.2,.4].forEach(t=>tone(220,160,0.12,0.13,t,"triangle"))],
+    drink:["Glou glou ! Du bon lait !","Gulp gulp! Yummy milk!","🥛",()=>[0,.18,.36].forEach(t=>tone(300,200,0.12,0.12,t))],
+    bath:["Plouf ! Des bulles ! Je suis toute propre !","Splash! Bubbles! I'm all clean!","🫧",()=>{ for(let i=0;i<6;i++) tone(600+i*120,900+i*120,0.08,0.06,i*0.08); }],
+    play:["Youpi ! On joue au ballon !","Yay! Let's play ball!","⚽",()=>[0,.3].forEach(t=>tone(300,700,0.15,0.12,t))],
+    hug:["Un gros câlin ! Je t'aime !","A big hug! I love you!","💗",()=>[523,659,784].forEach((f,i)=>tone(f,f,0.3,0.1,i*0.12,"triangle"))]};
+  document.querySelectorAll(".btn[data-a]").forEach(b=>b.addEventListener("click",()=>{ const a=b.dataset.a;
+    if(a==="sleep"){ asleep=!asleep; if(asleep){ tone(500,300,0.6,0.08); now.innerHTML="Bonne nuit… 🌙<small>Good night…</small>"; say("Bonne nuit ! Je fais dodo.","Good night!"); }
+      else { v.sleep=100; tone(500,900,0.4,0.1); bounce(); now.innerHTML="Bonjour ! J'ai bien dormi ! ☀️<small>Good morning!</small>"; say("Bonjour ! J'ai bien dormi !","Good morning! I slept well!"); } draw(); return; }
+    if(asleep){ now.innerHTML="Chut… Pinki fait dodo 💤<small>Shh… Pinki is sleeping</small>"; say("Chut ! Pinki fait dodo.","Shh! Pinki is sleeping."); return; }
+    const x=ACT[a]; v[a]=100; if(a==="play"){ v.eat=Math.max(0,v.eat-5); v.sleep=Math.max(0,v.sleep-5); } x[3](); bounce(); draw();
+    $("fx").textContent=x[2]; now.innerHTML=x[0]+"<small>"+x[1]+"</small>"; say(x[0],x[1]); }));
+  $("pet").addEventListener("click",()=>{ if(asleep){ now.innerHTML="Zzz… 💤<small>sleeping</small>"; tone(300,250,0.4,0.05); return; }
+    bounce(); tone(700,1000,0.15,0.1); const m=mood();
+    if(m){ const msg={eat:["J'ai faim !","I'm hungry!"],drink:["J'ai soif !","I'm thirsty!"],bath:["Je veux un bain !","I want a bath!"],play:["Je veux jouer !","I want to play!"],hug:["Je veux un câlin !","I want a hug!"],sleep:["Je suis fatiguée…","I'm tired…"]}[m.k];
+      now.innerHTML=msg[0]+" "+m.e+"<small>"+msg[1]+"</small>"; say(msg[0],msg[1]); }
+    else { now.innerHTML="Hi hi ! Ça chatouille ! 💗<small>Hee hee! That tickles!</small>"; say("Hi hi ! Ça chatouille !","Hee hee! That tickles!"); } });
+  // gentle, slow decrease; never below 10, never "dies"
+  setInterval(()=>{ if(asleep){ v.sleep=Math.min(100,v.sleep+8); } else N.forEach(n=>{ v[n.k]=Math.max(10,v[n.k]-(n.k==="sleep"?2:3)); }); draw(); },8000);
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

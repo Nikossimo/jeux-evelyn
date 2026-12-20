@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mélange les couleurs des fruits</title>
+<style>
+  :root{
+    --bg1:#FBFAEF; --bg2:#F0F3DE; --ink:#4E5340; --cream:#FFFFFF;
+    --shadow:0 10px 24px rgba(90,100,60,.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 480px at 50% -8%,#FFFFFF,var(--bg1) 45%,var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:18px 16px 40px;text-align:center;}
+  h1{font-size:clamp(21px,5.4vw,36px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 8px;}
+
+  .stage{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 4px;}
+  .halo{position:relative;width:clamp(150px,42vw,200px);height:clamp(150px,42vw,200px);
+    border-radius:50%;background:#EDEDE2;display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 6px rgba(255,255,255,.6), var(--shadow);
+    transition:background .45s ease;}
+  .halo .emo{font-size:clamp(80px,24vw,120px);line-height:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18));}
+  .halo.pop .emo{animation:pop .5s ease;}
+  .now{font-size:clamp(20px,5.4vw,27px);font-weight:900;min-height:1.3em;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(13px,3.4vw,16px);font-weight:800;opacity:.68;margin-top:2px;}
+
+  .recipe{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0 14px;}
+  .chip{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:5px 11px;
+    font-weight:800;font-size:14px;box-shadow:0 4px 10px rgba(90,100,60,.10);}
+  .chip .dot{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.06);}
+  .chip.zero{opacity:.4;}
+
+  .paints{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 16px;}
+  @media(max-width:460px){ .paints{grid-template-columns:repeat(2,1fr);} }
+  .paint{border:none;cursor:pointer;border-radius:20px;padding:12px 6px 10px;
+    background:var(--cream);box-shadow:var(--shadow);
+    display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--ink);transition:transform .1s ease;}
+  .paint:active{transform:scale(.93);}
+  .paint:focus-visible,.btn:focus-visible{outline:3px solid #A9C77E;outline-offset:2px;}
+  .paint .blob{width:clamp(40px,10vw,52px);height:clamp(40px,10vw,52px);border-radius:50%;
+    box-shadow:inset -5px -6px 0 rgba(0,0,0,.10),0 5px 8px rgba(0,0,0,.12);}
+  .paint .lbl{font-weight:800;font-size:clamp(13px,3.4vw,16px);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,100,60,.16);
+    transition:transform .1s ease, box-shadow .1s ease;}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(90,100,60,.16);}
+
+  footer{margin-top:22px;font-size:14px;opacity:.62;font-weight:700;}
+
+  @keyframes pop{0%{transform:scale(1);}35%{transform:scale(1.16) rotate(-4deg);}70%{transform:scale(1.07) rotate(3deg);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .halo.pop .emo{animation:none !important;} .paint{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Mélange les couleurs des fruits 🍎🎨</h1>
+    <p class="subtitle">Mélange une couleur et découvre le fruit !</p>
+
+    <div class="stage">
+      <div class="halo" id="halo"><span class="emo" id="emo">🧺</span></div>
+      <div class="now" id="now">Mélange une couleur…</div>
+    </div>
+
+    <div class="recipe" id="recipe"></div>
+
+    <div class="paints" id="paints"></div>
+
+    <div class="actions">
+      <button class="btn" id="undo">↩︎ Annuler</button>
+      <button class="btn" id="empty">🫗 Vider</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const PAINTS=[
+    {id:"rouge",name:"Rouge",css:"#E23B3B",prim:"r",freq:261.63},
+    {id:"jaune",name:"Jaune",css:"#F4CE2E",prim:"y",freq:329.63},
+    {id:"bleu", name:"Bleu", css:"#3B6FD6",prim:"b",freq:392.00},
+    {id:"blanc",name:"Blanc",css:"#FFFFFF",prim:"w",freq:523.25},
+  ];
+  const counts={r:0,y:0,b:0,w:0};
+  const history=[];
+  let soundOn=true, lastFruit=null;
+
+  /* mélange RYB */
+  const C={"000":[1,1,1],"100":[0.89,0.23,0.23],"010":[0.96,0.81,0.18],"001":[0.16,0.37,0.72],
+    "110":[0.95,0.55,0.15],"101":[0.55,0.20,0.60],"011":[0.16,0.66,0.35],"111":[0.22,0.16,0.12]};
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  function ryb2rgb(r,y,b){ const o=[0,0,0];
+    for(let i=0;i<3;i++){
+      const x0=lerp(lerp(C["000"][i],C["001"][i],b),lerp(C["010"][i],C["011"][i],b),y);
+      const x1=lerp(lerp(C["100"][i],C["101"][i],b),lerp(C["110"][i],C["111"][i],b),y);
+      o[i]=lerp(x0,x1,r);
+    } return o.map(v=>Math.round(Math.max(0,Math.min(1,v))*255)); }
+  function currentColor(){
+    const m=Math.max(counts.r,counts.y,counts.b);
+    let rgb = m===0 ? null : ryb2rgb(counts.r/m,counts.y/m,counts.b/m);
+    if(m===0 && counts.w>0) rgb=[255,255,255];
+    if(rgb && counts.w>0){ const total=counts.r+counts.y+counts.b; const w=counts.w/(counts.w+Math.max(total,1))*0.9; rgb=rgb.map(v=>Math.round(lerp(v,255,w))); }
+    return rgb;
+  }
+
+  /* couleur -> fruit le plus proche */
+  const FRUITS=[
+    {rgb:[220,50,50],  emo:"🍎", colFr:"Rouge",  colEn:"Red",        frFr:"une pomme",       frEn:"an apple"},
+    {rgb:[240,140,40], emo:"🍊", colFr:"Orange", colEn:"Orange",     frFr:"une orange",      frEn:"an orange"},
+    {rgb:[245,215,60], emo:"🍌", colFr:"Jaune",  colEn:"Yellow",     frFr:"une banane",      frEn:"a banana"},
+    {rgb:[70,175,90],  emo:"🍏", colFr:"Vert",   colEn:"Green",      frFr:"une pomme verte", frEn:"a green apple"},
+    {rgb:[150,210,130],emo:"🍐", colFr:"Vert clair",colEn:"Light green",frFr:"une poire",    frEn:"a pear"},
+    {rgb:[70,110,200], emo:"🫐", colFr:"Bleu",   colEn:"Blue",       frFr:"une myrtille",    frEn:"a blueberry"},
+    {rgb:[140,75,175], emo:"🍇", colFr:"Violet", colEn:"Purple",     frFr:"du raisin",       frEn:"grapes"},
+    {rgb:[240,150,190],emo:"🍑", colFr:"Rose",   colEn:"Pink",       frFr:"une pêche",       frEn:"a peach"},
+    {rgb:[130,85,45],  emo:"🥥", colFr:"Marron", colEn:"Brown",      frFr:"une noix de coco",frEn:"a coconut"},
+  ];
+  function nearestFruit(rgb){ let best=FRUITS[0],bd=Infinity;
+    for(const f of FRUITS){ const d=(rgb[0]-f.rgb[0])**2+(rgb[1]-f.rgb[1])**2+(rgb[2]-f.rgb[2])**2; if(d<bd){bd=d;best=f;} } return best; }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    master=ctx.createGain(); master.gain.value=0.7; lp.connect(master); master.connect(ctx.destination); }
+  function blip(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=freq;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(0.18,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.45); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(f){
+    if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(f.colFr+", "+f.frFr); u1.lang="fr-FR"; u1.rate=0.9; u1.pitch=1.05; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(f.colEn+", "+f.frEn); u2.lang="en-GB"; u2.rate=0.9; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){}
+  }
+
+  const halo=document.getElementById("halo");
+  const emo=document.getElementById("emo");
+  const now=document.getElementById("now");
+  const recipe=document.getElementById("recipe");
+
+  function render(changed){
+    const total=counts.r+counts.y+counts.b+counts.w;
+    if(total===0){
+      halo.style.background="#EDEDE2"; emo.textContent="🧺";
+      now.innerHTML="Mélange une couleur…"; now.style.color="var(--ink)"; lastFruit=null;
+    }else{
+      const rgb=currentColor();
+      halo.style.background=`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+      const f=nearestFruit(rgb);
+      emo.textContent=f.emo;
+      now.innerHTML=`${f.colFr} · ${f.colEn}<small>${f.frFr} · ${f.frEn} 😋</small>`;
+      now.style.color=`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+      if(changed){ halo.classList.remove("pop"); void halo.offsetWidth; halo.classList.add("pop"); }
+      if(!lastFruit || lastFruit.emo!==f.emo){ say(f); }
+      lastFruit=f;
+    }
+    recipe.innerHTML=PAINTS.map(p=>{ const c=counts[p.prim];
+      return `<span class="chip${c===0?' zero':''}"><span class="dot" style="background:${p.css}"></span>${p.name} ${c}</span>`; }).join("");
+  }
+
+  function addPaint(p){ counts[p.prim]++; history.push(p.prim); blip(p.freq); render(true); }
+
+  const paintsBox=document.getElementById("paints");
+  PAINTS.forEach(p=>{
+    const b=document.createElement("button");
+    b.className="paint"; b.setAttribute("aria-label","Ajouter "+p.name);
+    const border = p.id==="blanc" ? "border:2px solid #E6E0F0;" : "";
+    b.innerHTML='<span class="blob" style="background:'+p.css+';'+border+'"></span><span class="lbl">'+p.name+'</span>';
+    b.addEventListener("click",()=>addPaint(p));
+    paintsBox.appendChild(b);
+  });
+  document.getElementById("undo").addEventListener("click",()=>{ const last=history.pop(); if(last){ counts[last]=Math.max(0,counts[last]-1); render(false); } });
+  document.getElementById("empty").addEventListener("click",()=>{ counts.r=counts.y=counts.b=counts.w=0; history.length=0; render(false); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render(false);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

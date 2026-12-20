@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Découvre et apprends</title>
+<style>
+  :root{ --ink:#33355A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF6,#EAF2F0 45%,#E4EAF6);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .stage{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0;}
+  .mascot{width:clamp(70px,18vw,96px);flex:none;}
+  .mascot svg{width:100%;height:auto;display:block;overflow:visible;}
+  .mascot.pop{animation:pop .45s ease;}
+  .bigcard{background:#fff;border-radius:20px;box-shadow:0 8px 20px rgba(90,100,140,.16);padding:12px 14px;min-width:150px;min-height:120px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
+  .bigcard .vis{font-size:clamp(48px,14vw,76px);line-height:1;}
+  .bigcard .vis .swatch{width:clamp(56px,15vw,84px);height:clamp(56px,15vw,84px);border-radius:50%;box-shadow:inset -6px -6px 0 rgba(0,0,0,.1);}
+  .bigcard .wfr{font-size:clamp(20px,5.4vw,30px);font-weight:900;}
+  .bigcard .wen{font-size:clamp(13px,3.4vw,16px);font-weight:800;opacity:.6;}
+
+  .tabs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0 6px;}
+  .tab{cursor:pointer;border:none;border-radius:14px;padding:8px 12px;font-weight:800;font-size:13px;color:#33355A;
+    background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 2px transparent;transition:transform .08s ease;}
+  .tab.active{background:#B7D0E8;box-shadow:inset 0 0 0 3px #8FB0D8;}
+  .tab:active{transform:scale(.95);}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0;}
+  .item{cursor:pointer;border:none;background:#fff;border-radius:16px;padding:10px 4px;box-shadow:0 4px 10px rgba(90,100,140,.12);
+    display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .1s ease;}
+  .item:active{transform:scale(.95);}
+  .item .iv{font-size:30px;line-height:1;}
+  .item .iv .sw{width:28px;height:28px;border-radius:50%;box-shadow:inset -3px -3px 0 rgba(0,0,0,.1);}
+  .item .il{font-weight:800;font-size:12px;color:#33355A;}
+  .tab:focus-visible,.item:focus-visible,.btn:focus-visible{outline:3px solid #8FB0D8;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#33355A;background:#fff;box-shadow:0 5px 0 rgba(100,120,160,.25);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(100,120,160,.25);}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.08) rotate(-4deg);}70%{transform:rotate(4deg);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .mascot.pop{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Découvre et apprends 📚✨</h1>
+    <p class="subtitle">Choisis une catégorie, puis touche un mot !</p>
+
+    <div class="stage">
+      <div class="mascot" id="mascot"></div>
+      <div class="bigcard" id="bigcard">
+        <div class="vis" id="vis">👋</div>
+        <div class="wfr" id="wfr">Bonjour !</div>
+        <div class="wen" id="wen">Hello!</div>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="grid"></div>
+
+    <div class="actions">
+      <button class="btn" id="repeat">🔁 Répète</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const CATS=[
+    {id:"couleurs", label:"🎨 Couleurs", items:[
+      {fr:"Rouge",en:"Red",css:"#E8484A"},{fr:"Orange",en:"Orange",css:"#F39A3E"},{fr:"Jaune",en:"Yellow",css:"#F4CE2E"},{fr:"Vert",en:"Green",css:"#6DBE5A"},
+      {fr:"Bleu",en:"Blue",css:"#3B82D6"},{fr:"Violet",en:"Purple",css:"#7B4FD0"},{fr:"Rose",en:"Pink",css:"#F58FBE"},{fr:"Marron",en:"Brown",css:"#8A5A2B"}
+    ]},
+    {id:"animaux", label:"🐾 Animaux", items:[
+      {fr:"Chien",en:"Dog",emo:"🐶"},{fr:"Chat",en:"Cat",emo:"🐱"},{fr:"Lapin",en:"Rabbit",emo:"🐰"},{fr:"Oiseau",en:"Bird",emo:"🐦"},
+      {fr:"Poisson",en:"Fish",emo:"🐟"},{fr:"Vache",en:"Cow",emo:"🐄"},{fr:"Cheval",en:"Horse",emo:"🐴"},{fr:"Mouton",en:"Sheep",emo:"🐑"},
+      {fr:"Lion",en:"Lion",emo:"🦁"},{fr:"Éléphant",en:"Elephant",emo:"🐘"},{fr:"Singe",en:"Monkey",emo:"🐵"},{fr:"Grenouille",en:"Frog",emo:"🐸"}
+    ]},
+    {id:"aliments", label:"🍽️ Aliments", items:[
+      {fr:"Pain",en:"Bread",emo:"🍞"},{fr:"Fromage",en:"Cheese",emo:"🧀"},{fr:"Œuf",en:"Egg",emo:"🥚"},{fr:"Lait",en:"Milk",emo:"🥛"},
+      {fr:"Gâteau",en:"Cake",emo:"🍰"},{fr:"Pizza",en:"Pizza",emo:"🍕"},{fr:"Soupe",en:"Soup",emo:"🍲"},{fr:"Riz",en:"Rice",emo:"🍚"}
+    ]},
+    {id:"nature", label:"🌿 Nature", items:[
+      {fr:"Soleil",en:"Sun",emo:"☀️"},{fr:"Lune",en:"Moon",emo:"🌙"},{fr:"Étoile",en:"Star",emo:"⭐"},{fr:"Arbre",en:"Tree",emo:"🌳"},
+      {fr:"Fleur",en:"Flower",emo:"🌸"},{fr:"Nuage",en:"Cloud",emo:"☁️"},{fr:"Pluie",en:"Rain",emo:"🌧️"},{fr:"Montagne",en:"Mountain",emo:"⛰️"},
+      {fr:"Mer",en:"Sea",emo:"🌊"},{fr:"Arc-en-ciel",en:"Rainbow",emo:"🌈"}
+    ]},
+    {id:"fruits", label:"🍓 Fruits", items:[
+      {fr:"Pomme",en:"Apple",emo:"🍎"},{fr:"Banane",en:"Banana",emo:"🍌"},{fr:"Fraise",en:"Strawberry",emo:"🍓"},{fr:"Orange",en:"Orange",emo:"🍊"},
+      {fr:"Raisin",en:"Grapes",emo:"🍇"},{fr:"Cerise",en:"Cherry",emo:"🍒"},{fr:"Pastèque",en:"Watermelon",emo:"🍉"},{fr:"Kiwi",en:"Kiwi",emo:"🥝"},
+      {fr:"Ananas",en:"Pineapple",emo:"🍍"},{fr:"Poire",en:"Pear",emo:"🍐"}
+    ]}
+  ];
+  let cat="couleurs", last=null, soundOn=true;
+  const mascot=document.getElementById("mascot");
+  const tabs=document.getElementById("tabs");
+  const grid=document.getElementById("grid");
+  const vis=document.getElementById("vis");
+  const wfr=document.getElementById("wfr");
+  const wen=document.getElementById("wen");
+
+  function mascotSVG(col){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+col+'">'
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="#2b2030"/><circle cx="74" cy="64" r="5.2" fill="#2b2030"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="#000" opacity=".12"/><circle cx="86" cy="80" r="6" fill="#000" opacity=".12"/>'
+      + '<path d="M50 92 Q60 102 70 92" stroke="#2b2030" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+  }
+  let mascotColor="#7B4FD0"; mascot.innerHTML=mascotSVG(mascotColor);
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function chime(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; [587,880].forEach((f,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t+i*0.06); g.gain.linearRampToValueAtTime(0.13,t+i*0.06+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.06+0.28);
+      o.connect(g); g.connect(lp); o.start(t+i*0.06); o.stop(t+i*0.06+0.3); }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function visHTML(it){ return it.css ? '<span class="swatch" style="background:'+it.css+'"></span>' : it.emo; }
+  function itemVisHTML(it){ return it.css ? '<span class="sw" style="background:'+it.css+'"></span>' : it.emo; }
+
+  function show(it){
+    last=it;
+    vis.innerHTML=visHTML(it); wfr.textContent=it.fr; wen.textContent=it.en;
+    if(it.css){ mascotColor=it.css; mascot.innerHTML=mascotSVG(mascotColor); }
+    mascot.classList.remove("pop"); void mascot.offsetWidth; mascot.classList.add("pop");
+    chime(); say(it.fr, it.en);
+  }
+  function renderTabs(){
+    tabs.innerHTML="";
+    CATS.forEach(c=>{ const b=document.createElement("button"); b.className="tab"+(c.id===cat?" active":""); b.textContent=c.label;
+      b.addEventListener("click",()=>{ cat=c.id; renderTabs(); renderGrid(); }); tabs.appendChild(b); });
+  }
+  function renderGrid(){
+    const c=CATS.find(x=>x.id===cat); grid.innerHTML="";
+    c.items.forEach(it=>{ const b=document.createElement("button"); b.className="item"; b.setAttribute("aria-label",it.fr);
+      b.innerHTML='<span class="iv">'+itemVisHTML(it)+'</span><span class="il">'+it.fr+'</span>';
+      b.addEventListener("click",()=>show(it)); grid.appendChild(b); });
+  }
+
+  document.getElementById("repeat").addEventListener("click",()=>{ if(last) show(last); else say("Bonjour Evelyn !","Hello Evelyn!"); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderTabs(); renderGrid();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

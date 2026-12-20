@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La danse des bras</title>
+<style>
+  :root{ --ink:#5A3A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#F6F0FF,#F4F0FF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .basket{width:min(70vw,280px);margin:8px auto 0;}.basket svg{width:100%;height:auto;display:block;}
+  .pk svg{width:100%;height:auto;display:block;}
+  .pk.sour svg{animation:sour .5s ease 2;}
+  .tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:440px;margin:10px auto 0;}
+  .c{cursor:pointer;border:none;background:rgba(255,255,255,.7);border-radius:16px;padding:4px 2px;font-weight:800;font-size:11px;color:var(--ink);}
+  .c svg{width:100%;height:auto;display:block;}
+  .c:disabled{opacity:.3;}
+  .count{font-weight:900;margin-top:6px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,150,.3);}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible,.c:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes sq{0%,100%{transform:scale(1)}35%{transform:scale(1.25,.7)}65%{transform:scale(.9,1.1)}}
+  .c.sq svg{animation:sq .45s ease;}
+  @keyframes sour{0%,100%{transform:scale(1)}30%{transform:scale(.92,1.08) rotate(-4deg)}60%{transform:scale(1.06,.94) rotate(4deg)}}
+  @media (prefers-reduced-motion: reduce){ .pk.sour svg,.c.sq svg{animation:none;} }
+  .crew{display:flex;justify-content:center;gap:2px;flex-wrap:wrap;} .px{width:min(22vw,92px);margin:0;border:none;background:none;padding:0;cursor:pointer;} .px svg{width:100%;height:auto;display:block;}
+  .px.bop svg{animation:bop .35s ease;} @keyframes bop{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-14px) rotate(-5deg)}70%{transform:translateY(0) rotate(4deg)}}
+  .xylo{display:flex;justify-content:center;align-items:flex-end;gap:5px;margin:10px auto 0;max-width:460px;}
+  .key{border:none;cursor:pointer;border-radius:12px;color:#fff;font-weight:900;font-size:13px;flex:1;padding:0 0 10px;display:flex;align-items:flex-end;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.15);text-shadow:0 1px 2px rgba(0,0,0,.25);}
+  .key:active,.key.hit{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.15);}
+  .key:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .notes{height:34px;font-size:26px;}
+  .px.wig svg{animation:wig .9s ease-in-out; transform-origin:50% 90%;} @keyframes wig{0%,100%{transform:rotate(0)}15%{transform:rotate(7deg) translateX(4px)}30%{transform:rotate(-7deg) translateX(-4px)}45%{transform:rotate(7deg) translateX(4px)}60%{transform:rotate(-7deg) translateX(-4px)}75%{transform:rotate(5deg)}}
+  .px .arm{transform-box:view-box;} .px .al{transform-origin:26px 70px;} .px .ar{transform-origin:94px 70px;} .px.wig .al,.px.bop .al{animation:wl .3s ease-in-out 3;} .px.wig .ar,.px.bop .ar{animation:wr .3s ease-in-out 3;} @keyframes wl{0%,100%{transform:rotate(0)}50%{transform:rotate(-35deg)}} @keyframes wr{0%,100%{transform:rotate(0)}50%{transform:rotate(35deg)}} @keyframes jig{0%,100%{transform:scale(1)}25%{transform:scale(1.12,.9) translateX(-3px)}75%{transform:scale(.92,1.08) translateX(3px)}}
+  @media (prefers-reduced-motion: reduce){ .px.bop svg,.px.wig svg,.px .arm{animation:none!important;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>La danse des bras : Bloo, Vinéria, Oren, Durple, Pinki, Simon et Raddy 🙌🎶</h1>
+  <div class="now" id="now">Joue de la musique pour faire danser les copains !<small>Play music to make the friends dance!</small></div>
+  <div class="notes" id="notes"></div>
+  <div class="crew" id="crew"></div>
+  <div class="xylo" id="xylo"></div>
+  <div class="row"><button class="btn" id="song">🎵 Chanson</button><button class="btn" id="wig">🙌 Les bras !</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  let soundOn=true; const $=id=>document.getElementById(id), now=$("now");
+  const K=[{fr:"do",en:"C",f:523,c:"#E8303A"},{fr:"ré",en:"D",f:587,c:"#F39A3E"},{fr:"mi",en:"E",f:659,c:"#F4CE2E"},{fr:"fa",en:"F",f:698,c:"#6DBE5A"},{fr:"sol",en:"G",f:784,c:"#4FC8E0"},{fr:"la",en:"A",f:880,c:"#3A7AE0"},{fr:"si",en:"B",f:988,c:"#9A5AD8"},{fr:"do",en:"C",f:1047,c:"#F58FBE"}];
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.2; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.2; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  const CH=[{n:"Bloo",c:"#4A88E0",b:"#9AC0F4",d:"#2A58A8",e:"#0A1A3A",ck:"#FF9AC0",top:'<path d="M60 22 Q54 8 60 2 Q66 8 60 22 Z" fill="#7AB0F8"/>'},
+    {n:"Vinéria",c:"#6DBE5A",b:"#9ADC84",d:"#4A9A3A",e:"#2a4a24",ck:"#57A346",top:'<path d="M60 22 Q56 10 50 8 M60 22 Q64 10 70 8" stroke="#4A9A3A" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+    {n:"Oren",c:"#F39A3E",b:"#FFD8B0",d:"#C86A10",e:"#5A2A10",ck:"#FF9A7A",top:'<path d="M60 22 Q58 10 64 6" stroke="#4CA83A" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M63 8 Q72 2 76 10 Q68 12 63 8 Z" fill="#6ACB5A"/>'},
+    {n:"Durple",c:"#9A6AD8",b:"#C8B0F0",d:"#6A3AA8",e:"#2A1A4A",ck:"#FF9AC8",top:'<circle cx="48" cy="18" r="6" fill="#6A3AA8"/><circle cx="72" cy="18" r="6" fill="#6A3AA8"/>'},
+    {n:"Pinki",c:"#F58FBE",b:"#FFC4DC",d:"#D0407E",e:"#5a2440",ck:"#FF6FA8",top:'<path d="M60 18 L46 8 L46 28 Z" fill="#E85AA0"/><path d="M60 18 L74 8 L74 28 Z" fill="#E85AA0"/><circle cx="60" cy="18" r="5" fill="#D0407E"/>'},
+    {n:"Simon",c:"#F4CE2E",b:"#FFE88A",d:"#B89A10",e:"#4A3A10",ck:"#FFA070",top:'<path d="M60 22 Q60 8 66 4" stroke="#B89A10" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="67" cy="4" r="4" fill="#F4CE2E"/>'},
+    {n:"Raddy",c:"#E86A6A",b:"#FFB8B0",d:"#B83A3A",e:"#4A1010",ck:"#FFD0A0",top:'<path d="M46 22 L44 8 L54 18 Z M74 22 L76 8 L66 18 Z" fill="#B83A3A"/>'}];
+  function pony(open,munch,i){ const h=CH[i]; return '<svg viewBox="-6 0 132 140" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="134" rx="34" ry="5" fill="rgba(0,0,0,.1)"/>'
+    +'<ellipse cx="45" cy="128" rx="14" ry="8" fill="'+h.c+'" stroke="'+h.d+'" stroke-width="'+(i===8?2:0)+'"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="'+h.c+'" stroke="'+h.d+'" stroke-width="'+(i===8?2:0)+'"/>'
+    +'<rect x="24" y="22" width="72" height="104" rx="34" fill="'+h.c+'" stroke="'+h.d+'" stroke-width="'+(i===8?2.5:0)+'"/>'+h.top
+    +'<g class="arm al"><path d="M26 70 Q8 62 6 46" stroke="'+h.c+'" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="6" cy="44" r="7" fill="'+h.c+'"/></g><g class="arm ar"><path d="M94 70 Q112 62 114 46" stroke="'+h.c+'" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="114" cy="44" r="7" fill="'+h.c+'"/></g>'
+    +'<ellipse cx="47" cy="54" rx="11" ry="13" fill="#fff" stroke="'+(i===8?'#C8D0E0':'none')+'"/><ellipse cx="73" cy="54" rx="11" ry="13" fill="#fff" stroke="'+(i===8?'#C8D0E0':'none')+'"/><circle cx="47" cy="57" r="5.5" fill="'+h.e+'"/><circle cx="73" cy="57" r="5.5" fill="'+h.e+'"/><circle cx="45" cy="54" r="2" fill="#fff"/><circle cx="71" cy="54" r="2" fill="#fff"/>'
+    +'<circle cx="34" cy="72" r="6" fill="'+h.ck+'" opacity=".6"/><circle cx="86" cy="72" r="6" fill="'+h.ck+'" opacity=".6"/>'
+    +(open?'<ellipse cx="60" cy="80" rx="8" ry="'+(munch?4:7)+'" fill="#3a2030"/>':'<path d="M52 78 Q60 86 68 78" stroke="'+h.e+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>')
+    +'<text x="60" y="40" font-size="10" text-anchor="middle" font-weight="900" fill="'+(i===8?'#7A8AA0':'#fff')+'">'+h.n+'</text></svg>'; }
+  document.getElementById("crew").innerHTML=CH.map((h,i)=>'<button class="px" id="px'+i+'" aria-label="'+h.n+'"></button>').join("");
+  function setAll(open){ CH.forEach((_,i)=>{ $("px"+i).innerHTML=pony(open,false,i); }); }
+  function anim(cls,which){ CH.forEach((_,i)=>{ if(which!==undefined&&which!==i) return; const el=$("px"+i); el.classList.remove("wig","bop"); void el.offsetWidth; el.style.animationDelay=(i*0.08)+"s"; el.classList.add(cls); }); }
+  let playing=false, hits=0;
+  function bell(f,d){ if(!soundOn) return; tone(f,f,0.45,0.13,d||0,"sine"); tone(f*2,f*2,0.2,0.04,d||0,"triangle"); }
+  function bop(){ anim("bop"); setAll(true); clearTimeout(bop.t); bop.t=setTimeout(()=>setAll(false),500); }
+  function note(c){ const n=$("notes"); n.innerHTML='<span style="color:'+c+'">♪</span>'; clearTimeout(note.t); note.t=setTimeout(()=>{ n.innerHTML=""; },500); }
+  function play(i,silent){ const k=K[i]; bell(k.f); bop(); note(k.c); const el=$("k"+i); if(el){ el.classList.add("hit"); setTimeout(()=>el.classList.remove("hit"),180); }
+    if(!silent){ hits++; now.innerHTML=k.fr[0].toUpperCase()+k.fr.slice(1)+" ! 🎵<small>"+k.en+" · Everybody dances!</small>"; now.style.color=k.c==="#F4CE2E"?"#B89A10":k.c;
+      if(hits%8===0) setTimeout(()=>say("Bravo ! Les copains adorent ta musique !","The friends love your music!"),400); } }
+  const X=$("xylo"); K.forEach((k,i)=>{ const b=document.createElement("button"); b.className="key"; b.id="k"+i; b.style.background=k.c; b.style.height=(150-i*10)+"px"; b.textContent=k.fr; b.setAttribute("aria-label","note "+k.fr); b.addEventListener("click",()=>play(i)); X.appendChild(b); });
+  // Au clair de la lune (traditionnelle, domaine public)
+  const SONG=[0,0,0,1,2,1,0,2,1,1,0];
+  $("song").addEventListener("click",()=>{ if(playing) return; playing=true; now.innerHTML="Au clair de la lune… 🌙🎵<small>A French nursery song</small>"; now.style.color="#9A5AD8";
+    SONG.forEach((n,j)=>setTimeout(()=>{ play(n,true); if(j===SONG.length-1){ playing=false; setTimeout(()=>{ now.innerHTML="Hi hi ! Encore ! 🩷<small>Again!</small>"; },500); } },j*480)); });
+  $("wig").addEventListener("click",()=>{ anim("wig"); setAll(true);
+    [0,2,4,2,0,4].forEach((n,j)=>setTimeout(()=>{ bell(K[n].f); note(K[n].c); },j*150)); tone(300,600,0.15,0.06,0,"square"); tone(600,300,0.15,0.06,0.45,"square");
+    now.innerHTML="Tout le monde agite les bras ! En haut, en bas ! 🙌🎉<small>Everybody waves their arms! Up, down!</small>"; now.style.color="#A04AC0"; say("Bloo, Vinéria, Oren, Durple, Pinki, Simon et Raddy agitent les bras ! En haut, en bas !","Everybody waves their arms! Up and down!");
+    setTimeout(()=>setAll(false),1000); });
+  CH.forEach((h,i)=>$("px"+i).addEventListener("click",()=>{ anim("wig",i); $("px"+i).innerHTML=pony(true,false,i); bell([523,587,659,698,784,880,988][i]); setTimeout(()=>{ $("px"+i).innerHTML=pony(false,false,i); },900); now.innerHTML=h.n+" danse ! 🎶<small>"+(h.n==="Vinéria"?"Vineria":h.n)+" dances!</small>"; now.style.color=h.d; say(h.n+" agite les bras !",(h.n==="Vinéria"?"Vineria":h.n)+" waves the arms!"); }));
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  setAll(false);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

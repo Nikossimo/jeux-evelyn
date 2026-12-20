@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le coloriage aux crayons</title>
+<style>
+  :root{ --ink:#33355A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF6,#F1EEF8 50%,#E6E2F4);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:540px;margin:0 auto;padding:14px 12px 30px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(18px,4.8vw,24px);font-weight:900;min-height:1.1em;margin:2px 0 4px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .paper{background:#fff;border-radius:18px;box-shadow:inset 0 0 0 3px #ECE6F4, 0 8px 20px rgba(120,100,150,.12);padding:8px;margin:4px auto;max-width:420px;}
+  .paper svg{width:100%;height:auto;display:block;}
+  .region{cursor:pointer;transition:fill .15s;}
+  .region:active{opacity:.9;}
+
+  .crayons{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0 6px;}
+  .crayon{cursor:pointer;border:none;background:none;padding:0;width:44px;transition:transform .12s ease;}
+  .crayon svg{width:100%;height:auto;display:block;}
+  .crayon.active{transform:translateY(-8px) scale(1.06);}
+  .crayon:focus-visible,.btn:focus-visible{outline:3px solid #9C7AD8;outline-offset:2px;border-radius:8px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#33355A;background:#fff;box-shadow:0 5px 0 rgba(120,100,150,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(120,100,150,.3);}
+
+  footer{margin-top:12px;font-size:14px;opacity:.6;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .region{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Le coloriage aux crayons 🖍️🎨</h1>
+    <p class="subtitle">Choisis un crayon, puis colorie le dessin !</p>
+
+    <div class="now" id="now">Choisis un crayon 👇</div>
+
+    <div class="paper"><div id="pic"></div></div>
+
+    <div class="crayons" id="crayons"></div>
+
+    <div class="actions">
+      <button class="btn" id="clear">🧽 Effacer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const CRAYONS=[
+    {fr:"Bleu",en:"Blue",css:"#3B82D6"},
+    {fr:"Rouge",en:"Red",css:"#E8484A"},
+    {fr:"Vert",en:"Green",css:"#6DBE5A"},
+    {fr:"Jaune",en:"Yellow",css:"#F4CE2E"},
+    {fr:"Rose",en:"Pink",css:"#F58FBE"},
+    {fr:"Violet",en:"Purple",css:"#7B4FD0"}
+  ];
+  let cur=CRAYONS[0], soundOn=true;
+  const BLANK="#F1F1F6", OUT="#5A5A6E";
+  const pic=document.getElementById("pic");
+  const now=document.getElementById("now");
+
+  function picSVG(){
+    let s='<svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg">';
+    // ciel = fond blanc (à colorier aussi)
+    s+='<rect class="region" data-r="ciel" x="2" y="2" width="296" height="236" rx="10" fill="'+BLANK+'" stroke="'+OUT+'" stroke-width="2"/>';
+    // herbe
+    s+='<path class="region" data-r="herbe" d="M2 190 Q150 170 298 190 L298 236 L2 236 Z" fill="'+BLANK+'" stroke="'+OUT+'" stroke-width="2"/>';
+    // soleil
+    s+='<g>';
+    for(let i=0;i<8;i++){ const a=i*45*Math.PI/180; s+='<line x1="'+(252+Math.cos(a)*28).toFixed(1)+'" y1="'+(46+Math.sin(a)*28).toFixed(1)+'" x2="'+(252+Math.cos(a)*40).toFixed(1)+'" y2="'+(46+Math.sin(a)*40).toFixed(1)+'" stroke="'+OUT+'" stroke-width="3" stroke-linecap="round"/>'; }
+    s+='<circle class="region" data-r="soleil" cx="252" cy="46" r="24" fill="'+BLANK+'" stroke="'+OUT+'" stroke-width="2"/></g>';
+    // nuage
+    s+='<path class="region" data-r="nuage" d="M40 54 q-16 0 -16 -14 q0 -14 16 -12 q4 -14 20 -8 q10 -10 20 2 q16 -2 14 14 q0 12 -16 12 Z" fill="'+BLANK+'" stroke="'+OUT+'" stroke-width="2"/>';
+    // tige
+    s+='<rect class="region" data-r="tige" x="105" y="120" width="10" height="76" rx="4" fill="'+BLANK+'" stroke="'+OUT+'" stroke-width="2"/>';
+    // feuilles
+    s+='<path class="region" data-r="feuille1" d="M110 150 q-34 -10 -44 8 q30 14 44 -8 Z" fill="'+BLANK+'" stroke="'+OUT+'" stroke-width="2"/>';
+    s+='<path class="region" data-r="feuille2" d="M110 168 q34 -10 44 8 q-30 14 -44 -8 Z" fill="'+BLANK+'" stroke="'+OUT+'" stroke-width="2"/>';
+    // pétales (6)
+    const cx=110, cy=104;
+    for(let i=0;i<6;i++){ const a=i*60; const px=cx+Math.cos(a*Math.PI/180)*30, py=cy+Math.sin(a*Math.PI/180)*30;
+      s+='<ellipse class="region" data-r="petale'+i+'" cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" rx="18" ry="12" fill="'+BLANK+'" stroke="'+OUT+'" stroke-width="2" transform="rotate('+a+' '+px.toFixed(1)+' '+py.toFixed(1)+')"/>'; }
+    // centre de la fleur
+    s+='<circle class="region" data-r="centre" cx="'+cx+'" cy="'+cy+'" r="17" fill="'+BLANK+'" stroke="'+OUT+'" stroke-width="2"/>';
+    // papillon
+    s+='<g><path class="region" data-r="aile1" d="M210 150 q-22 -18 -4 -28 q16 -6 12 16 Z" fill="'+BLANK+'" stroke="'+OUT+'" stroke-width="2"/>';
+    s+='<path class="region" data-r="aile2" d="M210 150 q22 -18 4 -28 q-16 -6 -12 16 Z" fill="'+BLANK+'" stroke="'+OUT+'" stroke-width="2"/>';
+    s+='<rect x="208" y="140" width="4" height="18" rx="2" fill="'+OUT+'"/></g>';
+    s+='</svg>'; return s;
+  }
+  function render(){ pic.innerHTML=picSVG();
+    pic.querySelectorAll(".region").forEach(el=>el.addEventListener("click",()=>colorRegion(el))); }
+  render();
+
+  function crayonSVG(css){
+    return '<svg viewBox="0 0 30 100" xmlns="http://www.w3.org/2000/svg">'
+      + '<polygon points="15,2 22,16 8,16" fill="#F2D8B0"/>'
+      + '<polygon points="15,6 19,15 11,15" fill="'+css+'"/>'
+      + '<rect x="8" y="16" width="14" height="78" rx="3" fill="'+css+'"/>'
+      + '<rect x="8" y="34" width="14" height="12" fill="#fff" opacity=".85"/>'
+      + '<rect x="11" y="20" width="3" height="72" rx="1.5" fill="#fff" opacity=".25"/>'
+      + '</svg>';
+  }
+
+  /* audio */
+  let ctx=null,lp=null,noiseBuf=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2400;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);
+    const len=Math.floor(ctx.sampleRate*0.2); noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
+    const d=noiseBuf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; }
+  function scribble(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const src=ctx.createBufferSource(); src.buffer=noiseBuf; const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=1200; bp.Q.value=.8;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.1,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.18);
+    src.connect(bp); bp.connect(g); g.connect(lp); src.start(t); src.stop(t+0.2); }
+  function ding(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=740;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function colorRegion(el){ el.setAttribute("fill", cur.css); scribble();
+    now.innerHTML="Colorie en "+cur.fr.toLowerCase()+" ! 🖍️<small>"+cur.en+"</small>"; now.style.color=cur.css; }
+
+  const box=document.getElementById("crayons");
+  CRAYONS.forEach((c,i)=>{ const b=document.createElement("button"); b.className="crayon"+(i===0?" active":""); b.setAttribute("aria-label","Crayon "+c.fr);
+    b.innerHTML=crayonSVG(c.css); b.addEventListener("click",()=>{ cur=c; document.querySelectorAll(".crayon").forEach(x=>x.classList.remove("active")); b.classList.add("active");
+      ding(); now.innerHTML="Crayon "+c.fr+" ! 🖍️<small>colorie le dessin 👇 · "+c.en+"</small>"; now.style.color=c.css; say("Crayon "+c.fr, c.en); }); box.appendChild(b); });
+
+  document.getElementById("clear").addEventListener("click",()=>{ pic.querySelectorAll(".region").forEach(el=>el.setAttribute("fill",BLANK));
+    now.innerHTML="Dessin tout blanc ! 🧽<small>choisis un crayon 👇</small>"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

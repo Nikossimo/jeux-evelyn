@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les couleurs de la glace</title>
+<style>
+  :root{
+    --bg1:#FFF7EF; --bg2:#F3ECFB; --ink:#544057; --cream:#FFFFFF;
+    --cone:#E0A96D; --cone2:#C98B4E; --shadow:0 10px 24px rgba(110,90,120,.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 480px at 50% -8%,#FFFFFF,var(--bg1) 45%,var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:18px 16px 40px;text-align:center;}
+  h1{font-size:clamp(22px,5.6vw,38px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 8px;}
+
+  .stage{display:flex;flex-direction:column;align-items:center;gap:4px;margin:4px 0;}
+  .glace{width:clamp(140px,40vw,186px);}
+  .glace svg{width:100%;height:auto;display:block;}
+  .scoop{transition:color .45s ease;}
+  .glace.pop .scoop{animation:poof .5s ease;}
+  .now{font-size:clamp(22px,6vw,30px);font-weight:900;min-height:1.3em;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(13px,3.4vw,16px);font-weight:800;opacity:.68;margin-top:2px;}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 16px;}
+  .color{border:none;cursor:pointer;border-radius:20px;padding:12px 6px 10px;
+    background:var(--cream);box-shadow:var(--shadow);
+    display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--ink);transition:transform .1s ease;}
+  .color:active{transform:scale(.92);}
+  .color:focus-visible,.btn:focus-visible{outline:3px solid #C69BE6;outline-offset:2px;}
+  .color .sw{width:clamp(40px,10vw,52px);height:clamp(40px,10vw,52px);border-radius:50%;
+    box-shadow:inset -5px -6px 0 rgba(0,0,0,.10),0 5px 8px rgba(0,0,0,.12);}
+  .color .lbl{font-weight:800;font-size:clamp(13px,3.4vw,16px);}
+  .color.pick{box-shadow:var(--shadow),0 0 0 3px #FBD46A;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(110,90,120,.16);
+    transition:transform .1s ease, box-shadow .1s ease;}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(110,90,120,.16);}
+  .btn.big{background:#F5B8D4;color:#5a3048;}
+
+  footer{margin-top:22px;font-size:14px;opacity:.62;font-weight:700;}
+
+  @keyframes poof{0%{transform:scale(1);}35%{transform:scale(1.08);}70%{transform:scale(1.03);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .glace.pop .scoop{animation:none !important;} .color{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les couleurs de la glace 🍦</h1>
+    <p class="subtitle">Touche une couleur pour changer ta glace</p>
+
+    <div class="stage">
+      <div class="glace" id="glace" aria-hidden="true"></div>
+      <div class="now" id="now">Touche une couleur 👇</div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="actions">
+      <button class="btn big" id="surprise">🎲 Surprise !</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {id:"red",    fr:"Rouge",  en:"Red",    hex:"#E84C4C", freq:261.63},
+    {id:"orange", fr:"Orange", en:"Orange", hex:"#F39A3E", freq:293.66},
+    {id:"yellow", fr:"Jaune",  en:"Yellow", hex:"#F4CE2E", freq:329.63},
+    {id:"green",  fr:"Vert",   en:"Green",  hex:"#6DCB7D", freq:392.00},
+    {id:"blue",   fr:"Bleu",   en:"Blue",   hex:"#4C93E0", freq:440.00},
+    {id:"purple", fr:"Violet", en:"Purple", hex:"#9B6BD6", freq:523.25},
+    {id:"pink",   fr:"Rose",   en:"Pink",   hex:"#F58FBE", freq:587.33},
+    {id:"brown",  fr:"Marron", en:"Brown",  hex:"#9A6A43", freq:349.23},
+  ];
+
+  function glaceSVG(hex){
+    return '<svg viewBox="0 0 120 176" xmlns="http://www.w3.org/2000/svg">'
+      + '<path d="M35 92 L85 92 L60 168 Z" fill="'+ 'url(#w)' +'"/>'
+      + '<defs><pattern id="w" width="14" height="14" patternTransform="rotate(0)" patternUnits="userSpaceOnUse">'
+      + '<rect width="14" height="14" fill="#E0A96D"/>'
+      + '<path d="M0 0 L14 14 M14 0 L0 14" stroke="rgba(0,0,0,.12)" stroke-width="2"/></pattern></defs>'
+      + '<g class="scoop" style="color:'+hex+'">'
+      + '<circle cx="60" cy="70" r="37" fill="currentColor"/>'
+      + '<circle cx="38" cy="78" r="20" fill="currentColor"/>'
+      + '<circle cx="82" cy="78" r="20" fill="currentColor"/>'
+      + '<circle cx="60" cy="46" r="22" fill="currentColor"/>'
+      + '<circle cx="50" cy="58" r="10" fill="#fff" opacity=".25"/>'
+      + '</g>'
+      + '<circle cx="60" cy="26" r="7" fill="#E2536F"/>'
+      + '<rect x="59" y="18" width="3" height="9" rx="1.5" fill="#7a9a4a"/>'
+      + '</svg>';
+  }
+  const glace=document.getElementById("glace");
+  glace.innerHTML=glaceSVG("#EDEDF2");
+
+  let soundOn=true;
+  const now=document.getElementById("now");
+  const grid=document.getElementById("grid");
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    master=ctx.createGain(); master.gain.value=0.7; lp.connect(master); master.connect(ctx.destination); }
+  function blip(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=freq;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(0.18,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.45); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(c){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(c.fr); u1.lang="fr-FR"; u1.rate=0.9; u1.pitch=1.05; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(c.en); u2.lang="en-GB"; u2.rate=0.9; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function pick(c){
+    glace.innerHTML=glaceSVG(c.hex);
+    glace.classList.remove("pop"); void glace.offsetWidth; glace.classList.add("pop");
+    now.innerHTML=c.fr+" · "+c.en+"<small>une glace "+c.fr.toLowerCase()+" ! 🍦</small>";
+    now.style.color=c.hex;
+    document.querySelectorAll(".color").forEach(el=>el.classList.remove("pick"));
+    const btn=document.getElementById("col-"+c.id); if(btn) btn.classList.add("pick");
+    blip(c.freq); say(c);
+  }
+
+  COLORS.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="color"; b.id="col-"+c.id; b.setAttribute("aria-label",c.fr);
+    b.innerHTML='<span class="sw" style="background:'+c.hex+'"></span><span class="lbl">'+c.fr+'</span>';
+    b.addEventListener("click",()=>pick(c));
+    grid.appendChild(b);
+  });
+
+  document.getElementById("surprise").addEventListener("click",()=>pick(COLORS[Math.floor(Math.random()*COLORS.length)]));
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Boisson framboise à tourner avec Pinki</title>
+<style>
+  :root{ --ink:#3A4A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFEEF2,#EEFAEE);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .eggs{display:flex;justify-content:center;gap:40px;}
+  .egg{cursor:pointer;border:none;background:none;padding:0;width:96px;}
+  .egg svg{width:100%;height:auto;display:block;}
+  .egg:disabled{cursor:default;}
+  .egg.shake svg{animation:shake .4s ease;}
+  .bowl{width:min(76vw,280px);margin:6px auto 0;cursor:pointer;border:none;background:none;padding:0;}
+  .bowl svg{width:100%;height:auto;display:block;}
+  .bowl.squish svg{animation:squish .5s ease;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,110,150,.3);}
+  .btn:active{transform:translateY(3px);} .btn:disabled{opacity:.4;}
+  .btn:focus-visible,.egg:focus-visible,.bowl:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+  @keyframes squish{0%,100%{transform:scale(1)}40%{transform:scale(1.12,.86)}70%{transform:scale(.95,1.06)}}
+  @media (prefers-reduced-motion: reduce){ .egg.shake svg,.bowl.squish svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Framboises + bouteille à tourner = boisson framboise à tourner avec Pinki 🥤</h1>
+  <div class="now" id="now">Touche : framboises !<small>Tap the raspberries!</small></div>
+  <div class="eggs"><button class="egg" id="eb" aria-label="Framboises"></button><button class="egg" id="ey" aria-label="Bouteille à tourner"></button></div>
+  <div style="display:flex;align-items:flex-end;justify-content:center;gap:4px"><div id="bb" style="width:min(28vw,110px)"></div><button class="bowl" id="bowl" aria-label="Boisson framboise à tourner" style="width:min(56vw,230px);margin:6px 0 0"></button></div>
+  <div class="row"><button class="btn" id="mix" disabled>🥄 Mélanger</button><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const BL="#C02A60", YE="#CFE8FA", GR="#F06080";
+  let b=false, y=false, mixed=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  function berries(empty){ return '<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">'+(empty?'<rect x="22" y="92" width="56" height="8" rx="4" fill="#E8EEF6"/>':'<circle cx="30" cy="58" r="4" fill="#D82A5A"/><circle cx="38" cy="52" r="4" fill="#D82A5A"/><circle cx="46" cy="58" r="4" fill="#D82A5A"/><circle cx="54" cy="52" r="4" fill="#D82A5A"/><circle cx="62" cy="58" r="4" fill="#D82A5A"/><circle cx="70" cy="52" r="4" fill="#D82A5A"/><circle cx="42" cy="64" r="4" fill="#D82A5A"/><circle cx="58" cy="64" r="4" fill="#D82A5A"/><circle cx="50" cy="46" r="4" fill="#D82A5A"/><circle cx="66" cy="64" r="4" fill="#D82A5A"/><circle cx="34" cy="64" r="4" fill="#D82A5A"/>')+'<text x="50" y="112" font-size="11" text-anchor="middle" font-weight="900" fill="#C02A60">framboises</text></svg>'; }
+  function tub(empty){ return '<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">'+(empty?'<rect x="22" y="92" width="56" height="8" rx="4" fill="#E8EEF6"/>':'<path d="M38 30 Q32 38 32 48 L32 104 Q32 112 40 112 L60 112 Q68 112 68 104 L68 48 Q68 38 62 30 Z" fill="#F6F8FC" stroke="#C8D0E0" stroke-width="2.5"/><rect x="40" y="22" width="20" height="9" rx="2" fill="#E8EEF6" stroke="#C8D0E0"/><rect x="37" y="8" width="26" height="15" rx="4" fill="#E0407A"/>')+'<text x="50" y="112" font-size="11" text-anchor="middle" font-weight="900" fill="#F0508A">bouteille à tourner</text></svg>'; }
+  function egg(c,broken){ return '<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">'
+    +(broken?'<path d="M14 70 Q14 112 50 112 Q86 112 86 70 L76 62 L66 72 L56 60 L46 72 L36 60 L26 72 Z" fill="'+c+'" stroke="#fff" stroke-width="3"/>'
+            :'<ellipse cx="50" cy="64" rx="36" ry="48" fill="'+c+'" stroke="#fff" stroke-width="3"/><ellipse cx="36" cy="40" rx="8" ry="12" fill="#fff" opacity=".45"/><circle cx="40" cy="66" r="4" fill="#2a2a3a"/><circle cx="60" cy="66" r="4" fill="#2a2a3a"/><path d="M43 78 Q50 85 57 78" stroke="#2a2a3a" stroke-width="3" fill="none" stroke-linecap="round"/>')
+    +'</svg>'; }
+  function mixC(t){ const a=[192, 42, 96], c=[240, 80, 138]; return "rgb("+a.map((v,i)=>Math.round(v+(c[i]-v)*t)).join(",")+")"; }
+  function bowl(){ let s='<svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg">';
+    if(mixed>=3){ s+='<g transform="translate(0,-8)"><g transform="translate(68,-4) scale(.78)"><path d="M18 30 Q14 36 14 46 L14 76 Q14 84 22 84 L38 84 Q46 84 46 76 L46 46 Q46 36 42 30 Z" fill="#F0508A" stroke="#C02A60" stroke-width="2"/><rect x="18" y="42" width="5" height="34" rx="2.5" fill="#fff" opacity=".45"/><rect x="20" y="22" width="20" height="9" rx="2" fill="#E8EEF6" stroke="#C8D0E0"/><rect x="17" y="8" width="26" height="15" rx="4" fill="#C02A60"/><circle cx="25" cy="60" r="2.2" fill="#3A2030"/><circle cx="35" cy="60" r="2.2" fill="#3A2030"/><path d="M26 66 Q30 70 34 66" stroke="#3A2030" stroke-width="1.8" fill="none" stroke-linecap="round"/></g><g transform="translate(104,-4) scale(.78)"><path d="M18 30 Q14 36 14 46 L14 76 Q14 84 22 84 L38 84 Q46 84 46 76 L46 46 Q46 36 42 30 Z" fill="#F0508A" stroke="#C02A60" stroke-width="2"/><rect x="18" y="42" width="5" height="34" rx="2.5" fill="#fff" opacity=".45"/><rect x="20" y="22" width="20" height="9" rx="2" fill="#E8EEF6" stroke="#C8D0E0"/><rect x="17" y="8" width="26" height="15" rx="4" fill="#C02A60"/><circle cx="25" cy="60" r="2.2" fill="#3A2030"/><circle cx="35" cy="60" r="2.2" fill="#3A2030"/><path d="M26 66 Q30 70 34 66" stroke="#3A2030" stroke-width="1.8" fill="none" stroke-linecap="round"/></g></g>'; }
+    else if(mixed>0){ s+='<ellipse cx="100" cy="62" rx="70" ry="16" fill="'+mixC(mixed/3)+'"/><path d="M60 60 Q80 50 100 62 T140 60" stroke="#D8305A" stroke-width="'+(8-mixed*2.5)+'" fill="none" opacity=".8"/>'; }
+    else { if(b) [0,1,2,3,4,5,6].forEach(i=>{ const x=(y?54:66)+i*(y?7:11), yy=58+(i%2)*6; s+='<circle cx="'+x+'" cy="'+yy+'" r="8" fill="'+BL+'"/>'; }); if(y) s+='<ellipse cx="'+(b?122:100)+'" cy="62" rx="'+(b?40:60)+'" ry="14" fill="'+YE+'"/>'; }
+    s+='<path d="M14 60 Q20 124 100 124 Q180 124 186 60 Z" fill="#fff" stroke="#D8E0EA" stroke-width="3"/><path d="M30 80 Q100 92 170 80" stroke="#E0E8F2" stroke-width="4" fill="none"/>';
+    return s+'</svg>'; }
+  function bbSVG(open,munch){ return '<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="146" rx="34" ry="4" fill="rgba(0,0,0,.1)"/>'
+    +'<ellipse cx="46" cy="140" rx="13" ry="7" fill="#E070A8"/><ellipse cx="74" cy="140" rx="13" ry="7" fill="#E070A8"/><rect x="24" y="36" width="72" height="104" rx="36" fill="#F58FBE"/><path d="M60 36 L46 26 L46 46 Z M60 36 L74 26 L74 46 Z" fill="#E0408A"/><circle cx="60" cy="36" r="5" fill="#C02A70"/>'
+    +'<ellipse cx="47" cy="72" rx="11" ry="13" fill="#fff"/><ellipse cx="73" cy="72" rx="11" ry="13" fill="#fff"/><circle cx="47" cy="75" r="5.5" fill="#5a2440"/><circle cx="73" cy="75" r="5.5" fill="#5a2440"/><circle cx="45" cy="72" r="2" fill="#fff"/><circle cx="71" cy="72" r="2" fill="#fff"/>'
+    +'<circle cx="35" cy="90" r="6" fill="#FF9AC0" opacity=".45"/><circle cx="85" cy="90" r="6" fill="#FF9AC0" opacity=".45"/>'
+    +(open?'<ellipse cx="60" cy="100" rx="9" ry="'+(munch?3:7)+'" fill="#3a2030"/>':'<path d="M51 98 Q60 106 69 98" stroke="#5a2440" stroke-width="3" fill="none" stroke-linecap="round"/>')
+    +'<text x="60" y="126" font-size="11" text-anchor="middle" font-weight="900" fill="#fff">Pinki</text></svg>'; }
+  function draw(){ $("bb").innerHTML=bbSVG(mixed>=3,false); $("eb").innerHTML=berries(b); $("ey").innerHTML=tub(y); $("eb").disabled=b; $("ey").disabled=y; $("bowl").innerHTML=bowl(); $("mix").disabled=!(b&&y)||mixed>=3; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+  function crack(which){ const el=$(which==="b"?"eb":"ey"); el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    if(which==="b"){ for(let i=0;i<6;i++) tone(500+i*60,300,0.08,0.1,i*0.07); } else { for(let i=0;i<5;i++) tone(1800,1400,0.05,0.07,i*0.08,"triangle"); }
+    setTimeout(()=>{ if(which==="b") b=true; else y=true; draw();
+      if(which==="b"){ now.innerHTML="Ploc ploc ! Les framboises !<small>Raspberries!</small>"; now.style.color="#E8304A"; say("Ploc ploc ! Les framboises !","Raspberries!"); }
+      else { now.innerHTML="Hop ! La bouteille à tourner !<small>The twist bottle!</small>"; now.style.color="#3B82D6"; say("Hop ! La bouteille à tourner !","The twist bottle!"); }
+      if(b&&y){ setTimeout(()=>{ now.innerHTML="Maintenant, mélange ! 🥄<small>Now mix it!</small>"; now.style.color="var(--ink)"; },1600); }
+      else setTimeout(()=>{ now.innerHTML=(b?"Ajoute : bouteille à tourner !":"Touche : framboises !")+"<small>"+(b?"Add the twist bottle!":"Tap the raspberries!")+"</small>"; },1600); },350); }
+  $("eb").addEventListener("click",()=>{ if(!b) crack("b"); });
+  $("ey").addEventListener("click",()=>{ if(!y) crack("y"); });
+  $("mix").addEventListener("click",()=>{ if(!(b&&y)||mixed>=3) return; mixed++; draw(); [0,.15,.3].forEach(t=>tone(260,200,0.13,0.1,t,"triangle"));
+    if(mixed<3){ now.innerHTML="Je mélange… "+mixed+" / 3 🥄<small>Mixing…</small>"; now.style.color=mixC(mixed/3); say("Je mélange !","Mix, mix!"); }
+    else { [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.12,0.2+k*0.1,"triangle")); now.innerHTML="Boisson framboise à tourner ! 🥤<small>Raspberry twist drink! · touche pour Pinki</small>"; now.style.color="#E8304A";
+      say("Framboises et bouteille à tourner, ça fait : boisson framboise à tourner ! Pinki a faim !","Raspberries and twist bottle make raspberry twist drink!"); } });
+  $("bowl").addEventListener("click",()=>{ if(mixed<3) return; const el=$("bowl"); el.classList.remove("squish"); void el.offsetWidth; el.classList.add("squish");
+    tone(1600,1200,0.06,0.08,0,"triangle"); tone(400,300,0.2,0.06,0.1); tone(900,700,0.08,0.08,0,"triangle"); $("bb").innerHTML=bbSVG(true,true); setTimeout(()=>{ $("bb").innerHTML=bbSVG(true,false); },400);  now.innerHTML="Miam ! 🥤<small>Yum!</small>"; say("Tourne, tourne, glou glou ! Pinki boit la boisson à la framboise !","Twist, gulp gulp! Pinki drinks the raspberry drink!"); });
+  $("reset").addEventListener("click",()=>{ b=false; y=false; mixed=0; draw(); now.innerHTML="Touche : framboises !<small>Tap the raspberries!</small>"; now.style.color="var(--ink)"; tone(600,900,0.2,0.08); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

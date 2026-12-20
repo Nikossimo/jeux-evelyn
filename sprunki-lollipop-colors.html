@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les Sprunki lèchent leur sucette</title>
+<style>
+  :root{ --ink:#FFF3F8; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#5A3E7E,#7A56A0 55%,#9270B8);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;text-shadow:0 0 16px rgba(255,220,255,.35);}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.92;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(19px,5vw,27px);font-weight:900;min-height:1.15em;margin:6px 0 8px;transition:color .3s ease;text-shadow:0 2px 8px rgba(0,0,0,.2);}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.82;color:var(--ink);text-shadow:none;}
+
+  .grid{display:flex;justify-content:center;align-items:flex-end;gap:6px;flex-wrap:wrap;margin:6px 0;}
+  .cell{cursor:pointer;border:none;background:rgba(255,255,255,.08);border-radius:16px;padding:6px 4px 4px;
+    display:flex;flex-direction:column;align-items:center;flex:1;min-width:96px;max-width:120px;transition:transform .1s ease;}
+  .cell:active{transform:scale(.96);}
+  .cell:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+  .pop{width:48px;height:80px;}
+  .pop svg{width:100%;height:100%;display:block;overflow:visible;}
+  .pop.lick{animation:wob .3s ease;}
+  .char{width:78px;margin-top:-4px;}
+  .char svg{width:100%;height:auto;display:block;overflow:visible;}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .char.chomp .mouth{transform:scaleY(1.8);}
+  .name{font-weight:800;font-size:12px;margin-top:1px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#5a3e7e;background:rgba(255,255,255,.92);box-shadow:0 5px 0 rgba(0,0,0,.2);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2);}
+  .btn.all{background:#FBD46A;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.72;font-weight:700;}
+  @keyframes wob{0%,100%{transform:rotate(0);}30%{transform:rotate(-6deg);}70%{transform:rotate(6deg);}}
+  @media (prefers-reduced-motion: reduce){ .pop.lick{animation:none;} .char.chomp .mouth{transform:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les Sprunki lèchent leur sucette 🍭😋</h1>
+    <p class="subtitle">Touche un copain pour qu'il lèche SA couleur !</p>
+
+    <div class="now" id="now">Touche un copain 👇</div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="actions">
+      <button class="btn all" id="all">🍭 Tout le monde lèche</button>
+      <button class="btn" id="reset">🔁 Nouvelles sucettes</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FRIENDS=[
+    {id:"raddy", name:"Raddy", color:"#E8484A", eye:"#5a1a1c", cheek:"#C0393B", popCss:"#E8484A", cFr:"rouge", cEn:"red", flFr:"fraise", flEn:"strawberry"},
+    {id:"simon", name:"Simon", color:"#F4CE2E", eye:"#6a5810", cheek:"#DDB81E", popCss:"#F4CE2E", cFr:"jaune", cEn:"yellow", flFr:"citron", flEn:"lemon"},
+    {id:"vineria", name:"Vineria", color:"#6DBE5A", eye:"#2a4a24", cheek:"#57A346", popCss:"#6DBE5A", cFr:"verte", cEn:"green", flFr:"pomme", flEn:"apple"},
+    {id:"bloo", name:"Bloo", color:"#3B82D6", eye:"#12294a", cheek:"#2A6DC0", popCss:"#3B9AE0", cFr:"bleue", cEn:"blue", flFr:"myrtille", flEn:"blueberry"},
+    {id:"durple", name:"Durple", color:"#7B4FD0", eye:"#2e1a52", cheek:"#6A3EBE", popCss:"#7B4FD0", cFr:"violette", cEn:"violet", flFr:"raisin", flEn:"grape"}
+  ];
+  FRIENDS.forEach(f=>{ f.licks=0; f.done=false; });
+  const F={}; FRIENDS.forEach(f=>F[f.id]=f);
+  const MAX=3;
+  let soundOn=true, busy=false;
+  const now=document.getElementById("now");
+  const grid=document.getElementById("grid");
+
+  function spiral(cx,cy,maxR){
+    let d="M"+cx+" "+cy; const turns=3.0, steps=54;
+    for(let i=1;i<=steps;i++){ const th=turns*2*Math.PI*i/steps; const r=maxR*i/steps;
+      const x=cx+Math.cos(th)*r, y=cy+Math.sin(th)*r; d+=" L"+x.toFixed(1)+" "+y.toFixed(1); }
+    return d;
+  }
+  function lollipopSVG(col, licks){
+    const Rs=[30,22,13]; const R=Rs[Math.min(licks,2)]; const cx=40, cy=40;
+    return '<svg viewBox="0 0 80 150" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="36" y="38" width="8" height="106" rx="4" fill="#F0F0F4"/><rect x="36" y="38" width="8" height="106" rx="4" fill="none" stroke="#CFCFD8" stroke-width="1.2"/>'
+      + '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="'+col+'"/>'
+      + '<path d="'+spiral(cx,cy,R-3)+'" stroke="#fff" stroke-width="'+(R>20?3:2)+'" fill="none" stroke-linecap="round" opacity=".85"/>'
+      + '<circle cx="'+(cx-R*0.34).toFixed(1)+'" cy="'+(cy-R*0.34).toFixed(1)+'" r="'+(R*0.22).toFixed(1)+'" fill="#fff" opacity=".4"/>'
+      + '</svg>';
+  }
+  function stickSVG(){ return '<svg viewBox="0 0 80 150" xmlns="http://www.w3.org/2000/svg"><rect x="36" y="40" width="8" height="104" rx="4" fill="#F0F0F4"/><rect x="36" y="40" width="8" height="104" rx="4" fill="none" stroke="#CFCFD8" stroke-width="1.2"/></svg>'; }
+  function blobSVG(c){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="94" rx="8" ry="4" fill="#3a2030"/></svg>';
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    master=ctx.createGain(); master.gain.value=0.6; lp.connect(master); master.connect(ctx.destination); }
+  function lick(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(360,t); o.frequency.exponentialRampToValueAtTime(560,t+0.14);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.2); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+  function ding(f){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f||620;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.3); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function renderPop(f){ const el=document.getElementById("pop-"+f.id);
+    el.innerHTML = f.done ? stickSVG() : lollipopSVG(f.popCss, f.licks); }
+
+  function doLick(id, silent){
+    const f=F[id];
+    if(f.done){ f.done=false; f.licks=0; renderPop(f);
+      if(!silent){ now.innerHTML="Une nouvelle sucette "+f.cFr+" pour "+f.name+" ! 🍭<small>touche pour lécher 👆</small>"; now.style.color=f.popCss;
+        say("Une sucette "+f.cFr+" pour "+f.name, "A "+f.cEn+" lollipop for "+f.name); ding(620); }
+      return;
+    }
+    f.licks++;
+    const popEl=document.getElementById("pop-"+f.id); const charEl=document.getElementById("char-"+f.id);
+    popEl.classList.remove("lick"); void popEl.offsetWidth; popEl.classList.add("lick");
+    charEl.classList.remove("chomp"); void charEl.offsetWidth; charEl.classList.add("chomp");
+    lick();
+    setTimeout(()=>charEl.classList.remove("chomp"),200);
+    if(f.licks>=MAX){
+      f.done=true; renderPop(f);
+      if(!silent){ now.innerHTML=f.name+" a fini sa sucette "+f.cFr+" ! 😋<small>miam, "+f.flFr+" ! · "+f.cEn+"</small>"; now.style.color=f.popCss;
+        say(f.name+" a fini sa sucette "+f.cFr+" !", f.name+" finished the "+f.cEn+" lollipop!"); }
+      return;
+    }
+    renderPop(f);
+    if(!silent){ now.innerHTML=f.name+" lèche sa sucette "+f.cFr+" ! 😋<small>encore un coup de langue 👆 · "+f.cEn+"</small>"; now.style.color=f.popCss;
+      if(f.licks===1) say(f.name+" lèche sa sucette "+f.cFr, f.cEn+" lollipop); "); }
+  }
+
+  function render(){
+    grid.innerHTML="";
+    FRIENDS.forEach(f=>{
+      const b=document.createElement("button"); b.className="cell"; b.id="cell-"+f.id; b.setAttribute("aria-label",f.name+" lèche sa sucette");
+      b.innerHTML='<div class="pop" id="pop-'+f.id+'">'+lollipopSVG(f.popCss,f.licks)+'</div>'
+        +'<div class="char" id="char-'+f.id+'">'+blobSVG(f)+'</div>'
+        +'<div class="name">'+f.name+'</div>';
+      b.addEventListener("click",()=>doLick(f.id));
+      grid.appendChild(b);
+    });
+  }
+
+  document.getElementById("all").addEventListener("click",()=>{
+    if(busy) return; busy=true;
+    let i=0; (function step(){ if(i>=FRIENDS.length){ busy=false;
+        now.innerHTML="Tout le monde lèche ! 😋🍭<small>chacun sa couleur</small>"; now.style.color="#FBD46A"; return; }
+      doLick(FRIENDS[i].id, true); i++; setTimeout(step,220); })();
+  });
+  document.getElementById("reset").addEventListener("click",()=>{ FRIENDS.forEach(f=>{ f.licks=0; f.done=false; }); render();
+    now.innerHTML="Touche un copain 👇"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

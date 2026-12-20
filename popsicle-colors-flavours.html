@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les glaces à l'eau</title>
+<style>
+  :root{ --ink:#4A3A54; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF8,#F8EEF2 50%,#EEE6F2);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .modes{display:flex;justify-content:center;gap:8px;margin:4px 0;}
+  .mode{cursor:pointer;border:none;border-radius:14px;padding:8px 14px;font-weight:800;font-size:14px;color:#4A3A54;background:rgba(255,255,255,.7);}
+  .mode.active{background:#F9C3DC;box-shadow:inset 0 0 0 3px #E06AA0;}
+  .stars{font-size:18px;min-height:1.2em;letter-spacing:2px;}
+  .now{font-size:clamp(19px,5vw,28px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .plate{display:flex;justify-content:center;align-items:center;height:180px;}
+  .big{width:clamp(80px,22vw,100px);}
+  .big svg{width:100%;height:auto;display:block;overflow:visible;}
+  .big.squish{animation:squish .5s ease;}
+  .big.eaten{animation:eat .5s ease forwards;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:10px auto;}
+  .mo{cursor:pointer;border:none;background:#fff;border-radius:18px;padding:8px 4px 6px;box-shadow:0 4px 10px rgba(130,100,140,.15);}
+  .mo svg{width:42%;height:auto;display:block;margin:0 auto;}
+  .mo .n{font-weight:800;font-size:10.5px;}
+  .mo:active{transform:scale(.95);}
+  .mo.no{animation:shake .4s ease;}
+  .mo:focus-visible,.btn:focus-visible,.mode:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:900;font-size:15px;color:#4A3A54;background:#fff;box-shadow:0 5px 0 rgba(130,100,140,.3);}
+  .btn:active{transform:translateY(3px);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes squish{0%{transform:scale(1,1);}30%{transform:scale(1.18,.82);}60%{transform:scale(.92,1.08);}100%{transform:scale(1,1);}}
+  @keyframes eat{0%{transform:scale(1);opacity:1;}100%{transform:scale(.2);opacity:0;}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}75%{transform:translateX(4px);}}
+  @media (prefers-reduced-motion: reduce){ .big.squish,.big.eaten,.mo.no{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les glaces à l'eau de toutes les couleurs 🍭🌈</h1>
+  <div class="modes"><button class="mode active" id="mLearn">🔎 Découvrir</button><button class="mode" id="mFind">🎯 Trouve !</button></div>
+  <div class="stars" id="stars"></div>
+  <div class="now" id="now">Touche une glace 👇<small>Tap a popsicle</small></div>
+  <div class="plate"><div class="big" id="big"></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="actions"><button class="btn" id="eat">😋 Manger</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const M=[
+    {col:"rouge",colEn:"red",fl:"fraise",flEn:"strawberry",c:"#E8484A",dot:"🍓"},
+    {col:"orange",colEn:"orange",fl:"orange",flEn:"orange",c:"#F39A3E",dot:"🍊"},
+    {col:"jaune",colEn:"yellow",fl:"citron",flEn:"lemon",c:"#F4CE2E",dot:"🍋"},
+    {col:"vert",colEn:"green",fl:"kiwi",flEn:"kiwi",c:"#7CC04A",dot:"🥝"},
+    {col:"bleu",colEn:"blue",fl:"myrtille",flEn:"blueberry",c:"#4A78D8",dot:"🫐"},
+    {col:"violet",colEn:"purple",fl:"raisin",flEn:"grape",c:"#7B4FD0",dot:"🍇"},
+    {col:"rose",colEn:"pink",fl:"pastèque",flEn:"watermelon",c:"#F58FBE",dot:"🍉"},
+    {col:"blanc",colEn:"white",fl:"noix de coco",flEn:"coconut",c:"#FBF6EC",dot:"🥥"},
+    {col:"marron",colEn:"brown",fl:"chocolat",flEn:"chocolate",c:"#7A4A28",dot:"🍫"}
+  ];
+  let mode="learn", cur=null, target=null, score=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now"), big=$("big");
+  function mochi(m){ const st=m.c==="#FBF6EC"?' stroke="#E4DCC8" stroke-width="2"':''; const dark=(m.c==="#7A4A28"||m.c==="#7B4FD0"||m.c==="#4A78D8");
+    const fc=dark?"#fff":"#4a3a3a";
+    return '<svg viewBox="0 0 80 140" xmlns="http://www.w3.org/2000/svg">'
+      +'<rect x="34" y="96" width="12" height="40" rx="5" fill="#E8C890"/>'
+      +'<path d="M14 40 Q14 6 40 6 Q66 6 66 40 L66 96 Q66 104 58 104 L22 104 Q14 104 14 96 Z" fill="'+m.c+'"'+st+'/>'
+      +'<rect x="22" y="16" width="8" height="40" rx="4" fill="#fff" opacity=".35"/>'
+      +'<circle cx="32" cy="62" r="3" fill="'+fc+'"/><circle cx="48" cy="62" r="3" fill="'+fc+'"/>'
+      +'<path d="M34 70 Q40 75 46 70" stroke="'+fc+'" stroke-width="2" fill="none" stroke-linecap="round"/>'
+      +'<circle cx="26" cy="70" r="3.5" fill="#F49AB0" opacity=".5"/><circle cx="54" cy="70" r="3.5" fill="#F49AB0" opacity=".5"/></svg>'; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  const squishS=()=>{ tone(300,520,0.12,0.13); tone(520,340,0.2,0.1,0.12); };
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  const colCss=m=>m.c==="#FBF6EC"?"#B8A880":(m.c==="#F4CE2E"?"#B89A10":m.c);
+  function show(m){ cur=m; big.className="big"; big.innerHTML=mochi(m); void big.offsetWidth; big.classList.add("squish"); squishS();
+    now.innerHTML="Glace "+m.col+" : "+m.fl+" "+m.dot+"<small>"+m.colEn+" · "+m.flEn+" popsicle</small>"; now.style.color=colCss(m);
+    say("Glace "+m.col+", parfum "+m.fl+" !", m.colEn+" popsicle, "+m.flEn); }
+  function nextT(){ let m; do{ m=M[Math.floor(Math.random()*M.length)]; }while(m===target); target=m; big.innerHTML="";
+    now.innerHTML="Trouve la glace "+m.col+" ! 👆<small>Find the "+m.colEn+" popsicle!</small>"; now.style.color="var(--ink)"; say("Trouve la glace "+m.col+" !","Find the "+m.colEn+" popsicle!"); }
+  function tap(m,el){
+    if(mode==="learn"){ show(m); return; }
+    if(m===target){ show(m); score++; $("stars").textContent="⭐".repeat(Math.min(score,10)); [523,659,784].forEach((f,i)=>tone(f,f,0.25,0.11,i*0.09,"triangle"));
+      setTimeout(()=>{ now.innerHTML="Bravo ! La glace "+m.col+" ! 🎉<small>Yes!</small>"; },50); setTimeout(nextT,1800); }
+    else { el.classList.remove("no"); void el.offsetWidth; el.classList.add("no"); tone(330,280,0.25,0.08);
+      now.innerHTML="Ça, c'est la "+m.col+"… cherche la "+target.col+" 🙂<small>that's "+m.colEn+"</small>"; say("Ça, c'est la "+m.col+". Cherche la "+target.col+" !", "Find the "+target.colEn+"!"); }
+  }
+  M.forEach(m=>{ const b=document.createElement("button"); b.className="mo"; b.setAttribute("aria-label","Glace "+m.col);
+    b.innerHTML=mochi(m)+'<div class="n">'+m.col+'</div>'; b.addEventListener("click",()=>tap(m,b)); $("grid").appendChild(b); });
+  $("eat").addEventListener("click",()=>{ if(!cur||!big.innerHTML){ now.innerHTML="Choisis d'abord une glace ! 🍭<small>pick a popsicle first</small>"; return; }
+    big.classList.remove("squish"); big.classList.add("eaten"); [0,0.2].forEach(d=>tone(220,95,0.16,0.18,d));
+    now.innerHTML="Miam ! Brrr, c'est frais ! 😋<small>Yum! So cold!</small>"; say("Miam ! Brrr, c'est frais !","Yum! So cold!"); setTimeout(()=>{ big.innerHTML=""; big.className="big"; },550); });
+  function setMode(m){ mode=m; score=0; $("stars").textContent=""; $("mLearn").classList.toggle("active",m==="learn"); $("mFind").classList.toggle("active",m==="find");
+    if(m==="find") nextT(); else { big.innerHTML=""; now.innerHTML="Touche une glace 👇<small>Tap a popsicle</small>"; now.style.color="var(--ink)"; } }
+  $("mLearn").addEventListener("click",()=>setMode("learn")); $("mFind").addEventListener("click",()=>setMode("find"));
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

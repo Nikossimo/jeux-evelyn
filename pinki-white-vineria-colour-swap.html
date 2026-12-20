@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>L'échange de couleurs</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#F6F0FF,#FFF4F8);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ch{border:none;background:#fff;border-radius:20px;padding:4px;cursor:pointer;box-shadow:0 4px 0 #E2D6EA}.ch svg{width:100%;display:block}.ch.on{outline:4px solid #FFC860}
+.ch.sw svg{animation:sw .6s ease}@keyframes sw{50%{transform:rotateY(90deg) scale(.9)}}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.ch.sw svg{animation:none}}</style></head><body>
+<div class="wrap"><h1>L'échange de couleurs 🔄🎨</h1>
+<div class="now" id="now">Touche deux copains pour échanger leurs couleurs !<small>Tap two friends to swap their colours!</small></div>
+<div class="row" id="row"></div>
+<div><button class="btn" id="mix">🎲 Tout mélanger</button><button class="btn" id="reset">🔁 Comme avant</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const N=[{n:"Pinki",acc:"bow"},{n:"White",acc:"none"},{n:"Vineria",acc:"curl"}];
+const COL=[{fr:"rose",en:"pink",c:"#F58FBE",d:"#D0407E",eye:"#5a2440"},{fr:"blanc",en:"white",c:"#FFFFFF",d:"#C8C0D0",eye:"#3A3A4A"},{fr:"violet",en:"purple",c:"#B48AE8",d:"#7A50C0",eye:"#2A1A40"}];
+const $=id=>document.getElementById(id); let has=[0,1,2], first=-1, soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.9; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.9; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en){ $("now").innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function svg(i){ const k=COL[has[i]], a=N[i].acc, own=has[i]===i;
+ let s='<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="146" rx="34" ry="4" fill="rgba(0,0,0,.08)"/>';
+ if(a==="bow") s+='<path d="M60 30 L46 20 L46 40 Z M60 30 L74 20 L74 40 Z" fill="'+k.d+'"/><circle cx="60" cy="30" r="5" fill="'+k.d+'"/>';
+ if(a==="curl") s+='<path d="M60 30 q12 -16 -2 -20" stroke="'+k.d+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ s+='<ellipse cx="46" cy="140" rx="13" ry="7" fill="'+k.c+'" stroke="'+k.d+'" stroke-width="'+(has[i]===1?2:0)+'"/><ellipse cx="74" cy="140" rx="13" ry="7" fill="'+k.c+'" stroke="'+k.d+'" stroke-width="'+(has[i]===1?2:0)+'"/>'
+ +'<rect x="24" y="34" width="72" height="104" rx="36" fill="'+k.c+'" stroke="'+k.d+'" stroke-width="'+(has[i]===1?3:0)+'"/>'
+ +'<ellipse cx="47" cy="70" rx="11" ry="13" fill="#fff" stroke="#E8E0F0"/><ellipse cx="73" cy="70" rx="11" ry="13" fill="#fff" stroke="#E8E0F0"/><circle cx="47" cy="73" r="5.5" fill="'+k.eye+'"/><circle cx="73" cy="73" r="5.5" fill="'+k.eye+'"/><circle cx="45" cy="70" r="2" fill="#fff"/><circle cx="71" cy="70" r="2" fill="#fff"/>'
+ +'<circle cx="35" cy="90" r="6" fill="#FF9AC0" opacity=".45"/><circle cx="85" cy="90" r="6" fill="#FF9AC0" opacity=".45"/><path d="M50 96 Q60 '+(own?106:104)+' 70 96" stroke="'+k.eye+'" stroke-width="3" fill="none" stroke-linecap="round"/>'
+ +'<text x="60" y="126" font-size="11" text-anchor="middle" font-weight="900" fill="'+(has[i]===1?"#8A80A0":"#fff")+'">'+N[i].n+'</text></svg>';
+ return s; }
+function draw(){ $("row").innerHTML=N.map((x,i)=>'<button class="ch'+(i===first?' on':'')+'" id="c'+i+'" data-i="'+i+'">'+svg(i)+'</button>').join(''); }
+function flip(i){ const e=$("c"+i); e.classList.remove("sw"); void e.offsetWidth; e.classList.add("sw"); }
+$("row").addEventListener("click",e=>{ const b=e.target.closest(".ch"); if(!b) return; const i=+b.dataset.i;
+ if(first<0){ first=i; draw(); tone(600,800,0.12,0.06); msg(N[i].n+" ! Maintenant, touche un autre copain.",N[i].n+"! Now tap another friend."); return; }
+ if(first===i){ first=-1; draw(); return; }
+ const a=first; first=-1; [has[a],has[i]]=[has[i],has[a]]; draw(); flip(a); flip(i); tone(400,900,0.3,0.07,0,"sine"); tone(900,400,0.3,0.06,0.3,"sine");
+ const same=has.every((x,k)=>x===k);
+ msg(N[a].n+" devient "+COL[has[a]].fr+" et "+N[i].n+" devient "+COL[has[i]].fr+" !"+(same?" Tout le monde a retrouvé sa couleur ! 🎉":""),N[a].n+" turns "+COL[has[a]].en+" and "+N[i].n+" turns "+COL[has[i]].en+"!"); });
+$("mix").addEventListener("click",()=>{ do{ has=[0,1,2].sort(()=>Math.random()-.5); }while(has.every((x,k)=>x===k)); first=-1; draw(); [0,1,2].forEach(flip); [0,.1,.2,.3].forEach(d=>tone(500+Math.random()*400,700,0.1,0.06,d));
+ msg("Tout mélangé ! "+N.map((x,i)=>x.n+" est "+COL[has[i]].fr).join(", ")+". Remets les bonnes couleurs !","All mixed up! Can you put the colours back?"); });
+$("reset").addEventListener("click",()=>{ has=[0,1,2]; first=-1; draw(); [0,1,2].forEach(flip); tone(600,900,0.2,0.08); msg("Chacun a retrouvé sa couleur : Pinki rose, White blanc, Vineria violette !","Everyone has their own colour back!"); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

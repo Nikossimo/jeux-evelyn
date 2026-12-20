@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le relooking de Sky</title>
+<style>
+  :root{ --ink:#0E5A62; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#F2FEFF,#DEF4F6 50%,#CEECEE);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .zones{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:4px 0;}
+  .zone{cursor:pointer;border:none;border-radius:12px;padding:7px 10px;font-weight:800;font-size:11.5px;color:#0E5A62;
+    background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 2px transparent;transition:transform .08s ease;}
+  .zone.active{background:#BEEBEC;box-shadow:inset 0 0 0 3px #4FBEC0;}
+  .zone:active{transform:scale(.95);}
+
+  .now{font-size:clamp(18px,4.8vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 4px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .charWrap{display:flex;justify-content:center;margin:2px 0;}
+  .sky{width:clamp(150px,44vw,205px);}
+  .sky svg{width:100%;height:auto;display:block;overflow:visible;}
+  .sky.shimmer{animation:shim .55s ease;}
+  .spark{position:fixed;pointer-events:none;z-index:20;font-size:20px;}
+
+  .palette{display:flex;justify-content:center;gap:11px;flex-wrap:wrap;margin:12px 0 6px;}
+  .col{cursor:pointer;border:none;border-radius:50%;width:52px;height:52px;box-shadow:0 5px 0 rgba(0,0,0,.16), inset -4px -4px 0 rgba(0,0,0,.1);
+    display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font-weight:800;font-size:8px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);transition:transform .1s ease;}
+  .col:active{transform:scale(.9);}
+  .col:focus-visible,.zone:focus-visible,.btn:focus-visible{outline:3px solid #4FBEC0;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#0E5A62;background:#fff;box-shadow:0 5px 0 rgba(80,160,160,.28);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(80,160,160,.28);}
+  .btn.face{background:#BEEBEC;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes shim{0%{transform:scale(1);}40%{transform:scale(1.03);filter:brightness(1.12);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .sky.shimmer{animation:none;} .spark{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Le relooking de Sky 🩵✨</h1>
+    <p class="subtitle">Choisis quoi colorier, puis une couleur !</p>
+
+    <div class="zones">
+      <button class="zone active" id="zSweater">👕 Pull</button>
+      <button class="zone" id="zDotsTop">⚪ Pois pull</button>
+      <button class="zone" id="zSkirt">👗 Jupe</button>
+      <button class="zone" id="zDotsSkirt">⚪ Pois jupe</button>
+      <button class="zone" id="zPants">🧦 Leggings</button>
+      <button class="zone" id="zShoes">👟 Chaussures</button>
+      <button class="zone" id="zHair">💇 Cheveux</button>
+      <button class="zone" id="zPin">📎 Barrette</button>
+    </div>
+
+    <div class="now" id="now">Choisis une couleur 👇</div>
+
+    <div class="charWrap"><div class="sky" id="sky"></div></div>
+
+    <div class="palette" id="palette"></div>
+
+    <div class="actions">
+      <button class="btn face" id="face">😒 Envieux</button>
+      <button class="btn" id="dice">🎲 Surprise</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {fr:"Violet clair",en:"Light purple",css:"#C9B3F0"},
+    {fr:"Rose",en:"Pink",css:"#F58FBE"},
+    {fr:"Teal",en:"Teal",css:"#4FD6E0"},
+    {fr:"Jaune clair",en:"Light yellow",css:"#F8E89A"},
+    {fr:"Noir",en:"Black",css:"#3A3A42"}
+  ];
+  let sweater="#4FD6E0", dotsTop="#F8E89A", skirt="#C9B3F0", dotsSkirt="#F58FBE", pants="#3A3A42", shoes="#3A3A42", hair="#0E6A72", pin="#F58FBE", zone="sweater", expr="happy", soundOn=true;
+  const sky=document.getElementById("sky");
+  const now=document.getElementById("now");
+  const pal=document.getElementById("palette");
+
+  function lighten(hex,a){ const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.round(r+(255-r)*a);g=Math.round(g+(255-g)*a);b=Math.round(b+(255-b)*a); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+  function skySVG(){
+    const c="#4FD6E0", hStroke=(hair==="#F8E89A")?' stroke="#E0D28A" stroke-width="1"':'';
+    let eyes,mouth,extra="";
+    if(expr==="happy"){
+      eyes='<ellipse cx="66" cy="60" rx="11" ry="14" fill="#fff"/><ellipse cx="102" cy="60" rx="11" ry="14" fill="#fff"/>'
+          +'<circle cx="66" cy="63" r="4.6" fill="#0e4a52"/><circle cx="102" cy="63" r="4.6" fill="#0e4a52"/>'
+          +'<circle cx="64" cy="61" r="1.5" fill="#fff"/><circle cx="100" cy="61" r="1.5" fill="#fff"/>';
+      mouth='<path d="M74 90 Q84 100 94 90" stroke="#0e4a52" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      extra='<circle cx="54" cy="78" r="6" fill="#38C0CA" opacity=".55"/><circle cx="114" cy="78" r="6" fill="#38C0CA" opacity=".55"/>';
+    } else {
+      eyes='<ellipse cx="66" cy="60" rx="11" ry="13" fill="#fff"/><ellipse cx="102" cy="60" rx="11" ry="13" fill="#fff"/>'
+          +'<circle cx="70" cy="62" r="4.4" fill="#0e4a52"/><circle cx="106" cy="62" r="4.4" fill="#0e4a52"/>'
+          +'<path d="M56 51 l14 2 M92 53 l14 -2" stroke="#0e4a52" stroke-width="2.4" stroke-linecap="round"/>';
+      mouth='<path d="M74 96 q10 -3 20 2" stroke="#0e4a52" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      extra='<circle cx="54" cy="80" r="7" fill="#9AD97E" opacity=".6"/><circle cx="114" cy="80" r="7" fill="#9AD97E" opacity=".6"/>';
+    }
+    let topDots=''; [[62,116],[85,110],[108,116],[74,132],[96,132]].forEach(p=>{ topDots+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="'+dotsTop+'"/>'; });
+    let skirtDots=''; [[64,168],[86,176],[108,168],[75,186],[97,186],[86,160]].forEach(p=>{ skirtDots+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="'+dotsSkirt+'"/>'; });
+    return '<svg viewBox="0 0 170 215" xmlns="http://www.w3.org/2000/svg">'
+      + '<ellipse cx="66" cy="206" rx="19" ry="9" fill="'+shoes+'"/><ellipse cx="104" cy="206" rx="19" ry="9" fill="'+shoes+'"/>'
+      + '<rect x="58" y="176" width="14" height="26" rx="7" fill="'+pants+'"/><rect x="98" y="176" width="14" height="26" rx="7" fill="'+pants+'"/>'
+      + '<path d="M56 150 L114 150 L128 192 Q128 196 120 196 L50 196 Q42 196 42 192 Z" fill="'+skirt+'"/>'
+      + skirtDots
+      + '<rect x="46" y="100" width="78" height="54" rx="18" fill="'+sweater+'"/>'
+      + '<path d="M46 104 L32 122 Q30 126 36 128 L50 116 Z" fill="'+sweater+'"/>'
+      + '<path d="M124 104 L138 122 Q140 126 134 128 L120 116 Z" fill="'+sweater+'"/>'
+      + topDots
+      + '<rect x="46" y="34" width="78" height="76" rx="36" fill="'+c+'"/>'
+      + '<path d="M50 50 Q46 24 85 22 Q124 24 120 50 Q108 38 85 40 Q62 38 50 50 Z" fill="'+hair+'"'+hStroke+'/>'
+      + '<g id="pin"><rect x="108" y="34" width="16" height="7" rx="3" fill="'+pin+'" transform="rotate(-18 116 37)"/><circle cx="110" cy="40" r="3" fill="'+lighten(pin,.3)+'"/></g>'
+      + eyes + extra + mouth
+      + '</svg>';
+  }
+  function render(){ sky.innerHTML=skySVG(); }
+  render();
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function shimmer(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[659,880,1175]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.11,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.3); t+=0.06; }); }
+  function warm(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[523,659,784]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12,t+0.04); g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.42); t+=0.14; }); }
+  function hm(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(360,t); o.frequency.linearRampToValueAtTime(300,t+0.3);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.1,t+0.04); g.gain.exponentialRampToValueAtTime(0.0001,t+0.36);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.38); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+  function sparkle(){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r=sky.getBoundingClientRect();
+    for(let i=0;i<7;i++){ const s=document.createElement("div"); s.className="spark"; s.textContent="✨";
+      s.style.left=(r.left+r.width*(0.2+Math.random()*0.6))+"px"; s.style.top=(r.top+r.height*(0.15+Math.random()*0.6))+"px"; document.body.appendChild(s);
+      s.animate([{transform:"scale(0)",opacity:1},{transform:"scale(1.2) translateY(-22px)",opacity:0}],{duration:800,delay:i*40,easing:"ease-out"}).onfinish=()=>s.remove(); } }
+
+  const ZL={sweater:["Pull","sweater"],dotsTop:["Pois du pull","sweater dots"],skirt:["Jupe","skirt"],dotsSkirt:["Pois de la jupe","skirt dots"],pants:["Leggings","leggings"],shoes:["Chaussures","shoes"],hair:["Cheveux","hair"],pin:["Barrette","hairpin"]};
+  function setZone(z){ zone=z;
+    ["Sweater","DotsTop","Skirt","DotsSkirt","Pants","Shoes","Hair","Pin"].forEach(k=>{ const el=document.getElementById("z"+k); if(el) el.classList.toggle("active",("z"+k)===("z"+z.charAt(0).toUpperCase()+z.slice(1))); });
+    now.innerHTML="Colorie : "+ZL[z][0]+"<small>choisis une couleur 👇</small>"; now.style.color="var(--ink)"; }
+
+  function dye(c){
+    if(zone==="sweater") sweater=c.css; else if(zone==="dotsTop") dotsTop=c.css; else if(zone==="skirt") skirt=c.css; else if(zone==="dotsSkirt") dotsSkirt=c.css; else if(zone==="pants") pants=c.css; else if(zone==="shoes") shoes=c.css; else if(zone==="hair") hair=c.css; else pin=c.css;
+    render(); sky.classList.remove("shimmer"); void sky.offsetWidth; sky.classList.add("shimmer"); shimmer(); sparkle();
+    now.innerHTML=ZL[zone][0]+" "+c.fr.toLowerCase()+" ! ✨<small>"+ZL[zone][1]+" · "+c.en+"</small>"; now.style.color=(c.css==="#F8E89A")?"#B0A050":c.css;
+    say(ZL[zone][0]+" "+c.fr, ZL[zone][1]+" "+c.en);
+  }
+
+  COLORS.forEach(c=>{ const b=document.createElement("button"); b.className="col"; b.style.background=c.css; b.setAttribute("aria-label",c.fr);
+    b.style.color=(c.css==="#F8E89A")?"#5a4a20":"#fff"; b.textContent=c.fr; b.addEventListener("click",()=>dye(c)); pal.appendChild(b); });
+
+  document.getElementById("zSweater").addEventListener("click",()=>setZone("sweater"));
+  document.getElementById("zDotsTop").addEventListener("click",()=>setZone("dotsTop"));
+  document.getElementById("zSkirt").addEventListener("click",()=>setZone("skirt"));
+  document.getElementById("zDotsSkirt").addEventListener("click",()=>setZone("dotsSkirt"));
+  document.getElementById("zPants").addEventListener("click",()=>setZone("pants"));
+  document.getElementById("zShoes").addEventListener("click",()=>setZone("shoes"));
+  document.getElementById("zHair").addEventListener("click",()=>setZone("hair"));
+  document.getElementById("zPin").addEventListener("click",()=>setZone("pin"));
+  document.getElementById("face").addEventListener("click",function(){
+    expr=(expr==="happy")?"envy":"happy"; render(); sky.classList.remove("shimmer"); void sky.offsetWidth; sky.classList.add("shimmer");
+    if(expr==="envy"){ this.textContent="😊 Content"; hm(); now.innerHTML="Sky est un peu envieux 😒<small>chacun est unique 💙 · envious</small>"; now.style.color="#4FA85A"; say("Sky est un peu envieux. Mais chacun est unique et super !","Sky feels a bit envious. But everyone is special!"); }
+    else { this.textContent="😒 Envieux"; warm(); now.innerHTML="Sky est content de lui ! 😊<small>content · happy</small>"; now.style.color="#4FD6E0"; say("Sky est content de lui, il est super !","Sky feels happy and proud!"); }
+  });
+  document.getElementById("dice").addEventListener("click",()=>dye(COLORS[Math.floor(Math.random()*COLORS.length)]));
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La berceuse de bébé Sky</title>
+<style>
+  :root{ --ink:#E9EEF6; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#1E2450,#2E3A6E 55%,#3A4E7A);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
+  .wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 16px 40px;text-align:center;}
+  h1{font-size:clamp(20px,5vw,32px);margin:6px 0 2px;text-shadow:0 0 18px rgba(180,200,255,.5);}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 8px;}
+
+  .now{font-size:clamp(19px,5vw,26px);font-weight:900;min-height:1.2em;margin:6px 0 6px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(13px,3.3vw,16px);font-weight:800;opacity:.75;}
+
+  .scene{position:relative;min-height:250px;display:flex;justify-content:center;align-items:center;margin:6px 0;}
+  .moon{position:absolute;top:2%;right:14%;font-size:40px;filter:drop-shadow(0 0 12px rgba(255,240,180,.6));}
+  .cradleWrap{width:clamp(220px,64vw,300px);transform-origin:50% 8%;}
+  .cradleWrap.rock{animation:rock 2s ease-in-out;}
+  .cradleWrap.rockloop{animation:rock 2.4s ease-in-out infinite;}
+  .cradleWrap svg{width:100%;height:auto;display:block;overflow:visible;}
+  .zzz{position:absolute;font-size:26px;pointer-events:none;z-index:5;top:20%;left:56%;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:13px 20px;font-weight:800;font-size:16px;
+    color:#2b335e;background:rgba(255,255,255,.92);box-shadow:0 5px 0 rgba(0,0,0,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3);}
+  .btn.rockbtn{background:#B7C7F0;}
+  .btn.songbtn{background:#F0D6A8;}
+  .btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+
+  footer{margin-top:18px;font-size:14px;opacity:.66;font-weight:700;}
+  @keyframes rock{0%,100%{transform:rotate(0);}25%{transform:rotate(-7deg);}75%{transform:rotate(7deg);}}
+  @media (prefers-reduced-motion: reduce){ .cradleWrap.rock,.cradleWrap.rockloop{animation:none;} .zzz{display:none;} .stars{display:none;} }
+</style>
+</head>
+<body>
+  <canvas class="stars" id="stars"></canvas>
+  <div class="wrap">
+    <h1>La berceuse de bébé Sky 🌙🩵</h1>
+    <p class="subtitle">Berce bébé Sky pour l'endormir…</p>
+
+    <div class="now" id="now">Touche « Bercer » 🤱</div>
+
+    <div class="scene" id="scene">
+      <div class="moon">🌙</div>
+      <div class="cradleWrap" id="cradle"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn rockbtn" id="rock">🤱 Bercer</button>
+      <button class="btn songbtn" id="song">🎵 Berceuse</button>
+      <button class="btn" id="wake">☀️ Réveiller</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  let soundOn=true, sleepiness=0, asleep=false, busy=false;
+  const cradle=document.getElementById("cradle");
+  const scene=document.getElementById("scene");
+  const now=document.getElementById("now");
+  const MAX=4;
+
+  function cradleSVG(state){
+    // state: awake | sleepy | asleep
+    const eyeOpen = state==="awake";
+    const eyeSleepy = state==="sleepy";
+    let eyes;
+    if(state==="asleep" || eyeSleepy){
+      eyes='<path d="M46 60 q6 5 12 0" stroke="#0e4a52" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+          +'<path d="M66 60 q6 5 12 0" stroke="#0e4a52" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+    } else {
+      eyes='<circle cx="52" cy="60" r="4.6" fill="#0e4a52"/><circle cx="72" cy="60" r="4.6" fill="#0e4a52"/>'
+          +'<circle cx="50.5" cy="58.5" r="1.4" fill="#fff"/><circle cx="70.5" cy="58.5" r="1.4" fill="#fff"/>';
+    }
+    const mouth = state==="asleep" ? '<ellipse cx="62" cy="72" rx="4" ry="3" fill="#2b2430"/>'
+                                   : '<path d="M55 71 q7 5 14 0" stroke="#2b2430" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg">'
+      // support arc
+      + '<path d="M40 150 Q120 120 200 150" fill="none" stroke="#6a4a2a" stroke-width="0" />'
+      // berceau (coque)
+      + '<path d="M30 96 Q120 70 210 96 L196 150 Q120 172 44 150 Z" fill="#8FB0E0"/>'
+      + '<path d="M30 96 Q120 70 210 96 L206 108 Q120 86 34 108 Z" fill="#A9C4EC"/>'
+      // couverture
+      + '<path d="M60 108 Q120 96 180 108 L172 150 Q120 166 68 150 Z" fill="#F3D6E6"/>'
+      + '<path d="M60 108 Q120 96 180 108 L178 118 Q120 108 62 118 Z" fill="#F8E6F0"/>'
+      // oreiller + tête bébé Sky (cyan)
+      + '<ellipse cx="62" cy="104" rx="26" ry="20" fill="#fff" opacity=".9"/>'
+      + '<circle cx="62" cy="62" r="30" fill="#4FD6E0"/>'
+      + '<circle cx="50" cy="74" r="5" fill="#38C0CA" opacity=".6"/><circle cx="74" cy="74" r="5" fill="#38C0CA" opacity=".6"/>'
+      + eyes + mouth
+      // patins berceau
+      + '<path d="M26 150 Q120 176 214 150" fill="none" stroke="#6a4a2a" stroke-width="8" stroke-linecap="round"/>'
+      + '</svg>';
+  }
+  function render(){
+    const state = asleep ? "asleep" : (sleepiness>=2 ? "sleepy" : "awake");
+    cradle.innerHTML=cradleSVG(state);
+  }
+
+  /* étoiles */
+  const canvas=document.getElementById("stars"); const cx2=canvas.getContext("2d");
+  let stars=[];
+  function resize(){ canvas.width=innerWidth; canvas.height=innerHeight;
+    stars=[]; const n=Math.min(60,Math.floor(innerWidth/12));
+    for(let i=0;i<n;i++) stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height*0.7,r:Math.random()*1.6+0.4,p:Math.random()*6.28}); }
+  function twinkle(){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){ 
+      cx2.clearRect(0,0,canvas.width,canvas.height); stars.forEach(s=>{ cx2.globalAlpha=.7; cx2.fillStyle="#fff"; cx2.beginPath(); cx2.arc(s.x,s.y,s.r,0,6.28); cx2.fill(); }); return; }
+    cx2.clearRect(0,0,canvas.width,canvas.height);
+    const t=Date.now()/700; stars.forEach(s=>{ cx2.globalAlpha=0.4+0.4*Math.sin(t+s.p); cx2.fillStyle="#fff";
+      cx2.beginPath(); cx2.arc(s.x,s.y,s.r,0,6.28); cx2.fill(); }); requestAnimationFrame(twinkle); }
+  addEventListener("resize",resize); resize(); twinkle();
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3200;
+    master=ctx.createGain(); master.gain.value=0.5; lp.connect(master); master.connect(ctx.destination); }
+  function bell(freq,dur,when,amp){ if(!ctx) return; const t=(when||ctx.currentTime);
+    [1,2].forEach((h,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=freq*h;
+      const g=ctx.createGain(); const a=(amp||0.16)*[1,0.28][i];
+      g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(a,t+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.8)); o.connect(g); g.connect(lp); o.start(t); o.stop(t+(dur||0.8)+0.05); }); }
+  function rockChime(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    bell(392,0.9,ctx.currentTime,0.14); bell(523,0.9,ctx.currentTime+0.28,0.1); }
+
+  // mélodie de berceuse (douce, style traditionnel)
+  const LULLABY=[
+    {f:392,d:0.5},{f:392,d:0.4},{f:494,d:0.6},{f:392,d:0.4},{f:440,d:0.4},{f:392,d:0.7},
+    {f:349,d:0.5},{f:392,d:0.4},{f:440,d:0.6},{f:330,d:0.4},{f:294,d:0.4},{f:262,d:0.9}
+  ];
+  let singing=false;
+  function playLullaby(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    if(singing) return; singing=true;
+    cradle.classList.add("rockloop");
+    now.innerHTML="🎵 La berceuse joue…<small>chut… dodo bébé Sky 🌙</small>"; now.style.color="#C9D6FF";
+    say("Dodo, dodo, bébé Sky.","Hush now, sleep, baby Sky.");
+    let t=ctx.currentTime+0.2;
+    LULLABY.forEach(n=>{ bell(n.f, n.d+0.3, t, 0.15); t+=n.d; });
+    const total=(t-ctx.currentTime)*1000;
+    setTimeout(()=>{ singing=false; cradle.classList.remove("rockloop");
+      if(!asleep){ now.innerHTML="Encore un peu… 😴<small>berce ou rejoue la berceuse</small>"; now.style.color="#C9D6FF"; }
+    }, total+200);
+  }
+
+  /* voix bilingue douce */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.82; u1.pitch=1.05; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.82; u2.pitch=1.08; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function zzz(){
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for(let i=0;i<3;i++){ const s=document.createElement("div"); s.className="zzz"; s.textContent="💤";
+      s.style.left=(52+i*6)+"%"; s.style.top=(24-i*2)+"%"; scene.appendChild(s);
+      s.animate([{transform:"translate(0,0) scale(.7)",opacity:0},{transform:"translate(10px,-30px) scale(1)",opacity:.9,offset:.4},
+                 {transform:"translate(20px,-70px) scale(1.1)",opacity:0}],{duration:1800,delay:i*220,easing:"ease-out"}).onfinish=()=>s.remove(); }
+  }
+
+  function doRock(){
+    if(asleep){ now.innerHTML="Bébé Sky dort déjà 😴💤<small>chut… touche « Réveiller » pour le lever</small>"; return; }
+    if(busy) return; busy=true;
+    cradle.classList.remove("rock"); void cradle.offsetWidth; cradle.classList.add("rock");
+    rockChime();
+    sleepiness++;
+    render();
+    if(sleepiness>=MAX){
+      asleep=true; render(); zzz();
+      now.innerHTML="Bébé Sky dort… 😴💤<small>bonne nuit · good night 🌙</small>"; now.style.color="#C9D6FF";
+      say("Bonne nuit, bébé Sky.","Good night, baby Sky.");
+    } else {
+      const msgs=["On berce… 🤱","Doucement… 🌙","Presque endormi… 😴"];
+      now.innerHTML=msgs[Math.min(sleepiness-1,2)]+"<small>continue à bercer…</small>"; now.style.color="#C9D6FF";
+      if(sleepiness===1) say("On berce bébé Sky.","We rock baby Sky.");
+    }
+    setTimeout(()=>{ busy=false; }, 700);
+  }
+  function wake(){
+    asleep=false; sleepiness=0; render();
+    now.innerHTML="Coucou ! Bébé Sky est réveillé ☀️🩵<small>touche « Bercer » pour recommencer</small>"; now.style.color="var(--ink)";
+    if(soundOn){ if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume(); bell(523,0.4); bell(659,0.4,ctx.currentTime+0.12); }
+    say("Coucou bébé Sky !","Good morning, baby Sky!");
+  }
+
+  document.getElementById("rock").addEventListener("click",doRock);
+  document.getElementById("song").addEventListener("click",playLullaby);
+  document.getElementById("wake").addEventListener("click",wake);
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

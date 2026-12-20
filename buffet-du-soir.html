@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Le buffet du soir · Dinner Buffet</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#5a3a4a;
+    background:linear-gradient(170deg,#2a2440,#5a3a6a);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffe0;font-size:23px;box-shadow:0 4px 0 #8a6aa0;flex:none}
+  #count{margin-left:auto;background:#ffffffe0;border-radius:24px;padding:6px 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #8a6aa0;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:62px;box-shadow:0 3px 0 #8a6aa0}
+  #fr{font-size:clamp(16px,4.2vw,24px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,17px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  #buffet{position:absolute;left:2%;right:2%;top:1%;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#fff6ea;border-radius:18px;padding:6px;box-shadow:0 6px 0 #c9a96a}
+  .it{background:#fff;border-radius:12px;display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:2px;box-shadow:0 2px 0 #eadbc4}
+  .it .art{height:clamp(38px,11vw,56px);display:flex;align-items:center;justify-content:center;font-size:clamp(30px,9vw,44px)}
+  .it .art svg{height:100%}
+  .it b{font-size:9.5px;line-height:1.05;text-align:center}
+  .it.got{opacity:.2;pointer-events:none}
+  #tray{position:absolute;left:50%;bottom:2%;width:min(70%,280px);height:15%;transform:translateX(-50%);background:#fff;border-radius:50%;box-shadow:0 0 0 6px #e8d8f0,0 8px 0 #8a6aa0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:0 2px;padding:6px 30px;font-size:16px}
+  #tray svg{width:20px;height:20px}
+  #table{position:absolute;left:0;right:0;bottom:0;height:46%;background:#b8845a;border-top:8px solid #8a5a3a;display:none}
+  #plate{position:absolute;left:50%;bottom:16%;width:min(50%,200px);aspect-ratio:1/0.55;transform:translateX(-50%);background:#fff;border-radius:50%;box-shadow:0 0 0 8px #f0e6f6,0 6px 0 #6a4a2a;display:none;cursor:pointer}
+  #food{position:absolute;left:50%;bottom:22%;width:min(36%,140px);transform:translateX(-50%);display:none;cursor:pointer;text-align:center;font-size:min(26vw,110px);line-height:1}
+  #food svg{width:100%;display:block}
+  .who{position:absolute;top:2%;width:min(30%,120px);display:none}
+  .who svg{width:100%;display:block;overflow:visible}
+  .who .name{color:#fff;text-align:center;font-weight:800;font-size:13px}
+  #mom{left:6%}#kid{right:6%;width:min(25%,100px);top:6%}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;bottom:20%;transform:translateX(-50%);background:#ff7fa6;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #d9507a;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;color:#fff;opacity:.8;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🍽️ 0 / 13</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="buffet"></div><div id="tray"></div>
+    <div id="table"></div><div id="plate"></div><div id="food"></div>
+    <div class="who" id="mom"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <ellipse class="m" cx="70" cy="110" rx="0" ry="0" fill="#7a3d3d"/></svg><div class="name">Lapine rose</div></div>
+    <div class="who" id="kid"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M64 106 q6 5 12 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <ellipse class="m" cx="70" cy="112" rx="0" ry="0" fill="#7a3d3d"/></svg><div class="name">Bébé Lapin rose</div></div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const F=[["Myrtilles", "Blueberries", "🫐", null], ["Fruit du dragon", "Dragon fruit", "", "<svg viewBox=\"0 0 100 100\"><path d=\"M10 60 A40 40 0 0 1 90 60Z\" fill=\"#ff4fa0\"/><path d=\"M16 60 A34 34 0 0 1 84 60Z\" fill=\"#fff8f4\"/><g fill=\"#2a1a1a\"><circle cx=\"30\" cy=\"48\" r=\"1.4\"/><circle cx=\"42\" cy=\"40\" r=\"1.4\"/><circle cx=\"56\" cy=\"38\" r=\"1.4\"/><circle cx=\"68\" cy=\"46\" r=\"1.4\"/><circle cx=\"36\" cy=\"54\" r=\"1.4\"/><circle cx=\"50\" cy=\"50\" r=\"1.4\"/><circle cx=\"62\" cy=\"54\" r=\"1.4\"/><circle cx=\"74\" cy=\"54\" r=\"1.4\"/><circle cx=\"48\" cy=\"30\" r=\"1.4\"/><circle cx=\"26\" cy=\"56\" r=\"1.4\"/></g></svg>"], ["Pastèque", "Watermelon", "🍉", null], ["Macaron chocolat", "Chocolate macaron", "", "<svg viewBox=\"0 0 100 100\"><ellipse cx=\"50\" cy=\"40\" rx=\"34\" ry=\"15\" fill=\"#7a4a2a\"/><rect x=\"18\" y=\"44\" width=\"64\" height=\"12\" rx=\"6\" fill=\"#4a2a14\"/><ellipse cx=\"50\" cy=\"62\" rx=\"34\" ry=\"15\" fill=\"#7a4a2a\"/><ellipse cx=\"38\" cy=\"34\" rx=\"9\" ry=\"4\" fill=\"#fff\" opacity=\".4\"/></svg>"], ["Macaron vanille", "Vanilla macaron", "", "<svg viewBox=\"0 0 100 100\"><ellipse cx=\"50\" cy=\"40\" rx=\"34\" ry=\"15\" fill=\"#fff3d6\"/><rect x=\"18\" y=\"44\" width=\"64\" height=\"12\" rx=\"6\" fill=\"#f3e1bf\"/><ellipse cx=\"50\" cy=\"62\" rx=\"34\" ry=\"15\" fill=\"#fff3d6\"/><ellipse cx=\"38\" cy=\"34\" rx=\"9\" ry=\"4\" fill=\"#fff\" opacity=\".4\"/></svg>"], ["Macaron framboise", "Raspberry macaron", "", "<svg viewBox=\"0 0 100 100\"><ellipse cx=\"50\" cy=\"40\" rx=\"34\" ry=\"15\" fill=\"#ff7fa6\"/><rect x=\"18\" y=\"44\" width=\"64\" height=\"12\" rx=\"6\" fill=\"#fff0f5\"/><ellipse cx=\"50\" cy=\"62\" rx=\"34\" ry=\"15\" fill=\"#ff7fa6\"/><ellipse cx=\"38\" cy=\"34\" rx=\"9\" ry=\"4\" fill=\"#fff\" opacity=\".4\"/></svg>"], ["Sushi au thon", "Tuna sushi", "🍣", null], ["Deux makis", "Two nori rolls", "", "<svg viewBox=\"0 0 100 100\"><g transform=\"translate(28 50)\"><circle r=\"20\" fill=\"#1f3a2a\"/><circle r=\"15\" fill=\"#fff\"/><circle r=\"6\" fill=\"#ff7f6a\"/><circle cx=\"4\" cy=\"-4\" r=\"3\" fill=\"#7cd35a\"/></g><g transform=\"translate(72 50)\"><circle r=\"20\" fill=\"#1f3a2a\"/><circle r=\"15\" fill=\"#fff\"/><circle r=\"6\" fill=\"#ff7f6a\"/><circle cx=\"4\" cy=\"-4\" r=\"3\" fill=\"#7cd35a\"/></g></svg>"], ["Donut jaune aux yeux rigolos", "Yellow donut with googly eyes", "", "<svg viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"54\" r=\"38\" fill=\"#e8b46a\"/><path d=\"M14 52 q4 -32 36 -34 q32 2 36 34 q-6 8 -12 0 q-8 10 -14 0 q-6 10 -14 0 q-6 10 -14 0 q-6 8 -12 0z\" fill=\"#ffe14a\"/><circle cx=\"50\" cy=\"56\" r=\"11\" fill=\"#fff8ee\"/><g fill=\"#fff\" stroke=\"#ccc\"><circle cx=\"34\" cy=\"36\" r=\"9\"/><circle cx=\"64\" cy=\"34\" r=\"9\"/></g><circle cx=\"36\" cy=\"38\" r=\"4\" fill=\"#2a2a2a\"/><circle cx=\"62\" cy=\"37\" r=\"4\" fill=\"#2a2a2a\"/><g fill=\"#ffb300\"><rect x=\"22\" y=\"50\" width=\"5\" height=\"2\" rx=\"1\" transform=\"rotate(30 22 50)\"/><rect x=\"28\" y=\"30\" width=\"5\" height=\"2\" rx=\"1\" transform=\"rotate(-20 28 30)\"/><rect x=\"74\" y=\"48\" width=\"5\" height=\"2\" rx=\"1\" transform=\"rotate(40 74 48)\"/><rect x=\"78\" y=\"40\" width=\"5\" height=\"2\" rx=\"1\" transform=\"rotate(-30 78 40)\"/><rect x=\"46\" y=\"24\" width=\"5\" height=\"2\" rx=\"1\" transform=\"rotate(10 46 24)\"/><rect x=\"60\" y=\"48\" width=\"5\" height=\"2\" rx=\"1\" transform=\"rotate(60 60 48)\"/><rect x=\"40\" y=\"48\" width=\"5\" height=\"2\" rx=\"1\" transform=\"rotate(-50 40 48)\"/></g></svg>"], ["Poulpes frits", "Fried octopus", "🐙", null], ["Mousse à la fraise", "Strawberry mousse", "", "<svg viewBox=\"0 0 100 100\"><path d=\"M14 76 L50 26 L86 76Z\" fill=\"#ffb3cc\"/><path d=\"M14 76 L86 76 L86 86 L14 86Z\" fill=\"#e8b46a\"/><path d=\"M14 76 L50 26 L86 76\" fill=\"none\" stroke=\"#ff8fb8\" stroke-width=\"4\"/><path d=\"M40 22 q10 -14 20 0 q-10 10 -20 0z\" fill=\"#ef3b4f\"/><path d=\"M46 14 l4 -6 l4 6z\" fill=\"#5ac85a\"/></svg>"], ["Homard frit", "Fried lobster", "🦞", null], ["Muffin au chocolat avec une bougie", "Chocolate muffin with a candle", "", "<svg viewBox=\"0 0 100 100\"><path d=\"M24 58 L30 92 H70 L76 58Z\" fill=\"#c98f45\"/><path d=\"M30 60 v30 M40 60 v30 M50 60 v30 M60 60 v30 M70 60 v30\" stroke=\"#a8703c\" stroke-width=\"2\"/><path d=\"M18 60 q-2 -26 32 -28 q34 2 32 28z\" fill=\"#5a3218\"/><g fill=\"#3a1f0a\"><circle cx=\"36\" cy=\"46\" r=\"3\"/><circle cx=\"58\" cy=\"42\" r=\"3\"/><circle cx=\"66\" cy=\"52\" r=\"3\"/></g><rect x=\"46\" y=\"10\" width=\"8\" height=\"24\" rx=\"2\" fill=\"#8fd3ff\"/><path d=\"M46 16 l8 -4 M46 24 l8 -4\" stroke=\"#fff\" stroke-width=\"2\"/><g class=\"flame\"><path d=\"M50 0 q-7 6 0 12 q7 -6 0 -12z\" fill=\"#ffb84d\"/><path d=\"M50 4 q-3 4 0 7 q3 -3 0 -7z\" fill=\"#fff3a0\"/></g></svg>"]];const N=F.length;
+let soundOn=true,line=['',''],ac=null,got=0,state='buffet',cur=0,bites=0,idleT=null,busy=false;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+function crunch(){if(!soundOn||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*.15,ac.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(Math.random()<.4?1:.2)*(1-i/c.length);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=1600;g.gain.value=.25;s.buffer=n;s.connect(f).connect(g).connect(ac.destination);s.start();}
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height,top:r.top-p.top};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=40+Math.random()*70;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+const art=i=>F[i][3]||F[i][2];
+/* ---------- 1. le buffet ---------- */
+function start(){state='buffet';got=0;busy=false;$('go').style.display='none';$('count').textContent=`🍽️ 0 / ${N}`;
+  ['buffet','tray'].forEach(id=>$(id).style.display='');['table','plate','food'].forEach(id=>$(id).style.display='none');document.querySelectorAll('.who').forEach(w=>w.style.display='none');
+  $('tray').innerHTML='';const b=$('buffet');b.innerHTML='';
+  F.forEach((f,i)=>{const d=document.createElement('div');d.className='it';d.dataset.i=i;d.innerHTML=`<div class="art">${art(i)}</div><b>${f[0]}</b>`;d.onclick=()=>{unlock();clearHint();idle();take(i,d);};b.appendChild(d);});
+  talk('C\'est le buffet du soir ! Touche chaque plat pour le mettre sur le plateau de Lapine rose et bébé Lapin rose !','It\'s the dinner buffet! Tap each dish to put it on Pink Bunny and Baby Pink Bunny\'s tray!');setTimeout(hint,3200);}
+function take(i,d){if(state!=='buffet')return;d.classList.add('got');got++;tone(900+got*30,.1,'triangle',.1);
+  const a=rel(d),t=rel($('tray'));const f=document.createElement('div');f.className='fx';f.innerHTML=art(i);f.style.fontSize='34px';f.style.width='40px';f.style.left=(a.x-20)+'px';f.style.top=(a.y-20)+'px';stage.appendChild(f);
+  f.animate([{transform:'translate(0,0)'},{transform:`translate(${(t.x-a.x)/2}px,${(t.y-a.y)/2-60}px)`},{transform:`translate(${t.x-a.x}px,${t.y-a.y}px) scale(.5)`,opacity:.3}],{duration:RM?100:600}).onfinish=()=>{f.remove();const s=document.createElement('span');s.innerHTML=art(i);$('tray').appendChild(s);};
+  $('count').textContent=`🍽️ ${got} / ${N}`;talk(`${F[i][0]} !`,`${F[i][1]}!`);
+  if(got===N){state='full';setTimeout(()=>{talk('Le plateau est plein ! À table !','The tray is full! Dinner time!');
+    const g=$('go');g.textContent='À table ! · Let\'s eat! 🍽️';g.style.display='block';g.onclick=()=>{unlock();g.style.display='none';dinner();};},1400);}}
+/* ---------- 2. on mange ---------- */
+function dinner(){state='eat';cur=0;['buffet','tray'].forEach(id=>$(id).style.display='none');['table','plate'].forEach(id=>$(id).style.display='block');document.querySelectorAll('.who').forEach(w=>w.style.display='block');
+  $('count').textContent=`😋 0 / ${N}`;serve();}
+function serve(){bites=0;busy=false;const f=$('food');f.style.display='block';f.innerHTML=art(cur);f.getAnimations().forEach(a=>a.cancel());f.style.transform='translateX(-50%)';
+  if(!RM)f.animate([{transform:'translateX(-50%) translateY(-60px) scale(.3)',opacity:0},{transform:'translateX(-50%) translateY(0) scale(1)',opacity:1}],{duration:400});
+  const last=cur===N-1;
+  if(last)talk('Et le dessert : un muffin au chocolat avec une bougie ! Touche la bougie pour souffler !','And dessert: a chocolate muffin with a candle! Tap the candle to blow it out!');
+  else talk(`${F[cur][0]} ! Touche pour croquer !`,`${F[cur][1]}! Tap to take a bite!`);setTimeout(hint,2600);}
+function chew(who){const w=$(who),m=w.querySelector('.m');m.setAttribute('rx',7);m.setAttribute('ry',6);m.animate([{ry:6},{ry:2},{ry:6},{ry:2}],{duration:600});setTimeout(()=>{m.setAttribute('rx',0);m.setAttribute('ry',0);},700);
+  if(!RM)w.animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'},{transform:'translateY(0)'}],{duration:400});}
+$('food').onclick=$('plate').onclick=()=>{unlock();clearHint();idle();if(state!=='eat'||busy)return;
+  const last=cur===N-1,f=$('food'),r=rel(f);
+  if(last&&bites===0){const fl=f.querySelector('.flame');if(fl){fl.style.display='none';}tone(300,.5,'sine',.08,0,900);burst(r.x,r.top+10,['💨','✨'],5);bites=1;
+    talk('Fffff ! Bougie soufflée ! Maintenant, on croque le muffin !','Whoosh! Candle blown out! Now let\'s bite the muffin!');return;}
+  bites++;crunch();const who=bites%2?'mom':'kid';chew(who);burst(r.x,r.y,['😋','✨'],3);
+  const left=last?4-bites:3-bites;f.style.transform=`translateX(-50%) scale(${Math.max(.15,left/3)})`;
+  if(left>0){talk(who==='mom'?'Miam ! Lapine rose croque !':'Miam ! Bébé Lapin rose croque !',who==='mom'?'Yum! Pink Bunny takes a bite!':'Yum! Baby Pink Bunny takes a bite!');return;}
+  busy=true;f.style.display='none';cur++;$('count').textContent=`😋 ${cur} / ${N}`;tone(1500,.15,'sine',.08);
+  if(cur<N)setTimeout(serve,RM?300:900);else finish();};
+function finish(){state='end';for(let k=0;k<6;k++)tone([523,659,784,1047,784,1047][k],.2,'sine',.12,k*.15);['mom','kid'].forEach((w,i)=>setTimeout(()=>chew(w),i*300));
+  const r=rel($('plate'));for(let k=0;k<3;k++)setTimeout(()=>burst(r.x,r.y,['🫐','🍉','🍣','🦞','🐙','🧁','💖'],12),k*350);
+  talk('Tout est mangé ! Lapine rose et bébé Lapin rose ont le ventre plein ! Merci pour ce bon buffet, Evelyn !','Everything is eaten! Pink Bunny and Baby Pink Bunny have full tummies! Thank you for the yummy buffet, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},3500);}
+/* ---------- main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let r=null;if(state==='buffet'){const d=document.querySelector('.it:not(.got)');if(d)r=rel(d);}else if(state==='full')r=rel($('go'));else if(state==='eat'&&!busy)r=rel($('food'));
+  if(!r)return;const h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:900,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

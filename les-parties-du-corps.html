@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les parties du corps</title>
+<style>
+  :root{
+    --bg1:#EFF6FF; --bg2:#F6EFFB; --ink:#3E4360; --cream:#FFFFFF; --fr:#2B5FD0;
+    --shadow:0 10px 24px rgba(70,80,130,.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 500px at 50% -8%,#FFFFFF,var(--bg1) 45%,var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:16px 16px 40px;text-align:center;}
+  h1{font-size:clamp(23px,6vw,40px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 8px;}
+
+  .stage{display:flex;justify-content:center;margin:4px 0;}
+  .figure{width:clamp(180px,52vw,260px);}
+  .figure svg{width:100%;height:auto;display:block;}
+  .hot{cursor:pointer;transition:opacity .15s ease;}
+  .hot:focus-visible{outline:none;}
+  .hot circle,.hot ellipse,.hot rect,.hot path{transition:fill .2s ease;}
+  .pulse{animation:pulse .6s ease;}
+
+  .now{font-size:clamp(22px,6vw,30px);font-weight:900;min-height:1.3em;margin:8px 0 2px;color:var(--fr);}
+  .now .en{color:var(--ink);font-size:clamp(14px,3.6vw,17px);display:block;opacity:.7;margin-top:2px;}
+
+  .list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 14px;}
+  @media(min-width:480px){ .list{grid-template-columns:repeat(4,1fr);} }
+  .chip{border:none;cursor:pointer;border-radius:16px;padding:9px 5px;background:#fff;color:var(--ink);
+    box-shadow:0 4px 10px rgba(70,80,130,.12);font-weight:800;font-size:13px;transition:transform .1s ease;}
+  .chip:active{transform:scale(.94);}
+  .chip:focus-visible,.btn:focus-visible{outline:3px solid #8FB6EC;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:16px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(70,80,130,.14);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(70,80,130,.14);}
+
+  footer{margin-top:22px;font-size:14px;opacity:.62;font-weight:700;}
+
+  @keyframes pulse{0%{transform:scale(1);}40%{transform:scale(1.06);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .pulse{animation:none;} .chip{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les parties du corps 🧍</h1>
+    <p class="subtitle">Touche une partie du corps pour apprendre son nom !</p>
+
+    <div class="stage">
+      <div class="figure" id="figure"></div>
+    </div>
+
+    <div class="now" id="now">Touche le personnage 👆<span class="en"></span></div>
+
+    <div class="list" id="list"></div>
+
+    <div class="actions">
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  // parties du corps : id, fr, en, et la zone cliquable sur le dessin
+  const PARTS=[
+    {id:"head",   fr:"La tête",      en:"Head"},
+    {id:"hair",   fr:"Les cheveux",  en:"Hair"},
+    {id:"eyes",   fr:"Les yeux",     en:"Eyes"},
+    {id:"nose",   fr:"Le nez",       en:"Nose"},
+    {id:"mouth",  fr:"La bouche",    en:"Mouth"},
+    {id:"ears",   fr:"Les oreilles", en:"Ears"},
+    {id:"tummy",  fr:"Le ventre",    en:"Tummy"},
+    {id:"belly",  fr:"Le nombril",   en:"Belly button"},
+    {id:"arms",   fr:"Les bras",     en:"Arms"},
+    {id:"hands",  fr:"Les mains",    en:"Hands"},
+    {id:"legs",   fr:"Les jambes",   en:"Legs"},
+    {id:"feet",   fr:"Les pieds",    en:"Feet"},
+  ];
+
+  let soundOn=true;
+  const byId={}; PARTS.forEach(p=>byId[p.id]=p);
+
+  // dessin d'un enfant tout simple avec zones cliquables (groupes .hot data-id)
+  const figure=document.getElementById("figure");
+  figure.innerHTML =
+    '<svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg">'
+    // jambes
+    + '<g class="hot" data-id="legs"><rect x="82" y="210" width="14" height="70" rx="7" fill="#7FB4E6"/><rect x="104" y="210" width="14" height="70" rx="7" fill="#7FB4E6"/></g>'
+    // pieds
+    + '<g class="hot" data-id="feet"><ellipse cx="87" cy="286" rx="13" ry="8" fill="#F3C9A6"/><ellipse cx="113" cy="286" rx="13" ry="8" fill="#F3C9A6"/></g>'
+    // bras
+    + '<g class="hot" data-id="arms"><rect x="44" y="120" width="14" height="70" rx="7" fill="#F3C9A6"/><rect x="142" y="120" width="14" height="70" rx="7" fill="#F3C9A6"/></g>'
+    // mains
+    + '<g class="hot" data-id="hands"><circle cx="51" cy="196" r="11" fill="#F3C9A6"/><circle cx="149" cy="196" r="11" fill="#F3C9A6"/></g>'
+    // ventre (corps)
+    + '<g class="hot" data-id="tummy"><rect x="60" y="120" width="80" height="96" rx="26" fill="#F5B8D4"/></g>'
+    // nombril
+    + '<g class="hot" data-id="belly"><circle cx="100" cy="176" r="5" fill="#D98BB0"/></g>'
+    // oreilles
+    + '<g class="hot" data-id="ears"><circle cx="62" cy="66" r="10" fill="#F3C9A6"/><circle cx="138" cy="66" r="10" fill="#F3C9A6"/></g>'
+    // tête
+    + '<g class="hot" data-id="head"><circle cx="100" cy="66" r="42" fill="#F3C9A6"/></g>'
+    // cheveux
+    + '<g class="hot" data-id="hair"><path d="M58 60 Q58 20 100 20 Q142 20 142 60 Q130 40 100 40 Q70 40 58 60 Z" fill="#6B4423"/></g>'
+    // yeux
+    + '<g class="hot" data-id="eyes"><circle cx="86" cy="64" r="5.5" fill="#3a2a30"/><circle cx="114" cy="64" r="5.5" fill="#3a2a30"/></g>'
+    // nez
+    + '<g class="hot" data-id="nose"><circle cx="100" cy="76" r="3.5" fill="#d99"/></g>'
+    // bouche
+    + '<g class="hot" data-id="mouth"><path d="M88 88 Q100 98 112 88" stroke="#b5566e" stroke-width="4" fill="none" stroke-linecap="round"/></g>'
+    + '</svg>';
+
+  const now=document.getElementById("now");
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    master=ctx.createGain(); master.gain.value=0.7; lp.connect(master); master.connect(ctx.destination); }
+  function blip(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=freq;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.35); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.4); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(p){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(p.fr); u1.lang="fr-FR"; u1.rate=0.9; u1.pitch=1.05; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(p.en); u2.lang="en-GB"; u2.rate=0.9; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  const freqs={head:392,hair:440,eyes:523,nose:587,mouth:659,ears:349,tummy:330,belly:494,arms:294,hands:440,legs:262,feet:349};
+
+  function pick(id){
+    const p=byId[id]; if(!p) return;
+    now.innerHTML=p.fr+'<span class="en">'+p.en+'</span>';
+    const g=figure.querySelector('.hot[data-id="'+id+'"]');
+    if(g){ g.classList.remove("pulse"); void g.getBBox; g.classList.add("pulse"); setTimeout(()=>g.classList.remove("pulse"),600); }
+    blip(freqs[id]||440); say(p);
+  }
+
+  figure.querySelectorAll(".hot").forEach(g=>{
+    g.setAttribute("tabindex","0"); g.setAttribute("role","button");
+    g.setAttribute("aria-label",byId[g.dataset.id].fr);
+    g.addEventListener("click",()=>pick(g.dataset.id));
+    g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(g.dataset.id); } });
+  });
+
+  const list=document.getElementById("list");
+  PARTS.forEach(p=>{
+    const b=document.createElement("button");
+    b.className="chip"; b.textContent=p.fr;
+    b.addEventListener("click",()=>pick(p.id));
+    list.appendChild(b);
+  });
+
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

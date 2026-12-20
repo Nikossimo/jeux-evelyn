@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mukbang orange et rose</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF2E6,#FFEEF6);color:var(--ink);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(17px,4.8vw,24px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.chars{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ch{border:none;background:#fff;border-radius:20px;padding:4px;cursor:pointer;box-shadow:0 4px 0 #EADCD8}.ch svg{width:100%;display:block}.ch.on{outline:4px solid #FFB870}
+.ch.munch svg{animation:mu .22s ease 4}@keyframes mu{50%{transform:scale(1.04,.95)}}
+.plate{font-size:20px;min-height:28px}.food{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.fd{font:inherit;font-weight:800;font-size:11px;border:none;border-radius:16px;padding:8px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #EADCD8;cursor:pointer}
+.fd .e{font-size:32px;display:block}.fd:disabled{opacity:.3}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #EADCD8;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.ch.munch svg{animation:none}}</style></head><body>
+<div class="wrap"><h1>Mukbang orange, pastel et rose 🍽️</h1>
+<div class="now" id="now">Choisis un copain, puis touche un aliment de sa couleur !<small>Pick a friend, then tap a food of their colour!</small></div>
+<div class="chars" id="chars"></div><div class="food" id="food"></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const C=[{n:"Oren",col:"orange",cen:"orange",c:"#FFB066",d:"#D8802A",baby:false,
+ F:[["🥕","la carotte","carrot"],["🍊","l'orange","orange"],["🥭","la mangue","mango"],["🍑","la pêche","peach"],["🍠","la patate douce","sweet potato"]]},
+{n:"Baby Pinki",col:"pastel",cen:"pastel",c:"#FFC8DE",d:"#E880AE",baby:true,
+ F:[["🍡","les boulettes pastel","pastel dango"],["🧁","le petit gâteau","cupcake"],["🍦","la glace vanille","vanilla ice cream"],["🍬","le bonbon","candy"],["🍥","le gâteau de poisson","fish cake"]]},
+{n:"Pinki",col:"rose",cen:"pink",c:"#FF8AB8",d:"#D8407A",baby:false,
+ F:[["🍓","la fraise","strawberry"],["🍉","la pastèque","watermelon"],["🍤","la crevette","shrimp"],["🍧","la glace pilée","shaved ice"],["🍩","le beignet rose","pink doughnut"]]}];
+const $=id=>document.getElementById(id); let sel=0, ate=[[],[],[]], open=-1, soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function body(i){ const k=C[i], o=open===i, full=ate[i].length===5; const h=k.baby?96:120, y=150-h;
+ let s='<svg viewBox="0 0 120 170" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="160" rx="34" ry="4" fill="rgba(0,0,0,.08)"/>';
+ if(i===2) s+='<path d="M60 '+(y+4)+' L44 '+(y-6)+' L44 '+(y+14)+' Z M60 '+(y+4)+' L76 '+(y-6)+' L76 '+(y+14)+' Z" fill="#D8407A"/><circle cx="60" cy="'+(y+4)+'" r="5" fill="#B8306A"/>';
+ if(i===1) s+='<circle cx="60" cy="'+(y+2)+'" r="6" fill="#E880AE"/><path d="M54 '+(y+2)+' l-8 -5 v10 Z M66 '+(y+2)+' l8 -5 v10 Z" fill="#E880AE"/>';
+ s+='<rect x="'+(60-(k.baby?32:36))+'" y="'+y+'" width="'+(k.baby?64:72)+'" height="'+h+'" rx="'+(k.baby?32:36)+'" fill="'+k.c+'"/>';
+ const ey=y+(k.baby?34:40); s+='<circle cx="48" cy="'+ey+'" r="'+(k.baby?6:5.5)+'" fill="#2A1A2A"/><circle cx="72" cy="'+ey+'" r="'+(k.baby?6:5.5)+'" fill="#2A1A2A"/><circle cx="46" cy="'+(ey-2)+'" r="2" fill="#fff"/><circle cx="70" cy="'+(ey-2)+'" r="2" fill="#fff"/>';
+ s+='<circle cx="38" cy="'+(ey+14)+'" r="5" fill="#fff" opacity=".4"/><circle cx="82" cy="'+(ey+14)+'" r="5" fill="#fff" opacity=".4"/>';
+ s+=o?'<ellipse cx="60" cy="'+(ey+22)+'" rx="9" ry="8" fill="#7A2A3A"/>':'<path d="M50 '+(ey+18)+' Q60 '+(ey+(full?30:26))+' 70 '+(ey+18)+'" stroke="#7A2A3A" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+ if(k.baby) s+='<circle cx="60" cy="'+(ey+34)+'" r="0" />';
+ s+='<text x="60" y="'+(y+h-14)+'" font-size="11" text-anchor="middle" font-weight="900" fill="#fff">'+k.n+'</text></svg><div class="plate">'+(ate[i].map(j=>k.F[j][0]).join("")||" ")+'</div>';
+ return s; }
+function draw(){ $("chars").innerHTML=C.map((k,i)=>'<button class="ch'+(i===sel?' on':'')+'" id="ch'+i+'" data-i="'+i+'">'+body(i)+'</button>').join('');
+ const k=C[sel]; $("food").innerHTML=k.F.map((f,j)=>'<button class="fd" data-j="'+j+'"'+(ate[sel].includes(j)?' disabled':'')+' style="background:'+k.c+'33"><span class="e">'+f[0]+'</span>'+f[2]+'</button>').join(''); }
+$("chars").addEventListener("click",e=>{ const b=e.target.closest(".ch"); if(!b) return; sel=+b.dataset.i; open=-1; draw(); const k=C[sel]; tone(600,800,0.12,0.07);
+ msg(k.n+" ! Voici la nourriture "+k.col+" !",k.n+"! Here is the "+k.cen+" food!",k.d); });
+$("food").addEventListener("click",e=>{ const b=e.target.closest(".fd"); if(!b||b.disabled) return; const j=+b.dataset.j, k=C[sel], f=k.F[j];
+ open=sel; draw(); setTimeout(()=>{ ate[sel].push(j); open=-1; draw(); const el=$("ch"+sel); el.classList.remove("munch"); void el.offsetWidth; el.classList.add("munch"); },350);
+ [0,.2,.4].forEach(d=>tone(240,180,0.1,0.09,0.35+d,"square")); tone(900,1200,0.12,0.05,1.1);
+ const all=ate.every((a,i)=>a.length+(i===sel?1:0)===5);
+ if(all){ setTimeout(()=>[523,659,784,1047].forEach((q,n)=>tone(q,q,0.3,0.09,n*0.1)),1300); msg(k.n+" mange "+f[1]+" ! Miam miam ! Bravo, tout le monde a tout mangé ! 🎉",k.n+" eats the "+f[2]+"! Yum! Everyone ate everything!",k.d); }
+ else if(ate[sel].length+1===5) msg(k.n+" mange "+f[1]+" ! Miam ! "+k.n+" a tout fini ! Choisis un autre copain.",k.n+" eats the "+f[2]+"! "+k.n+" finished! Pick another friend.",k.d);
+ else msg(k.n+" mange "+f[1]+" ! Miam miam !",k.n+" eats the "+f[2]+"! Yum yum!",k.d); });
+$("reset").addEventListener("click",()=>{ ate=[[],[],[]]; sel=0; open=-1; draw(); tone(600,900,0.2,0.08); msg("Choisis un copain, puis touche un aliment de sa couleur !","Pick a friend, then tap a food of their colour!"); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

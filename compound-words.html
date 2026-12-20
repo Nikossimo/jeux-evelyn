@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les mots composés</title>
+<style>
+:root{--ink:#4A3A60}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF6E8,#EEF6FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}
+h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:58px;margin:6px 0;color:#6A4AC0}
+.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}
+.tab{font:inherit;font-weight:800;font-size:13px;border:none;border-radius:14px;padding:6px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #E2D6CA;cursor:pointer}
+.tab .e{font-size:26px;display:block}
+.tab.on{outline:4px solid #C8A8F0}.tab.done .e::after{content:" ✓";font-size:14px;color:#3AA04A}
+.eq{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap}
+.card{font:inherit;border:none;border-radius:20px;background:#fff;box-shadow:0 5px 0 #E2D6CA;width:min(26vw,120px);padding:8px 4px;cursor:pointer;color:var(--ink)}
+.card .e{font-size:clamp(36px,10vw,54px);display:block;min-height:1.2em}
+.card b{font-size:clamp(15px,4.2vw,20px);display:block}
+.card i{font-style:normal;font-size:12px;opacity:.7}
+.card.lit{outline:4px solid #FFD050}
+.card.res{width:min(30vw,140px);background:#FFF8E0}
+.card.hidden .e,.card.hidden b,.card.hidden i{visibility:hidden}
+.op{font-size:28px;font-weight:900;color:#B8A0D8}
+.btn{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:18px;padding:11px 16px;margin:14px 5px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6CA;cursor:pointer}
+.btn:disabled{opacity:.4}
+.card.pop{animation:pop .5s ease}@keyframes pop{50%{transform:scale(1.15)}}
+footer{margin-top:18px;font-weight:700;opacity:.7}
+@media (prefers-reduced-motion: reduce){.card.pop{animation:none}}
+</style></head><body>
+<div class="wrap">
+<h1>Les mots composés 🧩</h1>
+<div class="now" id="now">Touche le premier mot !<small>Tap the first word!</small></div>
+<div class="tabs" id="tabs"></div>
+<div class="eq">
+ <button class="card" id="a"></button><span class="op">+</span>
+ <button class="card" id="b"></button><span class="op">=</span>
+ <button class="card res hidden" id="r"></button>
+</div>
+<div><button class="btn" id="next">➡️ Mot suivant</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){"use strict";
+const W=[
+ {a:["💧","water","eau"],b:["🍈","melon","melon"],r:["🍉","watermelon","pastèque"]},
+ {a:["☕","cup","tasse"],b:["🎂","cake","gâteau"],r:["🧁","cupcake","petit gâteau"]},
+ {a:["💥","pop","pop !"],b:["🌽","corn","maïs"],r:["🍿","popcorn","pop-corn"]},
+ {a:["☀️","sun","soleil"],b:["🌼","flower","fleur"],r:["🌻","sunflower","tournesol"]}];
+const $=id=>document.getElementById(id); let cur=0, st=0, done=W.map(()=>false), soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.9; a.pitch=1.1; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.85; b.pitch=1.1; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en){ $("now").innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’+=-]/gu,"").replace(/\+/g," plus ").replace(/=/g," ça fait "),en.replace(/[^\p{L}\p{N}\s!?,.'’+=-]/gu,"").replace(/\+/g," plus ").replace(/=/g," makes ")); }
+function card(el,w){ el.innerHTML='<span class="e">'+w[0]+'</span><b>'+w[1]+'</b><i>'+w[2]+'</i>'; }
+function tabs(){ $("tabs").innerHTML=W.map((w,i)=>'<button class="tab'+(i===cur?' on':'')+(done[i]?' done':'')+'" data-i="'+i+'"><span class="e">'+w.r[0]+'</span>'+w.r[1]+'</button>').join(''); }
+function load(){ const w=W[cur]; st=0; card($("a"),w.a); card($("b"),w.b); card($("r"),w.r); $("r").classList.add("hidden"); ["a","b","r"].forEach(k=>$(k).classList.remove("lit")); $("a").classList.add("lit"); tabs();
+ msg("Touche le premier mot !","Tap the first word!"); }
+function pop(id){ const e=$(id); e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); }
+$("a").addEventListener("click",()=>{ if(st!==0) return; const w=W[cur]; st=1; pop("a"); tone(523,523,0.2,0.08); $("a").classList.remove("lit"); $("b").classList.add("lit");
+ msg(w.a[1]+" ! En français : "+w.a[2]+".",w.a[1]+"!"); });
+$("b").addEventListener("click",()=>{ if(st!==1) return; const w=W[cur]; st=2; pop("b"); tone(659,659,0.2,0.08); $("b").classList.remove("lit"); $("r").classList.add("lit");
+ msg(w.b[1]+" ! En français : "+w.b[2]+". Maintenant, touche le point d'interrogation !",w.b[1]+"! Now put them together!"); $("r").classList.remove("hidden"); $("r").innerHTML='<span class="e">❓</span><b>?</b><i>&nbsp;</i>'; });
+$("r").addEventListener("click",()=>{ if(st!==2) return; const w=W[cur]; st=3; card($("r"),w.r); pop("r"); $("r").classList.remove("lit"); done[cur]=true; tabs();
+ [523,659,784,1047].forEach((f,k)=>tone(f,f,0.25,0.1,k*0.1));
+ msg(w.a[1]+" + "+w.b[1]+" = "+w.r[1]+" ! En français : "+w.r[2]+".",w.a[1]+" + "+w.b[1]+" = "+w.r[1]+"!");
+ if(done.every(x=>x)) setTimeout(()=>msg("Bravo ! Tu as fait les 4 mots composés ! 🎉","Well done! All 4 compound words!"),4500); });
+$("tabs").addEventListener("click",e=>{ const t=e.target.closest(".tab"); if(!t) return; cur=+t.dataset.i; load(); });
+$("next").addEventListener("click",()=>{ cur=(cur+1)%W.length; load(); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+load();
+})();
+</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

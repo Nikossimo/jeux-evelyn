@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pinki princesse</title>
+<style>
+  :root{ --ink:#3A4A5A; }
+  *{box-sizing:border-box;} html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(180deg,#FFF0F6,#FFF8E0);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,23px);font-weight:900;min-height:2.3em;margin:4px 0 6px;color:#D0407E;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .pk{width:min(62vw,250px);margin:0 auto;}
+  .pk svg{width:100%;height:auto;display:block;}
+  .pk.pop svg{animation:pop .5s ease;}
+  .grp{margin-top:8px;} .grp b{display:block;font-size:15px;margin-bottom:4px;}
+  .row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:10px 16px;font-weight:900;font-size:15px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,150,.25);}
+  .btn.on{outline:4px solid #D0407E;}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .sw{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:4px;border:2px solid #fff;box-shadow:0 0 0 1px #ccc;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%,100%{transform:scale(1)}40%{transform:scale(1.07) rotate(-2deg)}70%{transform:scale(.98) rotate(2deg)}}
+  @media (prefers-reduced-motion: reduce){ .pk.pop svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pinki princesse 👑💛🩷</h1>
+  <div class="now" id="now">Habille Pinki en princesse !<small>Dress Pinki up as a princess!</small></div>
+  <div class="pk" id="pk"></div>
+  <div class="grp"><b>💇 Cheveux · Hair</b><div class="row" id="g-hair"></div></div>
+  <div class="grp"><b>👑 Couronne · Crown</b><div class="row" id="g-crown"></div></div>
+  <div class="grp"><b>👗 Robe · Dress</b><div class="row" id="g-dress"></div></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const COL={yellow:{fr:"jaune",frf:"jaune",en:"yellow",c:"#FFE070",d:"#E0B020",l:"#FFF4B8"},pink:{fr:"rose",frf:"rose",en:"pink",c:"#FF9AC8",d:"#E0609A",l:"#FFD8EA"}};
+  const ITEMS={hair:{fr:"les cheveux",en:"hair",pl:true},crown:{fr:"la couronne",en:"crown"},dress:{fr:"la robe",en:"dress"}};
+  const st={hair:null,crown:null,dress:null}; let soundOn=true, done=false;
+  const $=id=>document.getElementById(id), now=$("now");
+  // ---- audio
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+
+
+  function pinki(){ const H=st.hair?COL[st.hair]:null, C=st.crown?COL[st.crown]:null, D=st.dress?COL[st.dress]:null;
+    let s='<svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg"><ellipse cx="80" cy="194" rx="50" ry="5" fill="rgba(0,0,0,.08)"/>';
+    if(H) s+='<path d="M34 60 Q30 20 80 16 Q130 20 126 60 L132 140 Q120 150 112 132 L112 70 L48 70 L48 132 Q40 150 28 140 Z" fill="'+H.c+'" stroke="'+H.d+'" stroke-width="2"/>';
+    s+='<rect x="40" y="30" width="80" height="140" rx="38" fill="#F58FBE"/>';
+    if(D) s+='<path d="M46 110 Q80 100 114 110 L136 182 Q80 196 24 182 Z" fill="'+D.c+'" stroke="'+D.d+'" stroke-width="2"/><path d="M46 110 Q80 100 114 110 L112 124 Q80 116 48 124 Z" fill="'+D.l+'"/><path d="M30 178 q8 6 16 0 q8 6 16 0 q8 6 16 0 q8 6 16 0 q8 6 16 0 q8 6 16 0" stroke="#fff" stroke-width="3" fill="none"/><circle cx="80" cy="140" r="5" fill="#fff"/><circle cx="66" cy="156" r="3" fill="#fff" opacity=".8"/><circle cx="94" cy="156" r="3" fill="#fff" opacity=".8"/>';
+    if(H) s+='<path d="M44 52 Q60 34 80 46 Q100 34 116 52 Q110 30 80 26 Q50 30 44 52 Z" fill="'+H.c+'" stroke="'+H.d+'" stroke-width="2"/>';
+    else s+='<path d="M80 34 L64 22 L64 46 Z M80 34 L96 22 L96 46 Z" fill="#E85AA0"/><circle cx="80" cy="34" r="6" fill="#D0407E"/>';
+    if(C) s+='<path d="M54 30 L58 6 L68 20 L80 2 L92 20 L102 6 L106 30 Z" fill="'+C.c+'" stroke="'+C.d+'" stroke-width="2.5" stroke-linejoin="round"/><circle cx="80" cy="18" r="4" fill="#fff"/><circle cx="64" cy="24" r="3" fill="'+(st.crown==="yellow"?"#FF9AC8":"#FFE070")+'"/><circle cx="96" cy="24" r="3" fill="'+(st.crown==="yellow"?"#FF9AC8":"#FFE070")+'"/>';
+    s+='<ellipse cx="64" cy="72" rx="12" ry="14" fill="#fff"/><ellipse cx="96" cy="72" rx="12" ry="14" fill="#fff"/><circle cx="64" cy="75" r="6" fill="#5a2440"/><circle cx="96" cy="75" r="6" fill="#5a2440"/><circle cx="62" cy="72" r="2" fill="#fff"/><circle cx="94" cy="72" r="2" fill="#fff"/>'
+      +'<path d="M52 60 l-5 -4 M56 57 l-3 -5 M108 60 l5 -4 M104 57 l3 -5" stroke="#5a2440" stroke-width="2" stroke-linecap="round"/>'
+      +'<circle cx="50" cy="92" r="7" fill="#FF6FA8" opacity=".5"/><circle cx="110" cy="92" r="7" fill="#FF6FA8" opacity=".5"/>'
+      +(done?'<path d="M68 96 Q80 110 92 96" stroke="#5a2440" stroke-width="4" fill="none" stroke-linecap="round"/>':'<path d="M70 98 Q80 106 90 98" stroke="#5a2440" stroke-width="3.5" fill="none" stroke-linecap="round"/>');
+    if(done) s+=[[20,30],[140,40],[14,110],[146,120],[30,170],[130,176]].map(p=>'<text x="'+p[0]+'" y="'+p[1]+'" font-size="16" text-anchor="middle">✨</text>').join('');
+    return s+'</svg>'; }
+  function draw(){ $("pk").innerHTML=pinki();
+    Object.keys(ITEMS).forEach(k=>{ $("g-"+k).innerHTML=Object.keys(COL).map(c=>'<button class="btn'+(st[k]===c?' on':'')+'" data-k="'+k+'" data-c="'+c+'"><span class="sw" style="background:'+COL[c].c+'"></span>'+(k==="crown"&&c==="yellow"?"dorée":COL[c].fr)+'</button>').join(''); }); }
+  function msg(fr,en){ now.innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+  function pop(){ const el=$("pk"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+  document.querySelector(".wrap").addEventListener("click",e=>{ const b=e.target.closest("[data-k]"); if(!b) return; const k=b.dataset.k, c=b.dataset.c; st[k]=c; const it=ITEMS[k], co=COL[c];
+    tone(k==="hair"?523:k==="crown"?784:659,k==="crown"?1175:880,0.2,0.08,0,"triangle"); if(k==="crown") [0,.1,.2].forEach(t=>tone(1400,1800,0.08,0.04,0.15+t,"triangle"));
+    const frc=k==="crown"&&c==="yellow"?"dorée":(it.pl?(c==="yellow"?"jaunes":"roses"):co.fr);
+    const was=done; done=!!(st.hair&&st.crown&&st.dress); draw(); pop();
+    if(done&&!was){ [523,659,784,1047,1319].forEach((f,j)=>tone(f,f,0.3,0.1,0.25+j*0.1,"triangle")); msg("Pinki est une vraie princesse ! 👑✨","Pinki is a real princess!"); }
+    else msg(it.fr.charAt(0).toUpperCase()+it.fr.slice(1)+" "+frc+" ! "+(k==="crown"?"👑":k==="hair"?"💇":"👗"),(k==="crown"&&c==="yellow"?"Golden":co.en.charAt(0).toUpperCase()+co.en.slice(1))+" "+it.en+"!"); });
+  $("reset").addEventListener("click",()=>{ st.hair=st.crown=st.dress=null; done=false; draw(); tone(600,900,0.2,0.08); msg("On recommence ! Habille Pinki en princesse !","Let's start again! Dress Pinki up as a princess!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

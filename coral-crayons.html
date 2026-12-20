@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Où sont mes crayons ? · Where are my crayons?</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#5a3030;
+    background:linear-gradient(180deg,#fff4e6 0%,#ffe9d6 62%,#e8c9a8 62%,#dcb894 100%);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#fff;font-size:23px;box-shadow:0 4px 0 #f0b48a;flex:none}
+  #count{margin-left:auto;background:#fff;border-radius:24px;padding:6px 14px;font-size:18px;font-weight:800;box-shadow:0 4px 0 #f0b48a;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:84px;box-shadow:0 3px 0 #f0b48a}
+  #fr{font-size:clamp(16px,4.2vw,23px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,16px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  svg{display:block;overflow:visible;width:100%}
+  #coral{position:absolute;left:50%;top:22%;width:min(32%,128px);margin-left:calc(min(32%,128px)/-2);cursor:pointer;z-index:4}
+  #bubble{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:#fff;border-radius:14px;padding:4px 10px;font-weight:800;font-size:15px;box-shadow:0 2px 0 #f0b48a;white-space:nowrap;z-index:5}
+  .spot{position:absolute;font-size:52px;cursor:pointer;z-index:3;line-height:1;filter:drop-shadow(0 4px 0 #0002)}
+  .item{position:absolute;width:44px;z-index:2;pointer-events:none;opacity:0}
+  #tray{position:absolute;left:3%;right:3%;bottom:2%;height:15%;background:#fff8;border:3px dashed #e0a878;border-radius:18px;display:flex;align-items:center;justify-content:space-around;padding:0 6px}
+  .slot{width:11%;opacity:.25}
+  .slot.on{opacity:1;cursor:pointer}
+  #book{position:absolute;left:50%;top:44%;width:min(80%,320px);transform:translateX(-50%);display:none;z-index:6}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:#ff7f6e;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #d85a4a;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🖍️ 0 / 7</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div class="deco" style="position:absolute;left:4%;top:2%;font-size:40px">🖼️</div><div style="position:absolute;right:5%;top:3%;font-size:38px">🕰️</div>
+    <div id="bubble">Pfff… 😑</div>
+    <div id="coral"><svg viewBox="0 0 140 150">
+      <path d="M34 60 L28 22 L60 44Z" fill="#ff7f6e"/><path d="M36 52 L33 32 L50 44Z" fill="#ffc7bd"/>
+      <ellipse cx="98" cy="34" rx="11" ry="28" fill="#ff7f6e" transform="rotate(14 98 34)"/><ellipse cx="98" cy="36" rx="5" ry="18" fill="#ffc7bd" transform="rotate(14 98 36)"/>
+      <ellipse cx="70" cy="90" rx="50" ry="48" fill="#ff8f7f"/>
+      <ellipse cx="70" cy="108" rx="26" ry="20" fill="#ffd9d2"/>
+      <path d="M70 46 q-10 8 -2 16 q8 4 8 -6" stroke="#ff6a57" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <g><ellipse cx="52" cy="88" rx="8" ry="10" fill="#3a2a2a"/><ellipse cx="88" cy="88" rx="8" ry="10" fill="#3a2a2a"/><circle cx="55" cy="84" r="3" fill="#fff"/><circle cx="91" cy="84" r="3" fill="#fff"/></g>
+      <ellipse cx="70" cy="102" rx="5" ry="4" fill="#e8667a"/>
+      <ellipse id="mo" cx="70" cy="112" rx="5" ry="3" fill="#7a3d3d"/>
+      <circle cx="42" cy="104" r="7" fill="#ff5f8f" opacity=".5"/><circle cx="98" cy="104" r="7" fill="#ff5f8f" opacity=".5"/>
+      <path d="M62 128 q8 8 16 0" stroke="#fff" stroke-width="0" fill="none"/>
+    <g id="zz"><text x="112" y="40" font-size="18" fill="#8a7aa8" font-weight="800">z</text><text x="122" y="24" font-size="13" fill="#8a7aa8" font-weight="800">z</text></g></svg></div>
+    <div id="spots"></div>
+    <div id="book"><svg viewBox="0 0 300 200">
+      <rect x="6" y="10" width="288" height="184" rx="10" fill="#7fb8ff"/><rect x="14" y="4" width="272" height="182" rx="8" fill="#fff" stroke="#d8d8e0" stroke-width="2"/>
+      <g fill="none" stroke-width="13" stroke-linecap="round" id="arcs"></g>
+      <g id="sun" opacity="0"><circle cx="250" cy="44" r="16" fill="#ffd84a"/></g>
+      <ellipse cx="62" cy="162" rx="28" ry="12" fill="#fff" stroke="#ccd" stroke-width="2"/><ellipse cx="238" cy="162" rx="28" ry="12" fill="#fff" stroke="#ccd" stroke-width="2"/>
+    </svg></div>
+    <div id="tray"></div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C=[['rouge','red','#ef3b3b'],['orange','orange','#ff8c1a'],['jaune','yellow','#ffd84a'],['vert','green','#4cbf4c'],['bleu','blue','#3d8bfd'],['violet','purple','#9b5de5']];
+const SPOTS=[['🧸','le nounours','the teddy bear',6,24],['🛏️','le lit','the bed',4,48],['📦','la boîte','the box',72,26],['🪴','la plante','the plant',78,48],['🧺','le panier','the basket',38,56],['🎒','le sac à dos','the backpack',60,60],['🧦','la chaussette','the sock',22,70]];
+let soundOn=true,line=['',''],ac=null,state='bored',spins=0,found=0,drawn=0,hidden=[],idleT=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const sSigh=()=>tone(400,.6,'sine',.08,0,220);
+const sSpin=()=>{tone(300,.5,'triangle',.1,0,1200);};
+const sFind=()=>{tone(660,.1,'sine',.12);tone(990,.15,'sine',.12,.1);};
+const sNo=()=>tone(300,.15,'sine',.08,0,250);
+const sScribble=()=>{for(let k=0;k<5;k++)tone(1400+Math.random()*600,.05,'sawtooth',.02,k*.06);};
+const sYay=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.2,'sine',.12,k*.13));};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+function crayon(c){return `<svg viewBox="0 0 30 100"><path d="M6 22 L15 2 L24 22Z" fill="#f3d9b0"/><path d="M11 11 L15 2 L19 11Z" fill="${c}"/><rect x="6" y="22" width="18" height="74" rx="3" fill="${c}"/><rect x="6" y="34" width="18" height="6" fill="#0003"/><rect x="6" y="80" width="18" height="6" fill="#0003"/></svg>`;}
+const BOOK=`<svg viewBox="0 0 80 100"><rect x="4" y="6" width="72" height="90" rx="6" fill="#7fb8ff"/><rect x="10" y="2" width="64" height="88" rx="5" fill="#fff" stroke="#ccd" stroke-width="2"/><g stroke="#ff7f6e" stroke-width="3" fill="none"><path d="M24 50 q16 -24 32 0"/></g><g fill="#3d8bfd">${[14,26,38,50,62,74].map(y=>`<circle cx="10" cy="${y}" r="2.5"/>`).join('')}</g></svg>`;
+function face(mode){const m=$('mo');if(mode==='bored'){m.setAttribute('rx',6);m.setAttribute('ry',1.5);$('zz').setAttribute('opacity',1);}
+  else{m.setAttribute('rx',9);m.setAttribute('ry',6);$('zz').setAttribute('opacity',0);}}
+/* 1. bébé Coral s'ennuie : la faire tourner */
+$('coral').onclick=()=>{unlock();clearHint();idle();
+  if(state==='bored'){spins++;sSpin();if(!RM)$('coral').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:700});const r=rel($('coral'));burst(r.x,r.y,['💫','🌀','✨'],5);
+    if(spins===1){$('bubble').textContent='Oh ? 🙂';talk('Wiii ! Bébé Coral tourne ! Encore !','Wheee! Baby Coral spins! Again!');}
+    else if(spins===2){$('bubble').textContent='Hi hi ! 😄';talk('Elle tourne, tourne… elle sourit !','She spins and spins… she\'s smiling!');}
+    else{state='wait';face('happy');$('bubble').textContent='Où sont mes crayons ? 🖍️';
+      talk('Bébé Coral sourit ! Elle veut dessiner ! Mais… où sont mes crayons ? Et mon carnet ? Cherche dans la chambre !','Baby Coral is smiling! She wants to draw! But… where are my crayons? And my sketchbook? Search the room!');
+      setTimeout(()=>{state='search';showSpots();hint();},RM?200:1800);}}
+  else{if(!RM)$('coral').animate([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:400});tone(700,.12,'sine',.1);}};
+/* 2. chercher les crayons */
+function showSpots(){const items=[0,1,2,3,4,5,6].sort(()=>Math.random()-.5);hidden=items;
+  $('spots').innerHTML=SPOTS.map((s,k)=>`<div class="item" id="it${k}" style="left:${s[3]+3}%;top:${s[4]+2}%">${items[k]<6?crayon(C[items[k]][2]):BOOK}</div><div class="spot" data-k="${k}" style="left:${s[3]}%;top:${s[4]}%">${s[0]}</div>`).join('');
+  document.querySelectorAll('.spot').forEach(el=>{el.animate([{transform:'scale(0)'},{transform:'scale(1)'}],{duration:RM?50:400});el.onclick=()=>{unlock();clearHint();idle();look(+el.dataset.k,el);};});}
+function look(k,el){if(state!=='search'||el.dataset.done)return;el.dataset.done=1;const it=$('it'+k),v=hidden[k];
+  el.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate(30px,-10px) rotate(15deg)'}],{duration:RM?50:400,fill:'forwards'});el.style.opacity=.55;
+  sFind();it.style.opacity=1;const a=rel(it),t=rel($('sl'+v));burst(a.x,a.y,['✨','⭐'],5);
+  it.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-30px) scale(1.2)',offset:.35},{transform:`translate(${t.x-a.x}px,${t.y-a.y}px) scale(.8)`}],{duration:RM?100:1100,fill:'forwards'}).onfinish=()=>{it.style.opacity=0;$('sl'+v).classList.add('on');};
+  found++;$('count').textContent=`🖍️ ${found} / 7`;const s=SPOTS[k];
+  if(v<6)talk(`Dans ${s[1]} : le crayon ${C[v][0]} !`,`In ${s[2]}: the ${C[v][1]} crayon!`);else talk(`Dans ${s[1]} : le carnet de dessin !`,`In ${s[2]}: the sketchbook!`);
+  if(found===7){state='wait';setTimeout(()=>{$('spots').innerHTML='';$('bubble').textContent='Merci ! 🥰';$('book').style.display='block';$('book').animate([{transform:'translateX(-50%) scale(.3)'},{transform:'translateX(-50%) scale(1)'}],{duration:RM?50:500});
+    state='draw';talk('Tout est trouvé ! Bébé Coral ouvre son carnet. Touche les crayons pour colorier l\'arc-en-ciel !','Everything is found! Baby Coral opens her sketchbook. Tap the crayons to color the rainbow!');hint();},RM?300:1700);}
+  else hint();}
+/* 3. dessiner un arc-en-ciel */
+function buildArcs(){$('arcs').innerHTML=C.map((c,i)=>{const r=104-i*13;return `<path id="arc${i}" d="M${150-r} 160 A${r} ${r} 0 0 1 ${150+r} 160" stroke="#e8e8ee" stroke-dasharray="4 7"/>`;}).join('');}
+function draw(v){if(state!=='draw')return;if(v===6){sNo();return;}const a=$('arc'+v);if(a.dataset.done){sNo();return;}a.dataset.done=1;sScribble();
+  a.setAttribute('stroke',C[v][2]);a.removeAttribute('stroke-dasharray');const L=a.getTotalLength();a.style.strokeDasharray=L;a.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:RM?50:700});
+  drawn++;const r=rel($('book'));burst(r.x,r.y-30,['✨',['🔴','🟠','🟡','🟢','🔵','🟣'][v]],5);if(!RM)$('coral').animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'},{transform:'translateY(0)'}],{duration:350});
+  if(drawn<6)talk(`${C[v][0][0].toUpperCase()+C[v][0].slice(1)} ! Gribouille gribouille !`,`${C[v][1][0].toUpperCase()+C[v][1].slice(1)}! Scribble scribble!`);
+  else{state='end';$('sun').setAttribute('opacity',1);setTimeout(finish,600);}hint();}
+function finish(){sYay();face('happy');$('bubble').textContent='Mon arc-en-ciel ! 🌈';if(!RM)$('coral').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:800});
+  const r=rel($('book'));for(let k=0;k<3;k++)setTimeout(()=>burst(r.x,r.y,['🌈','🖍️','💖','✨'],12),k*350);
+  talk('Un bel arc-en-ciel : rouge, orange, jaune, vert, bleu et violet ! Bébé Coral ne s\'ennuie plus, elle sourit ! Bravo Evelyn !','A beautiful rainbow: red, orange, yellow, green, blue and purple! Baby Coral isn\'t bored anymore, she\'s smiling! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},3800);}
+function buildTray(){$('tray').innerHTML=[0,1,2,3,4,5].map(v=>`<div class="slot" id="sl${v}" data-v="${v}">${crayon(C[v][2])}</div>`).join('')+`<div class="slot" id="sl6" data-v="6" style="width:13%">${BOOK}</div>`;
+  document.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{unlock();clearHint();idle();if(s.classList.contains('on'))draw(+s.dataset.v);});}
+function start(){state='bored';spins=0;found=0;drawn=0;$('go').style.display='none';$('count').textContent='🖍️ 0 / 7';$('spots').innerHTML='';$('book').style.display='none';$('sun').setAttribute('opacity',0);
+  buildTray();buildArcs();face('bored');$('bubble').textContent='Pfff… 😑';sSigh();
+  talk('Pfff… Bébé Coral s\'ennuie. Touche bébé Coral pour la faire tourner !','Sigh… Baby Coral is bored. Tap baby Coral to make her spin!');setTimeout(hint,3500);}
+/* main d'aide */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let el=null;if(state==='bored')el=$('coral');else if(state==='search')el=document.querySelector('.spot:not([data-done])');
+  else if(state==='draw'){const v=[0,1,2,3,4,5].find(i=>!$('arc'+i).dataset.done);if(v!=null)el=$('sl'+v);}if(!el)return;
+  const r=rel(el),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:800,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Œufs surprise cupcakes</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(#FFF6EC,#F3EEFF);color:#4A3A60;min-height:100vh}
+.wrap{max-width:600px;margin:0 auto;padding:14px 8px 40px;text-align:center}h1{font-size:clamp(17px,4.6vw,24px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:64px;margin:6px 0}.now small{display:block;font-size:14px;opacity:.75}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.k{border:none;background:none;padding:0;cursor:pointer;font:inherit;font-weight:800;font-size:12px;color:#4A3A60}.k svg{display:block;width:100%;overflow:visible}
+.btn{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:18px;padding:11px 14px;margin:8px 3px 0;background:#fff;color:#4A3A60;box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+.wig{animation:wig .35s ease}@keyframes wig{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.wig{animation:none}}</style></head><body>
+<div class="wrap"><h1>Les bébés ouvrent les œufs surprise 🥚🧁</h1>
+<div class="now" id="now">Touche un œuf pour l'ouvrir !<small>Touch an egg to open it!</small></div>
+<div class="row" id="row"></div>
+<div><button class="btn" id="reset">🥚 Nouveaux œufs</button><button class="btn" id="sound">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);let soundOn=true,ctx=null,st=[0,0,0,0,0],eat=[0,0,0,0,0];
+const B=[{n:"Durple",c:"#8A5AC8",d:"#5A2A98",egg:"#D8C4F4",cf:"au chocolat",ce:"chocolate",cake:"#7A4A2A",ic:"#5A3218",top:"#3A2010"},{n:"Sky",c:"#5ED4E8",d:"#1A9AB0",egg:"#C8F0F8",cf:"à la vanille",ce:"vanilla",cake:"#F8E0B0",ic:"#FFF8E8",top:"#F0D890"},
+ {n:"Brud",c:"#8A5A2B",d:"#5A3410",egg:"#E8D0B8",cf:"à la fraise",ce:"strawberry",cake:"#F8D0A8",ic:"#FF9AB8",top:"#F0405A"},{n:"Simon",c:"#FFD84A",d:"#C8A010",egg:"#FFF0B0",cf:"au beurre de cacahuète",ce:"peanut butter",cake:"#E0B070",ic:"#C8884A",top:"#8A5A2A"},
+ {n:"Oren",c:"#FF9A4A",d:"#D06A10",egg:"#FFD8B8",cf:"au caramel au beurre",ce:"butterscotch",cake:"#F8D0A0",ic:"#F0B050",top:"#C87A20"}];
+function tone(f0,f1,d,g,dl,ty){if(!soundOn)return;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();const t=ctx.currentTime+(dl||0),o=ctx.createOscillator(),G=ctx.createGain();o.type=ty||"triangle";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);G.gain.setValueAtTime(.0001,t);G.gain.linearRampToValueAtTime(g,t+.03);G.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(G);G.connect(ctx.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+let fv=null,ev=null;function lv(){const v=speechSynthesis.getVoices();fv=v.find(x=>/^fr/i.test(x.lang))||null;ev=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}if("speechSynthesis"in window){lv();speechSynthesis.onvoiceschanged=lv}
+function say(fr,en){if(!soundOn||!("speechSynthesis"in window))return;try{speechSynthesis.cancel();const a=new SpeechSynthesisUtterance(fr);a.lang="fr-FR";a.rate=.9;a.pitch=1.2;if(fv)a.voice=fv;const b=new SpeechSynthesisUtterance(en);b.lang="en-GB";b.rate=.9;b.pitch=1.2;if(ev)b.voice=ev;speechSynthesis.speak(a);speechSynthesis.speak(b)}catch(e){}}
+function msg(fr,en){$("now").innerHTML=fr+"<small>"+en+"</small>";say(fr.replace(/[^\p{L}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\s!?,.'’-]/gu,""))}
+function cupcake(b,x,y,s,bite){return'<g transform="translate('+x+','+y+') scale('+s+')"><path d="M-16 0 L16 0 L12 20 L-12 20Z" fill="'+b.cake+'" stroke="#C8A890" stroke-width="1"/>'+[-8,0,8].map(v=>'<path d="M'+v+' 1 L'+(v*.75)+' 19" stroke="#fff" stroke-width="1.2" opacity=".5"/>').join('')+'<path d="M-18 2 Q-20 -10 -8 -12 Q-6 -24 6 -20 Q18 -18 16 -6 Q22 -2 18 2Z" fill="'+b.ic+'"/>'+(bite?'<circle cx="14" cy="-10" r="8" fill="#FFF8F0"/>':'<circle cx="0" cy="-24" r="4.5" fill="'+b.top+'"/>')+'</g>'}
+function baby(i){const b=B[i],s=st[i];let g='<svg viewBox="0 0 100 200" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="194" rx="30" ry="4" fill="rgba(0,0,0,.08)"/>';
+ // baby
+ g+='<rect x="30" y="66" width="40" height="40" rx="18" fill="'+b.c+'"/><path d="M36 74 Q50 84 64 74 L62 92 Q50 96 38 92Z" fill="#fff" opacity=".85"/><circle cx="50" cy="40" r="28" fill="'+b.c+'"/>';
+ if(b.n==="Sky")g+='<path d="M50 12 q8 -8 4 -12 q-6 -2 -6 4" stroke="'+b.d+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+ else g+='<path d="M48 12 q4 -6 8 -2" stroke="'+b.d+'" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+ g+='<ellipse cx="40" cy="40" rx="7" ry="8" fill="#fff"/><ellipse cx="60" cy="40" rx="7" ry="8" fill="#fff"/><circle cx="40" cy="42" r="4" fill="#2A1A2A"/><circle cx="60" cy="42" r="4" fill="#2A1A2A"/><circle cx="38.5" cy="40" r="1.4" fill="#fff"/><circle cx="58.5" cy="40" r="1.4" fill="#fff"/><circle cx="31" cy="52" r="4" fill="#FF9AB8" opacity=".5"/><circle cx="69" cy="52" r="4" fill="#FF9AB8" opacity=".5"/>';
+ g+=(s===3&&eat[i]%2===1)?'<ellipse cx="50" cy="56" rx="6" ry="4" fill="#5A2A3A"/>':'<path d="M44 54 Q50 60 56 54" stroke="#5A2A3A" stroke-width="2.5" fill="'+(s>=2?"#7A2A3A":"none")+'" stroke-linecap="round"/>';
+ // egg area
+ const ey=150;if(s<2){g+='<g class="egg"><ellipse cx="50" cy="'+ey+'" rx="26" ry="32" fill="'+b.egg+'" stroke="'+b.d+'" stroke-width="2"/>'+[0,1,2,3,4].map(k=>'<circle cx="'+(34+k*8)+'" cy="'+(ey-10+(k%2)*14)+'" r="2.5" fill="#fff" opacity=".8"/>').join('')+'<text x="50" y="'+(ey+8)+'" text-anchor="middle" font-size="18" font-weight="900" fill="'+b.d+'" opacity=".5">?</text>'+(s===1?'<path d="M28 '+ey+' L36 '+(ey-6)+' L42 '+(ey+4)+' L50 '+(ey-6)+' L58 '+(ey+4)+' L64 '+(ey-6)+' L72 '+ey+'" stroke="'+b.d+'" stroke-width="2" fill="none"/>':'')+'</g>'}
+ else{g+='<path d="M24 '+(ey+2)+' Q26 '+(ey+32)+' 50 '+(ey+32)+' Q74 '+(ey+32)+' 76 '+(ey+2)+' L70 '+(ey-6)+' L64 '+(ey+2)+' L57 '+(ey-6)+' L50 '+(ey+2)+' L43 '+(ey-6)+' L36 '+(ey+2)+' L30 '+(ey-6)+'Z" fill="'+b.egg+'" stroke="'+b.d+'" stroke-width="2"/>'+cupcake(b,50,ey-10,1.15,s===3&&eat[i]>0)}
+ return g+'</svg>'}
+function draw(){$("row").innerHTML=B.map((b,i)=>'<button class="k" id="k'+i+'" data-i="'+i+'">'+baby(i)+'Bébé '+b.n+'</button>').join("")}
+$("row").addEventListener("click",e=>{const el=e.target.closest(".k");if(!el)return;const i=+el.dataset.i,b=B[i];
+ if(st[i]===0){st[i]=1;draw();$("k"+i).classList.add("wig");tone(900,700,.08,.08);tone(700,500,.08,.06,.1);msg("Toc toc ! L'œuf de bébé "+b.n+" se fissure… Encore !","Knock knock! Baby "+b.n+"'s egg is cracking… Again!")}
+ else if(st[i]===1){st[i]=2;draw();[523,659,784,1047].forEach((f,k)=>tone(f,f,.25,.08,k*.1));msg("Crac ! Surprise ! Un cupcake "+b.cf+" pour bébé "+b.n+" ! 🧁","Crack! Surprise! A "+b.ce+" cupcake for baby "+b.n+"!")}
+ else{st[i]=3;eat[i]++;draw();tone(600,400,.2,.1);tone(500,300,.2,.06,.1,"sine");setTimeout(()=>{eat[i]++;draw()},450);const n=st.filter(x=>x===3).length;
+  msg("Miam ! Bébé "+b.n+" mange le cupcake "+b.cf+" !"+(n===5&&eat.every(x=>x>0)?" Tous les bébés ont leur cupcake ! 🎉":""),"Yum! Baby "+b.n+" eats the "+b.ce+" cupcake!")}});
+$("reset").onclick=()=>{st=[0,0,0,0,0];eat=[0,0,0,0,0];draw();tone(500,900,.3,.06,0,"sine");msg("Cinq nouveaux œufs surprise ! Touche un œuf !","Five new surprise eggs! Touch an egg!")};
+$("sound").onclick=function(){soundOn=!soundOn;this.textContent=soundOn?"🔊 Son":"🔇 Silence";if(!soundOn&&"speechSynthesis"in window)speechSynthesis.cancel()};draw();})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

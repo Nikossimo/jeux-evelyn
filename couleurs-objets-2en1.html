@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les couleurs et les objets</title>
+<style>
+  :root{ --ink:#33355A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF6,#EEF2F8 50%,#E2E6F2);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,27px);margin:6px 0 2px;}
+  .modes{display:flex;justify-content:center;gap:8px;margin:4px 0 6px;}
+  .mode{cursor:pointer;border:none;border-radius:14px;padding:9px 16px;font-weight:800;font-size:14px;color:#33355A;
+    background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 2px transparent;transition:transform .08s ease;}
+  .mode.active{background:#B7D0E8;box-shadow:inset 0 0 0 3px #8FB0D8;}
+  .mode:active{transform:scale(.95);}
+  .mode:focus-visible,.item:focus-visible,.bin:focus-visible,.btn:focus-visible{outline:3px solid #8FB0D8;outline-offset:2px;}
+
+  .now{font-size:clamp(18px,4.8vw,25px);font-weight:900;min-height:1.3em;margin:2px 0 4px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+  .prog{font-size:13px;font-weight:800;opacity:.7;min-height:1em;}
+
+  /* imagier */
+  .card{background:#fff;border-radius:20px;box-shadow:0 8px 20px rgba(90,110,140,.16);padding:12px;margin:2px auto 8px;max-width:360px;
+    display:flex;align-items:center;justify-content:center;gap:12px;min-height:92px;}
+  .card .obj{font-size:clamp(44px,12vw,66px);line-height:1;}
+  .card .obj.pop{animation:pop .4s ease;}
+  .card .phrase{font-size:clamp(17px,4.6vw,24px);font-weight:900;transition:color .3s;text-align:left;}
+  .card .en{font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.55;text-align:left;}
+  .section{margin:6px auto;max-width:470px;}
+  .colorbar{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;padding:5px 10px;border-radius:12px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3);margin:4px 0;}
+  .colorbar .dot{width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.6);}
+  .row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+  .item{cursor:pointer;border:none;background:#fff;border-radius:14px;padding:8px 2px;box-shadow:0 3px 8px rgba(90,110,140,.12);
+    display:flex;flex-direction:column;align-items:center;gap:1px;transition:transform .1s ease;}
+  .item:active{transform:scale(.94);}
+  .item .ie{font-size:24px;line-height:1;}
+  .item .il{font-weight:800;font-size:9.5px;color:#33355A;}
+
+  /* trie */
+  .stage{display:flex;justify-content:center;align-items:center;height:110px;}
+  .bigobj{font-size:clamp(54px,16vw,86px);line-height:1;}
+  .bigobj.pop{animation:pop .4s cubic-bezier(.34,1.5,.6,1);}
+  .flyer{position:fixed;pointer-events:none;z-index:20;font-size:54px;}
+  .bins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px auto;max-width:400px;}
+  .bin{cursor:pointer;border:none;border-radius:16px;padding:14px 4px 10px;color:#fff;font-weight:800;font-size:13px;
+    text-shadow:0 1px 2px rgba(0,0,0,.3);box-shadow:0 5px 0 rgba(0,0,0,.16), inset -4px -6px 0 rgba(0,0,0,.12);transition:transform .1s ease;}
+  .bin:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.16), inset -4px -6px 0 rgba(0,0,0,.12);}
+  .bin.wrong{animation:shake .4s ease;}
+  .confetti{position:fixed;pointer-events:none;z-index:19;border-radius:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#33355A;background:#fff;box-shadow:0 5px 0 rgba(100,120,160,.25);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(100,120,160,.25);}
+  .hidden{display:none;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(.5);opacity:0;}55%{transform:scale(1.14);}100%{transform:scale(1);opacity:1;}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+  @media (prefers-reduced-motion: reduce){ .card .obj.pop,.bigobj.pop{animation:none;} .bin.wrong{animation:none;} .flyer,.confetti{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les couleurs et les objets 🎨</h1>
+    <div class="modes">
+      <button class="mode active" id="mLearn">📖 Imagier</button>
+      <button class="mode" id="mSort">🧺 Trie</button>
+    </div>
+    <div class="prog" id="prog"></div>
+    <div class="now" id="now">Touche une image 👇</div>
+
+    <!-- IMAGIER -->
+    <div id="learnView">
+      <div class="card"><div class="obj" id="lobj">🐸</div><div><div class="phrase" id="lphrase">Touche une image 👇</div><div class="en" id="len">Tap a picture</div></div></div>
+      <div id="sections"></div>
+    </div>
+
+    <!-- TRIE -->
+    <div id="sortView" class="hidden">
+      <div class="stage"><div class="bigobj" id="sobj"></div></div>
+      <div class="bins" id="bins"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {key:"vert",fr:"Vert",en:"Green",css:"#6DBE5A"},
+    {key:"rouge",fr:"Rouge",en:"Red",css:"#E8484A"},
+    {key:"jaune",fr:"Jaune",en:"Yellow",css:"#F4CE2E"},
+    {key:"rose",fr:"Rose",en:"Pink",css:"#F58FBE"},
+    {key:"bleu",fr:"Bleu",en:"Blue",css:"#3B82D6"},
+    {key:"marron",fr:"Marron",en:"Brown",css:"#8A5A2B"}
+  ];
+  const CBY={}; COLORS.forEach(c=>CBY[c.key]=c);
+  const OBJ=[
+    {emo:"🐸",l:"Grenouille",q:"la grenouille",color:"vert",pfr:"La grenouille est verte",pen:"The frog is green"},
+    {emo:"🐢",l:"Tortue",q:"la tortue",color:"vert",pfr:"La tortue est verte",pen:"The turtle is green"},
+    {emo:"🥬",l:"Salade",q:"la salade",color:"vert",pfr:"La salade est verte",pen:"The lettuce is green"},
+    {emo:"🫛",l:"Petits pois",q:"les petits pois",color:"vert",pfr:"Les petits pois sont verts",pen:"The peas are green"},
+    {emo:"🍓",l:"Fraise",q:"la fraise",color:"rouge",pfr:"La fraise est rouge",pen:"The strawberry is red"},
+    {emo:"🍅",l:"Tomate",q:"la tomate",color:"rouge",pfr:"La tomate est rouge",pen:"The tomato is red"},
+    {emo:"🌶️",l:"Poivron",q:"le poivron",color:"rouge",pfr:"Le poivron est rouge",pen:"The pepper is red"},
+    {emo:"🐟",l:"Poisson",q:"le poisson",color:"rouge",pfr:"Le poisson est rouge",pen:"The fish is red"},
+    {emo:"☀️",l:"Soleil",q:"le soleil",color:"jaune",pfr:"Le soleil est jaune",pen:"The sun is yellow"},
+    {emo:"🍌",l:"Banane",q:"la banane",color:"jaune",pfr:"La banane est jaune",pen:"The banana is yellow"},
+    {emo:"🦆",l:"Canard",q:"le canard",color:"jaune",pfr:"Le canard est jaune",pen:"The duck is yellow"},
+    {emo:"🍋",l:"Citron",q:"le citron",color:"jaune",pfr:"Le citron est jaune",pen:"The lemon is yellow"},
+    {emo:"🐷",l:"Cochon",q:"le cochon",color:"rose",pfr:"Le cochon est rose",pen:"The pig is pink"},
+    {emo:"🍬",l:"Bonbon",q:"le bonbon",color:"rose",pfr:"Le bonbon est rose",pen:"The candy is pink"},
+    {emo:"👔",l:"Cravate",q:"la cravate",color:"rose",pfr:"La cravate est rose",pen:"The tie is pink"},
+    {emo:"🐬",l:"Dauphin",q:"le dauphin",color:"bleu",pfr:"Le dauphin est bleu",pen:"The dolphin is blue"},
+    {emo:"🦈",l:"Requin",q:"le requin",color:"bleu",pfr:"Le requin est bleu",pen:"The shark is blue"},
+    {emo:"🪵",l:"Tronc",q:"le tronc",color:"marron",pfr:"Le tronc est marron",pen:"The trunk is brown"},
+    {emo:"🍫",l:"Chocolat",q:"le chocolat",color:"marron",pfr:"Le chocolat est marron",pen:"The chocolate is brown"},
+    {emo:"🍄",l:"Champignon",q:"le champignon",color:"marron",pfr:"Le champignon est marron",pen:"The mushroom is brown"}
+  ];
+  let mode="learn", soundOn=true, lastLearn=null;
+  const now=document.getElementById("now");
+  const prog=document.getElementById("prog");
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4400;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function chime(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; [587,880].forEach((f,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t+i*0.06); g.gain.linearRampToValueAtTime(0.12,t+i*0.06+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.06+0.28);
+      o.connect(g); g.connect(lp); o.start(t+i*0.06); o.stop(t+i*0.06+0.3); }); }
+  function cheer(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[523,659,784,1047]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); t+=0.09; }); }
+  function buzz(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(300,t); o.frequency.linearRampToValueAtTime(200,t+0.18);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.1,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.24); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.93; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.93; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  /* ---- IMAGIER ---- */
+  const lobj=document.getElementById("lobj"), lphrase=document.getElementById("lphrase"), len=document.getElementById("len");
+  const sections=document.getElementById("sections");
+  function showLearn(it){ lastLearn=it; lobj.textContent=it.emo; lobj.classList.remove("pop"); void lobj.offsetWidth; lobj.classList.add("pop");
+    lphrase.textContent=it.pfr+" !"; lphrase.style.color=CBY[it.color].css; len.textContent=it.pen+"."; chime(); say(it.pfr,it.pen); }
+  COLORS.forEach(col=>{ const sec=document.createElement("div"); sec.className="section";
+    const bar=document.createElement("div"); bar.className="colorbar"; bar.style.background=col.css; if(col.key==="jaune")bar.style.color="#5a4a20";
+    bar.innerHTML='<span class="dot"></span> '+col.fr;
+    const row=document.createElement("div"); row.className="row";
+    OBJ.filter(o=>o.color===col.key).forEach(it=>{ const b=document.createElement("button"); b.className="item"; b.setAttribute("aria-label",it.l);
+      b.innerHTML='<span class="ie">'+it.emo+'</span><span class="il">'+it.l+'</span>'; b.addEventListener("click",()=>showLearn(it)); row.appendChild(b); });
+    sec.appendChild(bar); sec.appendChild(row); sections.appendChild(sec); });
+
+  /* ---- TRIE ---- */
+  const sobj=document.getElementById("sobj"), binsBox=document.getElementById("bins");
+  let queue=[], cur=null, busy=false, total=OBJ.length;
+  function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function confetti(x,y,col){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for(let i=0;i<14;i++){ const d=document.createElement("div"); d.className="confetti"; const s=6+Math.random()*7;
+      d.style.width=s+"px"; d.style.height=s+"px"; d.style.background=Math.random()<0.5?col:COLORS[Math.floor(Math.random()*6)].css;
+      d.style.left=(x-s/2)+"px"; d.style.top=(y-s/2)+"px"; document.body.appendChild(d);
+      const a=Math.random()*Math.PI*2,dist=40+Math.random()*80; const dx=Math.cos(a)*dist,dy=Math.sin(a)*dist-20;
+      d.animate([{transform:"translate(0,0)",opacity:1},{transform:"translate("+dx+"px,"+(dy+120)+"px) rotate(360deg)",opacity:0}],{duration:900,easing:"cubic-bezier(.2,.6,.4,1)"}).onfinish=()=>d.remove(); } }
+  function nextSort(){ if(queue.length===0){ sobj.textContent="🎉"; now.innerHTML="Bravo ! Tout est trié ! 🎉<small>"+total+" images rangées !</small>"; now.style.color="#7B4FD0"; cheer(); prog.textContent=total+" / "+total; say("Bravo ! Tout est trié !","Well done!"); return; }
+    cur=queue.shift(); sobj.textContent=cur.emo; sobj.classList.remove("pop"); void sobj.offsetWidth; sobj.classList.add("pop");
+    now.innerHTML="Où va "+cur.q+" ? 🎨<small>choisis le bon panier 👇</small>"; now.style.color="var(--ink)"; prog.textContent=(total-queue.length)+" / "+total;
+    say("Où va "+cur.q+" ?",""); }
+  function pickBin(key,btn){ if(busy||!cur) return;
+    if(key===cur.color){ busy=true; const r=btn.getBoundingClientRect(), s=sobj.getBoundingClientRect();
+      if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){ const el=document.createElement("div"); el.className="flyer"; el.textContent=cur.emo;
+        el.style.left=(s.left+s.width/2-27)+"px"; el.style.top=(s.top+s.height/2-27)+"px"; document.body.appendChild(el);
+        const dx=(r.left+r.width/2)-(s.left+s.width/2), dy=(r.top+r.height*0.4)-(s.top+s.height/2);
+        el.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale(.4)",opacity:0}],{duration:500,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove(); }
+      cheer(); confetti(r.left+r.width/2,r.top,CBY[key].css); now.innerHTML=cur.pfr+" ! 🎉<small>"+cur.pen+"</small>"; now.style.color=CBY[key].css; say(cur.pfr+" !",cur.pen+"!");
+      setTimeout(()=>{ busy=false; nextSort(); },1300);
+    } else { btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong"); buzz(); now.innerHTML="Essaie encore ! 🙂<small>de quelle couleur est "+cur.q+" ?</small>"; now.style.color="#E8484A"; } }
+  COLORS.forEach(col=>{ const b=document.createElement("button"); b.className="bin"; b.style.background=col.css; if(col.key==="jaune")b.style.color="#5a4a20";
+    b.textContent="🧺 "+col.fr; b.setAttribute("aria-label","Panier "+col.fr); b.addEventListener("click",()=>pickBin(col.key,b)); binsBox.appendChild(b); });
+
+  /* ---- modes ---- */
+  function setMode(m){ mode=m;
+    document.getElementById("mLearn").classList.toggle("active",m==="learn");
+    document.getElementById("mSort").classList.toggle("active",m==="sort");
+    document.getElementById("learnView").classList.toggle("hidden",m!=="learn");
+    document.getElementById("sortView").classList.toggle("hidden",m!=="sort");
+    if("speechSynthesis" in window) speechSynthesis.cancel();
+    if(m==="learn"){ now.innerHTML="Touche une image 👇"; now.style.color="var(--ink)"; prog.textContent=""; }
+    else { queue=shuffle(OBJ); nextSort(); }
+  }
+  document.getElementById("mLearn").addEventListener("click",()=>setMode("learn"));
+  document.getElementById("mSort").addEventListener("click",()=>setMode("sort"));
+  document.getElementById("reset").addEventListener("click",()=>{ if(mode==="sort"){ queue=shuffle(OBJ); nextSort(); } else { now.innerHTML="Touche une image 👇"; now.style.color="var(--ink)"; } if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

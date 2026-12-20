@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pinki mange des mochis à la fraise</title>
+<style>
+  :root{ --ink:#5A2E4A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFF6FB,#FCE3F0 50%,#F7D3E8);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(20px,5.4vw,30px);font-weight:900;min-height:1.15em;margin:6px 0 6px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .pinkiWrap{display:flex;justify-content:center;margin:4px 0 2px;}
+  .pinki{width:clamp(120px,34vw,170px);}
+  .pinki svg{width:100%;height:auto;display:block;overflow:visible;}
+  .pinki.happy{animation:hop .4s ease;}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .pinki.chomp .mouth{transform:scaleY(2.1);}
+
+  .plate{position:relative;margin:10px auto 0;max-width:420px;background:linear-gradient(180deg,#FBEBF4,#F3D0E4);
+    border-radius:100px/50px;padding:16px 14px;box-shadow:inset 0 4px 10px rgba(180,120,160,.25), 0 6px 14px rgba(180,120,160,.18);}
+  .mochis{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:70px;align-items:center;}
+  .mochi{cursor:pointer;border:none;background:none;padding:0;width:64px;transition:transform .1s ease;}
+  .mochi:active{transform:scale(.9);}
+  .mochi svg{width:100%;height:auto;display:block;overflow:visible;}
+  .plate .none{opacity:.6;font-weight:800;font-size:14px;}
+  .flyer{position:fixed;pointer-events:none;z-index:20;width:56px;}
+  .flyer svg{width:100%;height:auto;display:block;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:#5A2E4A;background:#fff;box-shadow:0 5px 0 rgba(180,120,160,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(180,120,160,.3);}
+  .btn.refill{background:#F7B8D4;}
+  .btn:focus-visible,.mochi:focus-visible,.pinki:focus-visible{outline:3px solid #E88AB8;outline-offset:2px;}
+  .count{font-size:13px;opacity:.8;font-weight:800;margin-top:6px;}
+
+  footer{margin-top:16px;font-size:14px;opacity:.62;font-weight:700;}
+  @keyframes hop{0%,100%{transform:translateY(0);}40%{transform:translateY(-10px);}}
+  @media (prefers-reduced-motion: reduce){ .pinki.happy{animation:none;} .pinki.chomp .mouth{transform:none;} .flyer{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Pinki mange des mochis 🍡🍓</h1>
+    <p class="subtitle">Touche un mochi à la fraise pour le donner à Pinki !</p>
+
+    <div class="now" id="now">Touche un mochi 👇</div>
+
+    <div class="pinkiWrap"><div class="pinki" id="pinki"></div></div>
+
+    <div class="plate"><div class="mochis" id="mochis"></div></div>
+    <div class="count" id="count"></div>
+
+    <div class="actions">
+      <button class="btn refill" id="refill">🍓 Remettre des mochis</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const PINKI={color:"#F58FBE",eye:"#5a2440",cheek:"#F27DAF"};
+  let plate=6, eaten=0, soundOn=true, busy=false;
+  const pinki=document.getElementById("pinki");
+  const mochisBox=document.getElementById("mochis");
+  const now=document.getElementById("now");
+  const countEl=document.getElementById("count");
+
+  function mochiSVG(){
+    return '<svg viewBox="0 0 80 78" xmlns="http://www.w3.org/2000/svg">'
+      + '<ellipse cx="40" cy="70" rx="20" ry="4.5" fill="#C98AB0" opacity=".3"/>'
+      + '<circle cx="40" cy="42" r="27" fill="#F7B8D4"/>'
+      + '<path d="M40 69 A27 27 0 0 0 66 46 A40 40 0 0 1 40 69 Z" fill="#EBA0C4" opacity=".5"/>'
+      + '<ellipse cx="31" cy="31" rx="9" ry="6" fill="#fff" opacity=".45"/>'
+      + '<circle cx="52" cy="34" r="1.6" fill="#fff" opacity=".6"/><circle cx="30" cy="50" r="1.6" fill="#fff" opacity=".6"/><circle cx="48" cy="54" r="1.4" fill="#fff" opacity=".5"/>'
+      + '<path d="M40 14 l3 3 l-3 2 l-3 -2 z" fill="#6DBE5A"/>'
+      + '<circle cx="40" cy="20" r="5" fill="#E8484A"/>'
+      + '<circle cx="38.5" cy="18.5" r="1.3" fill="#fff" opacity=".5"/>'
+      + '</svg>';
+  }
+  function pinkiSVG(c){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.4" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.4" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.7" fill="#fff"/><circle cx="72" cy="62" r="1.7" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="94" rx="9" ry="5" fill="#3a2030"/></svg>';
+  }
+  pinki.innerHTML=pinkiSVG(PINKI);
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3600;
+    const m=ctx.createGain(); m.gain.value=0.6; lp.connect(m); m.connect(ctx.destination); }
+  function squish(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(300,t); o.frequency.exponentialRampToValueAtTime(150,t+0.18);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.2,t+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.2); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function renderPlate(){
+    mochisBox.innerHTML="";
+    if(plate<=0){ mochisBox.innerHTML='<span class="none">Plus de mochis 🍓<br>touche « Remettre »</span>'; return; }
+    for(let i=0;i<plate;i++){
+      const b=document.createElement("button"); b.className="mochi"; b.setAttribute("aria-label","Mochi à la fraise");
+      b.innerHTML=mochiSVG();
+      b.addEventListener("click",()=>feed(b));
+      mochisBox.appendChild(b);
+    }
+  }
+  function feed(btn){
+    if(busy || plate<=0) return; busy=true;
+    const r1=btn.getBoundingClientRect(); const pr=pinki.getBoundingClientRect();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="flyer"; el.innerHTML=mochiSVG();
+      el.style.left=r1.left+"px"; el.style.top=r1.top+"px"; document.body.appendChild(el);
+      const dx=(pr.left+pr.width/2)-(r1.left+r1.width/2); const dy=(pr.top+pr.height*0.58)-(r1.top+r1.height/2);
+      el.animate([{transform:"translate(0,0) scale(1) rotate(0)",opacity:1},
+                  {transform:"translate("+dx+"px,"+dy+"px) scale(.35) rotate(30deg)",opacity:0}],
+        {duration:500,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove();
+    }
+    btn.style.visibility="hidden";
+    setTimeout(()=>{
+      pinki.classList.remove("chomp"); void pinki.offsetWidth; pinki.classList.add("chomp");
+      pinki.classList.remove("happy"); void pinki.offsetWidth; pinki.classList.add("happy");
+      squish(); eaten++; plate--; countEl.textContent="Mochis mangés : "+eaten;
+      const yums=["Miam ! 😋","Trop bon ! 💗","Encore ! 🍓","Mmmh ! 🍡"];
+      now.innerHTML=yums[eaten%yums.length]+"<small>mochi à la fraise · strawberry mochi</small>"; now.style.color="#D14E8E";
+      if(eaten%3===1) say("Miam ! Mochi à la fraise.","Yum! Strawberry mochi.");
+      setTimeout(()=>pinki.classList.remove("chomp"),200);
+      renderPlate();
+      if(plate<=0){ now.innerHTML="Tous mangés ! 😋<small>touche « Remettre des mochis » 🍓</small>"; now.style.color="#D14E8E"; }
+      busy=false;
+    },420);
+  }
+
+  document.getElementById("refill").addEventListener("click",()=>{ plate=6; renderPlate();
+    now.innerHTML="De bons mochis ! 🍓<small>touche-les pour Pinki 👇</small>"; now.style.color="var(--ink)"; });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderPlate();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

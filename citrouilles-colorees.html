@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Les citrouilles de toutes les couleurs · Colorful Pumpkins</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#4a3a2a;
+    background:linear-gradient(180deg,#bfe6ff 0%,#e8f6ff 55%,#f3dfb0 55%,#e8cc8f 100%);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0;z-index:2}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffe0;font-size:23px;box-shadow:0 4px 0 #c9a96a;flex:none}
+  #count{margin-left:auto;background:#ffffffe0;border-radius:24px;padding:6px 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #c9a96a;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:62px;box-shadow:0 3px 0 #c9a96a;z-index:2}
+  #fr{font-size:clamp(16px,4vw,23px);font-weight:800}
+  #en{font-size:clamp(12px,3vw,17px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+  #pal{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:8px 10px 4px;z-index:2}
+  .sw{height:44px;border-radius:14px;box-shadow:0 4px 0 #0002;font-size:22px;display:flex;align-items:center;justify-content:center;border:3px solid #fff}
+  #tools{display:flex;justify-content:center;gap:10px;padding:2px 0 0}
+  .tool{background:#fff;border-radius:18px;padding:6px 14px;font-weight:800;font-size:15px;box-shadow:0 3px 0 #c9a96a}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🎃 0</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage"><canvas id="cv"></canvas><div id="hand">👆</div></div>
+  <div id="pal"></div>
+  <div id="tools"><button class="tool" id="rain">🌈 Pluie de citrouilles</button><button class="tool" id="clear">🧹 Tout ranger</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COLS=[
+ ['#ef3b3b','rouge','red'],['#ff8c1a','orange','orange'],['#ffd84a','jaune','yellow'],['#5ac85a','verte','green'],
+ ['#3d8bfd','bleue','blue'],['#9b5de5','violette','purple'],['#2ec4b6','turquoise','turquoise'],['#ff8fc0','rose','pink'],
+ ['#8a5a3c','marron','brown'],['#9aa3ad','grise','gray'],['#2a2730','noire','black'],['#ffffff','blanche','white']];
+let soundOn=true,line=['',''],ac=null,used=new Set(),total=0,idleT=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+/* ---------- palette ---------- */
+COLS.forEach(([c,fr,en],i)=>{const b=document.createElement('button');b.className='sw';b.style.background=c;b.textContent='🎃';b.setAttribute('aria-label',fr);
+  if(c==='#ffffff')b.style.borderColor='#e8dcc8';b.onclick=()=>{unlock();clearHint();idle();add(i);};$('pal').appendChild(b);});
+/* ---------- physique ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
+function resize(){const r=$('stage').getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',resize);
+const P=[];const G=1400,REST=.35,FR=.985;
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return `rgb(${f(r)},${f(g)},${f(b)})`;}
+function add(i,x){const R=Math.min(W,H)*.075+Math.random()*6;const p={x:x??W*(.2+Math.random()*.6),y:-R,vx:(Math.random()-.5)*80,vy:0,r:R,c:i,a:0,va:0,sq:0,face:Math.floor(Math.random()*3)};
+  P.push(p);if(P.length>48)P.shift();total++;$('count').textContent='🎃 '+total;
+  tone(520+i*40,.12,'triangle',.12,0,320);
+  const [col,fr,en]=COLS[i];
+  if(!used.has(i)){used.add(i);
+    if(used.size===COLS.length)setTimeout(()=>{talk('Bravo ! Les douze couleurs de citrouilles ! Rouge, orange, jaune, vert, bleu, violet, turquoise, rose, marron, gris, noir et blanc !','Well done! All twelve pumpkin colors! Red, orange, yellow, green, blue, purple, turquoise, pink, brown, gray, black and white!');for(let k=0;k<6;k++)tone([523,659,784,1047,784,1047][k],.2,'sine',.12,k*.15);},700);
+    else talk(`Une citrouille ${fr} !`,`A ${en} pumpkin!`);}
+  else talk(`Encore une citrouille ${fr} !`,`Another ${en} pumpkin!`);
+}
+let drag=null,trail=[];
+cv.addEventListener('pointerdown',e=>{unlock();clearHint();idle();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  for(let i=P.length-1;i>=0;i--){const p=P[i];if((p.x-x)**2+(p.y-y)**2<p.r*p.r*1.2){drag={p,dx:p.x-x,dy:p.y-y};trail=[{x,y,t:performance.now()}];P.splice(i,1);P.push(p);
+    try{cv.setPointerCapture(e.pointerId)}catch(_){}tone(700,.06,'sine',.1);return;}}
+});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;drag.p.x=x+drag.dx;drag.p.y=y+drag.dy;drag.p.vx=drag.p.vy=0;
+  const t=performance.now();trail.push({x,y,t});trail=trail.filter(q=>t-q.t<90);});
+function release(){if(!drag)return;const p=drag.p;if(trail.length>1){const a=trail[0],b=trail[trail.length-1],dt=Math.max(16,b.t-a.t)/1000;p.vx=(b.x-a.x)/dt;p.vy=(b.y-a.y)/dt;
+  const sp=Math.hypot(p.vx,p.vy);if(sp>2500){p.vx*=2500/sp;p.vy*=2500/sp;}if(sp>600)tone(300,.2,'sine',.1,0,900);}drag=null;}
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
+function step(dt){
+  for(const p of P){if(drag&&p===drag.p)continue;p.vy+=G*dt;p.vx*=FR;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.vx*dt/p.r;
+    if(p.y>H-p.r){p.y=H-p.r;if(p.vy>250){p.sq=1;tone(160+Math.random()*60,.08,'sine',Math.min(.18,p.vy/4000));}p.vy*=-REST;p.vx*=.9;}
+    if(p.x<p.r){p.x=p.r;p.vx=Math.abs(p.vx)*REST;}if(p.x>W-p.r){p.x=W-p.r;p.vx=-Math.abs(p.vx)*REST;}
+    if(p.y<-H)p.y=-H;p.sq*=.85;}
+  for(let it=0;it<3;it++)for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r;
+    if(d>0&&d<m){const nx=dx/d,ny=dy/d,ov=(m-d)/2;const fa=drag&&a===drag.p?0:1,fb=drag&&b===drag.p?0:1;const s=fa+fb||1;
+      a.x-=nx*ov*2*fa/s;a.y-=ny*ov*2*fa/s;b.x+=nx*ov*2*fb/s;b.y+=ny*ov*2*fb/s;
+      const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const imp=-(1+REST)*rv/2;if(fa){a.vx-=imp*nx;a.vy-=imp*ny;}if(fb){b.vx+=imp*nx;b.vy+=imp*ny;}}}}
+}
+function drawPumpkin(p){const [col]=COLS[p.c],r=p.r;cx.save();cx.translate(p.x,p.y);cx.rotate(Math.sin(p.a)*.25);const sq=p.sq*.18;cx.scale(1+sq,1-sq);
+  const dark=shade(col,.78),light=col==='#2a2730'?'#4a4552':shade(col,1.12);
+  cx.fillStyle='#6b4a2a';cx.beginPath();cx.roundRect(-r*.1,-r*1.08,r*.2,r*.34,r*.06);cx.fill();
+  cx.fillStyle='#5ac85a';cx.beginPath();cx.ellipse(r*.24,-r*.92,r*.22,r*.1,-.5,0,Math.PI*2);cx.fill();
+  [[-.55,.5],[.55,.5],[-.28,.62],[.28,.62],[0,.7]].forEach(([ox,w],k)=>{cx.fillStyle=k<2?dark:(k<4?col:light);cx.beginPath();cx.ellipse(ox*r,0,w*r,r*.88,0,0,Math.PI*2);cx.fill();});
+  if(col==='#ffffff'){cx.strokeStyle='#e0d4c4';cx.lineWidth=2;[[-.55,.5],[.55,.5],[0,.7]].forEach(([ox,w])=>{cx.beginPath();cx.ellipse(ox*r,0,w*r,r*.88,0,0,Math.PI*2);cx.stroke();});}
+  const ink=(col==='#2a2730'||col==='#8a5a3c'||col==='#9b5de5'||col==='#3d8bfd')?'#fff':'#3a2418';
+  cx.fillStyle=ink;cx.beginPath();cx.ellipse(-r*.28,-r*.1,r*.09,r*.12,0,0,Math.PI*2);cx.ellipse(r*.28,-r*.1,r*.09,r*.12,0,0,Math.PI*2);cx.fill();
+  cx.fillStyle=ink==='#fff'?'#3a2418':'#fff';cx.beginPath();cx.arc(-r*.25,-r*.15,r*.035,0,Math.PI*2);cx.arc(r*.31,-r*.15,r*.035,0,Math.PI*2);cx.fill();
+  cx.fillStyle='rgba(255,120,160,.45)';cx.beginPath();cx.ellipse(-r*.5,r*.12,r*.12,r*.07,0,0,Math.PI*2);cx.ellipse(r*.5,r*.12,r*.12,r*.07,0,0,Math.PI*2);cx.fill();
+  cx.strokeStyle=ink;cx.lineWidth=Math.max(2,r*.06);cx.lineCap='round';cx.beginPath();
+  if(p.face===0)cx.arc(0,r*.12,r*.18,.15*Math.PI,.85*Math.PI);else if(p.face===1){cx.moveTo(-r*.16,r*.18);cx.quadraticCurveTo(0,r*.34,r*.16,r*.18);}else{cx.arc(0,r*.2,r*.08,0,Math.PI*2);}
+  cx.stroke();cx.restore();}
+function draw(){cx.clearRect(0,0,W,H);cx.fillStyle='rgba(0,0,0,.08)';for(const p of P){cx.beginPath();cx.ellipse(p.x,H-3,p.r*.8*Math.max(.3,1-(H-p.y)/H),5,0,0,Math.PI*2);cx.fill();}
+  for(const p of P)drawPumpkin(p);}
+let last=performance.now();
+function loop(t){const dt=Math.min(.033,(t-last)/1000);last=t;const n=2;for(let k=0;k<n;k++)step(dt/n);draw();requestAnimationFrame(loop);}
+$('rain').onclick=()=>{unlock();clearHint();idle();COLS.forEach((_,i)=>setTimeout(()=>add(i,W*(.08+.84*i/11)),i*(RM?40:160)));
+  setTimeout(()=>talk('Une pluie de citrouilles de toutes les couleurs !','A rain of pumpkins in every color!'),COLS.length*(RM?40:160)+200);};
+$('clear').onclick=()=>{unlock();P.length=0;tone(900,.2,'sine',.1,0,300);talk('Tout est rangé ! Choisis une couleur !','All tidy! Pick a color!');};
+/* ---------- main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,8000);}
+function hint(){clearHint();const h=$('hand'),st=$('stage').getBoundingClientRect();
+  if(P.length<2){const b=$('pal').children[used.size%12].getBoundingClientRect();h.style.left=(b.left+b.width/2-st.left-18)+'px';h.style.top=(b.top-st.top-30)+'px';
+    h.animate([{opacity:1,transform:'translateY(20px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(20px)'}],{duration:900,iterations:RM?1:3});}
+  else{const p=P[P.length-1];h.style.left=(p.x-18)+'px';h.style.top=(p.y)+'px';
+    h.animate([{opacity:1,transform:'translate(0,0)'},{opacity:1,transform:'translate(60px,-120px)'},{opacity:0,transform:'translate(80px,-160px)'}],{duration:1100,iterations:RM?1:2});
+    talk('Attrape une citrouille et lance-la, ou empile-les !','Grab a pumpkin and throw it, or stack them up!');}
+  idle();}
+resize();requestAnimationFrame(loop);
+talk('Les citrouilles de toutes les couleurs ! Touche une couleur en bas pour faire tomber une citrouille, puis attrape-la, lance-la ou empile-les !','Pumpkins in every color! Tap a color below to drop a pumpkin, then grab it, throw it or stack them up!');
+setTimeout(hint,3500);
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

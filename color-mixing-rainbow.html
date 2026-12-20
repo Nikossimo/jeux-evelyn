@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mélange l'arc-en-ciel</title>
+<style>
+  :root{ --ink:#33305A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF6,#EFEAF6 50%,#E4E0F2);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 4px;}
+
+  .rainbowWrap{display:flex;justify-content:center;margin:2px 0;}
+  .rainbow{width:min(88%,380px);}
+  .rainbow svg{width:100%;height:auto;display:block;overflow:visible;}
+  .arc{transition:stroke .4s;}
+
+  .now{font-size:clamp(19px,5vw,28px);font-weight:900;min-height:1.15em;margin:4px 0 4px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .mixRow{display:flex;justify-content:center;align-items:center;gap:8px;margin:4px 0;}
+  .slot{width:clamp(40px,11vw,52px);height:clamp(40px,11vw,52px);border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #E0D8EE, inset -4px -4px 0 rgba(0,0,0,.06);}
+  .plus,.eq{font-size:22px;font-weight:900;opacity:.5;}
+  .res{width:clamp(46px,12vw,58px);height:clamp(46px,12vw,58px);border-radius:50%;background:#EEE;box-shadow:inset -5px -5px 0 rgba(0,0,0,.08);transition:background .3s;}
+
+  .palette{display:flex;justify-content:center;gap:12px;margin:10px 0 6px;}
+  .col{cursor:pointer;border:none;border-radius:50%;width:54px;height:54px;box-shadow:0 5px 0 rgba(0,0,0,.16), inset -4px -4px 0 rgba(0,0,0,.1);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .1s ease;}
+  .col:active{transform:scale(.9);}
+  .col:focus-visible,.btn:focus-visible{outline:3px solid #9C7AD8;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#33305A;background:#fff;box-shadow:0 5px 0 rgba(120,100,150,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(120,100,150,.3);}
+  .spark{position:fixed;pointer-events:none;z-index:20;font-size:20px;}
+
+  footer{margin-top:12px;font-size:14px;opacity:.6;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .arc,.res{transition:none;} .spark{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Mélange l'arc-en-ciel 🎨🌈</h1>
+    <p class="subtitle">Mélange les couleurs pour allumer l'arc-en-ciel !</p>
+
+    <div class="rainbowWrap"><div class="rainbow" id="rainbow"></div></div>
+
+    <div class="now" id="now">Choisis 2 couleurs 👇</div>
+
+    <div class="mixRow">
+      <div class="slot" id="slot1"></div><span class="plus">+</span><div class="slot" id="slot2"></div>
+      <span class="eq">=</span><div class="res" id="res"></div>
+    </div>
+
+    <div class="palette" id="palette"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const PRIM=[
+    {fr:"Rouge",en:"Red",css:"#E8484A"},
+    {fr:"Jaune",en:"Yellow",css:"#F4CE2E"},
+    {fr:"Bleu",en:"Blue",css:"#3B82D6"}
+  ];
+  // arcs de l'arc-en-ciel (extérieur -> intérieur)
+  const ARCS=[
+    {key:"rouge",fr:"Rouge",en:"Red",css:"#E8484A"},
+    {key:"orange",fr:"Orange",en:"Orange",css:"#F39A3E"},
+    {key:"jaune",fr:"Jaune",en:"Yellow",css:"#F4CE2E"},
+    {key:"vert",fr:"Vert",en:"Green",css:"#6DBE5A"},
+    {key:"bleu",fr:"Bleu",en:"Blue",css:"#3B82D6"},
+    {key:"violet",fr:"Violet",en:"Purple",css:"#7B4FD0"}
+  ];
+  const AK={}; ARCS.forEach(a=>AK[a.key]=a);
+  const MIX={ "Jaune|Rouge":"orange", "Bleu|Jaune":"vert", "Bleu|Rouge":"violet",
+              "Rouge|Rouge":"rouge","Jaune|Jaune":"jaune","Bleu|Bleu":"bleu" };
+  const done={}; ARCS.forEach(a=>done[a.key]=false);
+  let s1=null,s2=null,soundOn=true,busy=false;
+  const rainbow=document.getElementById("rainbow");
+  const slot1=document.getElementById("slot1"), slot2=document.getElementById("slot2"), res=document.getElementById("res");
+  const now=document.getElementById("now"), pal=document.getElementById("palette");
+
+  function rainbowSVG(){ const cx=200,cy=196,R=176,step=24,sw=22; let s='<svg viewBox="0 0 400 226" xmlns="http://www.w3.org/2000/svg">';
+    ARCS.forEach((a,i)=>{ const r=R-i*step; const col=done[a.key]?a.css:"#D8DEE8";
+      s+='<path class="arc" id="arc-'+a.key+'" d="M '+(cx-r)+' '+cy+' A '+r+' '+r+' 0 0 1 '+(cx+r)+' '+cy+'" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linecap="round"/>'; });
+    s+='<g fill="#fff" opacity=".95"><ellipse cx="72" cy="196" rx="42" ry="20"/><ellipse cx="102" cy="188" rx="30" ry="18"/></g>';
+    s+='<g fill="#fff" opacity=".95"><ellipse cx="328" cy="196" rx="42" ry="20"/><ellipse cx="298" cy="188" rx="30" ry="18"/></g>';
+    s+='</svg>'; return s; }
+  function render(){ rainbow.innerHTML=rainbowSVG(); }
+  render();
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function ding(f){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f||784;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.14,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.37); }
+  function magic(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[523,659,784]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.13,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.3); t+=0.08; }); }
+  function fanfare(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[523,659,784,1047,1319]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.13,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); t+=0.1; }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.93; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.93; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function sparkle(){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rr=rainbow.getBoundingClientRect();
+    for(let i=0;i<12;i++){ const s=document.createElement("div"); s.className="spark"; s.textContent="✨";
+      s.style.left=(rr.left+Math.random()*rr.width)+"px"; s.style.top=(rr.top+Math.random()*rr.height*0.7)+"px"; document.body.appendChild(s);
+      s.animate([{transform:"scale(0)",opacity:1},{transform:"scale(1.2) translateY(-30px)",opacity:0}],{duration:900,delay:i*50,easing:"ease-out"}).onfinish=()=>s.remove(); } }
+
+  function mixResult(a,b){ const key=[a.fr,b.fr].sort().join("|"); return MIX[key]; }
+
+  function pick(c){
+    if(busy) return;
+    if(!s1){ s1=c; slot1.style.background=c.css; ding(520); now.innerHTML="Couleur 1 : "+c.fr+"<small>choisis-en une 2ᵉ 👇</small>"; now.style.color=c.css; return; }
+    if(!s2){ s2=c; slot2.style.background=c.css; ding(620); busy=true;
+      const key=mixResult(s1,s2); const arc=AK[key];
+      res.style.background=arc.css;
+      setTimeout(()=>{
+        magic();
+        if(!done[key]){ done[key]=true; render(); const el=document.getElementById("arc-"+key); if(el) el.setAttribute("stroke",arc.css);
+          if(s1.fr===s2.fr) now.innerHTML=arc.fr+" ! 🌈<small>arc allumé · "+arc.en+"</small>";
+          else now.innerHTML=s1.fr+" + "+s2.fr+" = "+arc.fr+" ! 🌈<small>arc allumé · "+arc.en+"</small>";
+          now.style.color=arc.css;
+          say(s1.fr===s2.fr?arc.fr:(s1.fr+" et "+s2.fr+" font "+arc.fr+" !"), s1.fr===s2.fr?arc.en:(s1.en+" and "+s2.en+" make "+arc.en+"!"));
+          if(ARCS.every(a=>done[a.key])){ setTimeout(()=>{ fanfare(); sparkle(); now.innerHTML="Bravo ! L'arc-en-ciel est complet ! 🌈🎉<small>You made the rainbow!</small>"; now.style.color="#7B4FD0";
+            say("Bravo ! L'arc-en-ciel est complet !","You made the whole rainbow!"); }, 500); }
+        } else { now.innerHTML=arc.fr+" est déjà là ! 🌈<small>essaie une autre couleur</small>"; now.style.color=arc.css; say(arc.fr+", déjà fait","Already done"); }
+        // reset slots
+        setTimeout(()=>{ s1=null; s2=null; slot1.style.background="#fff"; slot2.style.background="#fff"; res.style.background="#EEE"; busy=false; }, 700);
+      }, 450);
+    }
+  }
+
+  PRIM.forEach(c=>{ const b=document.createElement("button"); b.className="col"; b.style.background=c.css; if(c.fr==="Jaune")b.style.color="#5a4a20"; b.textContent=c.fr; b.setAttribute("aria-label",c.fr);
+    b.addEventListener("click",()=>pick(c)); pal.appendChild(b); });
+
+  document.getElementById("reset").addEventListener("click",()=>{ ARCS.forEach(a=>done[a.key]=false); s1=null;s2=null;busy=false; render();
+    slot1.style.background="#fff"; slot2.style.background="#fff"; res.style.background="#EEE";
+    now.innerHTML="Choisis 2 couleurs 👇"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

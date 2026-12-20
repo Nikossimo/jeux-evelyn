@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bébé Turquoise et la porte magique · Baby Turquoise's Magic Door</title>
+<style>
+  :root{--bg1:#e9f8f5;--bg2:#eef4fd;--ink:#5a3b5c;--card:#ffffffd9;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(170deg,var(--bg1),var(--bg2));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:10px;padding:10px 12px 0}
+  .round{width:52px;height:52px;border-radius:50%;background:var(--card);font-size:24px;box-shadow:0 4px 0 #e3c6d9;flex:none}
+  .round:active{transform:translateY(3px);box-shadow:0 1px 0 #e3c6d9}
+  #steps{margin-left:auto;display:flex;gap:6px}
+  #steps i{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #e3c6d9}
+  #steps i.on{background:#3cc6b4;box-shadow:none}
+  #talk{display:flex;align-items:center;gap:8px;padding:8px 12px 0}
+  #bunny{width:clamp(80px,20vmin,120px);flex:none}
+  #bunny.jump{animation:jump .5s ease 2}
+  #bubble{background:#fff;border-radius:22px;padding:10px 16px;position:relative;box-shadow:0 3px 0 #ead3e2;flex:1;max-width:620px}
+  #bubble:before{content:"";position:absolute;left:-10px;top:24px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+  #fr{font-size:clamp(18px,4.4vw,26px);font-weight:800}
+  #en{font-size:clamp(14px,3.4vw,19px);opacity:.6}
+  #stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,30px);padding:10px;flex-wrap:wrap}
+  .door{position:relative;width:clamp(110px,28vw,180px);aspect-ratio:3/5;perspective:700px;cursor:pointer}
+  .door .inside{position:absolute;inset:0;border-radius:60px 60px 10px 10px;background:radial-gradient(circle at 50% 40%,#fffbe6,#ffe9f3 60%,#f3e6ff);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;box-shadow:inset 0 0 0 6px #fff8}
+  .door .inside svg{width:92%}
+  .door .leaf{position:absolute;inset:0;border-radius:60px 60px 10px 10px;background:var(--c);transform-origin:0 50%;transition:transform .9s cubic-bezier(.3,.8,.3,1);box-shadow:0 8px 0 #0002, inset 0 0 0 6px #ffffff55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .door .leaf .sign{font-size:clamp(40px,10vw,64px);filter:drop-shadow(0 3px 2px #0002)}
+  .door .leaf .lbl{background:#ffffffd9;border-radius:14px;padding:4px 10px;font-weight:800;font-size:clamp(14px,3.6vw,18px);text-align:center;line-height:1.1}
+  .door .leaf .lbl small{display:block;font-weight:600;opacity:.6;font-size:.8em}
+  .door .leaf .knob{position:absolute;right:14%;top:55%;width:14px;height:14px;border-radius:50%;background:#ffd66b;box-shadow:0 2px 0 #0002}
+  .door.open .leaf{transform:rotateY(-105deg)}
+  .door.dim{opacity:.35;transform:scale(.92);transition:opacity .4s,transform .4s}
+  .door.wiggle{animation:wiggle .9s ease-in-out infinite}
+  #final{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center}
+  #final.on{display:flex}
+  #final svg{width:clamp(180px,48vmin,300px)}
+  #again{margin-top:10px;background:#3cc6b4;color:#fff;font-size:22px;font-weight:800;border-radius:24px;padding:14px 26px;box-shadow:0 5px 0 #1f8f80}
+  .fx{position:fixed;font-size:32px;pointer-events:none;z-index:20}
+  footer{text-align:center;font-size:14px;opacity:.7;padding:4px 0 8px}
+  @keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+  @media (prefers-reduced-motion:reduce){.door.wiggle,#bunny.jump{animation:none}.door .leaf{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <button class="round" id="repeat" aria-label="Répéter">🗣️</button>
+    <button class="round" id="snd" aria-label="Son">🔊</button>
+    <div id="steps"><i></i><i></i><i></i></div>
+  </div>
+  <div id="talk">
+    <svg id="bunny" viewBox="0 0 140 150">
+      <path d="M66 40 q-8 -16 4 -24 q2 10 10 12 q-6 6 -14 12z" fill="#5aa2ff"/>
+      <circle cx="46" cy="58" r="20" fill="#3cc6b4"/><circle cx="94" cy="58" r="20" fill="#3cc6b4"/>
+      <ellipse cx="70" cy="92" rx="50" ry="42" fill="#3cc6b4"/>
+      <ellipse cx="18" cy="100" rx="10" ry="20" fill="#2aa898" transform="rotate(20 18 100)"/><ellipse cx="122" cy="100" rx="10" ry="20" fill="#2aa898" transform="rotate(-20 122 100)"/>
+      <ellipse cx="70" cy="110" rx="28" ry="18" fill="#d6f6f0"/>
+      <g><circle cx="46" cy="56" r="12" fill="#fff"/><circle cx="94" cy="56" r="12" fill="#fff"/>
+        <circle cx="48" cy="58" r="7" fill="#2e3a24"/><circle cx="92" cy="58" r="7" fill="#2e3a24"/><circle cx="50" cy="54" r="2.5" fill="#fff"/><circle cx="94" cy="54" r="2.5" fill="#fff"/></g>
+      <path d="M62 92 L78 92 L70 102Z" fill="#ff9a3d"/>
+      <ellipse cx="70" cy="108" rx="4" ry="2" fill="#7a5a2a"/>
+      <circle cx="38" cy="94" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="102" cy="94" r="7" fill="#ff8fb8" opacity=".5"/>
+    </svg>
+    <div id="bubble"><div id="fr"></div><div id="en"></div></div>
+  </div>
+  <div id="stage">
+    <div id="final"><div id="friendBox"></div><button id="again">Encore ! · Again! 🔁</button></div>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KIT=`<svg viewBox="0 0 140 150">
+      <path d="M66 40 q-8 -16 4 -24 q2 10 10 12 q-6 6 -14 12z" fill="#5aa2ff"/>
+      <circle cx="46" cy="58" r="20" fill="#3cc6b4"/><circle cx="94" cy="58" r="20" fill="#3cc6b4"/>
+      <ellipse cx="70" cy="92" rx="50" ry="42" fill="#3cc6b4"/>
+      <ellipse cx="18" cy="100" rx="10" ry="20" fill="#2aa898" transform="rotate(20 18 100)"/><ellipse cx="122" cy="100" rx="10" ry="20" fill="#2aa898" transform="rotate(-20 122 100)"/>
+      <ellipse cx="70" cy="110" rx="28" ry="18" fill="#d6f6f0"/>
+      <g><circle cx="46" cy="56" r="12" fill="#fff"/><circle cx="94" cy="56" r="12" fill="#fff"/>
+        <circle cx="48" cy="58" r="7" fill="#2e3a24"/><circle cx="92" cy="58" r="7" fill="#2e3a24"/><circle cx="50" cy="54" r="2.5" fill="#fff"/><circle cx="94" cy="54" r="2.5" fill="#fff"/></g>
+      <path d="M62 92 L78 92 L70 102Z" fill="#ff9a3d"/>
+      <ellipse cx="70" cy="108" rx="4" ry="2" fill="#7a5a2a"/>
+      <circle cx="38" cy="94" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="102" cy="94" r="7" fill="#ff8fb8" opacity=".5"/>
+    </svg>`;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let soundOn=true,line=['',''],step=0,busy=false;
+const pick={kind:null,outfit:null,hair:null};
+
+/* ---------- Les choix ---------- */
+const ORANGE={k:'#ff9a3d',d:'#e0761a',fr:'Orange',en:'Orange'};
+const OUTFITS=[
+  {k:'#ff8fb8',d:'#e86a98',fr:'Rose',en:'Pink'},{k:'#5aa2ff',d:'#3d7fe0',fr:'Bleu',en:'Blue'},
+  {k:'#b48ee6',d:'#8f62d6',fr:'Violet',en:'Purple'},{k:'#7cc47f',d:'#56a35a',fr:'Vert',en:'Green'},
+  {k:'#ffc93c',d:'#e8a91a',fr:'Jaune',en:'Yellow'},{k:'#ff6b6b',d:'#e04848',fr:'Rouge',en:'Red'}
+];
+const DARKOR={k:'#c2520f',fr:'Orange foncé',en:'Dark orange'};
+const HAIRS=[
+  {k:'#3a2a1f',fr:'Brun',en:'Brown'},{k:'#f2c75c',fr:'Blond',en:'Blond'},{k:'#c9592b',fr:'Roux',en:'Red'},{k:'#1f1510',fr:'Noir',en:'Black'}
+];
+function shuffle(a){return a.slice().sort(()=>Math.random()-.5);}
+
+/* ---------- Dessin de l'enfant ---------- */
+function child(kind,outfit,hair){
+  const o=outfit||{k:'#e6e0ef',d:'#d3cbe0'},h=(hair||{k:'#8a7a6a'}).k;
+  const skin='#ffdcc4';
+  const girl=`<circle cx="24" cy="72" r="16" fill="${h}"/><circle cx="116" cy="72" r="16" fill="${h}"/>
+    <circle cx="32" cy="58" r="7" fill="${o.d}"/><circle cx="108" cy="58" r="7" fill="${o.d}"/>
+    <path d="M30 152 Q30 116 70 114 Q110 116 110 152Z" fill="${o.k}"/>
+    <ellipse cx="70" cy="76" rx="42" ry="44" fill="${skin}"/>
+    <path d="M28 72 Q30 28 70 28 Q110 28 112 72 Q100 48 76 46 Q60 58 34 62Z" fill="${h}"/>
+    <path d="M78 32 l10 -6 2 10 -10 2z M78 32 l-10 -6 -2 10 10 2z" fill="${o.d}"/>`;
+  const boy=`<path d="M30 152 Q30 116 70 114 Q110 116 110 152Z" fill="${o.k}"/>
+    <path d="M58 116 L70 128 L82 116" fill="none" stroke="${o.d}" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="28" cy="82" r="9" fill="#f6cfb2"/><circle cx="112" cy="82" r="9" fill="#f6cfb2"/>
+    <ellipse cx="70" cy="78" rx="42" ry="44" fill="${skin}"/>
+    <path d="M26 74 Q24 30 70 28 Q116 30 114 74 Q108 54 92 50 Q86 60 70 52 Q58 62 44 52 Q32 58 26 74Z" fill="${h}"/>
+    <path d="M58 30 q4 -16 16 -18 q-4 8 2 14" fill="${h}"/>`;
+  const face=`<ellipse cx="54" cy="82" rx="6" ry="8" fill="#3a2a2a"/><ellipse cx="86" cy="82" rx="6" ry="8" fill="#3a2a2a"/>
+    <circle cx="56" cy="78" r="2.2" fill="#fff"/><circle cx="88" cy="78" r="2.2" fill="#fff"/>
+    <path d="M60 100 q10 9 20 0" stroke="#b04a6a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <circle cx="44" cy="96" r="7" fill="#ff8fb8" opacity=".55"/><circle cx="96" cy="96" r="7" fill="#ff8fb8" opacity=".55"/>`;
+  return `<svg viewBox="0 0 140 152">${kind==='boy'?boy:girl}${face}</svg>`;
+}
+
+/* ---------- Son et voix ---------- */
+let ac=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){
+  if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);
+}
+const sMagic=()=>[880,1175,1397,1760,2093].forEach((f,i)=>tone(f,.25,'sine',.08,i*.07));
+const sCreak=()=>tone(220,.5,'triangle',.08,0,330);
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.15,i*.09));
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){
+  if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{if(!t)return;const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.9;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});
+}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+function hop(){const b=$('bunny');b.classList.remove('jump');void b.offsetWidth;b.classList.add('jump');}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+$('again').onclick=()=>{unlock();start();};
+
+/* ---------- Portes ---------- */
+function clearDoors(){document.querySelectorAll('.door').forEach(d=>d.remove());}
+function makeDoor(opt,color,sign,inner,onPick){
+  const d=document.createElement('div');d.className='door wiggle';d.style.setProperty('--c',color);
+  d.innerHTML=`<div class="inside">${inner}</div><div class="leaf"><span class="sign">${sign}</span><span class="lbl">${opt.fr}<small>${opt.en}</small></span><span class="knob"></span></div>`;
+  d.onclick=()=>{
+    unlock();if(busy)return;busy=true;
+    document.querySelectorAll('.door').forEach(x=>{x.classList.remove('wiggle');if(x!==d)x.classList.add('dim');});
+    sCreak();setTimeout(sMagic,350);d.classList.add('open');
+    const r=d.getBoundingClientRect();sparkle(r.left+r.width/2,r.top+r.height/2,12);
+    hop();
+    setTimeout(()=>{busy=false;onPick();},RM?500:1900);
+  };
+  $('stage').appendChild(d);return d;
+}
+function sparkle(x,y,n){
+  const E=['✨','⭐','💖','🌟','🪄'];
+  for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+    s.style.left=(x-16)+'px';s.style.top=(y-16)+'px';document.body.appendChild(s);
+    const a=Math.random()*Math.PI*2,L=60+Math.random()*120;
+    s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}
+}
+function setSteps(n){document.querySelectorAll('#steps i').forEach((d,i)=>d.classList.toggle('on',i<n));}
+
+/* ---------- Étapes ---------- */
+function start(){
+  $('final').classList.remove('on');pick.kind=pick.outfit=pick.hair=null;setSteps(0);
+  stepIntro();
+}
+function stepIntro(){
+  clearDoors();
+  talk('Coucou ! Je suis bébé Turquoise. Touche la porte magique, je vais me transformer en humain !',"Hi! I'm baby Turquoise. Tap the magic door, I'll turn into a human!");
+  const o={fr:'Porte magique',en:'Magic door'};
+  makeDoor(o,'#3cc6b4','🪄',`${KIT}`,()=>{talk('Abracadabra !','Abracadabra!');setTimeout(stepKind,1400);});
+}
+function stepKind(){
+  clearDoors();
+  talk('Laquelle tu choisis ? Je deviens un garçon ou une fille ?','Which one do you choose? Do I become a boy or a girl?');
+  const opts=shuffle([{k:'girl',fr:'Fille',en:'Girl',c:'#ffb3d0',s:'👧'},{k:'boy',fr:'Garçon',en:'Boy',c:'#9fd3f2',s:'👦'}]);
+  opts.forEach(o=>makeDoor(o,o.c,o.s,child(o.k),()=>{pick.kind=o.k;setSteps(1);
+    talk(o.k==='girl'?'Une fille ! Super choix !':'Un garçon ! Super choix !',o.k==='girl'?'A girl! Great choice!':'A boy! Great choice!');
+    setTimeout(stepOutfit,2200);}));
+}
+function stepOutfit(){
+  clearDoors();
+  talk('Turquoise ou vert ? Quelle couleur pour le t-shirt ?','Teal or green? What color for the t-shirt?');
+  shuffle([{k:'#3cc6b4',d:'#2aa898',fr:'Turquoise',en:'Teal'},{k:'#7cc95a',d:'#56a35a',fr:'Vert',en:'Green'}]).forEach(o=>makeDoor(o,o.k,'👕',child(pick.kind,o),()=>{pick.outfit=o;setSteps(2);
+    talk(`${o.fr} ! Très joli !`,`${o.en}! So pretty!`);setTimeout(stepHair,2200);}));
+}
+function stepHair(){
+  clearDoors();
+  talk('Vert clair ou turquoise foncé ? Quelle couleur pour les cheveux ?','Light green or dark teal? What color for the hair?');
+  shuffle([{k:'#b5e36a',fr:'Vert clair',en:'Light green'},{k:'#1f7f74',fr:'Turquoise foncé',en:'Dark teal'}]).forEach(h=>makeDoor(h,h.k,'💇',child(pick.kind,pick.outfit,h),()=>{pick.hair=h;setSteps(3);
+    talk(`Cheveux ${h.fr.toLowerCase()} !`,`${h.en} hair!`);setTimeout(finish,2000);}));
+}
+function finish(){
+  clearDoors();
+  $('friendBox').innerHTML=KIT.replace('<svg ','<svg style="width:clamp(160px,40vmin,240px)" ');
+  $('final').classList.add('on');$('again').style.visibility='hidden';
+  talk('Bébé Turquoise se transforme…','Baby Turquoise is changing…');
+  const k=$('friendBox').firstChild;
+  k.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(360deg) scale(.2)',opacity:.2}],{duration:RM?200:1300,easing:'ease-in',fill:'forwards'});
+  sMagic();setTimeout(sMagic,500);
+  setTimeout(()=>{
+    $('friendBox').innerHTML=child(pick.kind,pick.outfit,pick.hair);
+    const svg=$('friendBox').firstChild;
+    svg.animate([{transform:'scale(.2) rotate(-10deg)'},{transform:'scale(1.1) rotate(4deg)',offset:.7},{transform:'scale(1)'}],{duration:RM?200:900,easing:'ease-out'});
+    sWin();hop();sparkle(innerWidth/2,innerHeight/2,24);$('again').style.visibility='visible';
+    const who=pick.kind==='girl'?['une fille','a girl']:['un garçon','a boy'];
+    talk(`Ta-da ! Bébé Turquoise est devenu ${who[0]} ! Bravo Evelyn !`,`Ta-da! Baby Turquoise became ${who[1]}! Well done, Evelyn!`);
+  },RM?250:1400);
+}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

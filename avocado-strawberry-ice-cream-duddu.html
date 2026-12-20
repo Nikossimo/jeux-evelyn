@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Glace avocat-fraise avec Duddu</title>
+<style>
+  :root{ --ink:#3A4A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#EEF0FF,#FFF8F2);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .eggs{display:flex;justify-content:center;gap:14px;}
+  .egg{cursor:pointer;border:none;background:none;padding:0;width:min(28vw,96px);}
+  .egg svg{width:100%;height:auto;display:block;}
+  .egg:disabled{cursor:default;}
+  .egg.shake svg{animation:shake .4s ease;}
+  .bowl{width:min(76vw,280px);margin:6px auto 0;cursor:pointer;border:none;background:none;padding:0;}
+  .bowl svg{width:100%;height:auto;display:block;}
+  .bowl.squish svg{animation:squish .5s ease;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,110,150,.3);}
+  .btn:active{transform:translateY(3px);} .btn:disabled{opacity:.4;}
+  .btn:focus-visible,.egg:focus-visible,.bowl:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+  @keyframes squish{0%,100%{transform:scale(1)}40%{transform:scale(1.12,.86)}70%{transform:scale(.95,1.06)}}
+  @media (prefers-reduced-motion: reduce){ .egg.shake svg,.bowl.squish svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Avocat + fraise + glace = glace avocat-fraise avec Duddu le chien 🥑🍓🍨🐶</h1>
+  <div class="now" id="now">Mets l'avocat !<small>Add the avocado!</small></div>
+  <div class="eggs"><button class="egg" id="eb" aria-label="Avocat"></button><button class="egg" id="ev" aria-label="Fraises"></button><button class="egg" id="ey" aria-label="Glace"></button></div>
+  <div style="display:flex;align-items:flex-end;justify-content:center;gap:4px"><div id="pixie" style="width:min(32vw,130px)"></div><button class="bowl" id="bowl" aria-label="Glace avocat fraise" style="width:min(56vw,230px);margin:6px 0 0"></button></div>
+  <div class="row"><button class="btn" id="mix" disabled>🥄 Mélanger</button><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const BL="#7AA83A", YE="#FBF4E2", GR="#F4C4D4";
+  let b=false, y=false, v=false, mixed=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  function berries(empty){ let s='<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><path d="M10 64 Q14 108 50 108 Q86 108 90 64 Z" fill="#fff" stroke="#C8D0E8" stroke-width="3"/>';
+    if(!empty) [[34,52],[66,52]].forEach(p=>{ s+='<path d="M'+p[0]+' '+(p[1]-24)+' Q'+(p[0]+16)+' '+(p[1]-6)+' '+(p[0]+14)+' '+(p[1]+10)+' Q'+(p[0]+10)+' '+(p[1]+22)+' '+p[0]+' '+(p[1]+22)+' Q'+(p[0]-10)+' '+(p[1]+22)+' '+(p[0]-14)+' '+(p[1]+10)+' Q'+(p[0]-16)+' '+(p[1]-6)+' '+p[0]+' '+(p[1]-24)+' Z" fill="#3E6A2A"/><path d="M'+p[0]+' '+(p[1]-19)+' Q'+(p[0]+12)+' '+(p[1]-4)+' '+(p[0]+10)+' '+(p[1]+9)+' Q'+(p[0]+7)+' '+(p[1]+18)+' '+p[0]+' '+(p[1]+18)+' Q'+(p[0]-7)+' '+(p[1]+18)+' '+(p[0]-10)+' '+(p[1]+9)+' Q'+(p[0]-12)+' '+(p[1]-4)+' '+p[0]+' '+(p[1]-19)+' Z" fill="#C8E07A"/><circle cx="'+p[0]+'" cy="'+(p[1]+6)+'" r="7" fill="#8A5A2A"/>'; });
+    return s+'<text x="50" y="100" font-size="11" text-anchor="middle" font-weight="900" fill="#4A7A2A">avocat</text></svg>'; }
+  function tub(empty){ return '<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">'+(empty?'':'<ellipse cx="50" cy="44" rx="34" ry="14" fill="#FBF4E2"/><circle cx="40" cy="38" r="12" fill="#FBF4E2"/><circle cx="60" cy="36" r="13" fill="#FBF4E2"/>')+'<path d="M14 46 L22 110 L78 110 L86 46 Z" fill="#F4C8D8" stroke="#E0A0B8" stroke-width="3"/><rect x="30" y="66" width="40" height="24" rx="6" fill="#fff"/><text x="50" y="83" font-size="11" text-anchor="middle" font-weight="900" fill="#C07090">glace</text></svg>'; }
+  function pod(empty){ let s='<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><path d="M10 64 Q14 108 50 108 Q86 108 90 64 Z" fill="#fff" stroke="#C8D0E8" stroke-width="3"/>';
+    if(!empty) [[30,58],[50,52],[70,58],[40,70],[60,70]].forEach(p=>{ s+='<path d="M'+(p[0]-8)+' '+(p[1]-3)+' Q'+p[0]+' '+(p[1]-8)+' '+(p[0]+8)+' '+(p[1]-3)+' Q'+(p[0]+6)+' '+(p[1]+9)+' '+p[0]+' '+(p[1]+11)+' Q'+(p[0]-6)+' '+(p[1]+9)+' '+(p[0]-8)+' '+(p[1]-3)+' Z" fill="#E8304A"/><path d="M'+(p[0]-4)+' '+(p[1]-6)+' l4 2 l4 -2" stroke="#4CA83A" stroke-width="2.5" fill="none"/><circle cx="'+(p[0]-2)+'" cy="'+(p[1]+2)+'" r=".9" fill="#FBE07A"/><circle cx="'+(p[0]+3)+'" cy="'+(p[1]+4)+'" r=".9" fill="#FBE07A"/>'; });
+    return s+'<text x="50" y="100" font-size="11" text-anchor="middle" font-weight="900" fill="#C8304A">fraises</text></svg>'; }
+  function egg(c,broken){ return '<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">'
+    +(broken?'<path d="M14 70 Q14 112 50 112 Q86 112 86 70 L76 62 L66 72 L56 60 L46 72 L36 60 L26 72 Z" fill="'+c+'" stroke="#fff" stroke-width="3"/>'
+            :'<ellipse cx="50" cy="64" rx="36" ry="48" fill="'+c+'" stroke="#fff" stroke-width="3"/><ellipse cx="36" cy="40" rx="8" ry="12" fill="#fff" opacity=".45"/><circle cx="40" cy="66" r="4" fill="#2a2a3a"/><circle cx="60" cy="66" r="4" fill="#2a2a3a"/><path d="M43 78 Q50 85 57 78" stroke="#2a2a3a" stroke-width="3" fill="none" stroke-linecap="round"/>')
+    +'</svg>'; }
+  function mixC(t){ const a=[0x7A,0xA8,0x3A], c=[0xF4,0xC4,0xD4]; return "rgb("+a.map((v,i)=>Math.round(v+(c[i]-v)*t)).join(",")+")"; }
+  function bowl(){ let s='<svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg">';
+    if(mixed>=3){ s+='<circle cx="70" cy="50" r="26" fill="#B8D88A"/><circle cx="130" cy="50" r="26" fill="#F8A8C4"/><circle cx="100" cy="34" r="28" fill="'+GR+'"/><path d="M40 64 L160 64 L150 56 L50 56 Z" fill="'+GR+'"/><circle cx="134" cy="40" r="5" fill="#E8304A"/><circle cx="104" cy="16" r="5" fill="#E8304A"/><ellipse cx="66" cy="38" rx="6" ry="4" fill="#7AA83A"/><circle cx="118" cy="26" r="3" fill="#7AA83A"/><circle cx="76" cy="38" r="6" fill="#fff" opacity=".5"/><circle cx="84" cy="52" r="4" fill="#2a2a3a"/><circle cx="116" cy="52" r="4" fill="#2a2a3a"/><path d="M92 58 Q100 66 108 58" stroke="#2a2a3a" stroke-width="3" fill="none" stroke-linecap="round"/>'; }
+    else if(mixed>0){ s+='<ellipse cx="100" cy="62" rx="70" ry="16" fill="'+mixC(mixed/3)+'"/><path d="M60 60 Q80 50 100 62 T140 60" stroke="#FBF4E2" stroke-width="'+(8-mixed*2.5)+'" fill="none" opacity=".8"/>'; }
+    else { if(b) [0,1,2,3,4,5,6].forEach(i=>{ const x=(y?54:66)+i*(y?7:11), yy=58+(i%2)*6; s+='<circle cx="'+x+'" cy="'+yy+'" r="8" fill="'+BL+'"/>'; }); if(y) s+='<ellipse cx="'+(b?122:100)+'" cy="62" rx="'+(b?40:60)+'" ry="14" fill="'+YE+'"/>'; if(v) [70,90,110,130].forEach(x=>{ s+='<circle cx="'+x+'" cy="50" r="6" fill="#E8304A"/>'; }); }
+    s+='<path d="M14 60 Q20 124 100 124 Q180 124 186 60 Z" fill="#fff" stroke="#D8E0EA" stroke-width="3"/><path d="M30 80 Q100 92 170 80" stroke="#E0E8F2" stroke-width="4" fill="none"/>';
+    return s+'</svg>'; }
+  function pony(open,munch){ return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="124" rx="40" ry="5" fill="rgba(0,0,0,.1)"/>'
+    +'<path d="M96 92 Q116 80 112 64" stroke="#E8C898" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="66" cy="96" rx="34" ry="22" fill="#F4DCB4"/><ellipse cx="66" cy="104" rx="20" ry="12" fill="#FFF4E4"/>'
+    +'<rect x="40" y="104" width="12" height="18" rx="6" fill="#F4DCB4"/><rect x="80" y="104" width="12" height="18" rx="6" fill="#F4DCB4"/><ellipse cx="46" cy="122" rx="8" ry="4" fill="#FFF4E4"/><ellipse cx="86" cy="122" rx="8" ry="4" fill="#FFF4E4"/>'
+    +'<circle cx="48" cy="54" r="30" fill="#F4DCB4"/><ellipse cx="22" cy="54" rx="11" ry="20" fill="#B8865A" transform="rotate(15 22 54)"/><ellipse cx="74" cy="54" rx="11" ry="20" fill="#B8865A" transform="rotate(-15 74 54)"/>'
+    +'<ellipse cx="48" cy="66" rx="16" ry="12" fill="#FFF4E4"/><ellipse cx="48" cy="60" rx="6" ry="4.5" fill="#3A2A20"/><circle cx="36" cy="48" r="4.5" fill="#3A2A20"/><circle cx="60" cy="48" r="4.5" fill="#3A2A20"/><circle cx="34.5" cy="46.5" r="1.6" fill="#fff"/><circle cx="58.5" cy="46.5" r="1.6" fill="#fff"/><circle cx="28" cy="62" r="4" fill="#F4A0A0" opacity=".6"/><circle cx="68" cy="62" r="4" fill="#F4A0A0" opacity=".6"/>'
+    +(open?'<path d="M40 68 Q48 '+(munch?72:80)+' 56 68 Z" fill="#7A3A3A"/>'+(munch?'':'<path d="M44 72 Q48 '+(86)+' 52 72 Z" fill="#F07A9A"/>'):'<path d="M42 68 Q45 72 48 68 Q51 72 54 68" stroke="#3A2A20" stroke-width="2" fill="none" stroke-linecap="round"/>')
+    +'<path d="M30 84 Q48 90 66 84" stroke="#E8484A" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="48" cy="90" r="4" fill="#F4CE2E"/>'
+    +'<text x="70" y="102" font-size="11" text-anchor="middle" font-weight="900" fill="#A8784A">Duddu</text></svg>'; }
+  function draw(){ $("pixie").innerHTML=pony(mixed>=3,false); $("eb").innerHTML=berries(b); $("ev").innerHTML=pod(v); $("ey").innerHTML=tub(y); $("eb").disabled=b; $("ev").disabled=v; $("ey").disabled=y; $("bowl").innerHTML=bowl(); $("mix").disabled=!(b&&y&&v)||mixed>=3; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+  function crack(which){ const el=$(which==="b"?"eb":which==="v"?"ev":"ey"); el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    if(which==="b"){ for(let i=0;i<6;i++) tone(500+i*60,300,0.08,0.1,i*0.07); } else if(which==="v"){ tone(900,1300,0.25,0.08,0,"triangle"); } else { tone(300,180,0.3,0.1); }
+    setTimeout(()=>{ if(which==="b") b=true; else if(which==="v") v=true; else y=true; draw();
+      if(which==="b"){ now.innerHTML="Ploc ! L'avocat tout vert ! 🥑<small>Plop! Green avocado!</small>"; now.style.color="#4A7A2A"; say("Ploc ! L'avocat tout vert !","Plop! Green avocado!"); }
+      else if(which==="v"){ now.innerHTML="Ploc ploc ! Les fraises ! 🍓<small>Plop plop! Strawberries!</small>"; now.style.color="#C8304A"; say("Ploc ploc ! Les fraises rouges !","Plop plop! Red strawberries!"); }
+      else { now.innerHTML="Hop ! La glace ! 🍨<small>Ice cream!</small>"; now.style.color="#C07090"; say("Hop ! La glace !","Ice cream!"); }
+      if(b&&y&&v){ setTimeout(()=>{ now.innerHTML="Maintenant, mélange ! 🥄<small>Now mix it!</small>"; now.style.color="var(--ink)"; },1600); }
+      else setTimeout(()=>{ const nx=!b?["Mets l'avocat !","Add the avocado!"]:!v?["Ajoute les fraises !","Add the strawberries!"]:["Ajoute la glace !","Add the ice cream!"]; now.innerHTML=nx[0]+"<small>"+nx[1]+"</small>"; },1600); },350); }
+  $("eb").addEventListener("click",()=>{ if(!b) crack("b"); });
+  $("ey").addEventListener("click",()=>{ if(!y) crack("y"); });
+  $("ev").addEventListener("click",()=>{ if(!v) crack("v"); });
+  $("mix").addEventListener("click",()=>{ if(!(b&&y&&v)||mixed>=3) return; mixed++; draw(); [0,.15,.3].forEach(t=>tone(260,200,0.13,0.1,t,"triangle"));
+    if(mixed<3){ now.innerHTML="Je mélange… "+mixed+" / 3 🥄<small>Mixing…</small>"; now.style.color=mixC(mixed/3); say("Je mélange !","Mix, mix!"); }
+    else { [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.12,0.2+k*0.1,"triangle")); now.innerHTML="Glace avocat-fraise ! 🥑🍓🍨<small>Avocado strawberry ice cream! · touche la glace pour nourrir Duddu</small>"; now.style.color="#C8506A"; $("pixie").innerHTML=pony(true,false);
+      say("Avocat, fraise et glace, ça fait une glace avocat-fraise ! Duddu le chien a faim !","Avocado, strawberry and ice cream make avocado strawberry ice cream!"); } });
+  $("bowl").addEventListener("click",()=>{ if(mixed<3) return; const el=$("bowl"); el.classList.remove("squish"); void el.offsetWidth; el.classList.add("squish");
+    tone(600,400,0.2,0.1); tone(400,300,0.15,0.08,0.15); $("pixie").innerHTML=pony(true,true); setTimeout(()=>{ $("pixie").innerHTML=pony(true,false); },400); now.innerHTML="Duddu lèche la glace ! Ouaf ouaf ! 🐶<small>Duddu licks the ice cream! Woof!</small>"; say("Duddu le chien lèche la glace avocat-fraise ! Ouaf, c'est bon !","Duddu the dog licks the avocado strawberry ice cream! Woof, yummy!"); });
+  $("reset").addEventListener("click",()=>{ b=false; y=false; v=false; mixed=0; draw(); now.innerHTML="Mets l'avocat !<small>Add the avocado!</small>"; now.style.color="var(--ink)"; tone(600,900,0.2,0.08); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

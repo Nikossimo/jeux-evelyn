@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Les moins</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF4EC,#EEF4FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.eq{font-size:clamp(34px,10vw,52px);font-weight:900;margin:4px 0;letter-spacing:2px}.eq .q{color:#E0609A}
+.plate{background:#fff;border-radius:50%;width:min(80vw,300px);aspect-ratio:1/1;margin:6px auto;box-shadow:0 6px 0 #E8DCD0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px;padding:30px}
+.it{font-size:clamp(34px,10vw,46px);border:none;background:none;cursor:pointer;padding:0;transition:transform .3s,opacity .3s}.it.gone{opacity:.15;transform:scale(.6)}
+.ans{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.a{font:inherit;font-weight:900;font-size:28px;border:none;border-radius:18px;padding:10px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}.a:disabled{opacity:.3}.a.ok{background:#C8F0B8}
+.score{font-size:22px;min-height:30px}.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.it{transition:none}}</style></head><body>
+<div class="wrap"><h1>Les moins ➖ Take away</h1>
+<div class="eq" id="eq"></div><div class="now" id="now"></div>
+<div class="plate" id="plate"></div><div class="ans" id="ans"></div><div class="score" id="score"></div>
+<div><button class="btn" id="next">➡️ Suivant</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const IT=["🍓","🍪","🧁","🍬","🍎","🍩"],NFR=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix"],NEN=["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
+const $=id=>document.getElementById(id); let a=0,b=0,eaten=0,e="🍓",done=false,stars=0,soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(x){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=.88; x.pitch=1.15; if(frV)x.voice=frV;
+ const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=.88; y.pitch=1.15; if(enV)y.voice=enV; speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(z){} }
+function msg(fr,en,sf,se,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(sf||fr,se||en); }
+function draw(){ $("eq").innerHTML=a+" − "+b+" = <span class='q'>"+(done?(a-b):"?")+"</span>";
+ $("plate").innerHTML=Array.from({length:a},(x,i)=>'<button class="it'+(i<eaten?' gone':'')+'" data-i="'+i+'">'+e+'</button>').join('');
+ $("ans").innerHTML=[0,1,2,3,4,5,6,7].filter(n=>n<=a).slice(0,8).map(n=>'<button class="a'+(done&&n===a-b?' ok':'')+'" data-n="'+n+'"'+(eaten<b||done?' disabled':'')+'>'+n+'</button>').join('');
+ $("score").textContent="⭐".repeat(stars)||" "; }
+function round(){ a=2+Math.floor(Math.random()*6); b=1+Math.floor(Math.random()*(a-1)); eaten=0; done=false; e=IT[Math.floor(Math.random()*IT.length)]; draw();
+ msg("Il y a "+a+" "+e+". On en mange "+b+" ! Touche "+b+" "+(b>1?"fois":"fois")+" pour croquer.","There are "+a+". Eat "+b+"! Tap "+b+" to munch.","Il y a "+NFR[a]+". On en mange "+NFR[b]+" ! Touche pour croquer.","There are "+NEN[a]+". Let's eat "+NEN[b]+"!"); }
+$("plate").addEventListener("click",ev=>{ const t=ev.target.closest(".it"); if(!t||done||eaten>=b) return; eaten++; draw(); [0,.12].forEach(d=>tone(240,180,0.1,0.1,d,"square"));
+ if(eaten<b) msg("Miam ! "+eaten+"… Encore !","Yum! "+eaten+"… More!","Miam ! "+NFR[eaten]+" !","Yum! "+NEN[eaten]+"!");
+ else msg("Miam ! Combien il en reste ? Compte et touche le bon chiffre !","Yum! How many are left? Count and tap the number!"); });
+$("ans").addEventListener("click",ev=>{ const t=ev.target.closest(".a"); if(!t||t.disabled) return; const n=+t.dataset.n;
+ if(n===a-b){ done=true; stars++; draw(); [523,659,784,1047].forEach((f,k)=>tone(f,f,0.25,0.08,k*0.1)); msg("Bravo ! "+a+" moins "+b+", ça fait "+(a-b)+" ! 🎉","Yes! "+a+" take away "+b+" is "+(a-b)+"!",NFR[a]+" moins "+NFR[b]+", ça fait "+NFR[a-b]+" ! Bravo !",NEN[a]+" take away "+NEN[b]+" is "+NEN[a-b]+"!","#3A9A3A"); }
+ else { tone(330,260,0.2,0.06); msg("Pas "+n+"… Recompte les "+e+" qui restent !","Not "+n+"… Count again!","Pas "+NFR[n]+". Recompte !","Not "+NEN[n]+". Count again!"); } });
+$("next").addEventListener("click",()=>{ tone(600,900,0.15,0.06); round(); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+round();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

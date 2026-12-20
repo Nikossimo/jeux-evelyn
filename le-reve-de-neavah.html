@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le rêve de Neavah</title>
+<style>
+  :root{
+    --sky1:#2E2856;      /* indigo doux */
+    --sky2:#4A3B7A;      /* violet tendre */
+    --sky3:#6E5AA6;      /* mauve clair */
+    --moon:#FCEFC7;      /* crème lune */
+    --pink:#F5B8D4;      /* rose rêve */
+    --mint:#AEE9E2;      /* menthe étoile */
+    --lav:#CDBCF5;       /* lavande */
+    --peach:#FFCBA8;     /* pêche */
+    --cream:#FFF6E9;     /* texte */
+    --glow: 0 0 24px rgba(245,184,212,.55);
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{height:100%;margin:0;}
+
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--cream);
+    background:linear-gradient(180deg,var(--sky1) 0%, var(--sky2) 55%, var(--sky3) 100%);
+    min-height:100%;
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;
+  }
+
+  /* étoiles de fond, très douces */
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
+  .star{
+    position:absolute;border-radius:50%;
+    background:var(--cream);opacity:.5;
+    animation:twinkle 5s ease-in-out infinite;
+  }
+  .moon-big{
+    position:fixed;top:18px;right:22px;width:70px;height:70px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #FFFDF3, var(--moon));
+    box-shadow:0 0 40px rgba(252,239,199,.6);
+    z-index:0;animation:floaty 9s ease-in-out infinite;
+  }
+
+  .wrap{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:22px 16px 40px;}
+
+  header{text-align:center;margin-bottom:6px;}
+  h1{
+    font-size:clamp(30px,7vw,52px);
+    margin:6px 0 2px;letter-spacing:.5px;
+    text-shadow:0 0 18px rgba(205,188,245,.6), 0 2px 0 rgba(0,0,0,.12);
+  }
+  .subtitle{font-size:clamp(15px,3.6vw,20px);opacity:.92;margin:0 0 4px;font-weight:600;}
+  .hint{font-size:14px;opacity:.75;margin:2px 0 14px;font-weight:600;}
+
+  /* grille des amis */
+  .friends{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+    margin:10px 0 22px;
+  }
+  @media(max-width:520px){ .friends{grid-template-columns:repeat(2,1fr);gap:12px;} }
+
+  .friend{
+    position:relative;
+    border:none;cursor:pointer;
+    border-radius:26px;
+    padding:16px 8px 12px;
+    background:rgba(255,255,255,.10);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);
+    color:var(--cream);
+    transition:transform .18s ease, box-shadow .3s ease, background .3s ease;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    outline:none;
+  }
+  .friend .face{
+    font-size:clamp(38px,10vw,56px);
+    line-height:1;
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.25));
+    transition:transform .3s ease;
+  }
+  .friend .name{font-size:clamp(15px,3.8vw,19px);font-weight:800;}
+
+  .friend:hover{transform:translateY(-3px);}
+  .friend:focus-visible{box-shadow:inset 0 0 0 3px var(--mint), 0 0 0 4px rgba(174,233,226,.5);}
+
+  /* état actif : il chante */
+  .friend.on{
+    background:rgba(255,255,255,.22);
+    box-shadow:inset 0 0 0 2px var(--pink), var(--glow);
+  }
+  .friend.on .face{ animation:sing 1.4s ease-in-out infinite; }
+  .friend.on::after{
+    content:"♪";position:absolute;top:8px;right:12px;
+    font-size:18px;color:var(--pink);opacity:.9;
+    animation:notefloat 2.2s ease-in-out infinite;
+  }
+
+  /* barre du bas */
+  .controls{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+    gap:14px;margin-top:8px;
+  }
+  .btn{
+    border:none;cursor:pointer;border-radius:20px;
+    padding:12px 20px;font-weight:800;font-size:17px;
+    color:#3a2f5e;background:var(--moon);
+    box-shadow:0 5px 0 rgba(0,0,0,.15);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.15);}
+  .btn:focus-visible{outline:3px solid var(--mint);outline-offset:2px;}
+
+  .vol{
+    display:flex;align-items:center;gap:10px;
+    background:rgba(255,255,255,.12);padding:8px 16px;border-radius:20px;
+  }
+  .vol label{font-weight:700;font-size:15px;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;height:8px;width:130px;border-radius:20px;
+    background:rgba(255,255,255,.35);outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+    background:var(--pink);box-shadow:0 0 8px rgba(245,184,212,.8);cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:22px;height:22px;border:none;border-radius:50%;
+    background:var(--pink);box-shadow:0 0 8px rgba(245,184,212,.8);cursor:pointer;
+  }
+
+  footer{text-align:center;margin-top:26px;font-size:14px;opacity:.7;font-weight:600;}
+
+  @keyframes twinkle{0%,100%{opacity:.25;}50%{opacity:.8;}}
+  @keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+  @keyframes sing{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-6px) scale(1.08);}}
+  @keyframes notefloat{0%{transform:translateY(0);opacity:.9;}50%{transform:translateY(-8px);opacity:.4;}100%{transform:translateY(0);opacity:.9;}}
+
+  @media (prefers-reduced-motion: reduce){
+    .star,.moon-big,.friend.on .face,.friend.on::after{animation:none !important;}
+    .friend{transition:none;}
+  }
+</style>
+</head>
+<body>
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="moon-big" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header>
+      <h1>Le rêve de Neavah 🌙</h1>
+      <p class="subtitle">Touche les amis pour faire une musique toute douce ✨</p>
+      <p class="hint">Touche encore pour l'endormir. Tu peux en choisir plusieurs !</p>
+    </header>
+
+    <div class="friends" id="friends" role="group" aria-label="Les amis du rêve"></div>
+
+    <div class="controls">
+      <button class="btn" id="calm">Tout calmer 🌙</button>
+      <div class="vol">
+        <label for="volume">Volume 🔊</label>
+        <input type="range" id="volume" min="0" max="100" value="70" aria-label="Volume">
+      </div>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- les amis ---------- */
+  const FRIENDS = [
+    {id:"neavah",  name:"Neavah",  face:"🌟", kind:"pad"},
+    {id:"coeur",   name:"Cœur",    face:"💗", kind:"beat"},
+    {id:"lune",    name:"Lune",    face:"🌙", kind:"melody"},
+    {id:"etoiles", name:"Étoiles", face:"✨", kind:"bells"},
+    {id:"bulles",  name:"Bulles",  face:"🫧", kind:"pluck"},
+    {id:"nuage",   name:"Nuage",   face:"☁️", kind:"drone"},
+  ];
+
+  /* motifs rythmiques (8 pas), en gamme pentatonique -> toujours joli ensemble */
+  const RHYTHM = {
+    coeur:   { kick:true, steps:{0:1, 4:1} },
+    lune:    { type:"triangle", gain:0.15, dur:0.5,  rel:0.28, filter:2400,
+               steps:{0:329.63, 2:392.0, 4:440.0, 6:392.0} },      // E4 G4 A4 G4
+    etoiles: { type:"sine", gain:0.13, dur:0.35, rel:0.5,  filter:5200,
+               steps:{1:659.25, 3:783.99, 5:880.0, 7:783.99} },    // E5 G5 A5 G5
+    bulles:  { type:"triangle", gain:0.13, dur:0.16, rel:0.14, filter:3200,
+               steps:{0:523.25, 2:587.33, 4:659.25, 6:783.99} },   // C5 D5 E5 G5
+  };
+
+  const state = {};
+  FRIENDS.forEach(f => state[f.id] = false);
+
+  /* ---------- audio ---------- */
+  let ctx=null, master=null, lp=null, comp=null, percBus=null;
+  let volume = 0.70;
+  let started=false;
+  const cont = { neavah:null, nuage:null };
+
+  function initAudio(){
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    comp = ctx.createDynamicsCompressor();
+    comp.threshold.value=-18; comp.ratio.value=3; comp.attack.value=0.01; comp.release.value=0.25;
+    lp = ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=6500; lp.Q.value=0.3;
+    master = ctx.createGain(); master.gain.value=volume;
+    lp.connect(comp); comp.connect(master); master.connect(ctx.destination);
+    // canal dédié au cœur : contourne le compresseur pour garder le battement bien présent,
+    // mais reste adouci par un filtre pour ne jamais être agressif
+    percBus = ctx.createGain(); percBus.gain.value = 1.0;
+    const lpPerc = ctx.createBiquadFilter(); lpPerc.type="lowpass"; lpPerc.frequency.value=3800; lpPerc.Q.value=0.4;
+    percBus.connect(lpPerc); lpPerc.connect(master);
+  }
+
+  /* --- horloge musicale (calme) --- */
+  const BPM = 70;
+  const STEPS = 8;
+  const secPerStep = (60/BPM)/2;     // croches
+  let curStep = 0;
+  let nextTime = 0;
+  let timer = null;
+
+  function scheduler(){
+    while(nextTime < ctx.currentTime + 0.25){
+      playStep(curStep, nextTime);
+      nextTime += secPerStep;
+      curStep = (curStep+1) % STEPS;
+    }
+    timer = setTimeout(scheduler, 90);
+  }
+
+  function playStep(step, t){
+    // Cœur (battement doux)
+    if(state.coeur && RHYTHM.coeur.steps[step]) playKick(t);
+    // Lune, Étoiles, Bulles
+    ["lune","etoiles","bulles"].forEach(id=>{
+      if(!state[id]) return;
+      const cfg = RHYTHM[id];
+      const f = cfg.steps[step];
+      if(f) playTone(f, t, cfg);
+    });
+  }
+
+  function playTone(freq, t, cfg){
+    const o = ctx.createOscillator();
+    o.type = cfg.type;
+    o.frequency.value = freq;
+    const g = ctx.createGain();
+    const f = ctx.createBiquadFilter();
+    f.type="lowpass"; f.frequency.value = cfg.filter || 4000;
+    o.connect(g); g.connect(f); f.connect(lp);
+    const a = 0.012;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(cfg.gain, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + cfg.dur + cfg.rel);
+    o.start(t);
+    o.stop(t + cfg.dur + cfg.rel + 0.05);
+  }
+
+  function playKick(t){
+    thump(t, 0.60);          // « poum »
+    thump(t + 0.22, 0.42);   // « poum » plus doux -> battement de cœur
+  }
+  function thump(t, amp){
+    const dest = percBus || lp;
+    // corps grave et chaud
+    const o = ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(220, t);
+    o.frequency.exponentialRampToValueAtTime(95, t + 0.16);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(amp, t + 0.010);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.30);
+    o.connect(g); g.connect(dest);
+    o.start(t); o.stop(t + 0.34);
+    // médium présent : c'est surtout lui qu'on entend sur téléphone/tablette
+    const o2 = ctx.createOscillator(); o2.type="triangle";
+    o2.frequency.setValueAtTime(460, t);
+    o2.frequency.exponentialRampToValueAtTime(230, t + 0.10);
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(0.0001, t);
+    g2.gain.linearRampToValueAtTime(amp*0.7, t + 0.008);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o2.connect(g2); g2.connect(dest);
+    o2.start(t); o2.stop(t + 0.20);
+    // petit "tic" doux tout en haut, pour la clarté sur les petits haut-parleurs
+    const o3 = ctx.createOscillator(); o3.type="sine";
+    o3.frequency.setValueAtTime(760, t);
+    const g3 = ctx.createGain();
+    g3.gain.setValueAtTime(0.0001, t);
+    g3.gain.linearRampToValueAtTime(amp*0.4, t + 0.005);
+    g3.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o3.connect(g3); g3.connect(dest);
+    o3.start(t); o3.stop(t + 0.10);
+  }
+
+  /* --- nappes continues (démarrent/s'arrêtent en douceur) --- */
+  function startNeavah(){
+    const notes=[261.63, 329.63, 392.0, 587.33]; // C E G D (do majeur + 9)
+    const g = ctx.createGain(); g.gain.value = 0; g.connect(lp);
+    const oscs = notes.map(fr=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=fr; o.connect(g); o.start(); return o; });
+    // respiration lente
+    const lfo = ctx.createOscillator(); lfo.type="sine"; lfo.frequency.value=0.14;
+    const lfoG = ctx.createGain(); lfoG.gain.value=0.05;
+    lfo.connect(lfoG); lfoG.connect(g.gain); lfo.start();
+    g.gain.setValueAtTime(0, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(0.085, ctx.currentTime + 1.6);
+    cont.neavah = {g, oscs, lfo, lfoG};
+  }
+  function startNuage(){
+    const notes=[130.81, 196.0]; // C3 G3, bourdon très doux
+    const g = ctx.createGain(); g.gain.value=0; g.connect(lp);
+    const oscs = notes.map(fr=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=fr; o.connect(g); o.start(); return o; });
+    g.gain.setValueAtTime(0, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(0.075, ctx.currentTime + 1.8);
+    cont.nuage = {g, oscs};
+  }
+  function stopCont(id){
+    const n = cont[id]; if(!n) return;
+    const t = ctx.currentTime;
+    n.g.gain.cancelScheduledValues(t);
+    n.g.gain.setValueAtTime(Math.max(n.g.gain.value,0.0001), t);
+    n.g.gain.linearRampToValueAtTime(0, t + 1.4);
+    if(n.lfoG){ n.lfoG.gain.cancelScheduledValues(t); n.lfoG.gain.linearRampToValueAtTime(0, t+1.2); }
+    n.oscs.forEach(o=>o.stop(t + 1.5));
+    if(n.lfo) n.lfo.stop(t + 1.5);
+    cont[id] = null;
+  }
+
+  /* ---------- interactions ---------- */
+  function ensureStarted(){
+    if(started) return;
+    initAudio();
+    started = true;
+    nextTime = ctx.currentTime + 0.1;
+    scheduler();
+  }
+
+  function toggle(id, el){
+    ensureStarted();
+    if(ctx.state === "suspended") ctx.resume();
+    state[id] = !state[id];
+    el.classList.toggle("on", state[id]);
+    el.setAttribute("aria-pressed", state[id] ? "true":"false");
+    if(id==="neavah"){ state[id] ? startNeavah() : stopCont("neavah"); }
+    if(id==="nuage"){  state[id] ? startNuage()  : stopCont("nuage"); }
+  }
+
+  function calmAll(){
+    FRIENDS.forEach(f=>{
+      if(state[f.id]){
+        state[f.id]=false;
+        const el = document.getElementById("f-"+f.id);
+        el.classList.remove("on");
+        el.setAttribute("aria-pressed","false");
+      }
+    });
+    if(started){ stopCont("neavah"); stopCont("nuage"); }
+  }
+
+  /* ---------- construction de l'écran ---------- */
+  const grid = document.getElementById("friends");
+  FRIENDS.forEach(f=>{
+    const b = document.createElement("button");
+    b.className="friend"; b.id="f-"+f.id;
+    b.setAttribute("aria-pressed","false");
+    b.setAttribute("aria-label", f.name);
+    b.innerHTML = `<span class="face" aria-hidden="true">${f.face}</span><span class="name">${f.name}</span>`;
+    b.addEventListener("click", ()=>toggle(f.id, b));
+    grid.appendChild(b);
+  });
+
+  document.getElementById("calm").addEventListener("click", calmAll);
+
+  const vol = document.getElementById("volume");
+  vol.addEventListener("input", e=>{
+    volume = e.target.value/100;
+    if(master) master.gain.setTargetAtTime(volume, ctx.currentTime, 0.05);
+  });
+
+  /* étoiles de fond */
+  const starBox = document.getElementById("stars");
+  const N = 34;
+  for(let i=0;i<N;i++){
+    const s = document.createElement("div");
+    s.className="star";
+    const size = Math.random()*3 + 1.5;
+    s.style.width = size+"px"; s.style.height = size+"px";
+    s.style.left = Math.random()*100 + "%";
+    s.style.top = Math.random()*100 + "%";
+    s.style.animationDelay = (Math.random()*5)+"s";
+    starBox.appendChild(s);
+  }
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Le bébé pastel · Pastel Baby</title>
+<style>
+  :root{--bg1:#fdf6ff;--bg2:#eef6fd;--ink:#5a4a6a;--card:#ffffffe6;--or:#ffffff;--pk:conic-gradient(#ef3b3b,#ff9a3d,#ffd84a,#7cc95a,#9fd3f2,#3d6fe0,#9b5de5,#ef3b3b);--co:conic-gradient(#ffb3b3,#ffd0a3,#fff0a8,#c8efb0,#d4ecfb,#b8caf5,#dccaf6,#ffb3b3);}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(170deg,var(--bg1),var(--bg2));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:10px;padding:10px 12px 0}
+  .round{width:52px;height:52px;border-radius:50%;background:var(--card);font-size:24px;box-shadow:0 4px 0 #f0cbbf;flex:none}
+  .round:active{transform:translateY(3px);box-shadow:0 1px 0 #f0cbbf}
+  #eq{margin-left:auto;background:var(--card);border-radius:24px;padding:6px 14px;display:flex;align-items:center;gap:6px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #f0cbbf}
+  #eq i{width:24px;height:24px;border-radius:50%;display:inline-block}
+  #eq .res{opacity:.25;transition:opacity .4s}#eq .res.on{opacity:1}
+  #msg{text-align:center;padding:10px 14px 0;min-height:80px}
+  #fr{font-size:clamp(19px,4.6vw,28px);font-weight:800}
+  #en{font-size:clamp(14px,3.4vw,20px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  .pal{position:absolute;top:40%;width:clamp(130px,34vmin,220px);transform:translate(-50%,-50%);transition:filter .4s}
+  #cat{left:24%}#bun{left:76%}
+  .pal .name{display:block;text-align:center;font-weight:800;font-size:17px;margin-top:-4px}
+  .pal.over{filter:drop-shadow(0 0 16px #fff) brightness(1.06)}
+  .pal.happy{animation:hop .5s ease 2}
+  .heart{position:absolute;width:clamp(64px,16vmin,100px);transform:translate(-50%,-50%);z-index:5;filter:drop-shadow(0 6px 5px #a0505033)}
+  .heart.beat{animation:beat 1.1s ease-in-out infinite}
+  #baby{position:absolute;left:50%;top:62%;width:clamp(150px,40vmin,250px);transform:translate(-50%,-50%) scale(0);z-index:6;cursor:pointer}
+  #hand{position:absolute;font-size:60px;z-index:9;pointer-events:none;opacity:0;left:0;top:0}
+  #again{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:none;background:#ff8fb8;color:#fff;font-size:22px;font-weight:800;border-radius:24px;padding:14px 26px;box-shadow:0 5px 0 #d1668f;z-index:10}
+  .fx{position:absolute;font-size:36px;pointer-events:none;z-index:8}
+  footer{text-align:center;font-size:14px;opacity:.7;padding:4px 0 8px}
+  @keyframes beat{0%,100%{transform:translate(-50%,-50%) scale(1)}15%{transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(1)}45%{transform:translate(-50%,-50%) scale(1.08)}}
+  @keyframes hop{0%,100%{transform:translate(-50%,-50%)}40%{transform:translate(-50%,-58%)}}
+  @media (prefers-reduced-motion:reduce){.heart.beat,.pal.happy{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <button class="round" id="repeat" aria-label="Répéter">🗣️</button>
+    <button class="round" id="snd" aria-label="Son">🔊</button>
+    <div id="eq"><i style="background:var(--or);box-shadow:inset 0 0 0 2px #ecc8d6"></i>+<i style="background:var(--pk)"></i>=<i class="res" id="eqRes" style="background:var(--co)"></i></div>
+  </div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <!-- Flocon, l'agneau blanc -->
+    <div class="pal" id="cat">
+      <svg viewBox="0 0 140 150">
+        <g fill="#ffffff" stroke="#dfe4ea" stroke-width="2">
+          <circle cx="40" cy="44" r="18"/><circle cx="62" cy="34" r="18"/><circle cx="84" cy="36" r="18"/><circle cx="102" cy="50" r="17"/>
+          <circle cx="30" cy="70" r="18"/><circle cx="110" cy="72" r="18"/><circle cx="34" cy="98" r="18"/><circle cx="106" cy="100" r="18"/>
+          <circle cx="54" cy="118" r="18"/><circle cx="86" cy="118" r="18"/></g>
+        <ellipse cx="16" cy="82" rx="16" ry="8" fill="#f3d9cf" transform="rotate(25 16 82)"/><ellipse cx="124" cy="82" rx="16" ry="8" fill="#f3d9cf" transform="rotate(-25 124 82)"/>
+        <ellipse cx="70" cy="88" rx="38" ry="40" fill="#fbece6"/>
+        <g class="eyes"><ellipse cx="54" cy="84" rx="6.5" ry="8.5" fill="#2e3238"/><ellipse cx="86" cy="84" rx="6.5" ry="8.5" fill="#2e3238"/><circle cx="56" cy="80" r="2.5" fill="#fff"/><circle cx="88" cy="80" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="100" rx="6" ry="4.5" fill="#e8a0a8"/>
+        <path d="M70 104 v5 M70 109 q-6 4 -10 0 M70 109 q6 4 10 0" stroke="#8a5a5a" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="44" cy="100" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="96" cy="100" r="7" fill="#ff8fb8" opacity=".5"/>
+        <g fill="#fff" stroke="#dfe4ea" stroke-width="2"><circle cx="58" cy="52" r="10"/><circle cx="72" cy="48" r="11"/><circle cx="85" cy="53" r="10"/></g>
+      </svg>
+      <span class="name">Flocon</span>
+    </div>
+    <!-- Bébé Arc-en-ciel -->
+    <div class="pal" id="bun">
+      <svg viewBox="0 0 140 150"><path d="M30 60 L24 24 L56 44Z" fill="#ff9a3d"/><ellipse cx="108" cy="34" rx="10" ry="24" fill="#ffa3c6" transform="rotate(14 108 34)"/>
+<path d="M70 42 q-8 -18 4 -26 q2 10 10 12 q-6 6 -14 14z" fill="#9b5de5"/>
+<ellipse cx="70" cy="94" rx="50" ry="46" fill="#fff"/>
+<clipPath id="rbClip"><ellipse cx="70" cy="94" rx="50" ry="46"/></clipPath>
+<g clip-path="url(#rbClip)" opacity=".92"><rect x="0" y="48" width="140" height="14" fill="#ef3b3b"/><rect x="0" y="62" width="140" height="13" fill="#ff9a3d"/><rect x="0" y="75" width="140" height="13" fill="#ffd84a"/><rect x="0" y="88" width="140" height="13" fill="#7cc95a"/><rect x="0" y="101" width="140" height="13" fill="#9fd3f2"/><rect x="0" y="114" width="140" height="13" fill="#3d6fe0"/><rect x="0" y="127" width="140" height="14" fill="#9b5de5"/></g>
+<ellipse cx="70" cy="110" rx="24" ry="17" fill="#fff" opacity=".9"/>
+<g><circle cx="52" cy="86" r="11" fill="#fff"/><circle cx="88" cy="86" r="11" fill="#fff"/><circle cx="53" cy="88" r="6.5" fill="#2e2a2a"/><circle cx="87" cy="88" r="6.5" fill="#2e2a2a"/><circle cx="55" cy="85" r="2.2" fill="#fff"/><circle cx="89" cy="85" r="2.2" fill="#fff"/></g>
+<path d="M64 100 L76 100 L70 107Z" fill="#ff9a3d"/>
+<ellipse cx="70" cy="114" rx="4" ry="2" fill="#7a4a3a"/>
+<circle cx="38" cy="104" r="6" fill="#ff8fb8" opacity=".7"/><circle cx="102" cy="104" r="6" fill="#ff8fb8" opacity=".7"/></svg>
+      <span class="name">Arc-en-ciel</span>
+    </div>
+
+    <svg class="heart beat" id="hOr" viewBox="0 0 100 90"><path d="M50 86 C20 64 4 46 4 28 C4 14 15 4 28 4 C38 4 46 10 50 18 C54 10 62 4 72 4 C85 4 96 14 96 28 C96 46 80 64 50 86Z" fill="#ffffff" stroke="#ecc8d6" stroke-width="5"/><path d="M22 22 q6 -8 14 -6" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/></svg>
+    <svg class="heart beat" id="hPk" viewBox="0 0 100 90"><defs><linearGradient id="rbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef3b3b"/><stop offset=".18" stop-color="#ff9a3d"/><stop offset=".34" stop-color="#ffd84a"/><stop offset=".5" stop-color="#7cc95a"/><stop offset=".66" stop-color="#9fd3f2"/><stop offset=".82" stop-color="#3d6fe0"/><stop offset="1" stop-color="#9b5de5"/></linearGradient></defs><path d="M50 86 C20 64 4 46 4 28 C4 14 15 4 28 4 C38 4 46 10 50 18 C54 10 62 4 72 4 C85 4 96 14 96 28 C96 46 80 64 50 86Z" fill="url(#rbg)" stroke="#fff" stroke-width="5"/></svg>
+
+    <!-- Bébé Pastel -->
+    <svg id="baby" viewBox="0 0 140 150"><path d="M30 60 L24 24 L56 44Z" fill="#ffd0a3"/><ellipse cx="108" cy="34" rx="10" ry="24" fill="#ffa3c6" transform="rotate(14 108 34)"/>
+<g fill="#fff" stroke="#e6dff0" stroke-width="2"><circle cx="58" cy="52" r="9"/><circle cx="72" cy="47" r="10"/><circle cx="86" cy="52" r="9"/></g>
+<ellipse cx="70" cy="94" rx="50" ry="46" fill="#fff"/>
+<clipPath id="pClip"><ellipse cx="70" cy="94" rx="50" ry="46"/></clipPath>
+<g clip-path="url(#pClip)" opacity=".92"><rect x="0" y="48" width="140" height="14" fill="#ffb3b3"/><rect x="0" y="62" width="140" height="13" fill="#ffd0a3"/><rect x="0" y="75" width="140" height="13" fill="#fff0a8"/><rect x="0" y="88" width="140" height="13" fill="#c8efb0"/><rect x="0" y="101" width="140" height="13" fill="#d4ecfb"/><rect x="0" y="114" width="140" height="13" fill="#b8caf5"/><rect x="0" y="127" width="140" height="14" fill="#dccaf6"/></g>
+<g fill="#fff" stroke="#e6dff0" stroke-width="2"><circle cx="56" cy="50" r="9"/><circle cx="70" cy="45" r="10"/><circle cx="84" cy="50" r="9"/></g><ellipse cx="70" cy="110" rx="24" ry="17" fill="#fff" opacity=".9"/>
+<g><circle cx="52" cy="86" r="11" fill="#fff"/><circle cx="88" cy="86" r="11" fill="#fff"/><circle cx="53" cy="88" r="6.5" fill="#2e2a2a"/><circle cx="87" cy="88" r="6.5" fill="#2e2a2a"/><circle cx="55" cy="85" r="2.2" fill="#fff"/><circle cx="89" cy="85" r="2.2" fill="#fff"/></g>
+<path d="M64 100 L76 100 L70 107Z" fill="#ffd0a3"/>
+<ellipse cx="70" cy="114" rx="4" ry="2" fill="#7a4a3a"/>
+<circle cx="38" cy="104" r="6" fill="#ff8fb8" opacity=".7"/><circle cx="102" cy="104" r="6" fill="#ff8fb8" opacity=".7"/><ellipse id="bMouth" cx="70" cy="118" rx="0" ry="0"/></svg>
+
+    <div id="hand">👆</div>
+    <button id="again">Encore ! · Again! 🔁</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage'),hand=$('hand'),baby=$('baby');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let soundOn=true,state='swap',given={or:false,pk:false},idleT=null,line=['',''],tickles=0;
+const HEARTS={or:{el:$('hOr'),to:'bun',fr:'le cœur blanc',en:'the white heart'},pk:{el:$('hPk'),to:'cat',fr:'le cœur arc-en-ciel',en:'the rainbow heart'}};
+
+/* ---------- Son ---------- */
+let ac=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.16,when=0,f2){
+  if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);
+}
+const sPick=()=>tone(600,.08,'sine',.12,0,800);
+const sBeat=()=>{tone(110,.12,'sine',.3);tone(95,.14,'sine',.25,.18);};
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.15,i*.09));
+const sBaby=()=>[880,990,1180].forEach((f,i)=>tone(f,.12,'triangle',.1,i*.1,f*1.1));
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){
+  if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{if(!t)return;const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.9;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});
+}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+$('again').onclick=()=>{unlock();start();};
+
+/* ---------- Placement ---------- */
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height};}
+function homeHearts(){
+  const c=rel($('cat')),b=rel($('bun'));
+  HEARTS.or.home={x:c.x,y:c.y+c.h*.5+42};HEARTS.pk.home={x:b.x,y:b.y+b.h*.5+42};
+}
+function putHeart(k,x,y,s=1){const h=HEARTS[k].el;h.style.left=x+'px';h.style.top=y+'px';h.style.transform=`translate(-50%,-50%) scale(${s})`;}
+function start(){
+  state='swap';given={or:false,pk:false};tickles=0;
+  $('again').style.display='none';$('eqRes').classList.remove('on');
+  baby.getAnimations().forEach(a=>a.cancel());baby.style.transform='translate(-50%,-50%) scale(0)';
+  ['cat','bun'].forEach(id=>{$(id).style.opacity=1;$(id).getAnimations().forEach(a=>a.cancel());});
+  homeHearts();
+  for(const k in HEARTS){const h=HEARTS[k].el;h.getAnimations().forEach(a=>a.cancel());h.style.display='';h.style.opacity=1;h.classList.add('beat');putHeart(k,HEARTS[k].home.x,HEARTS[k].home.y);h.style.transform='';}
+  talk('Flocon et bébé Arc-en-ciel veulent échanger leurs cœurs ! Donne le cœur blanc à bébé Arc-en-ciel !','Flocon and baby Rainbow want to swap hearts! Give the white heart to baby Rainbow!');
+  setTimeout(hint,1600);
+}
+addEventListener('resize',()=>{if(state==='swap'){homeHearts();for(const k in HEARTS)if(!given[k]){const h=HEARTS[k].el;h.style.left=HEARTS[k].home.x+'px';h.style.top=HEARTS[k].home.y+'px';}}});
+
+/* ---------- Aide ---------- */
+function clearHint(){hand.getAnimations().forEach(a=>a.cancel());hand.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,6000);}
+function hint(){
+  clearHint();let from,k,o={duration:2000,iterations:RM?1:2,easing:'ease-in-out'};const T=(x,y,s=1)=>`translate(${x}px,${y}px) scale(${s})`;
+  if(state==='swap'){
+    const key=!given.or?'or':(!given.pk?'pk':null);if(!key)return;
+    from=rel(HEARTS[key].el);const to=rel($(HEARTS[key].to));
+    k=[{opacity:0,transform:T(0,0)},{opacity:1,transform:T(0,0,.9),offset:.15},{opacity:1,transform:T(to.x-from.x,to.y-from.y,.9),offset:.8},{opacity:0,transform:T(to.x-from.x,to.y-from.y)}];
+  }else if(state==='merge'){
+    from=rel(HEARTS.or.el);k=[{opacity:1,transform:T(0,30)},{opacity:1,transform:T(0,0,.85)},{opacity:1,transform:T(0,30)}];o.duration=900;o.iterations=RM?1:3;
+  }else if(state==='baby'){
+    from=rel(baby);k=[{opacity:1,transform:T(0,30)},{opacity:1,transform:T(0,0,.85)},{opacity:1,transform:T(0,30)}];o.duration=900;o.iterations=RM?1:2;
+  }else return;
+  hand.style.left=(from.x-18)+'px';hand.style.top=(from.y+6)+'px';hand.animate(k,o);idle();
+}
+
+/* ---------- Gestes ---------- */
+let drag=null;
+function over(el,x,y,pad=10){const r=el.getBoundingClientRect();return x>r.left-pad&&x<r.right+pad&&y>r.top-pad&&y<r.bottom+pad;}
+stage.addEventListener('contextmenu',e=>e.preventDefault());
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;
+  unlock();clearHint();idle();try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  if(state==='swap'){
+    for(const k in HEARTS){
+      if(given[k])continue;const h=HEARTS[k].el;
+      if(over(h,e.clientX,e.clientY,30)){
+        // un seul cœur à la fois, dans l'ordre : blanc puis rose
+        if(k==='pk'&&!given.or){gentle();return;}
+        h.classList.remove('beat');drag={k,id:e.pointerId,dx:e.clientX,dy:e.clientY,x0:parseFloat(h.style.left),y0:parseFloat(h.style.top)};sPick();return;
+      }
+    }
+  }else if(state==='merge'&&(over(HEARTS.or.el,e.clientX,e.clientY,40)||over(HEARTS.pk.el,e.clientX,e.clientY,40))){merge();}
+  else if(state==='baby'&&over(baby,e.clientX,e.clientY,10)){tickle(e);}
+});
+stage.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  putHeart(drag.k,drag.x0+e.clientX-drag.dx,drag.y0+e.clientY-drag.dy,1.15);
+  $(HEARTS[drag.k].to).classList.toggle('over',over($(HEARTS[drag.k].to),e.clientX,e.clientY));
+});
+function endP(e){
+  if(!drag||e.pointerId!==drag.id)return;const D=drag;drag=null;
+  const to=$(HEARTS[D.k].to);to.classList.remove('over');
+  if(over(to,e.clientX,e.clientY))give(D.k);
+  else{const h=HEARTS[D.k].el;h.animate([{left:h.style.left,top:h.style.top},{left:D.x0+'px',top:D.y0+'px'}],{duration:300,easing:'cubic-bezier(.3,1.6,.5,1)'});
+    putHeart(D.k,D.x0,D.y0);h.classList.add('beat');}
+}
+stage.addEventListener('pointerup',endP);stage.addEventListener('pointercancel',endP);
+function gentle(){tone(330,.15,'triangle',.1);talk("D'abord le cœur blanc !",'First the white heart!');setTimeout(hint,800);}
+
+/* ---------- Donner un cœur ---------- */
+function give(k){
+  given[k]=true;const H=HEARTS[k],to=$(H.to),r=rel(to);
+  putHeart(k,r.x,r.y+r.h*.5+42);H.el.classList.add('beat');
+  sBeat();burst(r.x,r.y,k==='or'?['🤍','✨']:['🌈','✨'],10);
+  to.classList.remove('happy');void to.offsetWidth;to.classList.add('happy');
+  if(k==='or'){talk('Merci ! Maintenant, donne le cœur arc-en-ciel à Flocon !','Thank you! Now give the rainbow heart to Flocon!');setTimeout(hint,1800);}
+  else{
+    state='merge';
+    talk('Ils ont échangé leurs cœurs ! Touche un cœur pour les réunir !','They swapped hearts! Tap a heart to bring them together!');
+    setTimeout(hint,2200);
+  }
+}
+
+/* ---------- Réunir les cœurs : blanc + rose = rose clair ---------- */
+function merge(){
+  state='busy';clearHint();
+  const p=stage.getBoundingClientRect(),cx=p.width/2,cy=p.height*.6;
+  for(const k in HEARTS){const h=HEARTS[k].el;h.classList.remove('beat');
+    h.animate([{left:h.style.left,top:h.style.top,transform:'translate(-50%,-50%) scale(1)'},{left:cx+'px',top:cy+'px',transform:'translate(-50%,-50%) scale(1.3)'}],{duration:RM?150:800,easing:'ease-in-out',fill:'forwards'});}
+  sBeat();setTimeout(sBeat,500);
+  setTimeout(()=>{
+    for(const k in HEARTS){HEARTS[k].el.style.opacity=0;}
+    burst(cx,cy,['🤍','🌈','☁️','💖','✨'],22);sWin();
+    $('eqRes').classList.add('on');
+    baby.animate([{transform:'translate(-50%,-50%) scale(0) rotate(-20deg)'},{transform:'translate(-50%,-50%) scale(1.15) rotate(6deg)',offset:.7},{transform:'translate(-50%,-50%) scale(1)'}],{duration:RM?200:900,easing:'ease-out',fill:'forwards'});
+    sBaby();
+    talk('Coucou bébé Pastel ! Arc-en-ciel et blanc, ça fait un arc-en-ciel tout doux, couleur pastel !','Hello baby Pastel! Rainbow and white make a soft pastel rainbow!');
+    state='baby';setTimeout(hint,3500);
+  },RM?200:850);
+}
+
+/* ---------- Câliner le bébé ---------- */
+function tickle(e){
+  tickles++;sBaby();
+  baby.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(1.08,.94)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:300,composite:'replace'});
+  const m=$('bMouth');m.setAttribute('ry',9);m.setAttribute('rx',9);setTimeout(()=>{m.setAttribute('ry',3);m.setAttribute('rx',5)},400);
+  const p=stage.getBoundingClientRect();burst(e.clientX-p.left,e.clientY-p.top,['🌈','🤍','✨','☁️'],6);
+  const l=[['Hihi !','Hehe!'],['Bébé Pastel est content !','Baby Pastel is happy!'],['Encore un câlin !','Another hug!']][Math.min(tickles-1,2)];
+  talk(l[0],l[1]);
+  if(tickles>=3){state='end';clearHint();setTimeout(()=>{talk('Bravo Evelyn !','Well done, Evelyn!');$('again').style.display='block';},1500);}
+}
+function burst(x,y,E,n){
+  for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+    s.style.left=(x-18)+'px';s.style.top=(y-18)+'px';stage.appendChild(s);
+    const a=Math.random()*Math.PI*2,L=70+Math.random()*130;
+    s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L-30}px) scale(1)`,opacity:0}],
+      {duration:RM?400:1000+Math.random()*500,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}
+}
+
+requestAnimationFrame(start);
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

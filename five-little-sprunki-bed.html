@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cinq petits Sprunki sautent sur le lit</title>
+<style>
+  :root{ --ink:#33305A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFF8F0,#F0E8FA 50%,#E4E0F6);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:14px 14px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .bignum{font-size:clamp(46px,14vw,80px);font-weight:900;line-height:1;margin:2px 0;color:#7B4FD0;text-shadow:0 3px 0 rgba(123,79,208,.2);}
+  .numword{font-size:clamp(15px,4vw,20px);font-weight:800;opacity:.7;margin-bottom:4px;}
+
+  .now{font-size:clamp(16px,4.2vw,21px);font-weight:800;min-height:2.4em;margin:2px 0 6px;opacity:.92;}
+
+  .bedArea{position:relative;display:flex;justify-content:center;margin:6px 0;}
+  .bed{position:relative;width:min(94%,440px);height:170px;}
+  .mattress{position:absolute;left:6%;right:2%;bottom:10px;height:70px;background:linear-gradient(180deg,#F6E3EC,#EFD0DF);
+    border-radius:14px;box-shadow:0 8px 0 #C99EB4, inset 0 3px 6px rgba(255,255,255,.5);}
+  .blanket{position:absolute;left:6%;right:2%;bottom:10px;height:38px;background:linear-gradient(180deg,#9CC4F0,#7FB0E8);
+    border-radius:0 0 14px 14px;}
+  .blanket::before{content:"";position:absolute;top:0;left:0;right:0;height:8px;background:#BFDCF8;border-radius:6px;}
+  .headboard{position:absolute;left:0;bottom:10px;width:12%;height:120px;background:linear-gradient(180deg,#C9A24E,#B0873A);
+    border-radius:12px 12px 6px 6px;box-shadow:inset 0 3px 6px rgba(255,255,255,.3);}
+  .pillow{position:absolute;left:12%;bottom:66px;width:22%;height:26px;background:#fff;border-radius:12px;box-shadow:0 3px 5px rgba(150,120,170,.25);}
+  .jumpers{position:absolute;left:20%;right:4%;bottom:74px;display:flex;justify-content:space-around;align-items:flex-end;height:70px;}
+  .jumper{width:clamp(40px,11vw,58px);}
+  .jumper svg{width:100%;height:auto;display:block;overflow:visible;}
+  .jumper.bounce{animation:bounce 0.7s ease-in-out infinite;}
+  .flyoff{position:fixed;pointer-events:none;z-index:20;width:56px;}
+  .flyoff svg{width:100%;height:auto;display:block;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:13px 20px;font-weight:800;font-size:16px;
+    color:#33305A;background:#fff;box-shadow:0 5px 0 rgba(120,90,170,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(120,90,170,.3);}
+  .btn.jump{background:#C6B0F0;}
+  .btn:focus-visible{outline:3px solid #9C7AD8;outline-offset:2px;}
+
+  footer{margin-top:16px;font-size:14px;opacity:.62;font-weight:700;}
+  @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-20px);}}
+  @media (prefers-reduced-motion: reduce){ .jumper.bounce{animation:none;} .flyoff{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Cinq petits Sprunki sur le lit 🛏️</h1>
+    <p class="subtitle">Touche « Un saute en bas » et compte avec eux !</p>
+
+    <div class="bignum" id="bignum">5</div>
+    <div class="numword" id="numword">Cinq · Five</div>
+
+    <div class="now" id="now">Cinq petits Sprunki sautent sur le lit ! 🎉</div>
+
+    <div class="bedArea">
+      <div class="bed">
+        <div class="headboard"></div>
+        <div class="mattress"></div>
+        <div class="blanket"></div>
+        <div class="pillow"></div>
+        <div class="jumpers" id="jumpers"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn jump" id="jump">⬇️ Un saute en bas</button>
+      <button class="btn" id="reset">🔁 5 Sprunki</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const SPRUNKI=[
+    {color:"#E8484A",eye:"#5a1a1c",cheek:"#C0393B"},
+    {color:"#F39A3E",eye:"#6a3d16",cheek:"#E07C2A"},
+    {color:"#F4CE2E",eye:"#6a5810",cheek:"#DDB81E"},
+    {color:"#6DBE5A",eye:"#2a4a24",cheek:"#57A346"},
+    {color:"#3B82D6",eye:"#12294a",cheek:"#2A6DC0"}
+  ];
+  const WORDS=[["Zéro","Zero"],["Un","One"],["Deux","Two"],["Trois","Three"],["Quatre","Four"],["Cinq","Five"]];
+  let n=5, soundOn=true, busy=false;
+  const jumpers=document.getElementById("jumpers");
+  const bignum=document.getElementById("bignum");
+  const numword=document.getElementById("numword");
+  const now=document.getElementById("now");
+
+  function blobSVG(c){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<path d="M50 90 Q60 100 70 90" stroke="#2b2030" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+  }
+  function render(){
+    jumpers.innerHTML="";
+    for(let i=0;i<n;i++){
+      const d=document.createElement("div"); d.className="jumper bounce"; d.style.animationDelay=(i*0.14)+"s";
+      d.innerHTML=blobSVG(SPRUNKI[i]);
+      jumpers.appendChild(d);
+    }
+    bignum.textContent=n; numword.textContent=WORDS[n][0]+" · "+WORDS[n][1];
+  }
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.55; lp.connect(m); m.connect(ctx.destination); }
+  function boing(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(300,t); o.frequency.exponentialRampToValueAtTime(500,t+0.1); o.frequency.exponentialRampToValueAtTime(200,t+0.28);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); }
+  function chime(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; [660,880].forEach((f,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t+i*0.08); g.gain.linearRampToValueAtTime(0.12,t+i*0.08+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.08+0.3);
+      o.connect(g); g.connect(lp); o.start(t+i*0.08); o.stop(t+i*0.08+0.32); }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function jump(){
+    if(busy) return;
+    if(n<=0){ now.innerHTML="Plus de Sprunki sur le lit ! 🌙<small></small>"; return; }
+    busy=true;
+    const last=jumpers.lastElementChild; const idx=n-1;
+    const r=last.getBoundingClientRect();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="flyoff"; el.innerHTML=blobSVG(SPRUNKI[idx]);
+      el.style.left=r.left+"px"; el.style.top=r.top+"px"; document.body.appendChild(el);
+      const dir=(idx%2===0)?-1:1;
+      el.animate([{transform:"translate(0,0) rotate(0)",opacity:1},
+                  {transform:"translate("+(dir*40)+"px,-30px) rotate("+(dir*20)+"deg)",opacity:1,offset:.4},
+                  {transform:"translate("+(dir*90)+"px,120px) rotate("+(dir*60)+"deg)",opacity:0}],
+        {duration:800,easing:"cubic-bezier(.4,0,.7,1)"}).onfinish=()=>el.remove();
+    }
+    boing();
+    n--; render();
+    const before=n+1;
+    if(n>0){
+      now.innerHTML=WORDS[n][0]+" petits Sprunki sautent encore ! 🎉<small>"+before+" − 1 = "+n+" · "+WORDS[n][1]+" left</small>";
+      say(WORDS[before][0]+" petits Sprunki sur le lit. Un saute en bas. Il en reste "+WORDS[n][0]+".",
+          WORDS[before][1]+" little Sprunkies. One jumps down. "+WORDS[n][1]+" left.");
+    } else {
+      now.innerHTML="Plus de Sprunki sur le lit ! 🌙<small>Tout le monde au dodo · No more jumping!</small>";
+      chime(); say("Plus de Sprunki sur le lit ! Tout le monde au dodo.","No more Sprunkies jumping on the bed!");
+    }
+    setTimeout(()=>{ busy=false; }, 500);
+  }
+
+  document.getElementById("jump").addEventListener("click",jump);
+  document.getElementById("reset").addEventListener("click",()=>{ n=5; render(); chime();
+    now.innerHTML="Cinq petits Sprunki sautent sur le lit ! 🎉"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

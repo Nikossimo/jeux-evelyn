@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Warna es krim</title>
+<style>
+  :root{ --ink:#5A3A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFEEF6,#F4F0FF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .basket{width:min(70vw,280px);margin:8px auto 0;}.basket svg{width:100%;height:auto;display:block;}
+  .pk svg{width:100%;height:auto;display:block;}
+  .pk.sour svg{animation:sour .5s ease 2;}
+  .tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:440px;margin:10px auto 0;}
+  .c{cursor:pointer;border:none;background:rgba(255,255,255,.7);border-radius:16px;padding:4px 2px;font-weight:800;font-size:11px;color:var(--ink);}
+  .c svg{width:100%;height:auto;display:block;}
+  .c:disabled{opacity:.3;}
+  .count{font-weight:900;margin-top:6px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,150,.3);}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible,.c:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes sq{0%,100%{transform:scale(1)}35%{transform:scale(1.25,.7)}65%{transform:scale(.9,1.1)}}
+  .c.sq svg{animation:sq .45s ease;}
+  @keyframes sour{0%,100%{transform:scale(1)}30%{transform:scale(.92,1.08) rotate(-4deg)}60%{transform:scale(1.06,.94) rotate(4deg)}}
+  @media (prefers-reduced-motion: reduce){ .pk.sour svg,.c.sq svg{animation:none;} }
+  .tabs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:6px 0 10px;}
+  .tab{border:none;cursor:pointer;border-radius:14px;padding:8px 12px;font-weight:900;font-size:14px;color:var(--ink);background:#fff;box-shadow:0 4px 0 rgba(150,100,150,.2);}
+  .tab.on{background:#F58FBE;color:#fff;}
+  .tray{grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;}
+  .c{padding:10px 4px;font-size:15px;}
+  .c .em{display:block;font-size:40px;line-height:1.2;}
+  .c small{display:block;font-size:11px;opacity:.65;font-weight:800;}
+  .c.sq .em{animation:sq .45s ease;}
+  @media (prefers-reduced-motion: reduce){ .c.sq .em{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Warna es krim · Les couleurs des glaces 🍦🇮🇩</h1>
+  <div class="now" id="now">Pilih es krim ! Choisis une glace !<small>Pick an ice cream!</small></div>
+  <div class="tabs" id="tabs" style="display:none"></div>
+  <div class="tray" id="tray"></div>
+  <div class="count" id="count"></div>
+  <div class="row"><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  let soundOn=true; const $=id=>document.getElementById(id), now=$("now");
+  const cone=c=>'<svg viewBox="0 0 60 80" width="54" height="72" xmlns="http://www.w3.org/2000/svg"><path d="M16 36 L30 76 L44 36 Z" fill="#E8B878" stroke="#C8904A" stroke-width="2"/><path d="M20 44 L40 44 M23 54 L37 54 M26 64 L34 64" stroke="#C8904A" stroke-width="1.5"/><circle cx="30" cy="26" r="17" fill="'+c+'" stroke="rgba(0,0,0,.12)" stroke-width="1.5"/><path d="M13 32 Q18 40 22 33 Q26 40 30 33 Q34 40 38 33 Q42 40 47 32" fill="'+c+'"/><ellipse cx="24" cy="19" rx="4" ry="3" fill="#fff" opacity=".5"/><circle cx="25" cy="27" r="1.8" fill="#3A2A30"/><circle cx="35" cy="27" r="1.8" fill="#3A2A30"/><path d="M27 31 Q30 34 33 31" stroke="#3A2A30" stroke-width="1.4" fill="none"/></svg>';
+  const C={"Es krim 🍦":[["#F0404A","Merah","Rouge","Red"],["#5A8AE0","Biru","Bleu","Blue"],["#F8D840","Kuning","Jaune","Yellow"],["#7CC85A","Hijau","Vert","Green"],["#F7A0C4","Merah muda","Rose","Pink"],["#A070D8","Ungu","Violet","Purple"],["#F8A040","Oranye","Orange","Orange"],["#FFFFFF","Putih","Blanc","White"],["#8A5A3A","Cokelat","Marron","Brown"]]};
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null,idV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; idV=vs.find(v=>/^(id|in)/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en,idw){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.2; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.2; if(enV)y.voice=enV;
+    if(idw){ const z=new SpeechSynthesisUtterance(idw); z.lang="id-ID"; z.rate=0.85; z.pitch=1.1; if(idV)z.voice=idV; speechSynthesis.speak(z); } speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  let cat=Object.keys(C)[0], heard=new Set();
+  function draw(){ const tb=$("tabs"); tb.innerHTML=""; Object.keys(C).forEach(k=>{ const b=document.createElement("button"); b.className="tab"+(k===cat?" on":""); b.textContent=k; b.addEventListener("click",()=>{ cat=k; draw(); tone(600,900,0.12,0.06); }); tb.appendChild(b); });
+    const t=$("tray"); t.innerHTML=""; C[cat].forEach((w,i)=>{ const b=document.createElement("button"); b.className="c"; b.setAttribute("aria-label",w[1]+", "+w[2]);
+      b.innerHTML='<span class="em">'+cone(w[0])+'</span>'+w[1]+'<small>'+w[2]+' · '+w[3]+'</small>'; b.addEventListener("click",()=>tap(b,w)); t.appendChild(b); });
+    $("count").textContent="Glaces goûtées : "+heard.size+" ⭐"; }
+  function tap(b,w){ heard.add(w[1]); b.classList.remove("sq"); void b.offsetWidth; b.classList.add("sq"); tone(700,1050,0.15,0.07,0,"triangle");
+    now.innerHTML="Es krim "+w[1].toLowerCase()+" ! 🍦<small>Glace "+w[2].toLowerCase()+" · "+w[3]+" ice cream</small>"; now.style.color=w[0]==="#FFFFFF"?"#A0A0B0":w[0]; say("Glace "+w[2].toLowerCase()+" !",w[3]+" ice cream!","Es krim "+w[1].toLowerCase()); $("count").textContent="Glaces goûtées : "+heard.size+" ⭐"; }
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

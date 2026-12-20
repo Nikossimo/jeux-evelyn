@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Milkshake boba de la reine</title>
+<style>
+  :root{ --ink:#5A3A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFEEF6,#F4F0FF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .basket{width:min(70vw,280px);margin:8px auto 0;}.basket svg{width:100%;height:auto;display:block;}
+  .pk svg{width:100%;height:auto;display:block;}
+  .pk.sour svg{animation:sour .5s ease 2;}
+  .tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:440px;margin:10px auto 0;}
+  .c{cursor:pointer;border:none;background:rgba(255,255,255,.7);border-radius:16px;padding:4px 2px;font-weight:800;font-size:11px;color:var(--ink);}
+  .c svg{width:100%;height:auto;display:block;}
+  .c:disabled{opacity:.3;}
+  .count{font-weight:900;margin-top:6px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,150,.3);}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible,.c:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes sq{0%,100%{transform:scale(1)}35%{transform:scale(1.25,.7)}65%{transform:scale(.9,1.1)}}
+  .c.sq svg{animation:sq .45s ease;}
+  @keyframes sour{0%,100%{transform:scale(1)}30%{transform:scale(.92,1.08) rotate(-4deg)}60%{transform:scale(1.06,.94) rotate(4deg)}}
+  @media (prefers-reduced-motion: reduce){ .pk.sour svg,.c.sq svg{animation:none;} }
+  .stage{width:min(70vw,280px);margin:4px auto 0;cursor:pointer;border:none;background:none;padding:0;display:block;}.stage svg{width:100%;height:auto;display:block;}
+  .tray{grid-template-columns:repeat(5,1fr);}
+  .stage.pop svg{animation:sq .5s ease;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 style="font-size:clamp(15px,3.8vw,22px)">Couronne + ballon bleu + ballon rose + ballon vert + milkshake = milkshake boba de la reine 👑🎈🥤</h1>
+  <div class="now" id="now">Touche la couronne !<small>Tap the crown!</small></div>
+  <div class="tray" id="tray"></div>
+  <button class="stage" id="stage" aria-label="Milkshake boba"></button>
+  <div class="row"><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  let soundOn=true; const $=id=>document.getElementById(id), now=$("now");
+  const I=[{k:"crown",fr:"la couronne",en:"the crown",c:"#F4CE2E",ic:'<path d="M20 70 L26 34 L40 52 L50 26 L60 52 L74 34 L80 70 Z" fill="#F4CE2E" stroke="#E0A820" stroke-width="3"/><circle cx="50" cy="26" r="5" fill="#F58FBE"/><circle cx="26" cy="34" r="4" fill="#5A8AE0"/><circle cx="74" cy="34" r="4" fill="#6DBE5A"/>'},
+    {k:"blue",fr:"le ballon bleu",en:"the blue balloon",c:"#5A8AE0",ic:'<ellipse cx="50" cy="40" rx="22" ry="27" fill="#5A8AE0"/><path d="M50 67 l-4 6 h8 Z" fill="#5A8AE0"/><path d="M50 73 q6 10 0 18" stroke="#888" stroke-width="2" fill="none"/><ellipse cx="42" cy="30" rx="5" ry="8" fill="#fff" opacity=".4"/>'},
+    {k:"pink",fr:"le ballon rose",en:"the pink balloon",c:"#F58FBE",ic:'<ellipse cx="50" cy="40" rx="22" ry="27" fill="#F58FBE"/><path d="M50 67 l-4 6 h8 Z" fill="#F58FBE"/><path d="M50 73 q6 10 0 18" stroke="#888" stroke-width="2" fill="none"/><ellipse cx="42" cy="30" rx="5" ry="8" fill="#fff" opacity=".4"/>'},
+    {k:"green",fr:"le ballon vert",en:"the green balloon",c:"#6DBE5A",ic:'<ellipse cx="50" cy="40" rx="22" ry="27" fill="#6DBE5A"/><path d="M50 67 l-4 6 h8 Z" fill="#6DBE5A"/><path d="M50 73 q6 10 0 18" stroke="#888" stroke-width="2" fill="none"/><ellipse cx="42" cy="30" rx="5" ry="8" fill="#fff" opacity=".4"/>'},
+    {k:"shake",fr:"le milkshake",en:"the milkshake",c:"#E07AA8",ic:'<path d="M28 34 L34 90 L66 90 L72 34 Z" fill="#F7B8D0" stroke="#E07AA8" stroke-width="3"/><ellipse cx="50" cy="34" rx="24" ry="8" fill="#FFF0F6"/><rect x="56" y="10" width="6" height="30" rx="3" fill="#B078E0" transform="rotate(12 59 25)"/>'}];
+  let got=0, sips=0;
+  function stage(){ let s='<svg viewBox="0 0 280 300" xmlns="http://www.w3.org/2000/svg">';
+    const done=got>=5;
+    [[2,"#F58FBE",140,46],[1,"#5A8AE0",86,62],[3,"#6DBE5A",194,62]].forEach(([n,c,x,y])=>{ if(got>n){ s+='<path d="M'+x+' '+(y+34)+' Q'+((x+140)/2+(x<140?-10:x>140?10:0))+' '+(y+90)+' 140 170" stroke="#999" stroke-width="2" fill="none"/><ellipse cx="'+x+'" cy="'+y+'" rx="26" ry="32" fill="'+c+'"/><path d="M'+x+' '+(y+32)+' l-5 7 h10 Z" fill="'+c+'"/><ellipse cx="'+(x-9)+'" cy="'+(y-10)+'" rx="6" ry="10" fill="#fff" opacity=".4"/>'; } });
+    if(got>4){ s+='<path d="M92 168 L104 286 L176 286 L188 168 Z" fill="#F7B8D0" stroke="#E07AA8" stroke-width="3"/><path d="M96 200 L184 200" stroke="#fff" stroke-width="3" opacity=".5"/>';
+      for(let i=0;i<14;i++){ const x=110+(i%7)*10+((i/7|0)%2)*5, y=262+(i/7|0)*12; s+='<circle cx="'+x+'" cy="'+y+'" r="6" fill="#4A2A30"/><circle cx="'+(x-2)+'" cy="'+(y-2)+'" r="1.6" fill="#fff" opacity=".6"/>'; }
+      s+='<ellipse cx="140" cy="168" rx="52" ry="14" fill="#FFF0F6"/><circle cx="114" cy="160" r="12" fill="#FFF0F6"/><circle cx="166" cy="160" r="12" fill="#FFF0F6"/><rect x="150" y="110" width="10" height="70" rx="5" fill="#B078E0" transform="rotate(12 155 145)"/>'
+        +'<circle cx="126" cy="226" r="4" fill="#4A2A30"/><circle cx="154" cy="226" r="4" fill="#4A2A30"/><path d="M132 236 Q140 244 148 236" stroke="#4A2A30" stroke-width="3" fill="none"/><circle cx="116" cy="236" r="5" fill="#F98AA8" opacity=".6"/><circle cx="164" cy="236" r="5" fill="#F98AA8" opacity=".6"/>'; }
+    else if(got>0){ s+='<path d="M92 168 L104 286 L176 286 L188 168 Z" fill="rgba(255,255,255,.6)" stroke="#D8C8E0" stroke-width="3" stroke-dasharray="7 6"/>'; }
+    if(got>0){ const cy=got>4?136:150; s+='<path d="M112 '+(cy+16)+' L118 '+(cy-14)+' L130 '+(cy+2)+' L140 '+(cy-22)+' L150 '+(cy+2)+' L162 '+(cy-14)+' L168 '+(cy+16)+' Z" fill="#F4CE2E" stroke="#E0A820" stroke-width="3"/><circle cx="140" cy="'+(cy-22)+'" r="5" fill="#F58FBE"/><circle cx="118" cy="'+(cy-14)+'" r="4" fill="#5A8AE0"/><circle cx="162" cy="'+(cy-14)+'" r="4" fill="#6DBE5A"/>'; }
+    if(done&&sips>0) s+='<text x="196" y="250" font-size="24">😋</text>';
+    return s+'</svg>'; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.2; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.2; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function draw(){ const t=$("tray"); t.innerHTML=""; I.forEach((it,i)=>{ const b=document.createElement("button"); b.className="c"; b.disabled=i!==got; b.setAttribute("aria-label",it.fr);
+      b.innerHTML='<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">'+it.ic+'</svg>'+it.fr.replace(/^l[ae] /,""); b.addEventListener("click",()=>add(i)); t.appendChild(b); }); $("stage").innerHTML=stage(); }
+  function pop(){ const el=$("stage"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+  function add(i){ if(i!==got) return; const it=I[i]; got++; draw(); pop();
+    if(it.k==="crown") tone(880,1320,0.25,0.1,0,"triangle"); else if(it.k==="shake") [0,.15,.3].forEach(t=>tone(400,250,0.12,0.08,t)); else tone(300,900,0.3,0.08,0,"sine");
+    now.innerHTML="Hop ! "+it.fr[0].toUpperCase()+it.fr.slice(1)+" ! <small>"+it.en[0].toUpperCase()+it.en.slice(1)+"!</small>"; now.style.color=it.c==="#F4CE2E"?"#B89A10":it.c; say("Hop ! "+it.fr+" !",it.en+"!");
+    if(got<5) setTimeout(()=>{ if(got===i+1){ const n=I[got]; now.innerHTML="Touche "+n.fr+" !<small>Tap "+n.en+"!</small>"; now.style.color="var(--ink)"; } },1600);
+    else setTimeout(()=>{ [523,659,784,1047,1319].forEach((n,k)=>tone(n,n,0.3,0.1,k*0.1,"triangle")); now.innerHTML="Le milkshake boba de la reine ! 👑🎈🥤<small>The queen's boba milkshake! · touche-le pour boire</small>"; now.style.color="#B078E0";
+      say("Couronne, ballons bleu, rose et vert, et milkshake : ça fait le milkshake boba de la reine !","Crown, blue, pink and green balloons and milkshake make the queen's boba milkshake!"); },900); }
+  $("stage").addEventListener("click",()=>{ if(got<5) return; sips++; pop(); [0,.2].forEach(t=>tone(500,300,0.15,0.1,t)); tone(200,120,0.08,0.12,0.5,"square");
+    const fr=["Slurp ! Une perle de boba !","Miam, c'est bon !","Pop ! Encore une perle !"][sips%3], en=["Slurp! A boba pearl!","Yummy!","Pop! Another pearl!"][sips%3]; now.innerHTML=fr+"<small>"+en+"</small>"; say(fr,en); draw(); });
+  $("reset").addEventListener("click",()=>{ got=0; sips=0; draw(); now.innerHTML="Touche la couronne !<small>Tap the crown!</small>"; now.style.color="var(--ink)"; tone(600,900,0.2,0.08); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

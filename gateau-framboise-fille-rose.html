@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Gâteau à la framboise · Raspberry Cake</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#6a2040;
+    background:linear-gradient(180deg,#fff0f6 0%,#ffe0ee 60%,#f7c6dc 60%,#f0b4d0 100%);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#fff;font-size:23px;box-shadow:0 4px 0 #f39ac0;flex:none}
+  #count{margin-left:auto;background:#fff;border-radius:24px;padding:6px 14px;font-size:18px;font-weight:800;box-shadow:0 4px 0 #f39ac0;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:84px;box-shadow:0 3px 0 #f39ac0}
+  #fr{font-size:clamp(16px,4.2vw,23px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,16px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  svg{display:block;overflow:visible;width:100%}
+  #girl{position:absolute;left:2%;top:1%;width:min(28%,112px);text-align:center;font-size:12px;font-weight:800;cursor:pointer}
+  #eq{position:absolute;right:3%;top:3%;width:62%;display:flex;align-items:center;justify-content:center;gap:4px;font-size:24px;font-weight:900}
+  #eq .b{width:54px;height:54px;border-radius:14px;background:#fff;box-shadow:0 3px 0 #f39ac0;display:flex;align-items:center;justify-content:center;opacity:.35}
+  #eq .b.on{opacity:1}#eq .b svg{width:42px}
+  #work{position:absolute;left:50%;top:27%;width:min(70%,280px);transform:translateX(-50%);cursor:pointer}
+  #ings{position:absolute;left:8%;right:8%;bottom:3%;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .ing{background:#fff;border-radius:16px;padding:6px 2px;box-shadow:0 4px 0 #f39ac0;display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:14px;line-height:1.1}
+  .ing svg{width:46px;height:40px}.ing small{font-weight:600;opacity:.6;font-size:12px}
+  .ing.used{opacity:.3;pointer-events:none}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:#ff5fa0;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #d23f80;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🎂 0 / 6</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="girl"><div id="girlSvg"></div>Fille rose</div>
+    <div id="eq"><div class="b" id="eqR"><svg viewBox="-10 -14 30 34"><g><circle cx="0" cy="0" r="5" fill="#e0245e"/><circle cx="7" cy="0" r="5" fill="#e0245e"/><circle cx="3.5" cy="6" r="5" fill="#d81b55"/><circle cx="-3" cy="6" r="4.5" fill="#d81b55"/><circle cx="10" cy="6" r="4.5" fill="#d81b55"/><circle cx="3.5" cy="12" r="4.5" fill="#c4174b"/><circle cx="1" cy="-2" r="1.5" fill="#fff" opacity=".6"/><path d="M0 -5 l3.5 -5 l3.5 5" fill="#4cbf4c"/></g></svg></div>+<div class="b" id="eqC">🍰</div>=<div class="b" id="eqF">🎂</div></div>
+    <div id="work"><svg viewBox="0 0 200 175">
+      <defs><clipPath id="bowlClip"><path d="M20 70 Q20 150 100 150 Q180 150 180 70Z"/></clipPath></defs>
+      <g id="bowl">
+        <g clip-path="url(#bowlClip)"><rect id="liq" x="10" y="150" width="180" height="90" fill="#f7e2b8"/>
+          <g id="berries" opacity="0"></g>
+          <g id="swirl" opacity="0"><path d="M60 110 q40 -20 80 0 q-40 20 -80 0" stroke="#fff" stroke-width="4" fill="none" opacity=".6"/></g></g>
+        <path d="M20 70 Q20 150 100 150 Q180 150 180 70Z" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="5"/>
+        <ellipse cx="100" cy="70" rx="80" ry="10" fill="none" stroke="#fff" stroke-width="5"/>
+        <g id="spoon" opacity="0"><line x1="150" y1="8" x2="112" y2="100" stroke="#c98a5a" stroke-width="9" stroke-linecap="round"/><ellipse cx="108" cy="110" rx="10" ry="15" fill="#c98a5a" transform="rotate(22 108 110)"/></g>
+      </g>
+      <g id="pan" opacity="0">
+        <ellipse cx="100" cy="130" rx="84" ry="24" fill="#9aa3ad"/><rect x="16" y="88" width="168" height="42" fill="#b8c0c8"/><ellipse cx="100" cy="88" rx="84" ry="24" fill="#d3d9df"/>
+        <ellipse id="panFill" cx="100" cy="94" rx="0" ry="0" fill="#f5a3c3"/>
+      </g>
+      <g id="oven" opacity="0">
+        <rect x="14" y="10" width="172" height="160" rx="16" fill="#ff9fc4" stroke="#e86a98" stroke-width="5"/>
+        <rect x="32" y="48" width="136" height="90" rx="10" fill="#4a2a3a"/><rect id="glow" x="36" y="52" width="128" height="82" rx="8" fill="#ffb347" opacity="0"/>
+        <g fill="#fff"><circle cx="50" cy="28" r="7"/><circle cx="74" cy="28" r="7"/></g>
+        <rect x="70" y="150" width="60" height="10" rx="5" fill="#fff" opacity=".6"/>
+        <rect id="oBar" x="100" y="23" width="0" height="10" rx="5" fill="#ffd84a"/><rect x="100" y="23" width="70" height="10" rx="5" fill="none" stroke="#fff" stroke-width="2"/>
+      </g>
+      <g id="cake" opacity="0">
+        <ellipse cx="100" cy="152" rx="96" ry="20" fill="#fff" stroke="#ffc1d8" stroke-width="4"/>
+        <g id="cakeBody">
+          <path d="M24 92 L24 140 Q100 166 176 140 L176 92Z" fill="#f2b48a"/>
+          <path d="M24 118 Q100 140 176 118 L176 124 Q100 146 24 124Z" fill="#e0245e" opacity=".85"/>
+          <ellipse cx="100" cy="92" rx="76" ry="22" fill="#ff8fbf"/>
+          <path d="M24 92 q8 14 16 2 q8 14 16 2 q8 14 16 2 q8 14 16 2 q8 14 16 2 q8 14 16 2 q8 14 16 2 q8 14 16 2 q8 14 16 2 q8 14 16 2" fill="#ff8fbf"/>
+          <g id="tops"></g>
+        </g>
+        <g id="slice" opacity="0"></g>
+      </g>
+    </svg></div>
+    <div id="ings">
+      <button class="ing" data-i="0"><svg viewBox="-12 -14 34 34"><g><circle cx="0" cy="0" r="5" fill="#e0245e"/><circle cx="7" cy="0" r="5" fill="#e0245e"/><circle cx="3.5" cy="6" r="5" fill="#d81b55"/><circle cx="-3" cy="6" r="4.5" fill="#d81b55"/><circle cx="10" cy="6" r="4.5" fill="#d81b55"/><circle cx="3.5" cy="12" r="4.5" fill="#c4174b"/><circle cx="1" cy="-2" r="1.5" fill="#fff" opacity=".6"/><path d="M0 -5 l3.5 -5 l3.5 5" fill="#4cbf4c"/></g></svg>framboises<small>raspberries</small></button>
+      <button class="ing" data-i="1"><svg viewBox="0 0 40 34"><text x="20" y="28" font-size="28" text-anchor="middle">🥣</text></svg>pâte à gâteau<small>cake batter</small></button>
+    </div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RASP=`<g><circle cx="0" cy="0" r="5" fill="#e0245e"/><circle cx="7" cy="0" r="5" fill="#e0245e"/><circle cx="3.5" cy="6" r="5" fill="#d81b55"/><circle cx="-3" cy="6" r="4.5" fill="#d81b55"/><circle cx="10" cy="6" r="4.5" fill="#d81b55"/><circle cx="3.5" cy="12" r="4.5" fill="#c4174b"/><circle cx="1" cy="-2" r="1.5" fill="#fff" opacity=".6"/><path d="M0 -5 l3.5 -5 l3.5 5" fill="#4cbf4c"/></g>`;
+function child(kind,outfit,hair){
+  const o=outfit||{k:'#e6e0ef',d:'#d3cbe0'},h=(hair||{k:'#8a7a6a'}).k;
+  const skin='#ffdcc4';
+  const girl=`<circle cx="24" cy="72" r="16" fill="${h}"/><circle cx="116" cy="72" r="16" fill="${h}"/>
+    <circle cx="32" cy="58" r="7" fill="${o.d}"/><circle cx="108" cy="58" r="7" fill="${o.d}"/>
+    <path d="M22 152 Q34 116 70 114 Q106 116 118 152Z" fill="${o.k}"/><path d="M40 132 h60" stroke="${o.d}" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="70" cy="76" rx="42" ry="44" fill="${skin}"/>
+    <path d="M28 72 Q30 28 70 28 Q110 28 112 72 Q100 48 76 46 Q60 58 34 62Z" fill="${h}"/>
+    <path d="M78 32 l10 -6 2 10 -10 2z M78 32 l-10 -6 -2 10 10 2z" fill="${o.d}"/>`;
+  const boy=`<path d="M30 152 Q30 116 70 114 Q110 116 110 152Z" fill="${o.k}"/>
+    <path d="M58 116 L70 128 L82 116" fill="none" stroke="${o.d}" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="28" cy="82" r="9" fill="#f6cfb2"/><circle cx="112" cy="82" r="9" fill="#f6cfb2"/>
+    <ellipse cx="70" cy="78" rx="42" ry="44" fill="${skin}"/>
+    <path d="M26 74 Q24 30 70 28 Q116 30 114 74 Q108 54 92 50 Q86 60 70 52 Q58 62 44 52 Q32 58 26 74Z" fill="${h}"/>
+    <path d="M58 30 q4 -16 16 -18 q-4 8 2 14" fill="${h}"/>`;
+  const face=`<ellipse cx="54" cy="82" rx="6" ry="8" fill="#3a2a2a"/><ellipse cx="86" cy="82" rx="6" ry="8" fill="#3a2a2a"/>
+    <circle cx="56" cy="78" r="2.2" fill="#fff"/><circle cx="88" cy="78" r="2.2" fill="#fff"/>
+    <path d="M60 100 q10 9 20 0" stroke="#b04a6a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <circle cx="44" cy="96" r="7" fill="#ff8fb8" opacity=".55"/><circle cx="96" cy="96" r="7" fill="#ff8fb8" opacity=".55"/>`;
+  return `<svg viewBox="0 0 140 152">${kind==='boy'?boy:girl}${face}</svg>`;
+}
+
+
+const PINK={k:'#ff7fb3',d:'#e0558f'},PHAIR={k:'#ff5fa0'};
+let soundOn=true,line=['',''],ac=null,state='add',added=0,mixN=0,decor=0,bites=0,idleT=null;
+const SPOTS=[[46,84],[72,76],[100,72],[128,76],[154,84],[100,96]];
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const sPlop=()=>{tone(500,.12,'sine',.12,0,250);};
+const sPour=()=>{for(let k=0;k<5;k++)tone(600-k*60,.08,'sine',.08,k*.07);};
+const sStir=()=>tone(300,.12,'triangle',.08,0,500);
+const sDing=()=>{tone(1318,.4,'sine',.12);tone(1760,.4,'sine',.08,.05);};
+const sNom=()=>{tone(330,.08,'square',.06);tone(250,.08,'square',.06,.12);};
+const sYay=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.2,'sine',.12,k*.13));};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+function step(n){$('count').textContent=`🎂 ${n} / 6`;}
+function show(id){['bowl','pan','oven','cake'].forEach(k=>$(k).setAttribute('opacity',k===id?1:0));}
+function hop(){if(!RM)$('girl').animate([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:400});}
+function wob(el){if(!RM)el.animate([{transform:'scale(1,1)'},{transform:'scale(1.06,.94)'},{transform:'scale(.97,1.03)'},{transform:'scale(1,1)'}],{duration:450});}
+/* 1. ingrédients */
+document.querySelectorAll('.ing').forEach(b=>b.onclick=()=>{unlock();clearHint();idle();if(state!=='add')return;const i=+b.dataset.i;b.classList.add('used');
+  const r=rel(b),w=rel($('work')),f=document.createElement('div');f.className='fx';f.innerHTML=b.querySelector('svg').outerHTML;f.style.width='54px';
+  f.style.left=(r.x-27)+'px';f.style.top=(r.y-27)+'px';stage.appendChild(f);
+  f.animate([{transform:'translate(0,0)'},{transform:`translate(${w.x-r.x}px,${w.y-r.y-30}px) rotate(-30deg)`}],{duration:RM?100:650,fill:'forwards'}).onfinish=()=>{f.remove();added++;
+    if(i===0){sPlop();setTimeout(sPlop,120);$('berries').setAttribute('opacity',1);$('liq').setAttribute('y',Math.min(+$('liq').getAttribute('y'),126));$('liq').setAttribute('fill',+$('liq').getAttribute('y')<126?$('liq').getAttribute('fill'):'none');$('eqR').classList.add('on');burst(w.x,w.y,['💗','✨'],6);
+      talk('Les framboises ! Plouf plouf !','The raspberries! Plop plop!');}
+    else{sPour();$('liq').setAttribute('fill','#f7e2b8');$('liq').setAttribute('y',100);$('eqC').classList.add('on');burst(w.x,w.y,['✨','🤍'],6);talk('La pâte à gâteau ! Glou glou !','The cake batter! Glug glug!');}
+    wob($('bowl'));hop();
+    if(added===2){state='mix';step(1);$('spoon').setAttribute('opacity',1);setTimeout(()=>{talk('Framboises plus pâte à gâteau ! Touche le bol pour mélanger !','Raspberries plus cake batter! Tap the bowl to mix!');hint();},1500);}};});
+/* étapes centrales */
+$('work').onclick=()=>{unlock();clearHint();idle();const w=rel($('work'));
+  if(state==='mix'){mixN++;sStir();if(!RM)$('spoon').animate([{transform:'translate(0,0)'},{transform:'translate(-30px,6px)'},{transform:'translate(20px,-4px)'},{transform:'translate(0,0)'}],{duration:350});
+    $('swirl').setAttribute('opacity',Math.min(1,mixN/3));$('berries').setAttribute('opacity',1-mixN/5);$('liq').setAttribute('fill',['#f7d6c8','#f6c4cf','#f5b2c9','#f5a3c3','#f396bb'][mixN-1]);burst(w.x,w.y,['💫','💗'],3);
+    if(mixN<5)talk(['On mélange !','Tourne, tourne !','Ça devient rose !','Encore un peu !'][mixN-1],['Mix it!','Stir, stir!','It\'s turning pink!','A little more!'][mixN-1]);
+    else{state='pour';step(2);$('spoon').setAttribute('opacity',0);hop();talk('Une pâte toute rose ! Touche le bol pour verser dans le moule !','An all pink batter! Tap the bowl to pour into the cake pan!');hint();}}
+  else if(state==='pour'){state='wait';sPour();setTimeout(sPour,400);show('pan');const pf=$('panFill');
+    pf.animate([{rx:'0px',ry:'0px'},{rx:'78px',ry:'20px'}],{duration:RM?100:1100,fill:'forwards'});pf.setAttribute('rx',78);pf.setAttribute('ry',20);
+    setTimeout(()=>{state='oven';step(3);talk('Le moule est plein ! Touche le moule pour le mettre au four !','The pan is full! Tap the pan to put it in the oven!');hint();},1200);}
+  else if(state==='oven'){state='wait';show('oven');$('glow').setAttribute('opacity',.8);tone(200,.4,'sine',.1);let t=0;
+    talk('Au four ! Ça chauffe… Mmm, ça sent bon la framboise !','Into the oven! It\'s getting hot… Mmm, it smells like raspberries!');
+    const iv=setInterval(()=>{t++;$('oBar').setAttribute('width',t*7);burst(w.x,w.y-30,['♨️','💨'],1);if(t>=10){clearInterval(iv);sDing();state='out';step(4);
+      talk('Ding ! Le gâteau est cuit ! Touche le four pour le sortir !','Ding! The cake is baked! Tap the oven to take it out!');hint();}},RM?120:400);}
+  else if(state==='out'){state='decor';show('cake');$('glow').setAttribute('opacity',0);if(!RM)$('cakeBody').animate([{transform:'translateY(-30px)'},{transform:'translateY(4px)'},{transform:'translateY(0)'}],{duration:600});
+    burst(w.x,w.y,['✨','💗'],8);hop();talk('Un gâteau rose ! Touche le gâteau pour mettre six framboises dessus !','A pink cake! Tap the cake to put six raspberries on top!');hint();}
+  else if(state==='decor'){const [x,y]=SPOTS[decor];decor++;sPlop();
+    $('tops').insertAdjacentHTML('beforeend',`<g transform="translate(${x-4},${y-6}) scale(1.1)">${RASP}</g>`);const g=$('tops').lastChild;if(!RM)g.animate([{transform:`translate(${x-4}px,${y-46}px) scale(1.1)`},{transform:`translate(${x-4}px,${y-6}px) scale(1.1)`}],{duration:300});
+    if(decor<6)talk(`${['Une','Deux','Trois','Quatre','Cinq'][decor-1]} !`,`${['One','Two','Three','Four','Five'][decor-1]}!`);
+    else{state='eat';step(5);$('eqF').classList.add('on');hop();setTimeout(()=>{talk('Six framboises ! Voilà le gâteau à la framboise ! Touche la fille rose pour qu\'elle goûte !','Six raspberries! Here is the raspberry cake! Tap the pink girl so she can taste it!');hint();},700);}}
+  else if(state==='eat')eat();};
+$('girl').onclick=()=>{unlock();clearHint();idle();if(state==='eat')eat();else{hop();tone(700,.12,'sine',.1);}};
+function eat(){bites++;sNom();hop();const tops=$('tops').children;for(let k=0;k<2;k++){const t=tops[tops.length-1-((bites-1)*2+k)];if(t)t.style.opacity=0;}
+  const r=rel($('girl'));burst(r.x,r.y,['😋','💗'],4);
+  if(bites<3)talk(['Miam ! C\'est délicieux !','Hmm, ça fond dans la bouche !'][bites-1],['Yum! It\'s delicious!','Mmm, it melts in the mouth!'][bites-1]);
+  else{state='end';step(6);setTimeout(finish,600);}hint();}
+function finish(){sYay();hop();const r=rel($('work'));for(let k=0;k<3;k++)setTimeout(()=>burst(r.x,r.y,['🎂','💗','✨','🌸'],12),k*350);
+  talk('Framboises plus pâte à gâteau égale gâteau à la framboise ! La fille rose dit merci ! Bravo Evelyn !','Raspberries plus cake batter equals raspberry cake! The pink girl says thank you! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},3500);}
+function buildBerries(){$('berries').innerHTML=[[60,128],[84,134],[110,130],[134,126],[96,118],[72,116],[122,116]].map(([x,y])=>`<g transform="translate(${x},${y}) scale(1.2)">${RASP}</g>`).join('');}
+function start(){state='add';added=0;mixN=0;decor=0;bites=0;step(0);$('go').style.display='none';show('bowl');buildBerries();
+  $('liq').setAttribute('y',150);$('liq').setAttribute('fill','#f7e2b8');$('berries').setAttribute('opacity',0);$('swirl').setAttribute('opacity',0);$('spoon').setAttribute('opacity',0);
+  const pf=$('panFill');pf.getAnimations().forEach(a=>a.cancel());pf.setAttribute('rx',0);pf.setAttribute('ry',0);$('oBar').setAttribute('width',0);$('tops').innerHTML='';
+  ['eqR','eqC','eqF'].forEach(k=>$(k).classList.remove('on'));document.querySelectorAll('.ing').forEach(b=>b.classList.remove('used'));
+  talk('La fille rose fait un gâteau à la framboise ! Mets les framboises et la pâte à gâteau dans le bol !','The pink girl is making a raspberry cake! Put the raspberries and the cake batter in the bowl!');setTimeout(hint,3500);}
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let el=null;if(state==='add')el=document.querySelector('.ing:not(.used)');else if(['mix','pour','oven','out','decor'].includes(state))el=$('work');else if(state==='eat')el=$('girl');if(!el)return;
+  const r=rel(el),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:800,iterations:RM?1:3});idle();}
+$('girlSvg').innerHTML=child('girl',PINK,PHAIR);
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

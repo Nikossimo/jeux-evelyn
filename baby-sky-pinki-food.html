@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le repas de Baby Sky et Baby Pinki</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#EAFBFF,#FFF0F7);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(17px,4.8vw,24px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.babies{display:flex;justify-content:center;gap:10px}.bb{border:none;background:none;padding:0;cursor:pointer;width:min(42vw,180px)}.bb svg{width:100%;display:block}.bb.munch svg{animation:mu .25s ease 3}@keyframes mu{50%{transform:scale(1.05,.95)}}
+.tummy{font-size:22px;min-height:30px}.food{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.fd{font:inherit;font-weight:800;font-size:12px;border:none;border-radius:16px;padding:8px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #E2D6EA;cursor:pointer}
+.fd .e{font-size:32px;display:block}.fd.on{outline:4px solid #FFC860}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.bb.munch svg{animation:none}}</style></head><body>
+<div class="wrap"><h1>Le repas de Baby Sky et Baby Pinki 🍽️</h1>
+<div class="now" id="now">Choisis un plat, puis touche un bébé pour lui donner à manger !<small>Pick a food, then tap a baby to feed them!</small></div>
+<div class="babies"><div><button class="bb" id="b0"></button><div class="tummy" id="t0"></div></div><div><button class="bb" id="b1"></button><div class="tummy" id="t1"></div></div></div>
+<div class="food" id="food"></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const B=[{n:"Baby Sky",c:"#7FE0F0",d:"#2AA8C0"},{n:"Baby Pinki",c:"#FFA8CC",d:"#E0609A"}];
+const F=[{e:"🍕",fr:"la pizza",en:"pizza",y:"Miam, la pizza au fromage !",ye:"Yum, cheesy pizza!"},{e:"🥣",fr:"la soupe",en:"soup",y:"Slurp, la soupe toute chaude !",ye:"Slurp, warm soup!"},
+{e:"🧁",fr:"le muffin",en:"muffin",y:"Miam, le muffin tout doux !",ye:"Yum, a soft muffin!"},{e:"🥞",fr:"la crêpe",en:"pancake",y:"Miam, la crêpe au sirop !",ye:"Yum, a pancake with syrup!"},{e:"🍮",fr:"le flan",en:"pudding",y:"Miam, le flan qui tremble !",ye:"Yum, wobbly pudding!"}];
+const $=id=>document.getElementById(id); let sel=-1, ate=[[],[]], open=[false,false], soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.2; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.2; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function baby(i){ const b=B[i], full=ate[i].length===F.length; return '<svg viewBox="0 0 140 170" xmlns="http://www.w3.org/2000/svg"><ellipse cx="70" cy="164" rx="40" ry="5" fill="rgba(0,0,0,.08)"/>'
+ +(i===1?'<path d="M62 24 Q70 6 78 24" stroke="'+b.d+'" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="70" cy="10" r="6" fill="'+b.d+'"/>':'<path d="M64 22 q6 -14 12 0" stroke="'+b.d+'" stroke-width="5" fill="none" stroke-linecap="round"/>')
+ +'<rect x="24" y="22" width="92" height="136" rx="46" fill="'+b.c+'"/><path d="M34 108 Q70 128 106 108 L106 140 Q70 160 34 140 Z" fill="#fff" opacity=".9"/><path d="M34 108 Q70 128 106 108" stroke="'+b.d+'" stroke-width="2" fill="none"/>'
+ +'<circle cx="54" cy="64" r="7" fill="#2A2A3A"/><circle cx="86" cy="64" r="7" fill="#2A2A3A"/><circle cx="52" cy="61" r="2.4" fill="#fff"/><circle cx="84" cy="61" r="2.4" fill="#fff"/><circle cx="42" cy="80" r="7" fill="#fff" opacity=".4"/><circle cx="98" cy="80" r="7" fill="#fff" opacity=".4"/>'
+ +(open[i]?'<ellipse cx="70" cy="88" rx="10" ry="9" fill="#7A2A4A"/>':(full?'<path d="M58 84 Q70 98 82 84" stroke="#7A2A4A" stroke-width="4" fill="none" stroke-linecap="round"/>':'<path d="M62 86 Q70 92 78 86" stroke="#7A2A4A" stroke-width="3.5" fill="none" stroke-linecap="round"/>'))
+ +'<text x="70" y="134" font-size="11" text-anchor="middle" font-weight="900" fill="'+b.d+'">'+b.n+'</text></svg>'; }
+function draw(){ [0,1].forEach(i=>{ $("b"+i).innerHTML=baby(i); $("t"+i).textContent=ate[i].map(k=>F[k].e).join("")||" "; });
+ $("food").innerHTML=F.map((f,i)=>'<button class="fd'+(i===sel?' on':'')+'" data-i="'+i+'"><span class="e">'+f.e+'</span>'+f.en+'</button>').join(''); }
+$("food").addEventListener("click",e=>{ const b=e.target.closest(".fd"); if(!b) return; sel=+b.dataset.i; open=[true,true]; draw(); tone(700,900,0.12,0.07); const f=F[sel];
+ msg(f.fr.charAt(0).toUpperCase()+f.fr.slice(1)+" ! "+f.e+" Qui veut "+f.fr.replace(/^(la|le) /,m=>m==="la "?"de la ":"un ")+" ?","The "+f.en+"! Who wants some?"); });
+[0,1].forEach(i=>$("b"+i).addEventListener("click",()=>{ const b=B[i];
+ if(sel<0){ msg(b.n+" a faim ! Choisis un plat en bas.",b.n+" is hungry! Pick a food below.",b.d); return; }
+ const f=F[sel]; if(!ate[i].includes(sel)) ate[i].push(sel); open=[false,false]; sel=-1; draw();
+ const el=$("b"+i); el.classList.remove("munch"); void el.offsetWidth; el.classList.add("munch"); [0,.18,.36].forEach(d=>tone(260,200,0.1,0.09,d,"square")); tone(900,1200,0.15,0.05,0.6);
+ const both=ate.every(a=>a.length===F.length);
+ if(both){ [523,659,784,1047].forEach((q,k)=>tone(q,q,0.3,0.09,0.8+k*0.1)); msg(b.n+" : "+f.y+" Bravo ! Les deux bébés ont tout mangé ! 🎉",b.n+": "+f.ye+" Both babies are full!",b.d); }
+ else if(ate[i].length===F.length) msg(b.n+" : "+f.y+" "+b.n+" a tout goûté ! Le ventre est plein !",b.n+": "+f.ye+" "+b.n+" tried everything!",b.d);
+ else msg(b.n+" : "+f.y,b.n+": "+f.ye,b.d); }));
+$("reset").addEventListener("click",()=>{ sel=-1; ate=[[],[]]; open=[false,false]; draw(); tone(600,900,0.2,0.08); msg("Choisis un plat, puis touche un bébé pour lui donner à manger !","Pick a food, then tap a baby to feed them!"); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les émotions en couleurs</title>
+<style>
+  :root{ --ink:#33355A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF6,#EFEEF8 50%,#E4E2F2);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .modes{display:flex;justify-content:center;gap:8px;margin:4px 0;}
+  .mode{cursor:pointer;border:none;border-radius:14px;padding:8px 14px;font-weight:800;font-size:14px;color:#33355A;
+    background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 2px transparent;transition:transform .08s ease;}
+  .mode.active{background:#C6B0F0;box-shadow:inset 0 0 0 3px #9C7AD8;}
+  .mode:active{transform:scale(.95);}
+
+  .stars{font-size:clamp(16px,4.4vw,22px);min-height:1.1em;letter-spacing:2px;}
+  .bigname{font-size:clamp(24px,7vw,42px);font-weight:900;line-height:1;min-height:1.05em;margin:2px 0;transition:color .3s ease;}
+  .bigname .en{display:block;font-size:clamp(13px,3.6vw,18px);font-weight:800;opacity:.55;}
+
+  .display{display:flex;justify-content:center;margin:2px 0 6px;}
+  .display .big{width:clamp(120px,34vw,170px);}
+  .display .big svg{width:100%;height:auto;display:block;overflow:visible;}
+  .display .big.pop{animation:pop .4s ease;}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:8px auto;max-width:420px;}
+  .em{cursor:pointer;border:none;background:#fff;border-radius:16px;padding:8px 4px 6px;box-shadow:0 4px 10px rgba(90,100,140,.12);
+    display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s ease;}
+  .em:active{transform:scale(.94);}
+  .em.wrong{animation:shake .4s ease;}
+  .em .mini{width:74%;}
+  .em .mini svg{width:100%;height:auto;display:block;}
+  .em .el{font-weight:800;font-size:10px;color:#33355A;}
+  .em:focus-visible,.mode:focus-visible,.btn:focus-visible{outline:3px solid #9C7AD8;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#33355A;background:#fff;box-shadow:0 5px 0 rgba(120,100,150,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(120,100,150,.3);}
+
+  footer{margin-top:12px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.08) rotate(-3deg);}70%{transform:rotate(3deg);}100%{transform:scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+  @media (prefers-reduced-motion: reduce){ .display .big.pop{animation:none;} .em.wrong{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les émotions en couleurs 😊🎨</h1>
+    <div class="modes">
+      <button class="mode active" id="mLearn">🔎 Découvrir</button>
+      <button class="mode" id="mFind">🎯 Trouve !</button>
+    </div>
+    <div class="stars" id="stars"></div>
+    <div class="bigname" id="bigname">Touche une émotion 👇<span class="en">Tap a feeling</span></div>
+
+    <div class="display"><div class="big" id="big"></div></div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="actions">
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  const EYE="#2b2030";
+
+  function faceSVG(id, col){
+    const wStroke=(col==="#F2F2F5")?' stroke="#DcDce4" stroke-width="1.5"':'';
+    const base='<ellipse cx="45" cy="128" rx="14" ry="8" fill="'+col+'"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="'+col+'"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="'+col+'"'+wStroke+'/>';
+    function eye(cx,cy,rx,ry){ return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="#fff"/><circle cx="'+cx+'" cy="'+(cy+2)+'" r="'+(rx*0.42)+'" fill="'+EYE+'"/>'; }
+    function heart(cx,cy,s){ return '<path d="M'+cx+' '+(cy+s*0.9)+' C'+(cx-s)+' '+(cy-s*0.2)+' '+(cx-s*0.6)+' '+(cy-s)+' '+cx+' '+(cy-s*0.4)+' C'+(cx+s*0.6)+' '+(cy-s)+' '+(cx+s)+' '+(cy-s*0.2)+' '+cx+' '+(cy+s*0.9)+' Z" fill="#E8484A"/>'; }
+    let s="";
+    if(id==="happy"){ s=eye(48,60,11,13)+eye(74,60,11,13)+'<path d="M46 90 Q60 106 74 90" stroke="'+EYE+'" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="34" cy="82" r="6" fill="#F291B0" opacity=".55"/><circle cx="86" cy="82" r="6" fill="#F291B0" opacity=".55"/>'; }
+    else if(id==="relaxed"){ s='<path d="M40 62 q8 -5 16 0" stroke="'+EYE+'" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M64 62 q8 -5 16 0" stroke="'+EYE+'" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 92 Q60 100 72 92" stroke="'+EYE+'" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="34" cy="82" r="6" fill="#F291B0" opacity=".5"/><circle cx="86" cy="82" r="6" fill="#F291B0" opacity=".5"/>'; }
+    else if(id==="sad"){ s='<path d="M40 50 Q47 46 53 50" stroke="'+EYE+'" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M67 50 Q73 46 80 50" stroke="'+EYE+'" stroke-width="3" fill="none" stroke-linecap="round"/>'+eye(48,62,10,12)+eye(74,62,10,12)+'<path d="M46 102 Q60 90 74 102" stroke="'+EYE+'" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M52 74 q-3 10 0 14 q3 -4 0 -14 Z" fill="#7FB0E8"/>'; }
+    else if(id==="angry"){ s='<path d="M40 50 L54 56" stroke="'+EYE+'" stroke-width="4" stroke-linecap="round"/><path d="M80 50 L66 56" stroke="'+EYE+'" stroke-width="4" stroke-linecap="round"/>'+eye(48,64,10,11)+eye(74,64,10,11)+'<path d="M48 100 Q60 94 72 100" stroke="'+EYE+'" stroke-width="4" fill="none" stroke-linecap="round"/>'; }
+    else if(id==="excited"){ s='<ellipse cx="48" cy="60" rx="12" ry="15" fill="#fff"/><ellipse cx="74" cy="60" rx="12" ry="15" fill="#fff"/><circle cx="48" cy="62" r="6" fill="'+EYE+'"/><circle cx="74" cy="62" r="6" fill="'+EYE+'"/><circle cx="45" cy="59" r="2.2" fill="#fff"/><circle cx="71" cy="59" r="2.2" fill="#fff"/><path d="M46 90 Q60 108 74 90 Z" fill="'+EYE+'"/><text x="20" y="44" font-size="14">✨</text><text x="88" y="44" font-size="14">✨</text>'; }
+    else if(id==="scared"){ s='<path d="M38 44 Q47 39 55 44" stroke="'+EYE+'" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M65 44 Q73 39 82 44" stroke="'+EYE+'" stroke-width="3" fill="none" stroke-linecap="round"/>'+eye(48,62,14,18)+eye(74,62,14,18)+'<ellipse cx="60" cy="98" rx="9" ry="12" fill="'+EYE+'"/><path d="M92 54 q-3 8 0 12 q3 -4 0 -12 Z" fill="#7FB0E8"/>'; }
+    else if(id==="inlove"){ s=heart(48,58,10)+heart(74,58,10)+'<path d="M46 90 Q60 106 74 90" stroke="'+EYE+'" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="34" cy="82" r="7" fill="#F26A9A" opacity=".6"/><circle cx="86" cy="82" r="7" fill="#F26A9A" opacity=".6"/><text x="88" y="40" font-size="13">💕</text>'; }
+    else if(id==="anxious"){ s='<path d="M40 48 Q47 44 54 48" stroke="'+EYE+'" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M66 48 Q73 44 80 48" stroke="'+EYE+'" stroke-width="3" fill="none" stroke-linecap="round"/>'+eye(48,62,10,12)+eye(74,62,10,12)+'<path d="M50 96 q5 -5 10 0 q5 5 10 0" stroke="'+EYE+'" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M90 54 q-3 7 0 10 q3 -3 0 -10 Z" fill="#7FB0E8"/>'; }
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">'+base+s+'</svg>';
+  }
+
+  const EMO=[
+    {id:"angry",fr:"En colère",en:"Angry",css:"#E8484A",colFr:"rouge",colEn:"red"},
+    {id:"excited",fr:"Excité",en:"Excited",css:"#F39A3E",colFr:"orange",colEn:"orange"},
+    {id:"happy",fr:"Content",en:"Happy",css:"#F4CE2E",colFr:"jaune",colEn:"yellow"},
+    {id:"relaxed",fr:"Détendu",en:"Relaxed",css:"#6DBE5A",colFr:"vert",colEn:"green"},
+    {id:"sad",fr:"Triste",en:"Sad",css:"#3B82D6",colFr:"bleu",colEn:"blue"},
+    {id:"scared",fr:"Effrayé",en:"Scared",css:"#7B4FD0",colFr:"violet",colEn:"purple"},
+    {id:"inlove",fr:"Amoureux",en:"In love",css:"#F58FBE",colFr:"rose",colEn:"pink"},
+    {id:"anxious",fr:"Anxieux",en:"Anxious",css:"#9AA0AA",colFr:"gris",colEn:"grey"}
+  ];
+  let mode="learn", target=null, score=0, soundOn=true;
+  const big=document.getElementById("big");
+  const bigname=document.getElementById("bigname");
+  const grid=document.getElementById("grid");
+  const starsEl=document.getElementById("stars");
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function tone(id){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); const g=ctx.createGain();
+    const map={happy:[523,784,"sine"],relaxed:[440,392,"sine"],sad:[440,294,"sine"],angry:[150,110,"sawtooth"],excited:[523,880,"triangle"],scared:[400,700,"sine"],inlove:[523,659,"sine"],anxious:[420,360,"sine"]};
+    const m=map[id]||[440,440,"sine"]; o.type=m[2]; o.frequency.setValueAtTime(m[0],t); o.frequency.linearRampToValueAtTime(m[1],t+0.35);
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.13,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.42);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.44); }
+  function star(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[523,659,784]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.3); t+=0.08; }); }
+  function buzz(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(300,t); o.frequency.linearRampToValueAtTime(200,t+0.18);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.1,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.24); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function showBig(e){ big.innerHTML=faceSVG(e.id,e.css); big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop"); }
+  function nameColor(e){ return (e.css==="#F2F2F5")?"#9AA0AA":e.css; }
+  function updateStars(){ starsEl.textContent = mode==="find" ? "⭐".repeat(Math.min(score,8)) : ""; }
+  function nextTarget(){ target=EMO[Math.floor(Math.random()*EMO.length)];
+    big.innerHTML=faceSVG("happy","#C9CEDC"); big.style.opacity=".3";
+    bigname.innerHTML="Montre : "+target.fr+" 🎯<span class=\"en\">Find "+target.en.toLowerCase()+"</span>"; bigname.style.color=nameColor(target);
+    say("Montre-moi "+target.fr,"Show me "+target.en+"!"); }
+
+  function tap(e, btn){
+    if(mode==="learn"){ big.style.opacity="1"; showBig(e); bigname.innerHTML=e.fr+' — '+e.colFr+'<span class="en">'+e.en+' — '+e.colEn+'</span>'; bigname.style.color=nameColor(e); tone(e.id); say(e.fr+", "+e.colFr, e.en+", "+e.colEn); }
+    else {
+      if(e.id===target.id){ big.style.opacity="1"; showBig(e); star(); score++; updateStars();
+        bigname.innerHTML="Bravo ! "+e.fr+" ! 🎉<span class=\"en\">⭐ "+score+"</span>"; bigname.style.color=nameColor(e);
+        say("Bravo ! "+e.fr+" !","Well done!"); setTimeout(nextTarget,1400);
+      } else { btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong"); buzz();
+        bigname.innerHTML="Essaie encore ! 🙂<span class=\"en\">find "+target.en.toLowerCase()+"</span>"; bigname.style.color=nameColor(target); }
+    }
+  }
+
+  EMO.forEach(e=>{ const b=document.createElement("button"); b.className="em"; b.setAttribute("aria-label",e.fr);
+    b.innerHTML='<div class="mini">'+faceSVG(e.id,e.css)+'</div><div class="el">'+e.fr+'</div>'; b.addEventListener("click",()=>tap(e,b)); grid.appendChild(b); });
+
+  function setMode(m){ mode=m; document.getElementById("mLearn").classList.toggle("active",m==="learn"); document.getElementById("mFind").classList.toggle("active",m==="find");
+    score=0; updateStars(); if("speechSynthesis" in window) speechSynthesis.cancel();
+    if(m==="learn"){ big.innerHTML=""; big.style.opacity="1"; bigname.innerHTML='Touche une émotion 👇<span class="en">Tap a feeling</span>'; bigname.style.color="var(--ink)"; } else nextTarget(); }
+  document.getElementById("mLearn").addEventListener("click",()=>setMode("learn"));
+  document.getElementById("mFind").addEventListener("click",()=>setMode("find"));
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Oren et Pinki voyagent</title>
+<style>
+  :root{ --ink:#40364e; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:#F3EEFA;
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:16px 16px 40px;text-align:center;}
+  h1{font-size:clamp(20px,5vw,32px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.8;font-weight:700;margin:0 0 8px;}
+
+  .now{font-size:clamp(20px,5.2vw,28px);font-weight:900;min-height:1.2em;margin:4px 0 8px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(13px,3.4vw,16px);font-weight:800;opacity:.7;color:var(--ink);}
+
+  .scene{position:relative;height:min(46vh,320px);border-radius:22px;overflow:hidden;margin:6px 0 12px;
+    box-shadow:0 12px 26px rgba(80,60,110,.2);transition:background .6s ease;}
+  .ground{position:absolute;left:0;right:0;bottom:0;height:34%;transition:background .6s ease;}
+  .landmark{position:absolute;top:14%;left:50%;transform:translateX(-50%);font-size:clamp(60px,17vw,100px);
+    filter:drop-shadow(0 6px 8px rgba(0,0,0,.18));transition:opacity .3s ease;}
+  .sun{position:absolute;top:10%;right:12%;font-size:34px;}
+  .travelers{position:absolute;bottom:6%;left:50%;display:flex;align-items:flex-end;gap:2px;z-index:3;}
+  .blob{width:clamp(44px,12vw,60px);}
+  .blob svg{width:100%;height:auto;display:block;}
+  .vehicle{font-size:clamp(36px,10vw,52px);align-self:flex-end;}
+
+  .dests{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 12px;}
+  .dest{border:none;cursor:pointer;border-radius:18px;padding:12px 6px 10px;background:#fff;
+    box-shadow:0 6px 14px rgba(80,60,110,.16);display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);
+    transition:transform .1s ease;}
+  .dest:active{transform:scale(.93);}
+  .dest:focus-visible,.btn:focus-visible{outline:3px solid #C7A8F0;outline-offset:2px;}
+  .dest .demo{font-size:clamp(28px,7.5vw,36px);line-height:1;}
+  .dest .dlbl{font-weight:800;font-size:clamp(12px,3vw,14px);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(80,60,110,.18);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(80,60,110,.18);}
+
+  footer{margin-top:18px;font-size:14px;opacity:.6;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .scene,.ground,.landmark{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Oren et Pinki voyagent ✈️🌍</h1>
+    <p class="subtitle">Choisis une destination et pars en voyage !</p>
+
+    <div class="now" id="now">Où va-t-on aujourd'hui ? 👇</div>
+
+    <div class="scene" id="scene">
+      <div class="sun" id="sun">☀️</div>
+      <div class="landmark" id="landmark">🏠</div>
+      <div class="ground" id="ground"></div>
+      <div class="travelers" id="travelers"></div>
+    </div>
+
+    <div class="dests" id="dests"></div>
+
+    <div class="actions">
+      <button class="btn" id="home">🏠 Maison</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const OREN={color:"#F39A3E",eye:"#6a3d16",cheek:"#E07C2A"};
+  const PINKI={color:"#F58FBE",eye:"#5a2440",cheek:"#F27DAF"};
+
+  const PLACES=[
+    {id:"plage",  fr:"la plage",   en:"the beach",    dlblFr:"Plage",   emo:"🏖️", veh:"🚗", sky:"linear-gradient(180deg,#8FD4F0,#CFEFFB)", ground:"#F3E2A8", extra:"🌴"},
+    {id:"montagne",fr:"la montagne",en:"the mountains",dlblFr:"Montagne",emo:"⛰️", veh:"🚙", sky:"linear-gradient(180deg,#AEDBF0,#DFF1F8)", ground:"#A9C89A", extra:"🏔️"},
+    {id:"ville",  fr:"la ville",   en:"the city",     dlblFr:"Ville",   emo:"🏙️", veh:"🚆", sky:"linear-gradient(180deg,#B9C7E6,#E6ECF8)", ground:"#B8BCC6", extra:"🌆"},
+    {id:"ferme",  fr:"la ferme",   en:"the farm",     dlblFr:"Ferme",   emo:"🚜", veh:"🚜", sky:"linear-gradient(180deg,#BFE6F0,#EAF6E2)", ground:"#9FCB6E", extra:"🌾"},
+    {id:"foret",  fr:"la forêt",   en:"the forest",   dlblFr:"Forêt",   emo:"🌲", veh:"🚲", sky:"linear-gradient(180deg,#B9E0D0,#E2F2E6)", ground:"#84B36A", extra:"🍄"},
+    {id:"espace", fr:"l'espace",   en:"space",        dlblFr:"Espace",  emo:"🪐", veh:"🚀", sky:"linear-gradient(180deg,#241B4A,#4A3A78)", ground:"#3A2E5A", extra:"⭐"},
+  ];
+  const HOME={fr:"la maison",en:"home",emo:"🏠",veh:"🚗",sky:"linear-gradient(180deg,#CDE8F5,#EAF6FB)",ground:"#B7E39A",extra:"🌳"};
+
+  let soundOn=true, busy=false;
+  const scene=document.getElementById("scene");
+  const ground=document.getElementById("ground");
+  const landmark=document.getElementById("landmark");
+  const sun=document.getElementById("sun");
+  const travelers=document.getElementById("travelers");
+  const now=document.getElementById("now");
+
+  function blobSVG(c){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<path d="M50 92 Q60 100 70 92" stroke="#2b2430" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
+  }
+
+  function setTravelers(veh){
+    travelers.innerHTML='<div class="blob">'+blobSVG(OREN)+'</div>'
+      +'<div class="vehicle">'+veh+'</div>'
+      +'<div class="blob">'+blobSVG(PINKI)+'</div>';
+    travelers.style.left="50%"; travelers.style.transform="translateX(-50%)";
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    master=ctx.createGain(); master.gain.value=0.6; lp.connect(master); master.connect(ctx.destination); }
+  function vroom(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(180,t); o.frequency.linearRampToValueAtTime(320,t+0.5); o.frequency.linearRampToValueAtTime(240,t+0.9);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.14,t+0.1);
+    g.gain.setValueAtTime(0.14,t+0.7); g.gain.exponentialRampToValueAtTime(0.0001,t+0.95); o.connect(g); g.connect(lp); o.start(t); o.stop(t+1); }
+  function ding(){ if(!soundOn) return; if(!ctx) initAudio(); const seq=[523,659,784]; const t0=ctx.currentTime;
+    seq.forEach((f,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f; const g=ctx.createGain();
+      const t=t0+i*0.12; g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.5); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.55); }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function goTo(p){
+    if(busy) return; busy=true;
+    setTravelers(p.veh); vroom();
+    now.innerHTML="En route… "+p.veh+"<small>on va à "+p.fr+" !</small>"; now.style.color="var(--ink)";
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const arrive=()=>{
+      scene.style.background=p.sky; ground.style.background=p.ground;
+      landmark.textContent=p.emo; sun.textContent = p.id==="espace" ? "🌙" : "☀️";
+      ding();
+      now.innerHTML="On est à "+p.fr+" ! "+p.emo+"<small>"+p.en+" · "+p.dlblFr+"</small>"; now.style.color="var(--ink)";
+      say("On est à "+p.fr+" !", "We're at "+p.en+"!");
+      busy=false;
+    };
+    if(reduce){ arrive(); return; }
+    // animation : les voyageurs traversent
+    travelers.animate([
+      {transform:"translateX(-260%)",opacity:0},
+      {transform:"translateX(-150%)",opacity:1,offset:.2},
+      {transform:"translateX(60%)",opacity:1,offset:.8},
+      {transform:"translateX(-50%)",opacity:1}
+    ],{duration:1100,easing:"ease-in-out"}).onfinish=arrive;
+    // décor change en milieu de trajet
+    setTimeout(()=>{ scene.style.background=p.sky; ground.style.background=p.ground; landmark.textContent=p.emo;
+      sun.textContent = p.id==="espace" ? "🌙" : "☀️"; }, 550);
+  }
+  function goHome(){
+    if(busy) return; busy=true; setTravelers(HOME.veh); vroom();
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const arrive=()=>{ scene.style.background=HOME.sky; ground.style.background=HOME.ground; landmark.textContent=HOME.emo; sun.textContent="☀️"; ding();
+      now.innerHTML="De retour à la maison ! 🏠<small>home · quelle belle journée</small>"; now.style.color="var(--ink)";
+      say("De retour à la maison !","Back home!"); busy=false; };
+    if(reduce){ arrive(); return; }
+    travelers.animate([{transform:"translateX(160%)",opacity:1},{transform:"translateX(-50%)",opacity:1}],
+      {duration:900,easing:"ease-in-out"}).onfinish=arrive;
+    setTimeout(()=>{ scene.style.background=HOME.sky; ground.style.background=HOME.ground; landmark.textContent=HOME.emo; sun.textContent="☀️"; },450);
+  }
+
+  const dests=document.getElementById("dests");
+  PLACES.forEach(p=>{
+    const b=document.createElement("button");
+    b.className="dest"; b.setAttribute("aria-label","Aller à "+p.fr);
+    b.innerHTML='<span class="demo">'+p.emo+'</span><span class="dlbl">'+p.dlblFr+'</span>';
+    b.addEventListener("click",()=>goTo(p));
+    dests.appendChild(b);
+  });
+  document.getElementById("home").addEventListener("click",goHome);
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  // état initial : maison
+  scene.style.background=HOME.sky; ground.style.background=HOME.ground; landmark.textContent=HOME.emo;
+  setTravelers("🏠");
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

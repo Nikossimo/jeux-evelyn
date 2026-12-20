@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Johnny Johnny, Yes Papa</title>
+<style>
+  :root{ --ink:#3A3A54; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF8,#F2F4FA 50%,#ECEAF4);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:500px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .lyric{min-height:64px;border-radius:18px;background:#fff;box-shadow:0 4px 12px rgba(90,100,140,.12);margin:6px auto;max-width:400px;display:flex;flex-direction:column;justify-content:center;padding:6px;}
+  .lyric .en{font-size:clamp(18px,4.8vw,24px);font-weight:900;} .lyric .fr{font-size:13px;font-weight:800;opacity:.65;}
+  .stage{display:flex;justify-content:center;align-items:flex-end;gap:16px;}
+  .who{width:clamp(110px,30vw,140px);transition:transform .2s;}
+  .who svg{width:100%;height:auto;display:block;overflow:visible;}
+  .who.talk{transform:translateY(-8px) scale(1.04);}
+  .who .nm{font-weight:900;font-size:13px;}
+  .treats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px;}
+  .tr{cursor:pointer;border:none;border-radius:18px;padding:8px 6px;width:clamp(62px,17vw,80px);box-shadow:0 4px 0 rgba(0,0,0,.14);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:900;font-size:11px;color:#3A3A54;}
+  .tr .e{font-size:28px;line-height:1;}
+  .tr:disabled{opacity:.5;}
+  .tr:active{transform:translateY(3px);}
+  .tr:focus-visible,.btn:focus-visible{outline:3px solid #7B9AD8;outline-offset:2px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#3A3A54;background:#fff;box-shadow:0 5px 0 rgba(100,110,150,.3);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .who{transition:none;} .who.talk{transform:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Johnny Johnny, Yes Papa 🎵</h1>
+  <div class="lyric" id="lyric"><div class="en">Choisis une gourmandise 👇</div><div class="fr">Pick a treat</div></div>
+  <div class="stage"><div class="who" id="papa"></div><div class="who" id="johnny"></div></div>
+  <div class="treats" id="treats"></div>
+  <div class="row"><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const T=[{id:"sugar",e:"🧂",en:"sugar",fr:"du sucre",col:"blanc",colEn:"white",c:"#FBFBFF",bg:"#F4F4F8"},
+    {id:"candy",e:"🍬",en:"candy",fr:"des bonbons",col:"rouge",colEn:"red",c:"#E8484A",bg:"#F8CCCC"},
+    {id:"ice",e:"🍦",en:"ice cream",fr:"de la glace",col:"vert",colEn:"green",c:"#6DBE5A",bg:"#D4F0C0"},
+    {id:"pop",e:"🍿",en:"popcorn",fr:"du pop-corn",col:"jaune",colEn:"yellow",c:"#F4CE2E",bg:"#FBF0B8"},
+    {id:"choc",e:"🍫",en:"chocolate",fr:"du chocolat",col:"marron",colEn:"brown",c:"#7A4A28",bg:"#E8D8C8"}];
+  let mouth=null, soundOn=true, busy=false;
+  const $=id=>document.getElementById(id);
+  function papaSVG(){ return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="80" height="112" rx="36" fill="#5A7AB8"/>'
+    +'<ellipse cx="46" cy="58" rx="11" ry="13" fill="#fff"/><ellipse cx="74" cy="58" rx="11" ry="13" fill="#fff"/><circle cx="46" cy="61" r="5" fill="#1a2a4a"/><circle cx="74" cy="61" r="5" fill="#1a2a4a"/>'
+    +'<path d="M40 82 Q60 72 80 82 Q60 78 40 82 Z" fill="#3a2a1a"/><path d="M50 94 Q60 102 70 94" stroke="#1a2a4a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'; }
+  function johnnySVG(){ let m;
+    if(mouth){ m='<ellipse cx="60" cy="96" rx="15" ry="13" fill="#6a2a2a"/><circle cx="60" cy="98" r="8" fill="'+mouth.c+'" stroke="#00000022"/>'; }
+    else m='<path d="M48 92 Q60 102 72 92" stroke="#1e3a5a" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg"><path d="M60 22 Q50 10 58 6 Q66 10 60 22 Z" fill="#3a2a1a"/><rect x="26" y="26" width="68" height="104" rx="32" fill="#6FA8E0"/>'
+    +'<ellipse cx="48" cy="62" rx="11" ry="13" fill="#fff"/><ellipse cx="72" cy="62" rx="11" ry="13" fill="#fff"/><circle cx="48" cy="65" r="5" fill="#1e3a5a"/><circle cx="72" cy="65" r="5" fill="#1e3a5a"/>'
+    +'<circle cx="36" cy="82" r="6" fill="#F49AB0" opacity=".6"/><circle cx="84" cy="82" r="6" fill="#F49AB0" opacity=".6"/>'+m+'</svg>'; }
+  function render(){ $("papa").innerHTML=papaSVG()+'<div class="nm" style="color:#5A7AB8">Papa</div>'; $("johnny").innerHTML=johnnySVG()+'<div class="nm" style="color:#4A88C8">Johnny</div>'; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=f; const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let enV=null,frV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; frV=vs.find(v=>/^fr/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function speak(txt,lang,pitch,cb){ if(!soundOn||!("speechSynthesis" in window)){ setTimeout(cb,1300); return; }
+    try{ const u=new SpeechSynthesisUtterance(txt); u.lang=lang; u.rate=0.9; u.pitch=pitch; const v=lang.startsWith("fr")?frV:enV; if(v)u.voice=v;
+      let done=false; const fin=()=>{ if(done) return; done=true; setTimeout(cb,250); }; u.onend=fin; setTimeout(fin,3500); speechSynthesis.speak(u);}catch(e){ setTimeout(cb,1300); } }
+  const MEL=[392,392,330,392,440,392,330];
+  function verse(t){ busy=true; document.querySelectorAll(".tr").forEach(b=>b.disabled=true); mouth=null; render();
+    const L=[
+      {who:"papa",en:"Johnny, Johnny!",fr:"Johnny, Johnny !",p:0.8},
+      {who:"johnny",en:"Yes, Papa!",fr:"Oui, Papa !",p:1.5},
+      {who:"papa",en:"Eating "+t.en+"?",fr:"Tu manges "+t.fr+" ?",p:0.8},
+      {who:"johnny",en:"No, Papa!",fr:"Non, Papa !",p:1.5},
+      {who:"papa",en:"Telling lies?",fr:"Tu racontes des histoires ?",p:0.8},
+      {who:"johnny",en:"No, Papa!",fr:"Non, Papa !",p:1.5},
+      {who:"papa",en:"Open your mouth!",fr:"Ouvre la bouche !",p:0.8},
+      {who:"johnny",en:"Ha ha ha!",fr:"Ha ha ha !",p:1.6,open:true}
+    ];
+    let i=0;
+    const step=()=>{ if(i>=L.length){ setTimeout(()=>{ $("lyric").innerHTML='<div class="en">'+t.e+" "+cap(t.en)+' — '+t.colEn+'!</div><div class="fr">'+cap(t.fr.replace(/^(du |des |de la )/,""))+" — "+t.col+'</div>';
+        speak("C'était "+t.fr+" "+t.col+" !","fr-FR",1.1,()=>{}); busy=false; document.querySelectorAll(".tr").forEach(b=>b.disabled=false); },400); return; }
+      const l=L[i]; ["papa","johnny"].forEach(w=>$(w).classList.toggle("talk",w===l.who));
+      if(l.open){ mouth=t; render(); $(l.who).classList.add("talk"); [523,659,784].forEach((f,k)=>tone(f,0.25,0.1,k*0.1)); }
+      tone(MEL[i%MEL.length],0.35,0.08);
+      $("lyric").innerHTML='<div class="en">'+l.en+'</div><div class="fr">'+l.fr+'</div>';
+      i++; speak(l.en,"en-GB",l.p,step); };
+    step(); }
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  T.forEach(t=>{ const b=document.createElement("button"); b.className="tr"; b.style.background=t.bg; b.setAttribute("aria-label",t.en);
+    b.innerHTML='<span class="e">'+t.e+'</span>'+t.en; b.addEventListener("click",()=>{ if(!busy) verse(t); }); $("treats").appendChild(b); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

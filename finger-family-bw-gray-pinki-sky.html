@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La famille des doigts</title>
+<style>
+  :root{ --ink:#3A3350; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFF9F4,#F3EAF6 50%,#E6DFF4);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(17px,4.4vw,22px);font-weight:800;min-height:2.6em;margin:4px 0 8px;opacity:.92;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.68;}
+
+  .handWrap{display:flex;justify-content:center;margin:4px 0;}
+  .hand{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;
+    background:linear-gradient(180deg,#F6D2AE,#EFC098);border-radius:40px 40px 24px 24px;padding:0 14px 14px;max-width:440px;width:96%;}
+  .finger{cursor:pointer;border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;flex:1;min-width:56px;}
+  .finger .digit{width:78%;background:linear-gradient(180deg,#F6D2AE,#EEBE94);border-radius:22px 22px 0 0;box-shadow:inset 0 3px 6px rgba(255,255,255,.4);}
+  .finger .sp{width:100%;margin-bottom:-6px;z-index:2;}
+  .finger .sp svg{width:100%;height:auto;display:block;overflow:visible;}
+  .finger.wiggle .sp{animation:wig .6s ease;}
+  .finger .role{font-weight:800;font-size:12px;margin-top:4px;color:#5a3f2e;}
+  .finger:focus-visible{outline:3px solid #C9A24E;outline-offset:2px;border-radius:12px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:#3A3350;background:#fff;box-shadow:0 5px 0 rgba(120,100,150,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(120,100,150,.3);}
+  .btn.all{background:#C6B0F0;}
+  .btn:focus-visible{outline:3px solid #9C7AD8;outline-offset:2px;}
+
+  footer{margin-top:16px;font-size:14px;opacity:.62;font-weight:700;}
+  @keyframes wig{0%,100%{transform:translateY(0) rotate(0);}25%{transform:translateY(-8px) rotate(-6deg);}75%{transform:translateY(-8px) rotate(6deg);}}
+  @media (prefers-reduced-motion: reduce){ .finger.wiggle .sp{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La famille des doigts 🖐️🎶</h1>
+    <p class="subtitle">Touche un doigt pour le faire chanter !</p>
+
+    <div class="now" id="now">Touche un doigt 👇</div>
+
+    <div class="handWrap"><div class="hand" id="hand"></div></div>
+
+    <div class="actions">
+      <button class="btn all" id="all">🖐️ Toute la famille</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ordre : pouce, index, majeur, annulaire, auriculaire
+  const FINGERS=[
+    {id:"black", roleFr:"Papa",  roleEn:"Daddy",  h:78,  color:"#3A3A42", eye:"#0d0d12", cheek:"#55555f", stroke:"#5a5a64", mouth:"#1a1a20", baby:false},
+    {id:"white", roleFr:"Maman", roleEn:"Mommy",  h:104, color:"#F2F2F5", eye:"#3a3550", cheek:"#E6CBD6", stroke:"#D8D8E2", mouth:"#4a4458", baby:false},
+    {id:"gray",  roleFr:"Frère", roleEn:"Brother",h:116, color:"#9AA0AA", eye:"#3a3f47", cheek:"#868C96", stroke:null,      mouth:"#3a2030", baby:false},
+    {id:"pinki", roleFr:"Sœur",  roleEn:"Sister", h:100, color:"#F58FBE", eye:"#5a2440", cheek:"#F27DAF", stroke:null,      mouth:"#3a2030", baby:false},
+    {id:"sky",   roleFr:"Bébé",  roleEn:"Baby",   h:70,  color:"#4FD6E0", eye:"#0e4a52", cheek:"#38C0CA", stroke:null,      mouth:"#3a2030", baby:true}
+  ];
+  const F={}; FINGERS.forEach(f=>F[f.id]=f);
+  let soundOn=true, busy=false;
+  const hand=document.getElementById("hand");
+  const now=document.getElementById("now");
+
+  function blobSVG(c){
+    const baby=c.baby; const h=baby?128:140;
+    const stroke=c.stroke?(' stroke="'+c.stroke+'" stroke-width="1.6"'):'';
+    return '<svg viewBox="0 0 120 '+h+'" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<rect x="24" y="'+(baby?28:24)+'" width="72" height="'+(baby?84:98)+'" rx="34" fill="currentColor"'+stroke+'/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<path d="M50 90 Q60 100 70 90" stroke="'+c.mouth+'" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+  }
+  function render(){
+    hand.innerHTML="";
+    FINGERS.forEach(f=>{
+      const b=document.createElement("button"); b.className="finger"; b.id="finger-"+f.id; b.setAttribute("aria-label",f.roleFr);
+      b.innerHTML='<div class="sp">'+blobSVG(f)+'</div><div class="digit" style="height:'+f.h+'px"></div><div class="role">'+f.roleFr+'</div>';
+      b.addEventListener("click",()=>sing(f.id));
+      hand.appendChild(b);
+    });
+  }
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function bell(freq,dur,when){ if(!ctx) return; const t=(when||ctx.currentTime);
+    [1,2].forEach((hh,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=freq*hh;
+      const g=ctx.createGain(); const a=0.16*[1,0.25][i];
+      g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(a,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }); }
+  function tune(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    // air « Frère Jacques » (domaine public) : do ré mi do
+    const seq=[262,294,330,262]; let t=ctx.currentTime+0.02; seq.forEach(f=>{ bell(f,0.32,t); t+=0.2; }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.9; u1.pitch=1.1; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.9; u2.pitch=1.12; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function sing(id, silent){
+    const f=F[id]; const el=document.getElementById("finger-"+id);
+    el.classList.remove("wiggle"); void el.offsetWidth; el.classList.add("wiggle");
+    tune();
+    if(!silent){
+      now.innerHTML=f.roleFr+" doigt, où es-tu ? 🎶<small>Me voilà, me voilà, coucou ! · "+f.roleEn+" finger</small>";
+      now.style.color=(f.id==="white")?"#C7A0B8":(f.id==="black")?"#5a5a64":f.color;
+      say(f.roleFr+" doigt, "+f.roleFr+" doigt, où es-tu ? Me voilà, me voilà, coucou !",
+          f.roleEn+" finger, "+f.roleEn+" finger, where are you? Here I am, here I am!");
+    }
+    setTimeout(()=>el.classList.remove("wiggle"),600);
+  }
+
+  document.getElementById("all").addEventListener("click",()=>{
+    if(busy) return; busy=true;
+    let i=0; (function step(){ if(i>=FINGERS.length){ busy=false;
+        now.innerHTML="Toute la famille a chanté ! 🖐️🎶<small>touche un doigt pour recommencer</small>"; now.style.color="var(--ink)"; return; }
+      const f=FINGERS[i]; sing(f.id,true);
+      now.innerHTML=f.roleFr+" doigt ! 🎶<small>"+f.roleEn+" finger</small>"; now.style.color=(f.id==="white")?"#C7A0B8":f.color;
+      i++; setTimeout(step,1000); })();
+  });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

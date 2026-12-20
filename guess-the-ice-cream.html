@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Devine la glace</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF2F8,#EEF8FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+#ic svg{width:min(60vw,230px);display:block;margin:0 auto}#ic.pop svg{animation:pop .5s ease}@keyframes pop{50%{transform:scale(1.08)}}#ic.no svg{animation:no .4s ease}@keyframes no{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.c{font:inherit;font-weight:800;font-size:15px;border:none;border-radius:18px;padding:10px 4px;color:var(--ink);background:#fff;box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+.c i{display:block;width:40px;height:40px;border-radius:20px;margin:0 auto 4px}.c:disabled{opacity:.35}.score{font-size:24px;min-height:32px}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){#ic.pop svg,#ic.no svg{animation:none}}</style></head><body>
+<div class="wrap"><h1>Devine la glace 🍦❓ Guess the ice cream</h1>
+<div class="now" id="now"></div><div class="score" id="score"></div>
+<div id="ic"></div><div class="pal" id="pal"></div>
+<div><button class="btn" id="next">➡️ Glace suivante</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const C=[{fr:"rouge",en:"red",c:"#F87A86",d:"#C84A5A",cl:"🍓",cfr:"la fraise",cen:"strawberry",f:"fraise"},{fr:"bleue",en:"blue",c:"#7AB0F4",d:"#3A6AC8",cl:"🫐",cfr:"la myrtille",cen:"blueberry",f:"myrtille"},
+{fr:"verte",en:"green",c:"#9ADC7A",d:"#4AA84A",cl:"🍏",cfr:"la pomme verte",cen:"green apple",f:"pomme verte"},{fr:"jaune",en:"yellow",c:"#FFE070",d:"#D8B020",cl:"🍌",cfr:"la banane",cen:"banana",f:"banane"},
+{fr:"violette",en:"purple",c:"#B48AE8",d:"#7A50C0",cl:"🍇",cfr:"le raisin",cen:"grape",f:"raisin"},{fr:"rose",en:"pink",c:"#FFA8CC",d:"#E0609A",cl:"🍬",cfr:"le bonbon",cen:"bubblegum",f:"bonbon"}];
+const $=id=>document.getElementById(id); let order=[], r=0, open=false, tried=[], soundOn=true, found=[];
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function draw(){ const k=C[order[r]]; let s='<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="232" rx="50" ry="6" fill="rgba(0,0,0,.07)"/>'
+ +'<path d="M62 120 L100 226 L138 120 Z" fill="#F4C88A" stroke="#D8A060" stroke-width="2"/><path d="M72 140 L128 140 M80 164 L120 164 M88 188 L112 188 M78 124 L112 200 M122 124 L88 200" stroke="#D8A060" stroke-width="2"/>';
+ if(open){ s+='<path d="M50 122 Q44 84 74 80 Q76 46 100 46 Q124 46 126 80 Q156 84 150 122 Z" fill="'+k.c+'" stroke="'+k.d+'" stroke-width="2"/><path d="M50 122 Q60 132 70 122 Q80 134 92 122 Q102 134 112 122 Q122 134 132 122 Q142 132 150 122" fill="'+k.c+'" stroke="'+k.d+'" stroke-width="2"/>'
+  +'<circle cx="86" cy="94" r="4" fill="#3A2A40"/><circle cx="114" cy="94" r="4" fill="#3A2A40"/><circle cx="85" cy="92.5" r="1.3" fill="#fff"/><circle cx="113" cy="92.5" r="1.3" fill="#fff"/><path d="M92 104 Q100 111 108 104" stroke="#3A2A40" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="76" cy="104" r="5" fill="#fff" opacity=".4"/><circle cx="124" cy="104" r="5" fill="#fff" opacity=".4"/><circle cx="100" cy="40" r="9" fill="#E8304A"/>'; }
+ else s+='<path d="M42 126 Q36 30 100 30 Q164 30 158 126 Z" fill="#F0E8F8" stroke="#C8B8E0" stroke-width="3"/><text x="100" y="96" font-size="48" text-anchor="middle" font-weight="900" fill="#B8A0D8">?</text><circle cx="150" cy="40" r="24" fill="#fff" stroke="#E2D6EA" stroke-width="2"/><text x="150" y="50" font-size="26" text-anchor="middle">'+k.cl+'</text>';
+ $("ic").innerHTML=s+'</svg>';
+ $("pal").innerHTML=C.map((c,i)=>'<button class="c" data-i="'+i+'"'+(open||tried.includes(i)?' disabled':'')+'><i style="background:'+c.c+'"></i>'+c.fr+'</button>').join('');
+ $("score").textContent=found.map(i=>"🍦").join("")||" "; }
+function ask(){ const k=C[order[r]]; open=false; tried=[]; draw(); msg("Devine la glace ! Indice : elle a le goût de "+k.cfr+" "+k.cl+". De quelle couleur est-elle ?","Guess the ice cream! Clue: it tastes like "+k.cen+". What colour is it?"); }
+function start(){ order=[0,1,2,3,4,5].sort(()=>Math.random()-.5); r=0; found=[]; ask(); }
+$("pal").addEventListener("click",e=>{ const b=e.target.closest(".c"); if(!b||open) return; const i=+b.dataset.i, k=C[order[r]], g=C[i], el=$("ic");
+ if(i===order[r]){ open=true; found.push(i); draw(); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); [523,659,784].forEach((f,n)=>tone(f,f,0.25,0.09,n*0.1));
+  if(found.length===C.length){ setTimeout(()=>[523,659,784,1047,1319].forEach((f,n)=>tone(f,f,0.3,0.09,n*0.1)),400); msg("Oui ! Une glace "+k.fr+" ! Bravo, tu as deviné les 6 glaces ! 🎉","Yes! A "+k.en+" "+k.cen+" ice cream! Well done, you guessed all 6!",k.d); }
+  else msg("Oui ! C'est une glace "+k.fr+" ! Bravo ! Touche « Glace suivante ».","Yes! It's a "+k.en+" ice cream! Well done! Tap next.",k.d); }
+ else { tried.push(i); draw(); el.classList.remove("no"); void el.offsetWidth; el.classList.add("no"); tone(330,260,0.25,0.06); msg("Pas "+g.fr+"… Essaie encore ! Indice : "+k.cl+" "+k.f+".","Not "+g.en+"… Try again! Clue: "+k.cen+"."); } });
+$("next").addEventListener("click",()=>{ if(found.length===C.length){ start(); return; } if(!open) return; r++; ask(); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+start();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Les choses en couleurs</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#F4FAFF,#FFF6EE);color:var(--ink);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.modes{display:flex;justify-content:center;gap:8px}.md{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:16px;padding:9px 14px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #E2D6EA;cursor:pointer}.md.on{outline:4px solid #FFC860}
+.grp{border-radius:18px;padding:6px;margin-top:8px;text-align:left}.grp h3{margin:2px 6px 4px;font-size:15px}.row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.it{font:inherit;border:none;border-radius:14px;background:#fff;padding:6px 2px;cursor:pointer;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.06)}.it .e{font-size:30px;display:block}.it b{display:block;font-size:11px}.it i{display:block;font-style:normal;font-size:10px;opacity:.7}
+.it.pop{animation:pop .45s ease}@keyframes pop{50%{transform:scale(1.12)}}
+#big{font-size:80px;margin:6px 0;min-height:96px}.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bin{font:inherit;font-weight:900;font-size:15px;border:none;border-radius:18px;padding:14px 4px;cursor:pointer;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.bin.no{animation:no .4s ease}@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.score{font-size:18px;min-height:30px;margin-top:8px;word-break:break-all;line-break:anywhere}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.it.pop,.bin.no{animation:none}}</style></head><body>
+<div class="wrap"><h1>Les choses en couleurs 🌈 Colour things</h1>
+<div class="modes"><button class="md on" id="mL">📖 Apprendre</button><button class="md" id="mS">🧺 Trier</button></div>
+<div class="now" id="now">Touche une image pour entendre son nom !<small>Tap a picture to hear its name!</small></div>
+<div id="area"></div>
+<div><button class="btn" id="again">🔁 Encore</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const C=[{k:"vert",fem:"verte",en:"green",c:"#5AB84A",bg:"#E4F6DC",I:[["🐸","la grenouille","frog",1],["🐢","la tortue","turtle",1],["🥬","la laitue","lettuce",1],["🫛","les petits pois","peas",0]]},
+{k:"rouge",fem:"rouge",en:"red",c:"#E8404A",bg:"#FFE4E4",I:[["🍓","la fraise","strawberry",1],["🍅","la tomate","tomato",1],["🫑","le poivron","pepper",0],["🐟","le poisson","fish",0]]},
+{k:"jaune",fem:"jaune",en:"yellow",c:"#E0B020",bg:"#FFF6CC",I:[["☀️","le soleil","sun",0],["🐥","le canard","duck",0],["🍌","la banane","banana",1],["🍋","le citron","lemon",0]]},
+{k:"rose",fem:"rose",en:"pink",c:"#F06AA8",bg:"#FFE4F0",I:[["🐷","le cochon","pig",0],["🍬","le bonbon","candy",0],["👔","la cravate","tie",1]]},
+{k:"bleu",fem:"bleue",en:"blue",c:"#3A78E0",bg:"#E0ECFF",I:[["🐬","le dauphin","dolphin",0],["🦈","le requin","shark",0]]},
+{k:"marron",fem:"marron",en:"brown",c:"#8A5A3A",bg:"#F2E6DA",I:[["🪵","le tronc","trunk",0],["🥛","le lait chocolaté","chocolate milk",0],["🍫","le chocolat","chocolate",0],["🍄‍🟫","le champignon","mushroom",0]]}];
+const ALL=[]; C.forEach((g,gi)=>g.I.forEach(it=>ALL.push({g:gi,e:it[0],fr:it[1],en:it[2],f:it[3]})));
+const $=id=>document.getElementById(id); let mode="L", order=[], q=0, score=0, soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.9; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.88; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function col(it){ const g=C[it.g]; if(it.fr.startsWith("les ")) return g.k==="vert"?"verts":g.k+"s"; return it.f?g.fem:g.k; }
+function phrase(it){ return it.fr.charAt(0).toUpperCase()+it.fr.slice(1)+" "+col(it); }
+function learn(){ $("area").innerHTML=C.map((g,gi)=>'<div class="grp" style="background:'+g.bg+'"><h3 style="color:'+g.c+'">● '+g.k+' · '+g.en+'</h3><div class="row">'+g.I.map((it,ii)=>'<button class="it" data-g="'+gi+'" data-i="'+ii+'"><span class="e">'+it[0]+'</span><b>'+it[2]+'</b><i>'+it[1]+'</i></button>').join('')+'</div></div>').join(''); }
+function sortUI(){ const it=ALL[order[q]]; $("area").innerHTML=(it?'<div id="big">'+it.e+'</div>':'<div id="big">🎉</div>')+'<div class="bins">'+C.map((g,gi)=>'<button class="bin" data-g="'+gi+'" style="background:'+g.c+'">'+g.k+'<br><small>'+g.en+'</small></button>').join('')+'</div><div class="score">'+"⭐".repeat(score)+'</div>'; }
+function ask(){ const it=ALL[order[q]]; if(!it){ sortUI(); [523,659,784,1047,1319].forEach((f,k)=>tone(f,f,0.3,0.09,k*0.1)); msg("Bravo ! Tu as tout trié ! 🎉","Well done! You sorted everything!"); return; } sortUI(); msg(it.fr.charAt(0).toUpperCase()+it.fr.slice(1)+" ! De quelle couleur ?","The "+it.en+"! What colour?"); }
+$("area").addEventListener("click",e=>{ if(mode==="L"){ const b=e.target.closest(".it"); if(!b) return; const g=C[+b.dataset.g], x=g.I[+b.dataset.i], it={g:+b.dataset.g,e:x[0],fr:x[1],en:x[2],f:x[3]};
+  b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); tone(500+(+b.dataset.g)*60,700+(+b.dataset.g)*60,0.15,0.07); msg(it.e+" "+phrase(it)+" !","The "+g.en+" "+it.en+"!",g.c); return; }
+ const b=e.target.closest(".bin"); if(!b) return; const it=ALL[order[q]]; if(!it) return; const gi=+b.dataset.g, g=C[it.g];
+ if(gi===it.g){ score++; q++; [523,659,784].forEach((f,k)=>tone(f,f,0.18,0.08,k*0.08)); msg("Oui ! "+phrase(it)+" !","Yes! The "+g.en+" "+it.en+"!",g.c); setTimeout(ask,3000); sortUI(); }
+ else { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); tone(330,260,0.2,0.06); msg("Pas "+C[gi].k+"… Regarde bien ! Essaie encore.","Not "+C[gi].en+"… Try again!"); } });
+function setMode(m){ mode=m; $("mL").classList.toggle("on",m==="L"); $("mS").classList.toggle("on",m==="S");
+ if(m==="L"){ learn(); msg("Touche une image pour entendre son nom !","Tap a picture to hear its name!"); } else { order=ALL.map((x,i)=>i).sort(()=>Math.random()-.5); q=0; score=0; ask(); } }
+$("mL").addEventListener("click",()=>setMode("L")); $("mS").addEventListener("click",()=>setMode("S")); $("again").addEventListener("click",()=>setMode(mode));
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+learn();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

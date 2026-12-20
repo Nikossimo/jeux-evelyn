@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dandi a très froid</title>
+<style>
+  :root{ --ink:#5A3A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFEEF6,#F4F0FF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .basket{width:min(70vw,280px);margin:8px auto 0;}.basket svg{width:100%;height:auto;display:block;}
+  .pk svg{width:100%;height:auto;display:block;}
+  .pk.sour svg{animation:sour .5s ease 2;}
+  .tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:440px;margin:10px auto 0;}
+  .c{cursor:pointer;border:none;background:rgba(255,255,255,.7);border-radius:16px;padding:4px 2px;font-weight:800;font-size:11px;color:var(--ink);}
+  .c svg{width:100%;height:auto;display:block;}
+  .c:disabled{opacity:.3;}
+  .count{font-weight:900;margin-top:6px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,150,.3);}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible,.c:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes sq{0%,100%{transform:scale(1)}35%{transform:scale(1.25,.7)}65%{transform:scale(.9,1.1)}}
+  .c.sq svg{animation:sq .45s ease;}
+  @keyframes sour{0%,100%{transform:scale(1)}30%{transform:scale(.92,1.08) rotate(-4deg)}60%{transform:scale(1.06,.94) rotate(4deg)}}
+  @media (prefers-reduced-motion: reduce){ .pk.sour svg,.c.sq svg{animation:none;} }
+  .pb{width:min(58vw,230px);margin:4px auto 0;}.pb svg{width:100%;height:auto;display:block;}
+  .tools{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .tool{border:none;cursor:pointer;border-radius:18px;padding:8px 10px;font-weight:900;font-size:14px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,150,.25);min-width:84px;}
+  .tool b{display:block;font-size:30px;}
+  .tool.on{outline:4px solid #F58FBE;}
+  .tool:disabled{opacity:.3;}
+  .steps{display:flex;justify-content:center;gap:6px;margin-top:8px;}.steps span{width:14px;height:14px;border-radius:50%;background:#EAD6E6;}.steps span.done{background:#F58FBE;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Dandi a très froid ! 👩‍⚕️❄️</h1>
+  <div class="now" id="now">Brrr ! Dandi a très, très froid. Tu es l'infirmière !<small>Dandi is freezing cold. You are the nurse!</small></div>
+  <div class="steps" id="steps"></div>
+  <button class="pb" id="pb" aria-label="Dandi" style="border:none;background:none;padding:0;cursor:pointer"></button>
+  <div class="tools" id="tools"></div>
+  <div class="row"><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  let soundOn=true; const $=id=>document.getElementById(id), now=$("now");
+  const S=[{k:"wash",e:"🧼",fr:"Savon",en:"Soap",ask:["D'abord, l'infirmière se lave les mains ! Touche le savon.","First, the nurse washes her hands! Tap the soap."],done:["Frotte frotte ! Les mains sont propres.","Scrub scrub! Clean hands!"]},
+    {k:"thermo",e:"🌡️",fr:"Thermomètre",en:"Thermometer",ask:["Touche le thermomètre pour voir si Dandi a froid.","Tap the thermometer to check Dandi."],done:["Bip ! Brrr, Dandi a très froid !","Beep! Brrr, Dandi is very cold!"]},
+    {k:"cloth",e:"🧣",fr:"Écharpe",en:"Scarf",ask:["Une écharpe et un bonnet tout doux. Touche Dandi pour les mettre.","A soft scarf and hat. Tap Dandi to put them on."],done:["Voilà ! Bien au chaud dans l'écharpe !","There! Cosy in the scarf!"]},
+    {k:"blanket",e:"🛏️",fr:"Couverture",en:"Blanket",ask:["Une grosse couverture chaude. Touche la couverture.","A big warm blanket. Tap the blanket."],done:["Ahhh, tout chaud sous la couverture.","Ahhh, warm under the blanket."]},
+    {k:"water",e:"☕",fr:"Boisson chaude",en:"Warm drink",ask:["Une boisson chaude… pas trop chaude ! Touche la tasse.","A warm drink… not too hot! Tap the cup."],done:["Glou glou… Ça réchauffe le ventre !","Sip sip… It warms the tummy!"]},
+    {k:"thermo2",e:"🌡️",fr:"Encore",en:"Again",ask:["On reprend la température. Touche le thermomètre !","Let's check again. Tap the thermometer!"],done:["Bip ! Dandi est tout réchauffé !","Beep! Dandi is all warm now!"]},
+    {k:"sticker",e:"⭐",fr:"Autocollant",en:"Sticker",ask:["Dandi a été très courageux. Donne-lui un autocollant !","Dandi was so brave. Give him a sticker!"],done:["Bravo l'infirmière ! Dandi n'a plus froid !","Well done nurse! Dandi is not cold anymore!"]}];
+  let step=0, cloth=false, cover=false, star=false, hot=true, therm=0;
+  function pinkberry(){ const cold=hot, happy=!hot;
+    let s='<svg viewBox="0 0 160 170" xmlns="http://www.w3.org/2000/svg"><ellipse cx="80" cy="164" rx="44" ry="6" fill="rgba(0,0,0,.1)"/>'
+    +'<rect x="76" y="120" width="8" height="40" rx="4" fill="#6DBE5A"/><ellipse cx="62" cy="146" rx="14" ry="6" fill="#7CC04A" transform="rotate(-25 62 146)"/><ellipse cx="98" cy="146" rx="14" ry="6" fill="#7CC04A" transform="rotate(25 98 146)"/>'
+    +[0,30,60,90,120,150,180,210,240,270,300,330].map(r=>'<ellipse cx="80" cy="30" rx="13" ry="26" fill="'+(cold?'#E4F0FF':'#FFFFFF')+'" stroke="#D8E0EA" stroke-width="1.5" transform="rotate('+r+' 80 78)"/>').join('')
+    +'<g data-eye="0"><circle cx="80" cy="78" r="38" fill="'+(cold?'#C8E0F8':'#FBE07A')+'"/></g>'
+    +'<ellipse cx="66" cy="74" rx="8" ry="9" fill="#fff"/><ellipse cx="94" cy="74" rx="8" ry="9" fill="#fff"/><circle cx="66" cy="76" r="4.5" fill="#3A2A20"/><circle cx="94" cy="76" r="4.5" fill="#3A2A20"/><circle cx="64.5" cy="74" r="1.5" fill="#fff"/><circle cx="92.5" cy="74" r="1.5" fill="#fff"/>'
+    +'<circle cx="56" cy="90" r="6" fill="'+(cold?'#A8C8F0':'#F9A0A0')+'" opacity=".6"/><circle cx="104" cy="90" r="6" fill="'+(cold?'#A8C8F0':'#F9A0A0')+'" opacity=".6"/>'
+    +(happy?'<path d="M70 94 Q80 104 90 94" stroke="#3A2A20" stroke-width="3" fill="#E8607A" stroke-linecap="round"/>':'<path d="M68 96 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3" stroke="#3A2A20" stroke-width="2.4" fill="none" stroke-linejoin="round"/>')
+    +(cold&&!cloth?'<path d="M30 60 l6 4 M28 80 l7 0 M30 100 l6 -4 M130 60 l-6 4 M132 80 l-7 0 M130 100 l-6 -4" stroke="#7AB8F0" stroke-width="2.5" stroke-linecap="round"/><text x="122" y="40" font-size="16">❄️</text><text x="22" y="40" font-size="14">❄️</text>':'')
+    +(cloth?'<path d="M48 108 Q80 124 112 108 L112 120 Q80 134 48 120 Z" fill="#F58FBE"/><rect x="96" y="114" width="12" height="26" rx="4" fill="#F58FBE"/><path d="M98 132 h8 M98 136 h8" stroke="#fff" stroke-width="1.5"/>'
+      +'<path d="M50 50 Q80 20 110 50 Z" fill="#8AB8F0"/><rect x="48" y="46" width="64" height="9" rx="4.5" fill="#fff"/><circle cx="80" cy="26" r="7" fill="#fff"/>':'')
+    +(cover?'<path d="M24 132 Q80 122 136 132 L136 160 Q80 170 24 160 Z" fill="#FFD8A8" opacity=".95"/><path d="M36 142 h88 M36 152 h88" stroke="#fff" stroke-width="2" stroke-dasharray="6 6"/>':'')
+    +(therm?'<g transform="translate(124 92) rotate(25)"><rect x="-4" y="0" width="8" height="34" rx="4" fill="#fff" stroke="#C8D0E8"/><rect x="-2" y="'+(therm===1?24:10)+'" width="4" height="'+(therm===1?6:20)+'" rx="2" fill="'+(therm===1?'#5A9AE0':'#6DBE5A')+'"/><circle cx="0" cy="34" r="6" fill="'+(therm===1?'#5A9AE0':'#6DBE5A')+'"/></g>':'')
+    +(star?'<text x="118" y="44" font-size="26">⭐</text>':'')
+    +(cover?'':'<text x="80" y="'+(cloth?'150':'128')+'" font-size="11" text-anchor="middle" font-weight="900" fill="#4A8A3A">Dandi</text>')+'</svg>'; return s; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.2; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.2; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function draw(){ $("pb").innerHTML=pinkberry(); const t=$("tools"); t.innerHTML="";
+    S.forEach((st,i)=>{ const b=document.createElement("button"); b.className="tool"+(i===step?" on":""); b.disabled=i!==step; b.innerHTML="<b>"+st.e+"</b>"+st.fr; b.setAttribute("aria-label",st.fr);
+      b.addEventListener("click",()=>useTool(i)); t.appendChild(b); });
+    $("steps").innerHTML=S.map((_,i)=>'<span class="'+(i<step?"done":"")+'"></span>').join(''); }
+  function msg(a,c){ now.innerHTML=a[0]+"<small>"+a[1]+"</small>"; if(c) now.style.color=c; say(a[0],a[1]); }
+  function next(){ step++; draw(); if(step<S.length){ const k=step; setTimeout(()=>{ if(step===k) msg(S[k].ask); },1700); } else { [523,659,784,1047,1319].forEach((n,k)=>tone(n,n,0.3,0.1,k*0.1,"triangle")); } }
+  function useTool(i){ if(i!==step) return; const st=S[i];
+    if(st.k==="wash"){ [0,.15,.3,.45].forEach(t=>tone(300,500,0.12,0.06,t)); msg(st.done,"#5A9AC8"); next(); }
+    else if(st.k==="thermo"){ therm=1; [0,.25,.5].forEach(t=>tone(1500,1500,0.08,0.07,t,"square")); msg(st.done,"#5A9AE0"); next(); }
+    else if(st.k==="blanket"){ cover=true; therm=0; [523,440,392].forEach((n,k)=>tone(n,n,0.4,0.06,k*0.35,"sine")); msg(st.done,"#E09A40"); next(); }
+    else if(st.k==="water"){ [0,.4,.8].forEach(t=>tone(500,300,0.15,0.08,t)); msg(st.done,"#C07A40"); next(); }
+    else if(st.k==="thermo2"){ hot=false; cover=false; therm=2; [0,.25,.5].forEach(t=>tone(1500,1500,0.08,0.07,t,"square")); [523,659,784].forEach((n,k)=>tone(n,n,0.25,0.08,0.8+k*0.1,"triangle")); msg(st.done,"#E0A020"); next(); }
+    else if(st.k==="sticker"){ star=true; therm=0; tone(880,1320,0.2,0.1,0,"triangle"); msg(st.done,"#E0A020"); next(); }
+    else msg(st.ask); }
+  function tapEye(i){ const st=S[step]; if(st&&st.k==="cloth"&&!cloth){ cloth=true; tone(600,800,0.25,0.07,0,"sine"); msg(st.done,"#E0508A"); next(); } }
+  $("pb").addEventListener("click",e=>{ const g=e.target.closest("[data-eye]"); if(g) tapEye(+g.getAttribute("data-eye")); });
+  $("reset").addEventListener("click",()=>{ step=0; cloth=false; cover=false; star=false; hot=true; therm=0; draw(); msg(["Brrr ! Dandi a très, très froid. Tu es l'infirmière !","Dandi is freezing cold. You are the nurse!"],"var(--ink)"); setTimeout(()=>{ if(step===0) msg(S[0].ask); },2200); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw(); setTimeout(()=>{ if(step===0) now.innerHTML=S[0].ask[0]+"<small>"+S[0].ask[1]+"</small>"; },2500);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

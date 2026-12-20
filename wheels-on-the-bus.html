@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les roues du bus</title>
+<style>
+  :root{ --ink:#3A3550; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FEFBF2,#E8F0F6 50%,#DCE8F2);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(17px,4.6vw,23px);font-weight:900;min-height:2.4em;margin:4px 0 6px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.68;}
+
+  .busWrap{display:flex;justify-content:center;margin:4px 0;}
+  .bus{width:min(98%,460px);}
+  .bus svg{width:100%;height:auto;display:block;overflow:visible;}
+  .tap{cursor:pointer;}
+  .wheelG{transform-box:fill-box;transform-origin:center;}
+  .wheelG.spin{animation:spin .7s linear 2;}
+  .wiper{transform-box:fill-box;transform-origin:bottom center;}
+  .wiper.swish{animation:swish .4s ease 3;}
+  .door{transition:transform .35s ease;}
+  .door.open{transform:translateX(-15px) scaleX(.3);}
+  .horn.honk{animation:honk .3s ease 2;}
+  .pass.bounce{animation:pbounce .5s ease;}
+
+  .controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px;}
+  .cbtn{cursor:pointer;border:none;border-radius:14px;padding:9px 12px;font-weight:800;font-size:13px;color:#3A3550;
+    background:#fff;box-shadow:0 4px 0 rgba(120,100,150,.25);transition:transform .08s ease;}
+  .cbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(120,100,150,.25);}
+  .cbtn:focus-visible,.btn:focus-visible{outline:3px solid #9C7AD8;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#3A3550;background:#fff;box-shadow:0 5px 0 rgba(120,100,150,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(120,100,150,.3);}
+  .btn.sing{background:#FBD46A;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @keyframes swish{0%,100%{transform:rotate(-32deg);}50%{transform:rotate(24deg);}}
+  @keyframes honk{0%,100%{transform:scale(1);}50%{transform:scale(1.3);}}
+  @keyframes pbounce{0%,100%{transform:translateY(0);}40%{transform:translateY(-10px);}}
+  @media (prefers-reduced-motion: reduce){ .wheelG.spin,.wiper.swish,.horn.honk,.pass.bounce{animation:none;} .door.open{transform:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les roues du bus 🚌🎶</h1>
+    <p class="subtitle">Touche les roues, le klaxon, les passagers…</p>
+
+    <div class="now" id="now">Touche le bus ! 👇</div>
+
+    <div class="busWrap"><div class="bus" id="bus"></div></div>
+
+    <div class="controls" id="controls"></div>
+
+    <div class="actions">
+      <button class="btn sing" id="sing">🎵 Chante tout</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const PASSENGERS=[
+    {id:"johny", name:"Johny", color:"#6FA8E0", eye:"#1e3a5a"},
+    {id:"dolly", name:"Dolly", color:"#F58FBE", eye:"#5a2440"},
+    {id:"franko",name:"Franko",color:"#F39A3E", eye:"#6a3d16"},
+    {id:"chiya", name:"Chiya", color:"#6DBE5A", eye:"#2a4a24"},
+    {id:"henry", name:"Henry", color:"#7B4FD0", eye:"#2e1a52"}
+  ];
+  let soundOn=true, busy=false;
+  const bus=document.getElementById("bus");
+  const now=document.getElementById("now");
+
+  function head(cx,cy,c){
+    return '<g class="pass tap" id="pass-'+c.id+'">'
+      + '<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="'+c.color+'"/>'
+      + '<ellipse cx="'+(cx-6)+'" cy="'+(cy-1)+'" rx="4.5" ry="5.5" fill="#fff"/><ellipse cx="'+(cx+6)+'" cy="'+(cy-1)+'" rx="4.5" ry="5.5" fill="#fff"/>'
+      + '<circle cx="'+(cx-6)+'" cy="'+(cy)+'" r="2.1" fill="'+c.eye+'"/><circle cx="'+(cx+6)+'" cy="'+(cy)+'" r="2.1" fill="'+c.eye+'"/>'
+      + '<path d="M'+(cx-6)+' '+(cy+8)+' Q'+cx+' '+(cy+13)+' '+(cx+6)+' '+(cy+8)+'" stroke="#2b2030" stroke-width="2" fill="none" stroke-linecap="round"/>'
+      + '</g>';
+  }
+  function busSVG(){
+    let win=""; const xs=[70,124,178,232,286];
+    // fenêtres
+    xs.forEach(x=>{ win+='<rect x="'+(x-24)+'" y="74" width="48" height="42" rx="6" fill="#BFE0F0" stroke="#7FB0C8" stroke-width="2"/>'; });
+    // passagers
+    PASSENGERS.forEach((p,i)=>{ win+=head(xs[i], 100, p); });
+    return '<svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">'
+      // corps
+      + '<rect x="14" y="58" width="316" height="112" rx="20" fill="#F6C43A"/>'
+      + '<rect x="14" y="58" width="316" height="20" rx="10" fill="#E8A81E"/>'
+      // pare-brise avant (droite)
+      + '<rect x="300" y="80" width="34" height="46" rx="6" fill="#CDEAF6" stroke="#7FB0C8" stroke-width="2"/>'
+      // essuie-glace
+      + '<line class="wiper" id="wiper" x1="317" y1="124" x2="317" y2="88" stroke="#3A3A48" stroke-width="3" stroke-linecap="round"/>'
+      + win
+      // bande
+      + '<rect x="14" y="140" width="316" height="12" fill="#E8484A"/>'
+      // porte
+      + '<rect class="door tap" id="door" x="30" y="120" width="30" height="48" rx="4" fill="#9FD0E8" stroke="#6FA0B8" stroke-width="2"/>'
+      // klaxon (avant)
+      + '<circle class="horn tap" id="horn" cx="322" cy="150" r="9" fill="#3A3A48"/><text x="322" y="154" font-size="10" text-anchor="middle" fill="#FBD46A">🔊</text>'
+      // phare
+      + '<circle cx="330" cy="158" r="6" fill="#FFF3B0"/>'
+      // roues
+      + '<g class="wheelG tap" id="wheel1"><circle cx="96" cy="176" r="26" fill="#2E2E38"/><circle cx="96" cy="176" r="11" fill="#9AA0AC"/><rect x="94" y="152" width="4" height="48" fill="#6E7480"/><rect x="72" y="174" width="48" height="4" fill="#6E7480"/></g>'
+      + '<g class="wheelG tap" id="wheel2"><circle cx="264" cy="176" r="26" fill="#2E2E38"/><circle cx="264" cy="176" r="11" fill="#9AA0AC"/><rect x="262" y="152" width="4" height="48" fill="#6E7480"/><rect x="240" y="174" width="48" height="4" fill="#6E7480"/></g>'
+      + '</svg>';
+  }
+  bus.innerHTML=busSVG();
+
+  /* audio */
+  let ctx=null,lp=null,noiseBuf=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);
+    const len=Math.floor(ctx.sampleRate*0.4); noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
+    const d=noiseBuf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; }
+  function rumble(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sawtooth"; o.frequency.value=70;
+    const lfo=ctx.createOscillator(); lfo.frequency.value=8; const lg=ctx.createGain(); lg.gain.value=20; lfo.connect(lg); lg.connect(o.frequency);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.1,t+0.05); g.gain.setValueAtTime(0.1,t+0.8); g.gain.exponentialRampToValueAtTime(0.0001,t+1);
+    o.connect(g); g.connect(lp); o.start(t); lfo.start(t); o.stop(t+1); lfo.stop(t+1); }
+  function swishS(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    for(let k=0;k<3;k++){ const t=ctx.currentTime+k*0.28; const src=ctx.createBufferSource(); src.buffer=noiseBuf;
+      const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.setValueAtTime(800,t); bp.frequency.linearRampToValueAtTime(2600,t+0.18);
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.1,t+0.04); g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);
+      src.connect(bp); bp.connect(g); g.connect(lp); src.start(t); src.stop(t+0.24); } }
+  function beep(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    for(let k=0;k<2;k++){ const t=ctx.currentTime+k*0.28; const o=ctx.createOscillator(); o.type="square"; o.frequency.value=330;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.14,t+0.02); g.gain.setValueAtTime(0.14,t+0.16); g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.24); } }
+  function pssh(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const src=ctx.createBufferSource(); src.buffer=noiseBuf;
+    const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=1400;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.1,t+0.05); g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);
+    src.connect(bp); bp.connect(g); g.connect(lp); src.start(t); src.stop(t+0.36); }
+  function boing(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(300,t); o.frequency.exponentialRampToValueAtTime(520,t+0.1); o.frequency.exponentialRampToValueAtTime(240,t+0.26);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.14,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.3); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function anim(id,cls){ const el=document.getElementById(id); if(!el) return; el.classList.remove(cls); void el.getBBox; el.classList.add(cls); setTimeout(()=>el.classList.remove(cls),1400); }
+
+  function doWheels(){ anim("wheel1","spin"); anim("wheel2","spin"); rumble();
+    now.innerHTML="Les roues du bus tournent, tournent ! 🛞<small>The wheels on the bus go round and round</small>"; now.style.color="#3A3550";
+    say("Les roues du bus tournent et tournent.","The wheels on the bus go round and round."); }
+  function doWipers(){ anim("wiper","swish"); swishS();
+    now.innerHTML="Les essuie-glaces font swish swish swish ! 💦<small>The wipers go swish swish swish</small>"; now.style.color="#3B82D6";
+    say("Les essuie-glaces font swish swish swish.","The wipers on the bus go swish swish swish."); }
+  function doHorn(){ anim("horn","honk"); beep();
+    now.innerHTML="Le klaxon fait tut tut tut ! 📢<small>The horn goes beep beep beep</small>"; now.style.color="#E8484A";
+    say("Le klaxon du bus fait tut tut tut.","The horn on the bus goes beep beep beep."); }
+  function doDoor(){ const d=document.getElementById("door"); d.classList.add("open"); pssh(); setTimeout(()=>d.classList.remove("open"),700);
+    now.innerHTML="Les portes s'ouvrent et se ferment ! 🚪<small>The doors open and shut</small>"; now.style.color="#3B9AC0";
+    say("Les portes du bus s'ouvrent et se ferment.","The doors on the bus open and shut."); }
+  function doPass(id){ const p=PASSENGERS.find(x=>x.id===id); anim("pass-"+id,"bounce"); boing();
+    now.innerHTML=p.name+" monte et descend ! 🙋<small>The people on the bus go up and down</small>"; now.style.color=p.color;
+    say(p.name+" monte et descend !","The people on the bus go up and down."); }
+
+  // clics sur le bus
+  bus.querySelector("#wheel1").addEventListener("click",doWheels);
+  bus.querySelector("#wheel2").addEventListener("click",doWheels);
+  bus.querySelector("#wiper").addEventListener("click",doWipers);
+  bus.querySelector("#horn").addEventListener("click",doHorn);
+  bus.querySelector("#door").addEventListener("click",doDoor);
+  PASSENGERS.forEach(p=>{ const el=bus.querySelector("#pass-"+p.id); if(el) el.addEventListener("click",()=>doPass(p.id)); });
+
+  // boutons de contrôle
+  const controls=document.getElementById("controls");
+  [["🛞 Roues",doWheels],["💦 Essuie-glaces",doWipers],["📢 Klaxon",doHorn],["🚪 Portes",doDoor]].forEach(([lbl,fn])=>{
+    const b=document.createElement("button"); b.className="cbtn"; b.textContent=lbl; b.addEventListener("click",fn); controls.appendChild(b); });
+
+  document.getElementById("sing").addEventListener("click",()=>{
+    if(busy) return; busy=true;
+    const steps=[doWheels,doWipers,doHorn,doDoor,()=>doPass("johny"),()=>doPass("dolly"),()=>doPass("franko"),()=>doPass("chiya"),()=>doPass("henry")];
+    let i=0; (function step(){ if(i>=steps.length){ busy=false; now.innerHTML="Bravo ! 🎶<small>touche le bus pour rejouer</small>"; now.style.color="#3A3550"; return; }
+      steps[i](); i++; setTimeout(step,1700); })();
+  });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

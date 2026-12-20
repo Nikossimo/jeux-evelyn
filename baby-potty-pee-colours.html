@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le pipi de bébé en couleurs</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#F4F0FF,#FFF6EC);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+#sc svg{width:min(80vw,320px);display:block;margin:0 auto}#sc.pop svg{animation:pop .5s ease}@keyframes pop{50%{transform:scale(1.04,.96)}}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}.c{font:inherit;font-weight:800;font-size:12px;border:none;border-radius:16px;padding:8px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #E2D6EA;cursor:pointer}
+.c i{display:block;width:34px;height:34px;border-radius:17px;margin:0 auto 3px;border:2px solid rgba(0,0,0,.08)}.c.done i::after{content:"✓";color:#fff;font-style:normal;font-weight:900;line-height:30px}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){#sc.pop svg{animation:none}}</style></head><body>
+<div class="wrap"><h1>Le pipi de bébé en couleurs 🚽🌈 Baby pee colours</h1>
+<div class="now" id="now">Bébé est sur le pot ! Choisis une couleur !<small>Baby is on the potty! Pick a colour!</small></div>
+<div id="sc"></div><div class="pal" id="pal"></div>
+<div><button class="btn" id="flush">🧻 Nettoyer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const C=[{fr:"rouge",en:"red",c:"#F87A86"},{fr:"orange",en:"orange",c:"#FFB060"},{fr:"jaune",en:"yellow",c:"#FFE070"},{fr:"vert",en:"green",c:"#92DC7A"},{fr:"bleu",en:"blue",c:"#78A8F4"},
+{fr:"violet",en:"purple",c:"#B48AE8"},{fr:"rose",en:"pink",c:"#FFA8CC"},{fr:"marron",en:"brown",c:"#B8885A"},{fr:"turquoise",en:"turquoise",c:"#6ADCD0"},{fr:"arc-en-ciel",en:"rainbow",c:"rainbow"}];
+const $=id=>document.getElementById(id); let cur=-1, done=[], soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.2; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.2; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en){ $("now").innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function fill(k){ return k.c==="rainbow"?"url(#rb)":k.c; }
+function draw(){ let s='<svg viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F87A86"/><stop offset=".25" stop-color="#FFE070"/><stop offset=".5" stop-color="#92DC7A"/><stop offset=".75" stop-color="#78A8F4"/><stop offset="1" stop-color="#B48AE8"/></linearGradient></defs>'
+ +'<ellipse cx="150" cy="250" rx="110" ry="7" fill="rgba(0,0,0,.07)"/>';
+ // baby (left)
+ const happy=cur>=0; s+='<g transform="translate(78,150)"><path d="M-24 64 L-30 92 h16 L-8 64 Z M24 64 L30 92 h-16 L8 64 Z" fill="#F8D4B8"/><rect x="-34" y="-10" width="68" height="80" rx="30" fill="#FFF0A8"/><path d="M-34 40 Q0 54 34 40 L34 66 Q0 80 -34 66 Z" fill="#fff"/>'
+ +'<circle cx="0" cy="-40" r="34" fill="#F8D4B8"/><path d="M-6 -72 q6 -12 12 0" stroke="#C89060" stroke-width="4" fill="none" stroke-linecap="round"/>'
+ +'<circle cx="-12" cy="-42" r="4.5" fill="#3A2A40"/><circle cx="12" cy="-42" r="4.5" fill="#3A2A40"/><circle cx="-13" cy="-43.5" r="1.4" fill="#fff"/><circle cx="11" cy="-43.5" r="1.4" fill="#fff"/><circle cx="-22" cy="-30" r="5" fill="#FFA8B8" opacity=".6"/><circle cx="22" cy="-30" r="5" fill="#FFA8B8" opacity=".6"/>'
+ +(happy?'<path d="M-9 -26 Q0 -16 9 -26" stroke="#8A4A5A" stroke-width="3" fill="#C85A6A"/>':'<ellipse cx="0" cy="-24" rx="5" ry="4" fill="#8A4A5A"/>')
+ +'<path d="M-34 10 Q-50 20 -42 34 M34 10 Q50 20 42 34" stroke="#F8D4B8" stroke-width="10" stroke-linecap="round" fill="none"/></g>';
+ // potty (right)
+ s+='<g transform="translate(212,170)"><path d="M-54 -10 Q-50 70 0 72 Q50 70 54 -10 Z" fill="#B8E0FF" stroke="#78B0E0" stroke-width="3"/><ellipse cx="0" cy="-10" rx="58" ry="16" fill="#D8F0FF" stroke="#78B0E0" stroke-width="3"/><ellipse cx="0" cy="-8" rx="40" ry="9" fill="#F4FAFF"/>'
+ +'<path d="M54 -14 Q74 -26 70 -44" stroke="#78B0E0" stroke-width="8" fill="none" stroke-linecap="round"/>';
+ if(cur>=0){ const k=C[cur]; s+='<ellipse cx="0" cy="-8" rx="38" ry="8" fill="'+fill(k)+'" opacity=".9"/><ellipse cx="-10" cy="-10" rx="8" ry="2" fill="#fff" opacity=".6"/><path d="M-60 -70 Q-30 -60 -6 -16" stroke="'+fill(k)+'" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="8 6"/>'+[[-20,-24],[14,-22],[24,-30]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="'+fill(k)+'"/>').join('')
+  +'<text x="-46" y="-50" font-size="18">✨</text><text x="34" y="-60" font-size="16">⭐</text>'; }
+ s+='</g></svg>'; $("sc").innerHTML=s;
+ $("pal").innerHTML=C.map((k,i)=>'<button class="c'+(done.includes(i)?' done':'')+'" data-i="'+i+'"><i style="background:'+(k.c==="rainbow"?"linear-gradient(#F87A86,#FFE070,#92DC7A,#78A8F4,#B48AE8)":k.c)+'"></i>'+k.fr+'</button>').join(''); }
+$("pal").addEventListener("click",e=>{ const b=e.target.closest(".c"); if(!b) return; cur=+b.dataset.i; const k=C[cur]; if(!done.includes(cur)) done.push(cur); draw();
+ const el=$("sc"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); for(let j=0;j<10;j++) tone(1400+Math.random()*600,1200,0.05,0.03,j*0.05,"sine"); tone(600,900,0.12,0.06,0.4,"triangle"); tone(800,1200,0.12,0.06,0.55,"triangle");
+ const all=done.length===C.length;
+ msg("Pschhh ! Un pipi "+k.fr+" dans le pot ! Bravo bébé !"+(all?" Tu as trouvé toutes les couleurs ! 🎉":""),"A "+k.en+" pee in the potty! Good job, baby!"+(all?" You found every colour!":""));
+ if(all) [523,659,784,1047].forEach((f,n)=>tone(f,f,0.3,0.08,0.8+n*0.1,"triangle")); });
+$("flush").addEventListener("click",()=>{ if(cur<0){ msg("Le pot est déjà tout propre !","The potty is already clean!"); return; } cur=-1; draw(); for(let i=0;i<8;i++) tone(900-i*80,700-i*80,0.12,0.05,i*0.06,"sine"); msg("Pschhh ! Tout propre ! On se lave les mains ! 🧼","Whoosh! All clean! Let's wash our hands!"); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

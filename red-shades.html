@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les nuances de rouge</title>
+<style>
+  :root{ --ink:#5A1E1E; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFAFA,#FBEDED 50%,#F4E2E2);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .modes{display:flex;justify-content:center;gap:8px;margin:4px 0;}
+  .mode{cursor:pointer;border:none;border-radius:14px;padding:8px 14px;font-weight:800;font-size:14px;color:#3A2A54;background:rgba(255,255,255,.7);}
+  .mode.active{background:#F8CACA;box-shadow:inset 0 0 0 3px #C84040;}
+  .stars{font-size:18px;min-height:1.2em;letter-spacing:2px;}
+  .big{max-width:280px;margin:6px auto;height:120px;border-radius:24px;display:flex;flex-direction:column;justify-content:center;background:#fff;box-shadow:0 6px 16px rgba(140,70,70,.18);transition:background .3s;}
+  .big .n{font-size:clamp(24px,6.5vw,32px);font-weight:900;} .big .e{font-size:15px;font-weight:800;opacity:.85;}
+  .big.pop{animation:pop .4s ease;}
+  .lbl{display:flex;justify-content:space-between;max-width:440px;margin:12px auto 2px;font-size:12px;font-weight:800;opacity:.7;}
+  .strip{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:440px;margin:0 auto;}
+  .sh{cursor:pointer;border:none;height:70px;border-radius:12px;box-shadow:0 4px 0 rgba(0,0,0,.14);}
+  .sh:active{transform:translateY(2px);}
+  .sh.no{animation:shake .4s ease;}
+  .names{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:440px;margin:3px auto 0;font-size:8.5px;font-weight:800;}
+  .sh:focus-visible,.btn:focus-visible,.mode:focus-visible{outline:3px solid #C84040;outline-offset:2px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:10px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#3A2A54;background:#fff;box-shadow:0 5px 0 rgba(160,90,90,.3);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(.9);}60%{transform:scale(1.05);}100%{transform:scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-3px);}75%{transform:translateX(3px);}}
+  @media (prefers-reduced-motion: reduce){ .big.pop,.sh.no{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les nuances de rouge ❤️</h1>
+  <div class="modes"><button class="mode active" id="mLearn">🔎 Découvrir</button><button class="mode" id="mFind">🎯 Trouve !</button></div>
+  <div class="stars" id="stars"></div>
+  <div class="big" id="big"><div class="n">Rouge</div><div class="e">touche une nuance 👇</div></div>
+  <div class="lbl"><span>☁️ clair · light</span><span>foncé · dark 🌙</span></div>
+  <div class="strip" id="strip"></div>
+  <div class="names" id="names"></div>
+  <div class="row"><button class="btn" id="all">🎵 Toutes, de la plus claire à la plus foncée</button></div>
+  <div class="row"><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const S=[{fr:"rose pâle",en:"pale pink",c:"#FBDADA",tx:"#5A1E1E"},{fr:"saumon",en:"salmon",c:"#F7A898",tx:"#5A1E1E"},{fr:"corail",en:"coral",c:"#F27A6A",tx:"#fff"},
+    {fr:"fraise",en:"strawberry",c:"#F0505A",tx:"#fff"},{fr:"rouge",en:"red",c:"#E02A2A",tx:"#fff"},{fr:"cerise",en:"cherry",c:"#C8102E",tx:"#fff"},
+    {fr:"framboise",en:"raspberry",c:"#B81E4E",tx:"#fff"},{fr:"rouge brique",en:"brick red",c:"#9E3A2A",tx:"#fff"},{fr:"carmin",en:"carmine",c:"#8A0F24",tx:"#fff"},{fr:"bordeaux",en:"burgundy",c:"#5E1020",tx:"#fff"}];
+  let mode="learn", target=null, score=0, soundOn=true, playing=false;
+  const $=id=>document.getElementById(id), big=$("big");
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  const NOTE=i=>1047*Math.pow(2,-i/7);
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en,cancel){ if(!soundOn||!("speechSynthesis" in window)) return; try{ if(cancel!==false) speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV; speechSynthesis.speak(x);
+    if(en){ const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV; speechSynthesis.speak(y); } }catch(e){} }
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  function show(s,i){ big.style.background=s.c; big.style.color=s.tx; big.innerHTML='<div class="n">'+cap(s.fr)+'</div><div class="e">'+s.en+(i<3?" · clair":i>6?" · foncé":"")+'</div>';
+    big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop"); tone(NOTE(i),NOTE(i),0.35,0.1,0,"triangle"); }
+  function nextT(){ let s; do{ s=S[Math.floor(Math.random()*S.length)]; }while(s===target); target=s;
+    big.style.background="#fff"; big.style.color="var(--ink)"; big.innerHTML='<div class="n">'+cap(s.fr)+' ?</div><div class="e">Find '+s.en+'</div>'; say("Trouve "+s.fr+" !","Find "+s.en+"!"); }
+  S.forEach((s,i)=>{ const b=document.createElement("button"); b.className="sh"; b.style.background=s.c; b.setAttribute("aria-label",s.fr);
+    b.addEventListener("click",()=>{ if(playing) return;
+      if(mode==="learn"){ show(s,i); say(cap(s.fr)+" !", s.en); return; }
+      if(s===target){ show(s,i); score++; $("stars").textContent="⭐".repeat(Math.min(score,10)); [523,659,784].forEach((f,k)=>tone(f,f,0.25,0.1,0.3+k*0.09,"triangle")); say("Bravo ! "+cap(s.fr)+" !","Yes! "+s.en+"!"); setTimeout(nextT,2000); }
+      else { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); tone(330,280,0.25,0.08); say("Ça, c'est "+s.fr+". Cherche "+target.fr+" !"); }
+    }); $("strip").appendChild(b);
+    const n=document.createElement("div"); n.textContent=s.fr; $("names").appendChild(n); });
+  $("all").addEventListener("click",()=>{ if(playing) return; playing=true; if("speechSynthesis" in window) speechSynthesis.cancel();
+    S.forEach((s,i)=>setTimeout(()=>{ show(s,i); say(cap(s.fr),null,false); }, i*1100)); setTimeout(()=>{ playing=false; },S.length*1100); });
+  function setMode(m){ mode=m; score=0; $("stars").textContent=""; $("mLearn").classList.toggle("active",m==="learn"); $("mFind").classList.toggle("active",m==="find");
+    $("names").style.visibility=m==="learn"?"visible":"hidden"; if(m==="find") nextT(); else { big.style.background="#fff"; big.style.color="var(--ink)"; big.innerHTML='<div class="n">Rouge</div><div class="e">touche une nuance 👇</div>'; } }
+  $("mLearn").addEventListener("click",()=>setMode("learn")); $("mFind").addEventListener("click",()=>setMode("find"));
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

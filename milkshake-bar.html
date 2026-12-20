@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le bar à milkshakes</title>
+<style>
+  :root{ --ink:#5A3A44; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF8,#FBF0F2 50%,#F2E8F0);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .steps{font-size:12px;font-weight:800;opacity:.75;margin:0 0 4px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .glassWrap{display:flex;justify-content:center;}
+  .glass{width:clamp(100px,28vw,124px);}
+  .glass svg{width:100%;height:auto;display:block;overflow:visible;}
+  .glass.spin{animation:shake .1s linear 8;}
+  .flavs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:420px;margin:8px auto;}
+  .fl{cursor:pointer;border:none;background:#fff;border-radius:14px;padding:8px 2px;box-shadow:0 4px 0 rgba(150,100,120,.22);display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .fl.on{box-shadow:inset 0 0 0 3px #E06AA0,0 4px 0 rgba(150,100,120,.22);}
+  .fl .fe{font-size:26px;line-height:1;} .fl .fn{font-weight:800;font-size:9.5px;}
+  .row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:6px 0;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 14px;font-weight:900;font-size:15px;color:#5A3A44;background:#fff;box-shadow:0 5px 0 rgba(150,100,120,.3);}
+  .btn:disabled{opacity:.45;}
+  .btn:active{transform:translateY(3px);}
+  .friends{display:flex;justify-content:center;gap:16px;margin:10px 0 4px;}
+  .fr{cursor:pointer;border:none;background:rgba(255,255,255,.6);border-radius:16px;padding:6px;width:clamp(96px,28vw,120px);}
+  .fr.ready{box-shadow:inset 0 0 0 3px #F4CE2E;background:#fff;}
+  .fr svg{width:80%;height:auto;display:block;margin:0 auto;overflow:visible;}
+  .fr .nm{font-weight:900;font-size:13px;} .fr .ct{font-size:11px;opacity:.8;}
+  .fr.sip .mouth{transform:scaleY(.5) scaleX(.6);}
+  .mouth{transition:transform .15s;transform-origin:center;}
+  .fl:focus-visible,.btn:focus-visible,.fr:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes shake{0%,100%{transform:translateX(0);}50%{transform:translateX(3px) rotate(2deg);}}
+  @media (prefers-reduced-motion: reduce){ .glass.spin{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Le bar à milkshakes 🥛🍓</h1>
+  <p class="steps">1) Parfum · 2) Lait 🥛 · 3) Mixer 🌀 · 4) Glace 🍨 · 5) À boire !</p>
+  <div class="now" id="now">Choisis un parfum 👇</div>
+  <div class="glassWrap"><div class="glass" id="glass"></div></div>
+  <div class="flavs" id="flavs"></div>
+  <div class="row">
+    <button class="btn" id="milk" disabled>🥛 Lait</button>
+    <button class="btn" id="mix" disabled>🌀 Mixer</button>
+    <button class="btn" id="ice" disabled>🍨 Glace</button>
+  </div>
+  <div class="friends" id="friends"></div>
+  <div class="row"><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const FL=[
+    {emo:"🍫",fr:"Chocolat",en:"Chocolate",c:"#9A6A48"},{emo:"🍓",fr:"Fraise",en:"Strawberry",c:"#F7A6C0"},
+    {emo:"🍇",fr:"Raisin",en:"Grape",c:"#B898E0"},{emo:"🥝",fr:"Kiwi",en:"Kiwi",c:"#B8DC8A"},
+    {emo:"🥭",fr:"Mangue",en:"Mango",c:"#F8C870"},{emo:"🍊",fr:"Orange",en:"Orange",c:"#F8B070"}];
+  const FR=[{id:"pinki",name:"Pinki",c:"#F58FBE",eye:"#5a2440",bow:"#E85AA0",n:0},{id:"bloo",name:"Bloo",c:"#3B82D6",eye:"#12294a",bow:null,n:0}];
+  let st={fl:null,milk:false,mixed:false,ice:false}, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function glassSVG(){
+    let s='<svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">';
+    let liquid=null, layers="";
+    if(st.mixed) liquid=st.fl.c;
+    if(liquid){ s+='<path d="M26 50 L74 50 L68 138 L32 138 Z" fill="'+liquid+'"/>'; }
+    else { if(st.fl) layers+='<path d="M30 112 L70 112 L68 138 L32 138 Z" fill="'+st.fl.c+'"/>'; if(st.milk) layers+='<path d="M28 70 L72 70 L70 112 L30 112 Z" fill="#FBFBFF"/>'; s+=layers; }
+    s+='<path d="M24 40 L76 40 L68 140 L32 140 Z" fill="none" stroke="#C8D4E0" stroke-width="3"/>';
+    if(st.ice&&st.mixed){ s+='<circle cx="50" cy="40" r="17" fill="#FBF4E4"/><circle cx="38" cy="44" r="8" fill="#FBF4E4"/><circle cx="62" cy="44" r="8" fill="#FBF4E4"/><circle cx="50" cy="22" r="5" fill="#E8484A"/>'; }
+    if(st.mixed) s+='<rect x="58" y="6" width="6" height="70" rx="3" fill="#F58FBE" transform="rotate(14 61 40)"/>';
+    return s+'</svg>'; }
+  function frSVG(f){ return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">'
+    +(f.bow?'<path d="M60 18 L48 11 L48 25 Z" fill="'+f.bow+'"/><path d="M60 18 L72 11 L72 25 Z" fill="'+f.bow+'"/><circle cx="60" cy="18" r="4" fill="'+f.bow+'"/>':'')
+    +'<rect x="26" y="22" width="68" height="94" rx="32" fill="'+f.c+'"/>'
+    +'<ellipse cx="48" cy="60" rx="11" ry="13" fill="#fff"/><ellipse cx="74" cy="60" rx="11" ry="13" fill="#fff"/>'
+    +'<circle cx="48" cy="62" r="5" fill="'+f.eye+'"/><circle cx="74" cy="62" r="5" fill="'+f.eye+'"/><circle cx="46" cy="60" r="1.6" fill="#fff"/><circle cx="72" cy="60" r="1.6" fill="#fff"/>'
+    +'<ellipse class="mouth" cx="60" cy="92" rx="8" ry="5" fill="#5a2a34"/></svg>'; }
+  function render(){ $("glass").innerHTML=glassSVG();
+    $("milk").disabled=!st.fl||st.milk; $("mix").disabled=!st.milk||st.mixed; $("ice").disabled=!st.mixed||st.ice;
+    document.querySelectorAll(".fl").forEach((b,i)=>b.classList.toggle("on",st.fl===FL[i]));
+    const box=$("friends"); box.innerHTML="";
+    FR.forEach(f=>{ const b=document.createElement("button"); b.className="fr"+(st.mixed?" ready":""); b.id="f-"+f.id; b.setAttribute("aria-label","Donner à "+f.name);
+      b.innerHTML=frSVG(f)+'<div class="nm" style="color:'+f.c+'">'+f.name+'</div><div class="ct">'+f.n+' 🥤</div>'; b.addEventListener("click",()=>drink(f)); box.appendChild(b); }); }
+
+  let ctx=null,lp=null,nb=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);
+    const len=ctx.sampleRate; nb=ctx.createBuffer(1,len,ctx.sampleRate); const d=nb.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; } if(ctx.state==="suspended") ctx.resume(); }
+  function tone(type,f0,f1,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type;
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  function whirr(){ if(!soundOn) return; ac(); const t=ctx.currentTime; const s=ctx.createBufferSource(); s.buffer=nb; const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=700; bp.Q.value=2;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.1); g.gain.exponentialRampToValueAtTime(0.0001,t+0.9); s.connect(bp); bp.connect(g); g.connect(lp); s.start(t); s.stop(t+0.95); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+
+  FL.forEach(f=>{ const b=document.createElement("button"); b.className="fl"; b.setAttribute("aria-label",f.fr);
+    b.innerHTML='<span class="fe">'+f.emo+'</span><span class="fn">'+f.fr+'</span>';
+    b.addEventListener("click",()=>{ st={fl:f,milk:false,mixed:false,ice:false}; render(); tone("sine",500,350,0.15,0.12);
+      now.innerHTML=f.fr+" ! "+f.emo+"<small>ajoute le lait 🥛 · "+f.en+"</small>"; now.style.color=f.c; say(f.fr+" !", f.en+"!"); }); $("flavs").appendChild(b); });
+  $("milk").addEventListener("click",()=>{ st.milk=true; render(); tone("sine",700,420,0.4,0.1); now.innerHTML="Glou glou, le lait ! 🥛<small>maintenant, mixe 🌀 · milk</small>"; say("On verse le lait !","Pour the milk!"); });
+  $("mix").addEventListener("click",()=>{ const g=$("glass"); g.classList.remove("spin"); void g.offsetWidth; g.classList.add("spin"); whirr();
+    now.innerHTML="Vrrrrr… on mixe ! 🌀<small>blending…</small>"; say("Vrrrr ! On mixe !","Blend!");
+    setTimeout(()=>{ st.mixed=true; render(); now.innerHTML="Milkshake "+st.fl.fr.toLowerCase()+" prêt ! 🥤<small>ajoute une glace 🍨 ou donne-le à un copain</small>"; now.style.color=st.fl.c; }, RM()?100:900); });
+  $("ice").addEventListener("click",()=>{ st.ice=true; render(); tone("sine",600,300,0.2,0.14); now.innerHTML="Une boule de glace et une cerise ! 🍨🍒<small>ice cream on top!</small>"; say("Une boule de glace dessus !","Ice cream on top!"); });
+  function drink(f){
+    if(!st.mixed){ now.innerHTML="Prépare d'abord le milkshake ! 🥤<small>make it first</small>"; return; }
+    const fl=st.fl; f.n++; st={fl:null,milk:false,mixed:false,ice:false}; render();
+    const el=$("f-"+f.id); el.classList.add("sip"); tone("sine",300,170,0.5,0.14); setTimeout(()=>el.classList.remove("sip"),600);
+    setTimeout(()=>[523,659,784].forEach((q,i)=>tone("triangle",q,q,0.25,0.1,i*0.09)),550);
+    now.innerHTML=f.name+" boit le milkshake "+fl.fr.toLowerCase()+" ! Slurp 😋<small>"+f.name+" drinks the "+fl.en.toLowerCase()+" milkshake</small>"; now.style.color=f.c;
+    say("Slurp ! "+f.name+" adore le milkshake "+fl.fr.toLowerCase()+" !", f.name+" loves the "+fl.en.toLowerCase()+" milkshake!");
+  }
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

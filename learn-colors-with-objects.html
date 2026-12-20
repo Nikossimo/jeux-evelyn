@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les couleurs autour de moi</title>
+<style>
+  :root{ --ink:#33405A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF6,#EAF2F6 50%,#DEEAF2);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:580px;margin:0 auto;padding:16px 14px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .card{background:#fff;border-radius:22px;box-shadow:0 8px 20px rgba(90,110,140,.16);padding:14px;margin:6px auto;max-width:360px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .card .obj{font-size:clamp(56px,16vw,86px);line-height:1;}
+  .card .obj.pop{animation:pop .45s ease;}
+  .card .swatch{width:clamp(44px,12vw,62px);height:clamp(44px,12vw,62px);border-radius:50%;box-shadow:inset -6px -6px 0 rgba(0,0,0,.1);transition:background .3s;}
+  .card .phrase{font-size:clamp(19px,5.2vw,28px);font-weight:900;transition:color .3s;min-height:1.2em;}
+  .card .en{font-size:clamp(13px,3.4vw,16px);font-weight:800;opacity:.55;}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;}
+  .item{cursor:pointer;border:none;background:#fff;border-radius:16px;padding:10px 4px;box-shadow:0 4px 10px rgba(90,110,140,.12);
+    display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s ease;}
+  .item:active{transform:scale(.95);}
+  .item .ie{font-size:28px;line-height:1;}
+  .item .il{font-weight:800;font-size:11px;color:#33405A;}
+  .item:focus-visible,.btn:focus-visible{outline:3px solid #8FB0D8;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#33405A;background:#fff;box-shadow:0 5px 0 rgba(100,120,160,.25);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(100,120,160,.25);}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.15) rotate(-4deg);}70%{transform:rotate(4deg);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .card .obj.pop{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les couleurs autour de moi 🎨</h1>
+    <p class="subtitle">Touche une image pour apprendre sa couleur !</p>
+
+    <div class="card">
+      <div class="obj" id="obj">🍎</div>
+      <div class="swatch" id="swatch" style="background:#E8484A"></div>
+      <div class="phrase" id="phrase">Touche une image 👇</div>
+      <div class="en" id="en">Tap a picture</div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="actions">
+      <button class="btn" id="repeat">🔁 Répète</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const ITEMS=[
+    {emo:"🍎",obj:"pomme",art:"La ",adjFr:"rouge",en:"apple",colEn:"red",css:"#E8484A",label:"Pomme"},
+    {emo:"🌤️",obj:"ciel",art:"Le ",adjFr:"bleu",en:"sky",colEn:"blue",css:"#6FA8E0",label:"Ciel"},
+    {emo:"🌿",obj:"herbe",art:"L'",adjFr:"verte",en:"grass",colEn:"green",css:"#6DBE5A",label:"Herbe"},
+    {emo:"☀️",obj:"soleil",art:"Le ",adjFr:"jaune",en:"sun",colEn:"yellow",css:"#F4CE2E",label:"Soleil"},
+    {emo:"❄️",obj:"neige",art:"La ",adjFr:"blanche",en:"snow",colEn:"white",css:"#E4EEF6",label:"Neige"},
+    {emo:"🐄",obj:"vache",art:"La ",adjFr:"noire",en:"cow",colEn:"black",css:"#3A3A42",label:"Vache"},
+    {emo:"🎃",obj:"citrouille",art:"La ",adjFr:"orange",en:"pumpkin",colEn:"orange",css:"#F39A3E",label:"Citrouille"},
+    {emo:"👅",obj:"langue",art:"La ",adjFr:"rose",en:"tongue",colEn:"pink",css:"#F58FBE",label:"Langue"}
+  ];
+  let last=null, soundOn=true;
+  const objEl=document.getElementById("obj");
+  const swatch=document.getElementById("swatch");
+  const phrase=document.getElementById("phrase");
+  const enEl=document.getElementById("en");
+  const grid=document.getElementById("grid");
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function chime(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; [587,880].forEach((f,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t+i*0.06); g.gain.linearRampToValueAtTime(0.13,t+i*0.06+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.06+0.28);
+      o.connect(g); g.connect(lp); o.start(t+i*0.06); o.stop(t+i*0.06+0.3); }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function show(it){
+    last=it;
+    objEl.textContent=it.emo; swatch.style.background=it.css;
+    objEl.classList.remove("pop"); void objEl.offsetWidth; objEl.classList.add("pop");
+    const nameColor=(it.css==="#E4EEF6")?"#9AB0C4":it.css;
+    phrase.textContent=it.art+it.obj+" est "+it.adjFr+" !"; phrase.style.color=nameColor;
+    enEl.textContent="The "+it.en+" is "+it.colEn+".";
+    chime(); say(it.art+it.obj+" est "+it.adjFr+".", "The "+it.en+" is "+it.colEn+".");
+  }
+
+  ITEMS.forEach(it=>{ const b=document.createElement("button"); b.className="item"; b.setAttribute("aria-label",it.label);
+    b.innerHTML='<span class="ie">'+it.emo+'</span><span class="il">'+it.label+'</span>';
+    b.addEventListener("click",()=>show(it)); grid.appendChild(b); });
+
+  document.getElementById("repeat").addEventListener("click",()=>{ if(last) show(last); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Les glaces de bébé Pousse · Baby Sprout's Ice Creams</title>
+<style>
+  :root{--ink:#2f4a35;--card:#ffffffe0;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(170deg,#eef8e6,#e4f3ea);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:10px;padding:10px 12px 0}
+  .round{width:52px;height:52px;border-radius:50%;background:var(--card);font-size:24px;box-shadow:0 4px 0 #c6e3c9;flex:none}
+  #steps{margin-left:auto;display:flex;gap:6px;font-size:26px}
+  #steps span{opacity:.25}#steps span.on{opacity:1}
+  #msg{text-align:center;padding:6px 12px 0;min-height:72px}
+  #fr{font-size:clamp(17px,4.3vw,26px);font-weight:800}
+  #en{font-size:clamp(13px,3.2vw,18px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  .scene{position:absolute;inset:0;display:none}
+  .scene.on{display:block}
+  /* Supermarché */
+  #shelf{position:absolute;left:3%;right:3%;top:2%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#d9b98f;border-radius:16px;padding:10px 8px;box-shadow:inset 0 -8px 0 #b8946a}
+  .item{background:#fffdf6;border-radius:14px;padding:4px 2px 6px;display:flex;flex-direction:column;align-items:center;cursor:pointer;box-shadow:0 3px 0 #c9b28f;transition:opacity .3s}
+  .item svg{width:clamp(54px,15vw,86px);height:clamp(54px,15vw,86px)}
+  .item b{font-size:clamp(11px,2.9vw,14px);text-align:center;line-height:1.05}
+  .item small{font-size:clamp(10px,2.5vw,12px);opacity:.6;text-align:center;line-height:1.05}
+  .item.got{opacity:.25;pointer-events:none}
+  #cart{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font-size:clamp(70px,20vw,110px);line-height:1}
+  #cartN{position:absolute;left:50%;bottom:calc(4% + clamp(70px,20vw,110px));transform:translateX(-50%);font-weight:900;font-size:26px;color:#4f9e6a}
+  .mini{position:absolute;width:clamp(56px,15vw,80px)}
+  /* Table */
+  #table{position:absolute;left:2%;right:2%;bottom:24%;height:14%;background:#e8c79c;border-radius:18px;box-shadow:0 8px 0 #c9a678}
+  .who{position:absolute;bottom:36%;width:clamp(100px,28vw,150px)}
+  #frog{left:2%}#turtle{right:2%}#sprout{left:50%;transform:translateX(-50%);width:clamp(84px,22vw,120px);bottom:37%}
+  #tray{position:absolute;left:2%;right:2%;bottom:2%;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+  .food{width:clamp(48px,14vw,70px);height:clamp(48px,14vw,70px);background:#fff;border-radius:14px;box-shadow:0 3px 0 #c6e3c9;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .food svg{width:88%;height:88%}
+  .food.gone{visibility:hidden}
+  .fruit{position:absolute;width:clamp(80px,22vw,120px);cursor:pointer;z-index:6;display:none;transform:translate(-50%,-50%)}
+  .say{position:absolute;background:#fff;border-radius:16px;padding:4px 10px;font-weight:800;font-size:18px;box-shadow:0 3px 0 #0001;z-index:12;pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%)}
+  #go{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);background:#4f9e6a;color:#fff;font-size:22px;font-weight:800;border-radius:24px;padding:12px 24px;box-shadow:0 5px 0 #2f7a4a;z-index:20;white-space:nowrap;display:none}
+  .fx{position:absolute;font-size:30px;pointer-events:none;z-index:15}
+  #hand{position:absolute;font-size:56px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.7;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <button class="round" id="repeat" aria-label="Répéter">🗣️</button>
+    <button class="round" id="snd" aria-label="Son">🔊</button>
+    <div id="steps"><span>🛒</span><span>🍦</span></div>
+  </div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div class="scene" id="shop">
+      <div id="shelf"></div>
+      <svg class="mini" id="mFrog" viewBox="0 0 140 150" style="left:3%;bottom:6%">
+        <circle cx="42" cy="46" r="24" fill="#b5e36a"/><circle cx="98" cy="46" r="24" fill="#b5e36a"/>
+        <ellipse cx="70" cy="92" rx="60" ry="46" fill="#b5e36a"/>
+        <ellipse cx="70" cy="110" rx="38" ry="22" fill="#e3f6c2"/>
+        <g><circle cx="42" cy="44" r="15" fill="#fff"/><circle cx="98" cy="44" r="15" fill="#fff"/>
+          <circle cx="44" cy="46" r="8" fill="#2e3a24"/><circle cx="96" cy="46" r="8" fill="#2e3a24"/><circle cx="47" cy="42" r="3" fill="#fff"/><circle cx="99" cy="42" r="3" fill="#fff"/></g>
+        <circle cx="62" cy="78" r="2.5" fill="#6a9a32"/><circle cx="78" cy="78" r="2.5" fill="#6a9a32"/>
+        <path d="M36 92 Q70 122 104 92" stroke="#4f7a24" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <circle cx="26" cy="96" r="8" fill="#ff8fb8" opacity=".5"/><circle cx="114" cy="96" r="8" fill="#ff8fb8" opacity=".5"/>
+      </svg>
+      <svg class="mini" id="mTur" viewBox="0 0 140 150" style="right:3%;bottom:6%">
+        <ellipse cx="70" cy="112" rx="62" ry="34" fill="#2f7a4a"/>
+        <path d="M30 104 l20 -14 20 14 20 -14 20 14" stroke="#4f9e6a" stroke-width="5" fill="none" stroke-linejoin="round"/>
+        <path d="M24 118 h92" stroke="#4f9e6a" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="70" cy="66" rx="42" ry="40" fill="#3f8f5a"/>
+        <ellipse cx="70" cy="84" rx="24" ry="16" fill="#8fcfa2"/>
+        <g><ellipse cx="54" cy="62" rx="7" ry="9" fill="#1f2a22"/><ellipse cx="86" cy="62" rx="7" ry="9" fill="#1f2a22"/><circle cx="56" cy="58" r="2.5" fill="#fff"/><circle cx="88" cy="58" r="2.5" fill="#fff"/></g>
+        <path d="M62 86 q8 7 16 0" stroke="#1f3a28" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="42" cy="78" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="98" cy="78" r="7" fill="#ff8fb8" opacity=".5"/>
+        <path d="M70 26 q-4 -14 8 -20 q4 12 -8 20z" fill="#6fcf7f"/><path d="M70 26 q-10 -8 -18 -4" stroke="#2f7a4a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div id="cartN"></div><div id="cart">🛒</div>
+    </div>
+    <div class="scene" id="eat">
+      <svg class="who" id="frog" viewBox="0 0 140 150">
+        <circle cx="42" cy="46" r="24" fill="#b5e36a"/><circle cx="98" cy="46" r="24" fill="#b5e36a"/>
+        <ellipse cx="70" cy="92" rx="60" ry="46" fill="#b5e36a"/>
+        <ellipse cx="70" cy="110" rx="38" ry="22" fill="#e3f6c2"/>
+        <g><circle cx="42" cy="44" r="15" fill="#fff"/><circle cx="98" cy="44" r="15" fill="#fff"/>
+          <circle cx="44" cy="46" r="8" fill="#2e3a24"/><circle cx="96" cy="46" r="8" fill="#2e3a24"/><circle cx="47" cy="42" r="3" fill="#fff"/><circle cx="99" cy="42" r="3" fill="#fff"/></g>
+        <circle cx="62" cy="78" r="2.5" fill="#6a9a32"/><circle cx="78" cy="78" r="2.5" fill="#6a9a32"/>
+        <path d="M36 92 Q70 122 104 92" stroke="#4f7a24" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <circle cx="26" cy="96" r="8" fill="#ff8fb8" opacity=".5"/><circle cx="114" cy="96" r="8" fill="#ff8fb8" opacity=".5"/>
+      </svg>
+      <svg class="who" id="turtle" viewBox="0 0 140 150">
+        <ellipse cx="70" cy="112" rx="62" ry="34" fill="#2f7a4a"/>
+        <path d="M30 104 l20 -14 20 14 20 -14 20 14" stroke="#4f9e6a" stroke-width="5" fill="none" stroke-linejoin="round"/>
+        <path d="M24 118 h92" stroke="#4f9e6a" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="70" cy="66" rx="42" ry="40" fill="#3f8f5a"/>
+        <ellipse cx="70" cy="84" rx="24" ry="16" fill="#8fcfa2"/>
+        <g><ellipse cx="54" cy="62" rx="7" ry="9" fill="#1f2a22"/><ellipse cx="86" cy="62" rx="7" ry="9" fill="#1f2a22"/><circle cx="56" cy="58" r="2.5" fill="#fff"/><circle cx="88" cy="58" r="2.5" fill="#fff"/></g>
+        <path d="M62 86 q8 7 16 0" stroke="#1f3a28" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="42" cy="78" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="98" cy="78" r="7" fill="#ff8fb8" opacity=".5"/>
+        <path d="M70 26 q-4 -14 8 -20 q4 12 -8 20z" fill="#6fcf7f"/><path d="M70 26 q-10 -8 -18 -4" stroke="#2f7a4a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <svg class="who" id="sprout" viewBox="0 0 140 150">
+      <ellipse cx="70" cy="122" rx="46" ry="22" fill="#4f9e5a"/>
+      <path d="M38 120 l16 -10 16 10 16 -10 16 10" stroke="#7cc47f" stroke-width="4" fill="none" stroke-linejoin="round"/>
+      <circle cx="46" cy="56" r="20" fill="#7cc95a"/><circle cx="94" cy="56" r="20" fill="#7cc95a"/>
+      <ellipse cx="70" cy="90" rx="48" ry="38" fill="#7cc95a"/>
+      <ellipse cx="70" cy="104" rx="26" ry="16" fill="#d2efb8"/>
+      <g><circle cx="46" cy="54" r="12" fill="#fff"/><circle cx="94" cy="54" r="12" fill="#fff"/>
+        <circle cx="48" cy="56" r="7" fill="#2e3a24"/><circle cx="92" cy="56" r="7" fill="#2e3a24"/><circle cx="50" cy="52" r="2.5" fill="#fff"/><circle cx="94" cy="52" r="2.5" fill="#fff"/></g>
+      <path d="M70 38 q-3 -12 7 -16 q3 10 -7 16z" fill="#b5e36a"/>
+      <ellipse cx="70" cy="100" rx="5" ry="3" fill="#3f5a2a"/>
+      <circle cx="36" cy="94" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="104" cy="94" r="7" fill="#ff8fb8" opacity=".5"/>
+    </svg>
+      <div id="table"></div>
+      <div id="tray"></div>
+      <svg class="fruit" id="water" viewBox="0 0 100 100"></svg>
+      <svg class="fruit" id="melon" viewBox="0 0 100 100"></svg>
+    </div>
+    <div id="hand">👆</div>
+    <button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- Les aliments (dessins sans marques) ---------- */
+const FOODS=[
+ {k:'melon',fr:"Glace au melon",en:'Melon ice cream bar',who:'sprout',svg:`<rect x="46" y="66" width="8" height="30" rx="3" fill="#e8d3a8"/><rect x="26" y="8" width="48" height="62" rx="12" fill="#b6e68a"/><path d="M32 18 q6 -4 10 0" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/><text x="50" y="50" font-size="18" text-anchor="middle"></text>`,eat:['Miam ! Melon !','Yum! Melon!'],fx:['❄️','🍈','✨']},
+ {k:'banana',fr:"Glace à la banane",en:'Banana ice cream bar',who:'frog',svg:`<rect x="46" y="66" width="8" height="30" rx="3" fill="#e8d3a8"/><rect x="26" y="8" width="48" height="62" rx="12" fill="#fff0a0"/><path d="M32 18 q6 -4 10 0" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/><text x="50" y="50" font-size="18" text-anchor="middle"></text>`,eat:['Miam ! La banane !','Yum! Banana!'],fx:['❄️','🍌','✨']},
+ {k:'mango',fr:"Glace à la mangue",en:'Mango ice cream bar',who:'turtle',svg:`<rect x="46" y="66" width="8" height="30" rx="3" fill="#e8d3a8"/><rect x="26" y="8" width="48" height="62" rx="12" fill="#ffc24a"/><path d="M32 18 q6 -4 10 0" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/><text x="50" y="50" font-size="18" text-anchor="middle"></text>`,eat:['Miam ! La mangue !','Yum! Mango!'],fx:['❄️','🥭','✨']},
+ {k:'coco',fr:"Glace à la noix de coco",en:'Coconut ice cream bar',who:'sprout',svg:`<rect x="46" y="66" width="8" height="30" rx="3" fill="#e8d3a8"/><rect x="26" y="8" width="48" height="62" rx="12" fill="#fbf6ea"/><path d="M32 18 q6 -4 10 0" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/><g fill="#e8dcc6"><circle cx="38" cy="30" r="2"/><circle cx="60" cy="40" r="2"/><circle cx="44" cy="58" r="2"/></g><text x="50" y="50" font-size="18" text-anchor="middle"></text>`,eat:['Miam ! La noix de coco !','Yum! Coconut!'],fx:['❄️','🥥','✨']},
+ {k:'fraise',fr:"Glace à la fraise",en:'Strawberry ice cream bar',who:'frog',svg:`<rect x="46" y="66" width="8" height="30" rx="3" fill="#e8d3a8"/><rect x="26" y="8" width="48" height="62" rx="12" fill="#ffa3c6"/><path d="M32 18 q6 -4 10 0" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/><text x="50" y="50" font-size="18" text-anchor="middle"></text>`,eat:['Miam ! La fraise !','Yum! Strawberry!'],fx:['❄️','🍓','✨']},
+ {k:'pist',fr:"Glace à la pistache",en:'Pistachio ice cream bar',who:'sprout',svg:`<rect x="46" y="66" width="8" height="30" rx="3" fill="#e8d3a8"/><rect x="26" y="8" width="48" height="62" rx="12" fill="#c4e58a"/><path d="M32 18 q6 -4 10 0" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/><g fill="#8fb84a"><rect x="36" y="24" width="5" height="4" rx="1"/><rect x="58" y="30" width="5" height="4" rx="1"/><rect x="44" y="60" width="5" height="4" rx="1"/></g><text x="50" y="50" font-size="18" text-anchor="middle"></text>`,eat:['Miam ! La pistache !','Yum! Pistachio!'],fx:['❄️','💚','✨']}
+];
+const WHOLE_W=`<circle cx="50" cy="50" r="44" fill="#4f9e4a"/><path d="M20 18 q-8 32 6 66 M40 8 q-6 42 0 84 M60 8 q6 42 0 84 M80 18 q8 32 -6 66" stroke="#2f7a2f" stroke-width="6" fill="none"/>`;
+const CUT_W=`<path d="M6 50 A44 44 0 0 0 94 50Z" fill="#4f9e4a"/><path d="M12 50 A38 38 0 0 0 88 50Z" fill="#fff4f0"/><path d="M16 50 A34 34 0 0 0 84 50Z" fill="#ff5a6e"/><g fill="#2a1f1a"><ellipse cx="34" cy="62" rx="2" ry="3"/><ellipse cx="50" cy="70" rx="2" ry="3"/><ellipse cx="66" cy="62" rx="2" ry="3"/><ellipse cx="44" cy="58" rx="2" ry="3"/><ellipse cx="58" cy="58" rx="2" ry="3"/></g>`;
+const WHOLE_M=`<ellipse cx="50" cy="52" rx="44" ry="40" fill="#d9e69a"/><path d="M14 40 q36 -20 72 0 M10 56 q40 -16 80 0 M16 72 q34 -12 68 0" stroke="#b5c46a" stroke-width="3" fill="none"/><path d="M50 12 q4 -8 10 -8" stroke="#6a8a3a" stroke-width="4" fill="none"/>`;
+const CUT_M=`<path d="M6 50 A44 40 0 0 0 94 50Z" fill="#b5c46a"/><path d="M12 50 A38 34 0 0 0 88 50Z" fill="#c8f0a0"/><path d="M30 50 A20 16 0 0 0 70 50Z" fill="#f2e7c0"/><g fill="#e8d9a0"><ellipse cx="42" cy="56" rx="3" ry="1.5"/><ellipse cx="50" cy="60" rx="3" ry="1.5"/><ellipse cx="58" cy="56" rx="3" ry="1.5"/></g>`;
+
+let soundOn=true,line=['',''],state='shop',got=0,eaten=0,idleT=null;
+
+/* ---------- Son et voix ---------- */
+let ac=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){
+  if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);
+}
+function noise(d=.12,v=.12,hp=1500,when=0){
+  if(!soundOn||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),c=n.getChannelData(0);
+  for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=hp;g.gain.value=v;
+  s.buffer=n;s.connect(f).connect(g).connect(ac.destination);s.start(ac.currentTime+when);
+}
+const sBeep=()=>tone(1200,.08,'square',.05);
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.15,i*.09));
+const sChomp=()=>{noise(.08,.16,900);noise(.08,.14,1200,.18);noise(.08,.12,900,.36);};
+const sSneeze=()=>{tone(500,.3,'sine',.08,0,900);noise(.35,.22,600,.32);};
+const sChop=()=>{noise(.06,.25,2500);tone(200,.1,'triangle',.12,0,90);};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){
+  if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{if(!t)return;const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s'!?,.-]/gu,''));u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.92;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});
+}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+
+/* ---------- Outils ---------- */
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height,top:r.top-p.top};}
+function burst(x,y,E,n,L0=60){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-15)+'px';s.style.top=(y-15)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=L0+Math.random()*90;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}}
+function bubble(el,txt){const r=rel(el);const b=document.createElement('div');b.className='say';b.textContent=txt;b.style.left=r.x+'px';b.style.top=(r.top)+'px';stage.appendChild(b);
+  b.animate([{opacity:0,transform:'translate(-50%,-80%)'},{opacity:1,transform:'translate(-50%,-110%)',offset:.2},{opacity:1,transform:'translate(-50%,-110%)',offset:.8},{opacity:0,transform:'translate(-50%,-130%)'}],{duration:1800}).onfinish=()=>b.remove();}
+function fly(svgHTML,from,to,ms=600,vb='0 0 100 100'){
+  const d=document.createElement('div');d.className='fx';d.innerHTML=`<svg viewBox="${vb}" style="width:56px;height:56px">${svgHTML}</svg>`;
+  d.style.left=(from.x-28)+'px';d.style.top=(from.y-28)+'px';stage.appendChild(d);
+  const a=d.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${(to.x-from.x)/2}px,${(to.y-from.y)/2-70}px) scale(1.1)`},{transform:`translate(${to.x-from.x}px,${to.y-from.y}px) scale(.4)`,opacity:.6}],{duration:RM?100:ms,easing:'ease-in-out'});
+  a.onfinish=()=>d.remove();return a;}
+function chomp(el){el.animate([{transform:el.id==='sprout'?'translateX(-50%) scale(1)':'scale(1)'},{transform:el.id==='sprout'?'translateX(-50%) scale(1.08,.92)':'scale(1.08,.92)'},{transform:el.id==='sprout'?'translateX(-50%) scale(1)':'scale(1)'}],{duration:180,iterations:3});}
+function setSteps(n){document.querySelectorAll('#steps span').forEach((s,i)=>s.classList.toggle('on',i<n));}
+function goBtn(txt,fn){const g=$('go');g.textContent=txt;g.style.display='block';g.onclick=()=>{unlock();g.style.display='none';fn();};}
+
+/* ---------- 1. Le supermarché ---------- */
+function start(){
+  state='shop';got=0;eaten=0;setSteps(0);$('go').style.display='none';
+  $('shop').classList.add('on');$('eat').classList.remove('on');
+  const sh=$('shelf');sh.innerHTML='';
+  FOODS.forEach((f,i)=>{const d=document.createElement('div');d.className='item';d.dataset.i=i;
+    d.innerHTML=`<svg viewBox="0 -14 100 114">${f.svg}</svg><b>${f.fr}</b><small>${f.en}</small>`;
+    d.onclick=()=>{unlock();buy(i,d);};sh.appendChild(d);});
+  $('cartN').textContent='0 / 6';
+  talk('Bébé Pousse va au supermarché avec la grenouille et la tortue ! Touche les glaces au melon, banane, mangue, coco, fraise et pistache !','Baby Sprout goes to the supermarket with the frog and the turtle! Tap the melon, banana, mango, coconut, strawberry and pistachio ice creams!');
+  setTimeout(hint,2600);
+}
+function buy(i,d){
+  if(state!=='shop'||d.classList.contains('got'))return;clearHint();idle();
+  d.classList.add('got');got++;sBeep();
+  const a=rel(d),c=rel($('cart'));fly(FOODS[i].svg,a,c,650,'0 -14 100 114');
+  setTimeout(()=>{$('cart').animate([{transform:'translateX(-50%) scale(1)'},{transform:'translateX(-50%) scale(1.15)'},{transform:'translateX(-50%) scale(1)'}],{duration:250});$('cartN').textContent=got+' / 6';},RM?100:650);
+  talk(FOODS[i].fr+' !',FOODS[i].en+'!');
+  if(got===FOODS.length){state='paid';setSteps(1);sWin();
+    setTimeout(()=>{talk('Le chariot est plein ! On rentre manger avec bébé Pousse !','The cart is full! Let\'s go home and eat with baby Sprout!');goBtn('On mange ! · Let\'s eat! 🍽️',table);},1200);}
+}
+
+/* ---------- 2. Le mukbang ---------- */
+function table(){
+  state='eat';$('shop').classList.remove('on');$('eat').classList.add('on');
+  const tr=$('tray');tr.innerHTML='';
+  FOODS.forEach((f,i)=>{const d=document.createElement('div');d.className='food';d.dataset.i=i;d.innerHTML=`<svg viewBox="0 -14 100 114">${f.svg}</svg>`;
+    d.onclick=()=>{unlock();eatFood(i,d);};tr.appendChild(d);});
+  ['water','melon'].forEach(id=>{$(id).style.display='none';});
+  talk('C\'est l\'heure des glaces ! Touche une glace pour la donner à manger !','Ice cream time! Tap an ice cream to share it!');
+  setTimeout(hint,2600);
+}
+function eatFood(i,d){
+  if(state!=='eat'||d.classList.contains('gone'))return;clearHint();idle();
+  const f=FOODS[i],who=$(f.who);d.classList.add('gone');eaten++;
+  const a=rel(d),w=rel(who);fly(f.svg,a,{x:w.x,y:w.y+w.h*.15},650,'0 -14 100 114');
+  setTimeout(()=>{chomp(who);sChomp();bubble(who,f.eat[0].split(' ')[0]);burst(w.x,w.y-w.h*.2,f.fx,8);talk(f.eat[0],f.eat[1]);
+    if(f.k==='noodle'){who.animate([{filter:'none'},{filter:'hue-rotate(-90deg) saturate(1.6)'},{filter:'none'}],{duration:1400});}
+  },RM?100:650);
+  if(eaten===FOODS.length){state='end';setSteps(2);setTimeout(()=>{sWin();const s=rel($('sprout'));burst(s.x,s.y,['🍈','🍌','🥭','🥥','🍓','💚','✨'],20);
+    talk('Brrr ! Bébé Pousse a la langue toute froide et toute colorée ! Six parfums, bravo Evelyn !','Brrr! Baby Sprout has a cold and colorful tongue! Six flavors, well done, Evelyn!');
+    setTimeout(()=>goBtn('Encore ! · Again! 🔁',start),2500);},2400);}
+}
+
+/* ---------- 3. Atchoum ! Pastèque et melon ---------- */
+function sneezeFrog(){
+  state='sneezeF';talk('Oh oh… la grenouille a envie d\'éternuer ! Touche la grenouille !','Uh oh… the frog needs to sneeze! Tap the frog!');setTimeout(hint,2000);
+}
+function sneezeTurtle(){
+  state='sneezeT';talk('Oh oh… la tortue a envie d\'éternuer ! Touche la tortue !','Uh oh… the turtle needs to sneeze! Tap the turtle!');setTimeout(hint,2000);
+}
+function sneeze(who,fruitId,whole){
+  clearHint();sSneeze();const w=rel(who);
+  who.animate([{transform:'scale(1) rotate(0)'},{transform:'scale(1.05) rotate(-6deg)',offset:.4},{transform:'scale(.95) rotate(6deg)',offset:.6},{transform:'scale(1)'}],{duration:700});
+  setTimeout(()=>{bubble(who,'Atchoum !');burst(w.x,w.y,['💨','💦','✨'],8);},300);
+  talk('Atchoum ! À tes souhaits !','Achoo! Bless you!');
+  const fr=$(fruitId);fr.innerHTML=whole;fr.style.display='block';
+  const s=rel($('sprout'));fr.style.left=(who.id==='frog'?s.x-s.w*.9:s.x+s.w*.9)+'px';fr.style.top=(rel($('table')).y-10)+'px';
+  fr.animate([{transform:'translate(-50%,-50%) scale(0)'},{transform:'translate(-50%,-50%) scale(1.1)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:500});
+  setTimeout(()=>{
+    const fruitFR=fruitId==='water'?['la pastèque','the watermelon']:['le melon','the melon'];
+    talk(`${who.id==='frog'?'La grenouille':'La tortue'} a trouvé ${fruitFR[0]} ! Touche pour la couper !`.replace('pour la couper',fruitId==='water'?'pour la couper':'pour le couper'),`${who.id==='frog'?'The frog':'The turtle'} found ${fruitFR[1]}! Tap to cut it!`);
+    state=fruitId==='water'?'cutW':'cutM';setTimeout(hint,2200);
+  },1600);
+}
+function cut(fruitId,cutSvg){
+  clearHint();const fr=$(fruitId);sChop();
+  const r=rel(fr);burst(r.x,r.y,['🔪','✨'],4,30);
+  fr.animate([{transform:'translate(-50%,-50%) rotate(0)'},{transform:'translate(-50%,-50%) rotate(-10deg) scale(1.1)'},{transform:'translate(-50%,-50%) rotate(0)'}],{duration:300});
+  setTimeout(()=>{fr.innerHTML=cutSvg;sChop();
+    talk(fruitId==='water'?'Coupée ! Prends ça, bébé Pousse ! Touche la tranche !':'Coupé ! Prends ça, bébé Pousse ! Touche la tranche !','Cut! Take this, baby Sprout! Tap the slice!');
+    state=fruitId==='water'?'giveW':'giveM';setTimeout(hint,2200);},300);
+}
+function give(fruitId){
+  clearHint();const fr=$(fruitId),s=$('sprout');const a=rel(fr),b=rel(s);
+  fly(fr.innerHTML,a,{x:b.x,y:b.y+b.h*.1},650);fr.style.display='none';
+  setTimeout(()=>{chomp(s);sChomp();bubble(s,'Miam !');burst(b.x,b.y-b.h*.2,fruitId==='water'?['🍉','💚','✨']:['🍈','💚','✨'],10);
+    if(fruitId==='water'){setSteps(3);talk('Miam ! Bébé Pousse adore la pastèque !','Yum! Baby Sprout loves the watermelon!');state='wait';setTimeout(sneezeTurtle,2600);}
+    else{setSteps(4);sWin();state='end';talk('Miam ! Bébé Pousse adore le melon ! Tout le monde a bien mangé ! Bravo Evelyn !','Yum! Baby Sprout loves the melon! Everyone ate well! Well done, Evelyn!');
+      setTimeout(()=>goBtn('Encore ! · Again! 🔁',start),2500);}
+  },RM?100:650);
+}
+
+/* ---------- Toucher ---------- */
+stage.addEventListener('pointerdown',e=>{
+  unlock();
+  const t=e.target;
+  if(state==='sneezeF'&&t.closest('#frog')){state='busy';sneeze($('frog'),'water',WHOLE_W);}
+  else if(state==='sneezeT'&&t.closest('#turtle')){state='busy';sneeze($('turtle'),'melon',WHOLE_M);}
+  else if(state==='cutW'&&t.closest('#water')){state='busy';cut('water',CUT_W);}
+  else if(state==='cutM'&&t.closest('#melon')){state='busy';cut('melon',CUT_M);}
+  else if(state==='giveW'&&t.closest('#water')){state='busy';give('water');}
+  else if(state==='giveM'&&t.closest('#melon')){state='busy';give('melon');}
+});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- Main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,6000);}
+function hint(){
+  clearHint();let el=null;
+  if(state==='shop')el=document.querySelector('.item:not(.got)');
+  else if(state==='eat')el=document.querySelector('.food:not(.gone)');
+  else if(state==='sneezeF')el=$('frog');else if(state==='sneezeT')el=$('turtle');
+  else if(state==='cutW'||state==='giveW')el=$('water');else if(state==='cutM'||state==='giveM')el=$('melon');
+  if(!el)return;const r=rel(el),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=(r.y)+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:900,iterations:RM?1:3});idle();
+}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

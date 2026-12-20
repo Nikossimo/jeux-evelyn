@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le slime croustillant</title>
+<style>
+  :root{ --ink:#3A4A3E; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FBFFF8,#EEF6EA 50%,#F2ECE4);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:500px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(16px,4.4vw,23px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,14px);font-weight:800;opacity:.7;color:var(--ink);}
+  .bowl{width:clamp(200px,56vw,240px);margin:0 auto;cursor:pointer;border:none;background:none;padding:0;}
+  .bowl svg{width:100%;height:auto;display:block;overflow:visible;}
+  .bowl.stir{animation:stir .14s linear 8;} .bowl.squish .sl{animation:squish .5s ease;} .sl{transform-origin:110px 80px;}
+  .lbl{font-weight:900;font-size:14px;margin:10px 0 4px;}
+  .row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;}
+  .sw{cursor:pointer;border:none;width:46px;height:46px;border-radius:40%;box-shadow:0 4px 0 rgba(0,0,0,.15);}
+  .fo{cursor:pointer;border:none;width:46px;height:46px;border-radius:8px;box-shadow:0 4px 0 rgba(0,0,0,.15);background-image:radial-gradient(rgba(0,0,0,.12) 1.5px,transparent 1.6px);background-size:8px 8px;}
+  .sw.on,.fo.on{outline:3px solid #3A4A3E;outline-offset:2px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 14px;font-weight:900;font-size:15px;color:#3A4A3E;background:#fff;box-shadow:0 5px 0 rgba(90,120,100,.3);}
+  .btn:disabled{opacity:.45;}
+  .btn:active{transform:translateY(3px);}
+  .sw:focus-visible,.fo:focus-visible,.btn:focus-visible,.bowl:focus-visible{outline:3px solid #4FA84A;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes stir{0%,100%{transform:rotate(0);}50%{transform:rotate(3deg);}}
+  @keyframes squish{0%{transform:scale(1,1);}30%{transform:scale(1.15,.8);}60%{transform:scale(.93,1.08);}100%{transform:scale(1,1);}}
+  @media (prefers-reduced-motion: reduce){ .bowl.stir,.bowl.squish .sl{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Le slime croustillant 🧪🌿</h1>
+  <div class="now" id="now">Choisis un slime, puis une mousse 👇</div>
+  <button class="bowl" id="bowl" aria-label="Le bol"></button>
+  <div class="lbl">1) Le slime</div><div class="row" id="slimes"></div>
+  <div class="lbl">2) La mousse florale</div><div class="row" id="foams"></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="mix" disabled>🥄 Mélanger</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const SL=[{k:"r",fr:"rouge",en:"red",c:"#E8484A"},{k:"b",fr:"bleu",en:"blue",c:"#3B82D6"},{k:"y",fr:"jaune",en:"yellow",c:"#F4CE2E"},{k:"p",fr:"rose",en:"pink",c:"#F58FBE"},{k:"w",fr:"blanc",en:"white",c:"#F8F8FC"}];
+  const FO=[{k:"g",fr:"verte",en:"green",c:"#4FA84A"},{k:"w",fr:"blanche",en:"white",c:"#F4F4F0"},{k:"p",fr:"rose",en:"pink",c:"#F7A6C8"},{k:"b",fr:"bleue",en:"blue",c:"#7AA8E8"}];
+  const R={ "rg":["marron","brown","#8A5A2B"],"bg":["bleu-vert","teal","#2A9A9A"],"yg":["vert clair","light green","#A9D93A"],"pg":["kaki","khaki","#A89A6A"],"wg":["vert menthe","mint green","#AEE0B8"],
+    "rw":["rose","pink","#F7A6B8"],"bw":["bleu ciel","sky blue","#A8CCF4"],"yw":["jaune pâle","pale yellow","#FAEBA0"],"pw":["rose pâle","pale pink","#F9CCE0"],"ww":["blanc neige","snow white","#FBFBFF"],
+    "rp":["framboise","raspberry","#E0507A"],"bp":["violet","purple","#9A6AD8"],"yp":["pêche","peach","#F8C0A0"],"pp":["rose bonbon","candy pink","#F58FBE"],"wp":["rose pâle","pale pink","#F9CCE0"],
+    "rb":["violet","purple","#8A4AC8"],"bb":["bleu","blue","#4A86DA"],"yb":["vert","green","#6DBE5A"],"pb":["lavande","lavender","#C0A8F0"],"wb":["bleu clair","light blue","#C0D8F8"] };
+  let sl=null, fo=null, res=null, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now"), bowl=$("bowl");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function bowlSVG(){ let s='<svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="62" rx="96" ry="18" fill="#E6F0E4"/>';
+    if(res){ s+='<g class="sl"><path d="M30 70 Q40 46 70 52 Q90 36 112 48 Q138 34 158 52 Q190 48 190 72 Q186 102 110 104 Q34 102 30 70 Z" fill="'+res[2]+'"/>';
+      for(let i=0;i<40;i++){ const x=40+((i*53)%140), y=52+((i*29)%46); s+='<circle cx="'+x+'" cy="'+y+'" r="2.4" fill="'+fo.c+'" stroke="rgba(0,0,0,.15)" stroke-width=".6"/>'; }
+      s+='<circle cx="96" cy="74" r="3.5" fill="#3a3a4a"/><circle cx="124" cy="74" r="3.5" fill="#3a3a4a"/><path d="M102 84 Q110 90 118 84" stroke="#3a3a4a" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>'; }
+    else { if(sl) s+='<path d="M60 74 Q58 54 84 52 Q110 44 126 58 Q142 66 132 80 Q104 92 76 86 Q60 82 60 74 Z" fill="'+sl.c+'"'+(sl.k==="w"?' stroke="#DDE2EE" stroke-width="2"':'')+'/>';
+      if(fo) for(let i=0;i<12;i++){ const x=126+((i*19)%50), y=50+((i*13)%26); s+='<rect x="'+x+'" y="'+y+'" width="8" height="8" rx="1.5" fill="'+fo.c+'" stroke="rgba(0,0,0,.18)" stroke-width=".8" transform="rotate('+((i*37)%60)+' '+(x+4)+' '+(y+4)+')"/>'; } }
+    s+='<path d="M14 62 Q14 140 110 140 Q206 140 206 62 Z" fill="#B8D8C8" opacity=".55"/><path d="M14 62 Q14 140 110 140 Q206 140 206 62" fill="none" stroke="#8AB8A0" stroke-width="4"/><path d="M14 62 L206 62" stroke="#8AB8A0" stroke-width="4"/>';
+    return s+'</svg>'; }
+  function render(){ bowl.innerHTML=bowlSVG(); $("mix").disabled=!(sl&&fo)||!!res;
+    document.querySelectorAll(".sw").forEach((b,i)=>b.classList.toggle("on",SL[i]===sl)); document.querySelectorAll(".fo").forEach((b,i)=>b.classList.toggle("on",FO[i]===fo)); }
+  let ctx=null,lp=null,nb=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);
+    const len=Math.floor(ctx.sampleRate*0.05); nb=ctx.createBuffer(1,len,ctx.sampleRate); const d=nb.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len); } if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  function crunch(n){ if(!soundOn) return; ac(); for(let i=0;i<n;i++){ const t=ctx.currentTime+i*0.045+Math.random()*0.02; const s=ctx.createBufferSource(); s.buffer=nb; const hp=ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=1800+Math.random()*1500;
+    const g=ctx.createGain(); g.gain.value=0.12; s.connect(hp); hp.connect(g); g.connect(lp); s.start(t); } }
+  const goo=()=>{ tone(180,90,0.25,0.14); tone(260,140,0.2,0.07,0.12); };
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  const col=c=>c==="#F8F8FC"||c==="#F4F4F0"||c==="#FBFBFF"?"#8A8E9A":(c==="#F4CE2E"?"#B89A10":c);
+  SL.forEach(x=>{ const b=document.createElement("button"); b.className="sw"; b.style.background=x.c; if(x.k==="w") b.style.boxShadow="0 4px 0 rgba(0,0,0,.12), inset 0 0 0 2px #DDE2EE"; b.setAttribute("aria-label","Slime "+x.fr);
+    b.addEventListener("click",()=>{ sl=x; res=null; render(); goo(); now.innerHTML="Slime "+x.fr+" !<small>"+x.en+" slime · maintenant la mousse 👇</small>"; now.style.color=col(x.c); say("Slime "+x.fr+" !", x.en+" slime!"); }); $("slimes").appendChild(b); });
+  FO.forEach(x=>{ const b=document.createElement("button"); b.className="fo"; b.style.backgroundColor=x.c; b.setAttribute("aria-label","Mousse "+x.fr);
+    b.addEventListener("click",()=>{ fo=x; res=null; render(); crunch(5); now.innerHTML="Mousse florale "+x.fr+" ! 🌿<small>"+x.en+" floral foam · mélange 🥄</small>"; now.style.color=col(x.c); say("Mousse florale "+x.fr+" !", x.en+" floral foam!"); }); $("foams").appendChild(b); });
+  $("mix").addEventListener("click",()=>{ bowl.classList.remove("stir"); void bowl.offsetWidth; bowl.classList.add("stir"); crunch(14); goo();
+    now.innerHTML="On mélange… crunch crunch ! 🥄<small>mixing…</small>"; say("Crunch crunch ! On mélange !","Crunch crunch!");
+    setTimeout(()=>{ res=R[sl.k+fo.k]; render(); [659,784,988].forEach((f,i)=>tone(f,f,0.22,0.09,i*0.08,"triangle"));
+      now.innerHTML="Slime "+sl.fr+" + mousse "+fo.fr+" = slime "+res[0]+" croustillant ! 🎉<small>"+sl.en+" slime + "+fo.en+" foam = crunchy "+res[1]+" slime · touche-le !</small>"; now.style.color=col(res[2]);
+      say("Slime "+sl.fr+" et mousse "+fo.fr+", ça fait un slime "+res[0]+" tout croustillant !", sl.en+" slime and "+fo.en+" foam make crunchy "+res[1]+" slime!"); }, RM()?100:1100); });
+  bowl.addEventListener("click",()=>{ if(!res) return; bowl.classList.remove("squish"); void bowl.offsetWidth; bowl.classList.add("squish"); crunch(10); goo();
+    now.innerHTML="Crunch ! Splouch ! 😄<small>crunchy squish!</small>"; say("Crunch ! Ça croustille !","Crunch!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

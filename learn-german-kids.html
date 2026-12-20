@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Apprendre l'allemand</title>
+<style>
+  :root{ --ink:#33384a; --accent:#E8484A; --accent2:#F4CE2E; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 560px at 50% -10%,#FFFFFF,#FFF6E9 45%,#FDEDED);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:620px;margin:0 auto;padding:14px 14px 40px;text-align:center;}
+  h1{font-size:clamp(20px,5vw,32px);margin:4px 0 0;}
+  .flag{font-size:clamp(20px,5vw,30px);}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.8;font-weight:700;margin:2px 0 8px;}
+
+  .stage{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 8px;}
+  .mascot{width:clamp(64px,18vw,92px);flex:none;}
+  .mascot svg{width:100%;height:auto;display:block;}
+  .mascot.say{animation:hop .5s ease;}
+  .display{background:#fff;border-radius:20px;box-shadow:0 10px 22px rgba(120,90,90,.16);padding:12px 14px;min-width:min(62%,320px);}
+  .de{font-size:clamp(24px,6.6vw,38px);font-weight:900;color:var(--accent);line-height:1.1;}
+  .fr{font-size:clamp(14px,3.8vw,18px);font-weight:800;opacity:.7;margin-top:2px;}
+  .emoji{font-size:clamp(30px,9vw,46px);}
+
+  .cats{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin:4px 0;scrollbar-width:none;}
+  .cats::-webkit-scrollbar{display:none;}
+  .cat{flex:none;border:none;cursor:pointer;border-radius:14px;padding:9px 14px;font-weight:800;font-size:14px;
+    background:#fff;color:var(--ink);box-shadow:0 4px 10px rgba(120,90,90,.14);white-space:nowrap;}
+  .cat.on{background:var(--accent);color:#fff;}
+  .cat:focus-visible,.tile:focus-visible,.btn:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 12px;}
+  @media(min-width:480px){ .grid{grid-template-columns:repeat(4,1fr);} }
+  .tile{border:none;cursor:pointer;border-radius:16px;padding:12px 5px 9px;background:#fff;
+    box-shadow:0 5px 0 rgba(120,90,90,.16);display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);
+    transition:transform .1s ease;}
+  .tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(120,90,90,.16);}
+  .tile.on{outline:3px solid var(--accent2);}
+  .tile .te{font-size:clamp(28px,7.5vw,36px);line-height:1;}
+  .tile .tde{font-weight:900;font-size:clamp(12px,3vw,14px);line-height:1.05;}
+  .tile .tfr{font-size:clamp(10px,2.7vw,12px);font-weight:700;opacity:.6;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(120,90,90,.18);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(120,90,90,.18);}
+
+  footer{margin-top:16px;font-size:14px;opacity:.6;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .mascot.say{animation:none;} .tile{transition:none;} }
+  @keyframes hop{0%{transform:translateY(0) scale(1);}35%{transform:translateY(-12px) scale(1.06);}100%{transform:translateY(0) scale(1);}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1><span class="flag">🇩🇪</span> Apprendre l'allemand</h1>
+    <p class="subtitle">Touche un mot pour l'entendre en allemand !</p>
+
+    <div class="stage">
+      <div class="mascot" id="mascot"></div>
+      <div class="display">
+        <div class="de" id="de">Hallo !</div>
+        <div class="fr" id="fr">Bonjour</div>
+        <div class="emoji" id="emoji">👋</div>
+      </div>
+    </div>
+
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="grid"></div>
+
+    <div class="actions">
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 — Deutsch lernen</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const CATS=[
+    {id:"salut", label:"👋 Salutations", items:[
+      {fr:"Bonjour",de:"Hallo",emo:"👋"},{fr:"Bonjour (poli)",de:"Guten Tag",emo:"🌞"},{fr:"Au revoir",de:"Tschüss",emo:"👋"},
+      {fr:"Oui",de:"Ja",emo:"✅"},{fr:"Non",de:"Nein",emo:"❌"},{fr:"Merci",de:"Danke",emo:"🙏"},
+      {fr:"S'il te plaît",de:"Bitte",emo:"🤲"},{fr:"Pardon",de:"Entschuldigung",emo:"😅"}
+    ]},
+    {id:"nombres", label:"🔢 Nombres", items:[
+      {fr:"Un",de:"Eins",emo:"1️⃣"},{fr:"Deux",de:"Zwei",emo:"2️⃣"},{fr:"Trois",de:"Drei",emo:"3️⃣"},
+      {fr:"Quatre",de:"Vier",emo:"4️⃣"},{fr:"Cinq",de:"Fünf",emo:"5️⃣"},{fr:"Six",de:"Sechs",emo:"6️⃣"},
+      {fr:"Sept",de:"Sieben",emo:"7️⃣"},{fr:"Huit",de:"Acht",emo:"8️⃣"},{fr:"Neuf",de:"Neun",emo:"9️⃣"},{fr:"Dix",de:"Zehn",emo:"🔟"}
+    ]},
+    {id:"couleurs", label:"🎨 Couleurs", items:[
+      {fr:"Rouge",de:"Rot",emo:"🔴"},{fr:"Bleu",de:"Blau",emo:"🔵"},{fr:"Jaune",de:"Gelb",emo:"🟡"},
+      {fr:"Vert",de:"Grün",emo:"🟢"},{fr:"Rose",de:"Rosa",emo:"🩷"},{fr:"Orange",de:"Orange",emo:"🟠"},
+      {fr:"Violet",de:"Lila",emo:"🟣"},{fr:"Noir",de:"Schwarz",emo:"⚫"},{fr:"Blanc",de:"Weiß",emo:"⚪"},{fr:"Marron",de:"Braun",emo:"🟤"}
+    ]},
+    {id:"animaux", label:"🐾 Animaux", items:[
+      {fr:"Chat",de:"Katze",emo:"🐱"},{fr:"Chien",de:"Hund",emo:"🐶"},{fr:"Oiseau",de:"Vogel",emo:"🐦"},
+      {fr:"Poisson",de:"Fisch",emo:"🐟"},{fr:"Cheval",de:"Pferd",emo:"🐴"},{fr:"Vache",de:"Kuh",emo:"🐄"},
+      {fr:"Lapin",de:"Hase",emo:"🐰"},{fr:"Ours",de:"Bär",emo:"🐻"},{fr:"Canard",de:"Ente",emo:"🦆"}
+    ]},
+    {id:"nourriture", label:"🍎 Nourriture", items:[
+      {fr:"Pomme",de:"Apfel",emo:"🍎"},{fr:"Pain",de:"Brot",emo:"🍞"},{fr:"Lait",de:"Milch",emo:"🥛"},
+      {fr:"Eau",de:"Wasser",emo:"💧"},{fr:"Gâteau",de:"Kuchen",emo:"🍰"},{fr:"Fromage",de:"Käse",emo:"🧀"},
+      {fr:"Banane",de:"Banane",emo:"🍌"},{fr:"Glace",de:"Eis",emo:"🍦"}
+    ]},
+    {id:"famille", label:"👪 Famille", items:[
+      {fr:"Maman",de:"Mama",emo:"👩"},{fr:"Papa",de:"Papa",emo:"👨"},{fr:"Bébé",de:"Baby",emo:"👶"},
+      {fr:"Sœur",de:"Schwester",emo:"👧"},{fr:"Frère",de:"Bruder",emo:"👦"},{fr:"Mamie",de:"Oma",emo:"👵"},{fr:"Papi",de:"Opa",emo:"👴"}
+    ]},
+    {id:"corps", label:"🧍 Le corps", items:[
+      {fr:"Main",de:"Hand",emo:"✋"},{fr:"Pied",de:"Fuß",emo:"🦶"},{fr:"Tête",de:"Kopf",emo:"🧠"},
+      {fr:"Œil",de:"Auge",emo:"👁️"},{fr:"Nez",de:"Nase",emo:"👃"},{fr:"Bouche",de:"Mund",emo:"👄"},{fr:"Oreille",de:"Ohr",emo:"👂"}
+    ]},
+    {id:"sentiments", label:"😊 Sentiments", items:[
+      {fr:"Content",de:"Glücklich",emo:"😊"},{fr:"Triste",de:"Traurig",emo:"😢"},{fr:"Fatigué",de:"Müde",emo:"😴"},
+      {fr:"En colère",de:"Wütend",emo:"😠"},{fr:"Surpris",de:"Überrascht",emo:"😲"},{fr:"J'ai faim",de:"Hungrig",emo:"🍽️"}
+    ]}
+  ];
+
+  let soundOn=true, cur=CATS[0].id;
+  const catsBox=document.getElementById("cats");
+  const grid=document.getElementById("grid");
+  const deEl=document.getElementById("de");
+  const frEl=document.getElementById("fr");
+  const emojiEl=document.getElementById("emoji");
+  const mascot=document.getElementById("mascot");
+
+  mascot.innerHTML='<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:#F4CE2E">'
+    +'<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+    +'<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+    +'<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+    +'<circle cx="48" cy="64" r="5.2" fill="#6a5810"/><circle cx="74" cy="64" r="5.2" fill="#6a5810"/>'
+    +'<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+    +'<circle cx="34" cy="80" r="6" fill="#DDB81E" opacity=".6"/><circle cx="86" cy="80" r="6" fill="#DDB81E" opacity=".6"/>'
+    +'<path d="M50 92 Q60 100 70 92" stroke="#2b2430" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5000;
+    master=ctx.createGain(); master.gain.value=0.5; lp.connect(master); master.connect(ctx.destination); }
+  function blip(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=freq;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.14,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.35); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.4); }
+
+  /* voix allemand + français */
+  let deVoice=null,frVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    deVoice=vs.find(v=>/de[-_]/i.test(v.lang))||vs.find(v=>/^de/i.test(v.lang))||null;
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(de,fr){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(de); u1.lang="de-DE"; u1.rate=0.88; u1.pitch=1.02; if(deVoice)u1.voice=deVoice;
+      const u2=new SpeechSynthesisUtterance(fr); u2.lang="fr-FR"; u2.rate=0.92; u2.pitch=1.06; if(frVoice)u2.voice=frVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function show(item, el){
+    deEl.textContent=item.de; frEl.textContent=item.fr; emojiEl.textContent=item.emo;
+    mascot.classList.remove("say"); void mascot.offsetWidth; mascot.classList.add("say");
+    blip(320+Math.random()*120);
+    document.querySelectorAll(".tile").forEach(t=>t.classList.remove("on")); if(el) el.classList.add("on");
+    say(item.de, item.fr);
+  }
+
+  function renderCats(){
+    catsBox.innerHTML="";
+    CATS.forEach(c=>{
+      const b=document.createElement("button");
+      b.className="cat"+(c.id===cur?" on":""); b.textContent=c.label;
+      b.addEventListener("click",()=>{ cur=c.id; renderCats(); renderGrid(); });
+      catsBox.appendChild(b);
+    });
+  }
+  function renderGrid(){
+    const c=CATS.find(x=>x.id===cur); grid.innerHTML="";
+    c.items.forEach(item=>{
+      const b=document.createElement("button");
+      b.className="tile"; b.setAttribute("aria-label",item.de+", "+item.fr);
+      b.innerHTML='<span class="te">'+item.emo+'</span><span class="tde">'+item.de+'</span><span class="tfr">'+item.fr+'</span>';
+      b.addEventListener("click",()=>show(item,b));
+      grid.appendChild(b);
+    });
+  }
+
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderCats(); renderGrid();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

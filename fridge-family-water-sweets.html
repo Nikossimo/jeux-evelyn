@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le frigo robot</title>
+<style>
+  :root{ --ink:#3A4A5E; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FBFEFF,#EAF2F8 50%,#F2EAF4);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 8px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(16px,4.4vw,24px);font-weight:900;min-height:1.15em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;}
+  .fridge{width:clamp(150px,42vw,180px);margin:0 auto;position:relative;}
+  .fridge svg{width:100%;height:auto;display:block;overflow:visible;}
+  .fridge.buzz{animation:buzz .1s linear 6;}
+  .tray{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);font-size:38px;min-height:44px;}
+  .tray.drop{animation:drop .4s ease;}
+  .btns{display:flex;justify-content:center;gap:6px;margin:10px 0;}
+  .ib{cursor:pointer;border:none;border-radius:18px;padding:8px 8px;font-weight:900;font-size:12px;color:#3A4A5E;box-shadow:0 5px 0 rgba(0,0,0,.14);display:flex;flex-direction:column;align-items:center;gap:2px;min-width:70px;}
+  .ib .e{font-size:30px;line-height:1;}
+  .ib:active{transform:translateY(3px);}
+  .fam{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:6px;}
+  .fm{cursor:pointer;border:none;background:rgba(255,255,255,.6);border-radius:14px;padding:3px;width:clamp(60px,18vw,82px);}
+  .fm.ready{box-shadow:inset 0 0 0 3px #F4CE2E;background:#fff;}
+  .fm svg{width:90%;height:auto;display:block;margin:0 auto;overflow:visible;}
+  .fm .n{font-weight:900;font-size:11px;} .fm .c{font-size:10px;min-height:1.2em;}
+  .fm.munch .mouth{transform:scaleY(1.9);} .mouth{transition:transform .12s;transform-origin:center;transform-box:fill-box;}
+  .ib:focus-visible,.fm:focus-visible,.btn:focus-visible{outline:3px solid #4A90C8;outline-offset:2px;}
+  .row{display:flex;justify-content:center;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#3A4A5E;background:#fff;box-shadow:0 5px 0 rgba(90,110,140,.3);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes buzz{0%,100%{transform:translateX(0);}50%{transform:translateX(2px);}}
+  @keyframes drop{0%{transform:translate(-50%,-30px);opacity:0;}100%{transform:translate(-50%,0);opacity:1;}}
+  @media (prefers-reduced-motion: reduce){ .fridge.buzz,.tray.drop{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Le frigo robot 🤖🧊</h1>
+  <div class="now" id="now">Bip bip ! Choisis une gourmandise 👇<small>Beep beep! Pick a treat</small></div>
+  <div class="fridge" id="fridge">
+    <svg viewBox="0 0 160 220" xmlns="http://www.w3.org/2000/svg">
+      <rect x="74" y="0" width="12" height="16" rx="4" fill="#9AB0C8"/><circle cx="80" cy="0" r="7" fill="#F58FBE" id="ant"/>
+      <rect x="10" y="14" width="140" height="196" rx="24" fill="#DCEEFA" stroke="#9AB8D4" stroke-width="4"/>
+      <path d="M10 96 L150 96" stroke="#9AB8D4" stroke-width="4"/>
+      <rect x="128" y="34" width="8" height="40" rx="4" fill="#9AB8D4"/><rect x="128" y="116" width="8" height="50" rx="4" fill="#9AB8D4"/>
+      <rect x="32" y="30" width="90" height="54" rx="14" fill="#3A4A6A"/>
+      <ellipse cx="58" cy="54" rx="9" ry="11" fill="#8FE0F8" id="e1"/><ellipse cx="96" cy="54" rx="9" ry="11" fill="#8FE0F8" id="e2"/>
+      <path d="M62 72 Q77 80 92 72" stroke="#8FE0F8" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="24" cy="66" r="7" fill="#F7A6C8" opacity=".7"/>
+      <rect x="40" y="150" width="80" height="40" rx="10" fill="#fff" stroke="#9AB8D4" stroke-width="3"/>
+    </svg>
+    <div class="tray" id="tray"></div>
+  </div>
+  <div class="btns" id="btns"></div>
+  <div class="fam" id="fam"></div>
+  <div class="row"><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const T=[{id:"water",e:"💧",fr:"de l'eau",en:"some water",bg:"#D8EEFA",drink:true},{id:"ice",e:"🍦",fr:"une glace",en:"an ice cream",bg:"#FCE4EE",drink:false},{id:"juice",e:"🧃",fr:"du jus",en:"some juice",bg:"#FCE8C8",drink:true},{id:"sweet",e:"🍬",fr:"un bonbon",en:"a sweet",bg:"#E8DCFA",drink:false}];
+  const F=[{id:"papa",fr:"Papa",en:"Daddy",c:"#5A7AB8",big:true,extra:"stache"},{id:"maman",fr:"Maman",en:"Mommy",c:"#E87AA0",big:true,extra:"bun"},
+    {id:"chiya",fr:"Chiya",en:"Chiya",c:"#F4CE2E",big:false,extra:"bow"},{id:"dolly",fr:"Dolly",en:"Dolly",c:"#F58FBE",big:false,extra:"bow2"},{id:"johnny",fr:"Johnny",en:"Johnny",c:"#6FA8E0",big:false,extra:"cap"}];
+  const count={}; F.forEach(f=>count[f.id]={water:0,ice:0,juice:0,sweet:0});
+  let ready=null, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  function person(f){ const h=f.big?104:84, y=f.big?20:40;
+    let ex=""; if(f.extra==="stache") ex='<path d="M46 '+(y+66)+' Q60 '+(y+58)+' 74 '+(y+66)+' Q60 '+(y+62)+' 46 '+(y+66)+' Z" fill="#3a2a1a"/>';
+    if(f.extra==="bun") ex='<circle cx="60" cy="'+(y-6)+'" r="12" fill="#8A5A2B"/>';
+    if(f.extra==="bow") ex='<path d="M60 '+(y+2)+' L48 '+(y-6)+' L48 '+(y+10)+' Z" fill="#E8484A"/><path d="M60 '+(y+2)+' L72 '+(y-6)+' L72 '+(y+10)+' Z" fill="#E8484A"/>';
+    if(f.extra==="bow2") ex='<path d="M60 '+(y+2)+' L48 '+(y-6)+' L48 '+(y+10)+' Z" fill="#7B4FD0"/><path d="M60 '+(y+2)+' L72 '+(y-6)+' L72 '+(y+10)+' Z" fill="#7B4FD0"/>';
+    if(f.extra==="cap") ex='<path d="M34 '+(y+16)+' Q34 '+(y-2)+' 60 '+(y-2)+' Q86 '+(y-2)+' 86 '+(y+16)+' Z" fill="#E8484A"/><path d="M80 '+(y+14)+' L100 '+(y+18)+' L80 '+(y+20)+' Z" fill="#C83A3C"/>';
+    return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">'+(f.extra==="bun"?ex:"")
+      +'<rect x="28" y="'+y+'" width="64" height="'+h+'" rx="30" fill="'+f.c+'"/>'
+      +'<ellipse cx="48" cy="'+(y+34)+'" rx="10" ry="12" fill="#fff"/><ellipse cx="72" cy="'+(y+34)+'" rx="10" ry="12" fill="#fff"/>'
+      +'<circle cx="48" cy="'+(y+36)+'" r="4.5" fill="#2a2a3a"/><circle cx="72" cy="'+(y+36)+'" r="4.5" fill="#2a2a3a"/>'
+      +'<ellipse class="mouth" cx="60" cy="'+(y+60)+'" rx="7" ry="4" fill="#5a2a2a"/>'+(f.extra!=="bun"?ex:"")+'</svg>'; }
+  function renderFam(){ const box=$("fam"); box.innerHTML="";
+    F.forEach(f=>{ const b=document.createElement("button"); b.className="fm"+(ready?" ready":""); b.id="f-"+f.id; b.setAttribute("aria-label",f.fr);
+      const c=count[f.id]; b.innerHTML=person(f)+'<div class="n" style="color:'+(f.c==="#F4CE2E"?"#B89A10":f.c)+'">'+f.fr+'</div><div class="c">'+(c.water?"💧"+c.water+" ":"")+(c.ice?"🍦"+c.ice+" ":"")+(c.juice?"🧃"+c.juice+" ":"")+(c.sweet?"🍬"+c.sweet:"")+'</div>';
+      b.addEventListener("click",()=>give(f)); box.appendChild(b); }); }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  T.forEach(t=>{ const b=document.createElement("button"); b.className="ib"; b.style.background=t.bg; b.setAttribute("aria-label",t.fr);
+    b.innerHTML='<span class="e">'+t.e+'</span>'+t.fr.replace(/^(une |un |du |de l')/,"").replace(/^./,c=>c.toUpperCase());
+    b.addEventListener("click",()=>{ const fr=$("fridge"); fr.classList.remove("buzz"); void fr.offsetWidth; fr.classList.add("buzz");
+      [880,1175].forEach((f,i)=>tone(f,f,0.08,0.08,i*0.1,"square")); tone(200,260,0.5,0.05,0.2,"sawtooth");
+      setTimeout(()=>{ ready=t; const tr=$("tray"); tr.textContent=t.e; tr.classList.remove("drop"); void tr.offsetWidth; tr.classList.add("drop"); tone(700,400,0.15,0.1); renderFam();
+        now.innerHTML="Voilà "+t.fr+" ! "+t.e+"<small>à qui on le donne ? 👇 · here's "+t.en+"</small>"; say("Bip bip ! Voilà "+t.fr+" ! À qui on le donne ?","Beep! Here's "+t.en+"!"); },600); }); $("btns").appendChild(b); });
+  function give(f){ if(!ready){ now.innerHTML="Choisis d'abord une gourmandise ! 🤖<small>pick a treat first</small>"; return; }
+    const t=ready; ready=null; $("tray").textContent=""; count[f.id][t.id]++; renderFam();
+    const el=$("f-"+f.id); el.classList.add("munch"); if(t.drink) tone(300,170,0.5,0.14); else [0,0.22].forEach(d=>tone(220,95,0.16,0.18,d));
+    setTimeout(()=>{ el.classList.remove("munch"); [659,784,988].forEach((q,i)=>tone(q,q,0.2,0.09,i*0.08,"triangle")); },500);
+    now.innerHTML=f.fr+(t.drink?" boit ":" mange ")+t.fr+" ! "+(t.drink?"Glou glou":"Miam")+" 😋<small>"+f.en+(t.drink?" drinks ":" eats ")+t.en+"!</small>"; now.style.color=f.c==="#F4CE2E"?"#B89A10":f.c;
+    say((t.drink?"Glou glou ! ":"Miam ! ")+f.fr+(t.drink?" boit ":" mange ")+t.fr+". Merci, frigo robot !", f.en+(t.drink?" drinks ":" eats ")+t.en+"!"); }
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  renderFam();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

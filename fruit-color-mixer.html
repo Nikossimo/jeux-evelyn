@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le mixeur à fruits</title>
+<style>
+  :root{ --ink:#3A3A54; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF8,#F4F4EE 50%,#EEE8F2);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+  .now{font-size:clamp(18px,4.8vw,26px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .row{display:flex;justify-content:center;align-items:center;gap:6px;margin:6px 0;}
+  .slot{width:clamp(56px,16vw,70px);height:clamp(56px,16vw,70px);border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #E0E0EA;display:flex;align-items:center;justify-content:center;font-size:clamp(30px,9vw,40px);}
+  .op{font-size:24px;font-weight:900;opacity:.5;}
+  .blender{width:clamp(80px,22vw,96px);}
+  .blender svg{width:100%;height:auto;display:block;}
+  .blender.spin{animation:shake .12s linear 8;}
+  .res{width:clamp(84px,24vw,104px);height:clamp(84px,24vw,104px);border-radius:24px;background:#fff;box-shadow:0 6px 16px rgba(90,100,140,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .res .re{font-size:clamp(40px,12vw,54px);line-height:1;}
+  .res .rc{width:26px;height:10px;border-radius:5px;margin-top:4px;}
+  .res.pop{animation:pop .5s cubic-bezier(.34,1.5,.5,1);}
+  .fruits{display:flex;justify-content:center;gap:10px;margin:14px 0 6px;flex-wrap:wrap;}
+  .fr{cursor:pointer;border:none;border-radius:18px;padding:8px 6px;width:clamp(70px,20vw,86px);box-shadow:0 5px 0 rgba(0,0,0,.14);display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s;}
+  .fr:active{transform:translateY(3px) scale(.95);box-shadow:0 2px 0 rgba(0,0,0,.14);}
+  .fr .fe{font-size:32px;line-height:1;}
+  .fr .fn{font-weight:900;font-size:11px;}
+  .fr:focus-visible,.btn:focus-visible{outline:3px solid #7B4FD0;outline-offset:2px;}
+  .spark{position:fixed;pointer-events:none;z-index:20;font-size:18px;}
+  .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#3A3A54;background:#fff;box-shadow:0 5px 0 rgba(100,110,150,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(100,110,150,.3);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(.4);}60%{transform:scale(1.1);}100%{transform:scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}50%{transform:translateX(3px) rotate(2deg);}}
+  @media (prefers-reduced-motion: reduce){ .res.pop,.blender.spin{animation:none;} .spark{display:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Le mixeur à fruits 🍓🥥</h1>
+  <p class="subtitle">Choisis 2 fruits pour faire un nouveau fruit !</p>
+  <div class="now" id="now">Choisis le 1er fruit 👇</div>
+  <div class="row">
+    <div class="slot" id="s1"></div><span class="op">+</span><div class="slot" id="s2"></div>
+  </div>
+  <div class="row">
+    <div class="blender" id="blender"></div><span class="op">=</span><div class="res" id="res"><span class="re">❓</span></div>
+  </div>
+  <div class="fruits" id="fruits"></div>
+  <div class="actions">
+    <button class="btn" id="reset">🔁 Recommencer</button>
+    <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const F=[
+    {k:"r",emo:"🍓",fr:"Fraise",en:"Strawberry",col:"rouge",colEn:"red",bg:"#F8C8C8",c:"#E8484A"},
+    {k:"y",emo:"🍌",fr:"Banane",en:"Banana",col:"jaune",colEn:"yellow",bg:"#F8EAA8",c:"#F4CE2E"},
+    {k:"b",emo:"🫐",fr:"Myrtille",en:"Blueberry",col:"bleu",colEn:"blue",bg:"#C4D4F4",c:"#3B82D6"},
+    {k:"w",emo:"🥥",fr:"Noix de coco",en:"Coconut",col:"blanc",colEn:"white",bg:"#F4F0E8",c:"#F2F2F5"}
+  ];
+  const RES={
+    "rw":{emo:"🐉",fr:"le fruit du dragon",en:"dragon fruit",col:"rose",colEn:"pink",c:"#E85AA0"},
+    "ry":{emo:"🍊",fr:"l'orange",en:"orange",col:"orange",colEn:"orange",c:"#F39A3E"},
+    "br":{emo:"🍇",fr:"le raisin",en:"grapes",col:"violet",colEn:"purple",c:"#7B4FD0"},
+    "by":{emo:"🥝",fr:"le kiwi",en:"kiwi",col:"vert",colEn:"green",c:"#6DBE5A"},
+    "wy":{emo:"🍍",fr:"l'ananas",en:"pineapple",col:"jaune pâle",colEn:"pale yellow",c:"#F8E27A"},
+    "bw":{emo:"🧊",fr:"la myrtille givrée",en:"frosty blueberry",col:"bleu clair",colEn:"light blue",c:"#9CC8F0"},
+    "rr":{emo:"🍓",fr:"la fraise",en:"strawberry",col:"rouge",colEn:"red",c:"#E8484A"},
+    "yy":{emo:"🍌",fr:"la banane",en:"banana",col:"jaune",colEn:"yellow",c:"#F4CE2E"},
+    "bb":{emo:"🫐",fr:"la myrtille",en:"blueberry",col:"bleu",colEn:"blue",c:"#3B82D6"},
+    "ww":{emo:"🥥",fr:"la noix de coco",en:"coconut",col:"blanc",colEn:"white",c:"#E4E0D8"}
+  };
+  let a=null,b=null,busy=false,soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function blenderSVG(c){ return '<svg viewBox="0 0 90 110" xmlns="http://www.w3.org/2000/svg">'
+    +'<path d="M20 10 L70 10 L64 70 L26 70 Z" fill="#EAF4FA" stroke="#B8CCD8" stroke-width="3"/>'
+    +(c?'<path d="M23 36 L67 36 L64 68 L26 68 Z" fill="'+c+'" opacity=".9"/>':'')
+    +'<rect x="16" y="4" width="58" height="10" rx="4" fill="#9AA0AA"/><rect x="22" y="72" width="46" height="30" rx="8" fill="#7B8FD8"/><circle cx="45" cy="87" r="6" fill="#fff"/></svg>'; }
+  $("blender").innerHTML=blenderSVG(null);
+
+  let ctx=null,lp=null,nb=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3200;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);
+    const len=Math.floor(ctx.sampleRate*1); nb=ctx.createBuffer(1,len,ctx.sampleRate); const d=nb.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; } if(ctx.state==="suspended") ctx.resume(); }
+  function tone(type,f0,f1,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type;
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  function whirr(){ if(!soundOn) return; ac(); const t=ctx.currentTime; const s=ctx.createBufferSource(); s.buffer=nb; const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=700; bp.Q.value=2;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.18,t+0.1); g.gain.setValueAtTime(0.18,t+0.7); g.gain.exponentialRampToValueAtTime(0.0001,t+0.95);
+    s.connect(bp); bp.connect(g); g.connect(lp); s.start(t); s.stop(t+1); tone("sawtooth",120,180,0.9,0.04); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function sparkle(){ if(RM()) return; const r=$("res").getBoundingClientRect();
+    for(let i=0;i<10;i++){ const s=document.createElement("div"); s.className="spark"; s.textContent="✨";
+      s.style.left=(r.left+r.width/2)+"px"; s.style.top=(r.top+r.height/2)+"px"; document.body.appendChild(s);
+      const ang=Math.random()*Math.PI*2,d=30+Math.random()*50; s.animate([{transform:"translate(0,0) scale(0)",opacity:1},{transform:"translate("+Math.cos(ang)*d+"px,"+Math.sin(ang)*d+"px) scale(1)",opacity:0}],{duration:800,delay:i*35}).onfinish=()=>s.remove(); } }
+
+  function clear(){ a=null;b=null; $("s1").textContent=""; $("s2").textContent=""; $("blender").innerHTML=blenderSVG(null); $("res").innerHTML='<span class="re">❓</span>'; }
+  function pick(f){
+    if(busy) return;
+    if(a&&b) clear();
+    if(!a){ a=f; $("s1").textContent=f.emo; tone("sine",600,400,0.15,0.12);
+      now.innerHTML=f.fr+" ("+f.col+") "+f.emo+"<small>choisis le 2ème fruit 👇 · "+f.en+"</small>"; now.style.color=f.c==="#F2F2F5"?"#9A8A70":f.c; return; }
+    b=f; $("s2").textContent=f.emo; busy=true; tone("sine",600,400,0.15,0.12);
+    const r=RES[[a.k,b.k].sort().join("")];
+    now.innerHTML="Vrrrrr… on mixe ! 🌀<small>blending…</small>"; now.style.color="#7B8FD8";
+    $("blender").innerHTML=blenderSVG(r.c); const bl=$("blender"); bl.classList.remove("spin"); void bl.offsetWidth; bl.classList.add("spin"); whirr();
+    setTimeout(()=>{
+      $("res").innerHTML='<span class="re">'+r.emo+'</span><span class="rc" style="background:'+r.c+'"></span>'; const re=$("res"); re.classList.remove("pop"); void re.offsetWidth; re.classList.add("pop");
+      sparkle(); [523,659,784].forEach((fq,i)=>tone("triangle",fq,fq,0.3,0.12,i*0.1));
+      now.innerHTML=a.fr+" + "+b.fr+" = "+r.fr.replace(/^(le |la |l')/,"")+" "+r.emo+"<small>"+a.col+" + "+b.col+" = "+r.col+" · "+a.en+" + "+b.en+" = "+r.en+"</small>"; now.style.color=r.c;
+      say(a.fr+" et "+b.fr+", ça fait "+r.fr+" ! "+r.col+" !", a.en+" and "+b.en+" make "+r.en+"!");
+      busy=false;
+    }, RM()?200:1000);
+  }
+  F.forEach(f=>{ const el=document.createElement("button"); el.className="fr"; el.style.background=f.bg; el.setAttribute("aria-label",f.fr);
+    el.innerHTML='<span class="fe">'+f.emo+'</span><span class="fn">'+f.fr+'</span>'; el.addEventListener("click",()=>pick(f)); $("fruits").appendChild(el); });
+  $("reset").addEventListener("click",()=>{ clear(); busy=false; now.innerHTML="Choisis le 1er fruit 👇"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

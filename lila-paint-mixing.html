@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Lila mélange les couleurs</title>
+<style>
+  :root{ --ink:#3A3A54; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF8,#F4F0F8 50%,#ECE8F4);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:500px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(16px,4.4vw,24px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,14px);font-weight:800;opacity:.7;color:var(--ink);}
+  .zoey{width:clamp(170px,48vw,210px);margin:0 auto;}
+  .zoey svg{width:100%;height:auto;display:block;overflow:visible;}
+  .zoey.stir{animation:stir .15s linear 8;}
+  .zoey .apron,.zoey .paint{transition:fill .6s;}
+  .pots{display:flex;justify-content:center;gap:10px;margin:12px 0 4px;}
+  .pot{cursor:pointer;border:none;background:none;padding:0;width:62px;}
+  .pot svg{width:100%;height:auto;display:block;}
+  .pot.on{transform:translateY(-6px);}
+  .pot .n{font-weight:900;font-size:11px;}
+  .pot:focus-visible,.btn:focus-visible{outline:3px solid #7B4FD0;outline-offset:2px;}
+  .found{font-size:13px;font-weight:800;min-height:1.4em;margin-top:6px;}
+  .found span{display:inline-block;width:18px;height:18px;border-radius:50%;margin:0 2px;vertical-align:middle;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#3A3A54;background:#fff;box-shadow:0 5px 0 rgba(100,110,150,.3);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes stir{0%,100%{transform:rotate(0);}50%{transform:rotate(2deg);}}
+  @media (prefers-reduced-motion: reduce){ .zoey.stir{animation:none;} .zoey .apron,.zoey .paint{transition:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lila mélange les couleurs 🦋🎨</h1>
+  <div class="now" id="now">Choisis 2 pots de peinture 👇<small>Pick 2 paint pots</small></div>
+  <div class="zoey" id="zoey"></div>
+  <div class="pots" id="pots"></div>
+  <div class="found" id="found"></div>
+  <div class="row"><button class="btn" id="reset">🧽 Tablier propre</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const P=[{k:"r",fr:"rouge",en:"red",c:"#E8484A"},{k:"b",fr:"bleu",en:"blue",c:"#3B82D6"},{k:"y",fr:"jaune",en:"yellow",c:"#F4CE2E"},{k:"w",fr:"blanc",en:"white",c:"#FBFBFF"}];
+  const MIX={"br":["violet","purple","#7B4FD0"],"ry":["orange","orange","#F39A3E"],"by":["vert","green","#4FA84A"],"rw":["rose","pink","#F7A6B8"],"bw":["bleu ciel","sky blue","#A8CCF4"],"wy":["jaune pâle","pale yellow","#FAEBA0"],
+    "rr":["rouge","red","#E8484A"],"bb":["bleu","blue","#3B82D6"],"yy":["jaune","yellow","#F4CE2E"],"ww":["blanc","white","#FBFBFF"]};
+  let a=null, apron="#FFFFFF", paint="#E8E4EE", found={}, busy=false, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now"), zoey=$("zoey");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function zoeySVG(){ return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">'
+    +'<path d="M62 52 Q60 18 100 16 Q140 18 138 52 Q148 70 140 92 L60 92 Q52 70 62 52 Z" fill="#2A3A7A"/>'
+    +'<rect x="56" y="34" width="88" height="124" rx="42" fill="#F6D0B8"/>'
+    +'<path d="M58 60 Q62 26 100 24 Q138 26 142 60 Q126 40 100 42 Q74 40 58 60 Z" fill="#2A3A7A"/><text x="126" y="52" font-size="20">🦋</text>'
+    +'<ellipse cx="84" cy="76" rx="8" ry="10" fill="#fff"/><ellipse cx="116" cy="76" rx="8" ry="10" fill="#fff"/><circle cx="84" cy="78" r="4.5" fill="#3a2a2a"/><circle cx="116" cy="78" r="4.5" fill="#3a2a2a"/>'
+    +'<circle cx="72" cy="94" r="6" fill="#F49AB0" opacity=".6"/><circle cx="128" cy="94" r="6" fill="#F49AB0" opacity=".6"/><path d="M90 100 Q100 108 110 100" stroke="#8a4a4a" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    +'<path class="apron" d="M70 116 L130 116 L136 158 Q100 166 64 158 Z" fill="'+apron+'" stroke="#D8D4E0" stroke-width="2"/><rect x="88" y="128" width="24" height="14" rx="4" fill="#fff" opacity=".5"/>'
+    +'<path d="M54 186 L146 186 L140 150 Q100 160 60 150 Z" fill="#E8E4EE"/><ellipse cx="100" cy="150" rx="40" ry="8" class="paint" fill="'+paint+'"/>'
+    +'<rect x="132" y="100" width="6" height="56" rx="3" fill="#C8A070" transform="rotate(25 135 128)"/></svg>'; }
+  function potSVG(c){ return '<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><path d="M10 18 L50 18 L46 54 L14 54 Z" fill="#D8DCE6"/><ellipse cx="30" cy="18" rx="20" ry="6" fill="'+c+'" stroke="#B8BCC8" stroke-width="1.5"/><path d="M18 18 q2 12 6 14 q2 -4 2 -14" fill="'+c+'"/></svg>'; }
+  function render(){ zoey.innerHTML=zoeySVG(); }
+  function renderPots(){ const box=$("pots"); box.innerHTML=""; P.forEach(p=>{ const b=document.createElement("button"); b.className="pot"+(p===a?" on":""); b.setAttribute("aria-label","Peinture "+p.fr);
+    b.innerHTML=potSVG(p.c)+'<div class="n">'+p.fr+'</div>'; b.addEventListener("click",()=>pick(p)); box.appendChild(b); }); }
+  function renderFound(){ const k=Object.keys(found); $("found").innerHTML=k.length?"Couleurs trouvées : "+k.map(x=>'<span style="background:'+found[x]+'" title="'+x+'"></span>').join(""):""; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.15; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.15; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  const col=c=>c==="#FBFBFF"?"#8A8E9A":(c==="#F4CE2E"||c==="#FAEBA0"?"#B89A10":c);
+  function pick(p){ if(busy) return;
+    if(!a){ a=p; paint=p.c; render(); renderPots(); tone(300,200,0.15,0.12); now.innerHTML="Lila verse le "+p.fr+" !<small>choisis la 2ème couleur 👇 · "+p.en+"</small>"; now.style.color=col(p.c); say("Du "+p.fr+" !", p.en+"!"); return; }
+    busy=true; const b=p; tone(300,200,0.15,0.12); zoey.classList.remove("stir"); void zoey.offsetWidth; zoey.classList.add("stir"); [0,0.3,0.6].forEach(d=>tone(240,160,0.25,0.08,d));
+    now.innerHTML="Lila mélange… 🖌️<small>mixing…</small>";
+    setTimeout(()=>{ const m=MIX[[a.k,b.k].sort().join("")]; paint=m[2]; apron=m[2]; found[m[0]]=m[2]; render(); renderFound(); [523,659,784].forEach((f,i)=>tone(f,f,0.25,0.1,i*0.09,"triangle"));
+      now.innerHTML=a.fr+" + "+b.fr+" = "+m[0]+" ! 🎉<small>"+a.en+" + "+b.en+" = "+m[1]+"</small>"; now.style.color=col(m[2]);
+      say((a===b?"Du "+a.fr+" et encore du "+b.fr+", ça reste "+m[0]+" !":a.fr.charAt(0).toUpperCase()+a.fr.slice(1)+" et "+b.fr+", ça fait "+m[0]+" ! Le tablier de Lila est "+m[0]+" !"), a.en+" and "+b.en+" make "+m[1]+"!");
+      a=null; renderPots(); busy=false; }, RM()?100:1000); }
+  $("reset").addEventListener("click",()=>{ apron="#FFFFFF"; paint="#E8E4EE"; a=null; render(); renderPots(); now.innerHTML="Tablier tout propre ! 🧽<small>choisis 2 pots 👇</small>"; now.style.color="var(--ink)"; });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  render(); renderPots();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

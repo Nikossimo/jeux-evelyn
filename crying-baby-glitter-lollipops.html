@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bébé requin et les sucettes</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(#EAF6FF,#FFF0F7);color:#4A3A60;min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(17px,4.6vw,24px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:64px;margin:6px 0}.now small{display:block;font-size:14px;opacity:.75}
+#bb{width:min(66vw,260px);margin:0 auto}#bb svg{display:block;width:100%;overflow:visible}.ls{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.l{font:inherit;border:none;border-radius:16px;background:#fff;box-shadow:0 4px 0 #E2D6EA;padding:6px 2px;cursor:pointer;font-weight:800;font-size:12px;color:#4A3A60}.l svg{display:block;width:70%;margin:0 auto}.l.done{opacity:.45}
+.btn{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:18px;padding:11px 14px;margin:6px 3px 0;background:#fff;color:#4A3A60;box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+.tw circle{animation:tw 1.2s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}.shake{animation:sh .25s ease 4}@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.tw circle,.shake{animation:none}}</style></head><body>
+<div class="wrap"><h1>Bébé requin pleure ! Les sucettes à paillettes 🦈🍭✨</h1>
+<div class="now" id="now">Ouin ouin ! Bébé pleure… Donne-lui une sucette !<small>Waah! Baby is crying… Give a lollipop!</small></div>
+<div id="bb"></div><div class="ls" id="ls"></div>
+<div><button class="btn" id="reset">🛁 Le bain</button><button class="btn" id="sound">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);let soundOn=true,ctx=null,done=[],eating=-1,tm=null;
+const P=[{c:"#F0405A",l:"#FF9AA8",fr:"rouge",en:"red",part:"les mains",pe:"hands",k:"hands"},{c:"#F0C020",l:"#FFE88A",fr:"jaune",en:"yellow",part:"les pieds",pe:"feet",k:"feet"},{c:"#4AB84A",l:"#A8E89A",fr:"vert",en:"green",part:"les bras",pe:"arms",k:"arms"},{c:"#F06AA8",l:"#FFB8D8",fr:"rose",en:"pink",part:"les jambes",pe:"legs",k:"legs"},{c:"#3A7AE0",l:"#9AC0FF",fr:"bleu",en:"blue",part:"le ventre",pe:"tummy",k:"tummy"}];
+function tone(f0,f1,d,g,dl,ty){if(!soundOn)return;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();const t=ctx.currentTime+(dl||0),o=ctx.createOscillator(),G=ctx.createGain();o.type=ty||"triangle";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);G.gain.setValueAtTime(.0001,t);G.gain.linearRampToValueAtTime(g,t+.03);G.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(G);G.connect(ctx.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+let fv=null,ev=null;function lv(){const v=speechSynthesis.getVoices();fv=v.find(x=>/^fr/i.test(x.lang))||null;ev=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}if("speechSynthesis"in window){lv();speechSynthesis.onvoiceschanged=lv}
+function say(fr,en){if(!soundOn||!("speechSynthesis"in window))return;try{speechSynthesis.cancel();const a=new SpeechSynthesisUtterance(fr);a.lang="fr-FR";a.rate=.9;a.pitch=1.2;if(fv)a.voice=fv;const b=new SpeechSynthesisUtterance(en);b.lang="en-GB";b.rate=.9;b.pitch=1.2;if(ev)b.voice=ev;speechSynthesis.speak(a);speechSynthesis.speak(b)}catch(e){}}
+function msg(fr,en){$("now").innerHTML=fr+"<small>"+en+"</small>";say(fr.replace(/[^\p{L}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\s!?,.'’-]/gu,""))}
+const SK="#F8D4B8",SD="#E0B090";
+function col(k){const i=done.findIndex(j=>P[j].k===k);return i<0?null:P[done[i]]}
+function glit(x,y,w,h,p){if(!p)return"";let s='<g class="tw">';for(let i=0;i<10;i++)s+='<circle cx="'+(x+(i*37%100)/100*w).toFixed(1)+'" cy="'+(y+(i*61%100)/100*h).toFixed(1)+'" r="'+(1+i%3*.6)+'" fill="'+(i%2?"#fff":p.l)+'" style="animation-delay:'+(i*.13)+'s"/>';return s+'</g>'}
+function lolli(p,x,y,s){return'<g transform="translate('+x+','+y+') scale('+s+')"><rect x="-2" y="0" width="4" height="34" rx="2" fill="#fff" stroke="#D8D0E0"/><circle cx="0" cy="-2" r="15" fill="'+p.c+'"/><path d="M0 -2 m-10 0 a10 10 0 1 1 10 10 a6 6 0 1 1 -6 -6" stroke="'+p.l+'" stroke-width="3" fill="none"/>'+glit(-13,-15,26,26,p)+'</g>'}
+function baby(){const cry=eating<0&&done.length<P.length,f=k=>{const p=col(k);return p?p.c:SK},g=k=>col(k);
+ let s='<svg viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="224" rx="56" ry="6" fill="rgba(0,0,0,.08)"/>';
+ s+='<rect x="74" y="160" width="20" height="50" rx="9" fill="'+f("legs")+'"/><rect x="106" y="160" width="20" height="50" rx="9" fill="'+f("legs")+'"/>'+glit(74,160,52,48,g("legs"));
+ s+='<ellipse cx="82" cy="212" rx="15" ry="8" fill="'+f("feet")+'"/><ellipse cx="118" cy="212" rx="15" ry="8" fill="'+f("feet")+'"/>'+glit(68,205,64,14,g("feet"));
+ s+='<path d="M70 104 Q100 96 130 104 L136 170 Q100 180 64 170 Z" fill="#9AB8D8"/><ellipse cx="100" cy="140" rx="22" ry="22" fill="'+f("tummy")+'"/>'+glit(80,120,40,40,g("tummy"));
+ s+='<rect x="40" y="108" width="20" height="44" rx="9" fill="'+f("arms")+'" transform="rotate(20 50 110)"/><rect x="140" y="108" width="20" height="44" rx="9" fill="'+f("arms")+'" transform="rotate(-20 150 110)"/>'+glit(36,110,128,36,g("arms"));
+ s+='<circle cx="40" cy="152" r="11" fill="'+f("hands")+'"/><circle cx="160" cy="152" r="11" fill="'+f("hands")+'"/>'+glit(29,141,142,22,g("hands"));
+ if(eating>=0)s+=lolli(P[eating],152,118,1.1);
+ s+='<path d="M48 64 Q48 14 100 12 Q152 14 152 64 L152 80 L48 80 Z" fill="#9AB8D8"/><path d="M92 14 L100 -6 L110 14Z" fill="#9AB8D8"/>';
+ s+='<circle cx="100" cy="66" r="40" fill="'+SK+'"/><path d="M58 50 L64 58 L70 50 L76 58 L82 50 L88 58 L94 50 L100 58 L106 50 L112 58 L118 50 L124 58 L130 50 L136 58 L142 50" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/>';
+ if(cry)s+='<path d="M76 66 Q84 60 92 66" stroke="#2A1A2A" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M108 66 Q116 60 124 66" stroke="#2A1A2A" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M82 70 Q78 84 80 92" stroke="#8AC8F8" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M118 70 Q122 84 120 92" stroke="#8AC8F8" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="88" rx="10" ry="8" fill="#7A2A3A"/>';
+ else s+='<circle cx="84" cy="66" r="5" fill="#2A1A2A"/><circle cx="116" cy="66" r="5" fill="#2A1A2A"/><circle cx="82" cy="64" r="1.8" fill="#fff"/><circle cx="114" cy="64" r="1.8" fill="#fff"/>'+(eating>=0?'<ellipse cx="100" cy="86" rx="7" ry="6" fill="#7A2A3A"/>':'<path d="M88 82 Q100 94 112 82" stroke="#7A2A3A" stroke-width="3.5" fill="none" stroke-linecap="round"/>');
+ s+='<circle cx="72" cy="78" r="6" fill="#FF9AA8" opacity=".5"/><circle cx="128" cy="78" r="6" fill="#FF9AA8" opacity=".5"/></svg>';return s}
+function draw(){$("bb").innerHTML=baby();$("ls").innerHTML=P.map((p,i)=>'<button class="l'+(done.includes(i)?' done':'')+'" data-i="'+i+'"><svg viewBox="-18 -20 36 56">'+lolli(p,0,0,1)+'</svg>'+p.fr+'<br><small>'+p.en+'</small></button>').join("")}
+function cryAgain(){if(done.length>=P.length)return;draw();$("bb").classList.remove("shake");void $("bb").offsetWidth;$("bb").classList.add("shake");[700,600,700,600].forEach((f,i)=>tone(f,f*.85,.25,.05,i*.28,"sawtooth"));msg("Ouin ouin ! Bébé pleure encore… Une autre sucette ?","Waah! Baby cries again… Another lollipop?")}
+$("ls").addEventListener("click",e=>{const b=e.target.closest(".l");if(!b||eating>=0)return;const i=+b.dataset.i;if(done.includes(i)){tone(330,260,.15,.05);return}const p=P[i];eating=i;draw();[523,659,784].forEach((f,k)=>tone(f,f,.15,.07,k*.1));
+ msg("Une sucette "+p.fr+" à paillettes ! Miam miam… Bébé ne pleure plus !","A "+p.en+" glitter lollipop! Yum… Baby stops crying!");clearTimeout(tm);
+ tm=setTimeout(()=>{done.push(i);eating=-1;draw();[880,1100,1320].forEach((f,k)=>tone(f,f,.12,.06,k*.08));const fin=done.length===P.length;
+  msg("Oh ! Des paillettes "+p.fr+(p.fr==="rose"?"s":p.fr==="rouge"||p.fr==="jaune"?"s":"es")+" sur "+p.part+" ! ✨"+(fin?" Bébé est tout en couleurs et il rit !":""),"Oh! "+p.en[0].toUpperCase()+p.en.slice(1)+" glitter on the "+p.pe+"!"+(fin?" Baby is all colours and laughing!":""));
+  if(!fin)tm=setTimeout(cryAgain,4200);else [523,659,784,1047,1319].forEach((f,k)=>tone(f,f,.3,.08,.6+k*.1))},2600)});
+$("reset").onclick=()=>{clearTimeout(tm);done=[];eating=-1;draw();tone(400,900,.5,.06,0,"sine");msg("Splash ! Le bain ! Bébé est tout propre… et il pleure ! Ouin ouin !","Splash! Bath time! Baby is clean… and crying! Waah!")};
+$("sound").onclick=function(){soundOn=!soundOn;this.textContent=soundOn?"🔊 Son":"🔇 Silence";if(!soundOn&&"speechSynthesis"in window)speechSynthesis.cancel()};draw();})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

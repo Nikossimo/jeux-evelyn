@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le parc d'attractions</title>
+<style>
+  :root{ --ink:#4A3A6E; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#CFE8FA,#F0E8FA 60%,#E8F4E4);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .scene{position:relative;height:200px;max-width:380px;margin:0 auto;border-radius:22px;background:linear-gradient(180deg,#E6F4FF 0%,#F8F0FF 72%,#BFE3A8 72%);overflow:hidden;}
+  .ride{position:absolute;left:50%;top:22px;transform:translateX(-50%);font-size:90px;line-height:1;}
+  .ride.spin{animation:spin 2.4s linear;} .ride.wheel{animation:spin 3s linear;} .ride.coast{animation:coast 2.2s ease-in-out;} .ride.bump{animation:bump .4s ease 4;} .ride.cup{animation:cup 2.4s ease-in-out;} .ride.fluff{animation:fluff 1.2s ease 2;}
+  .pals{position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:center;gap:40px;}
+  .pal{width:70px;} .pal svg{width:100%;height:auto;display:block;}
+  .pal.cheer{animation:hop .5s ease 3;}
+  .rides{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:380px;margin:12px auto;}
+  .rb{cursor:pointer;border:none;background:#fff;border-radius:18px;padding:10px 4px;box-shadow:0 4px 0 rgba(120,100,160,.22);display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .rb .re{font-size:32px;line-height:1;} .rb .rn{font-weight:800;font-size:11px;}
+  .rb.done{box-shadow:inset 0 0 0 3px #FBD46A,0 4px 0 rgba(120,100,160,.22);}
+  .rb:active{transform:translateY(3px);}
+  .rb:focus-visible,.btn:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .tickets{font-weight:900;font-size:15px;min-height:1.3em;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#4A3A6E;background:#fff;box-shadow:0 5px 0 rgba(120,100,160,.3);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes spin{from{transform:translateX(-50%) rotate(0);}to{transform:translateX(-50%) rotate(360deg);}}
+  @keyframes coast{0%{transform:translate(-200%,40px);}30%{transform:translate(-80%,-10px);}60%{transform:translate(-20%,50px);}100%{transform:translate(150%,0);}}
+  @keyframes bump{0%,100%{transform:translateX(-50%);}50%{transform:translateX(-30%) rotate(8deg);}}
+  @keyframes cup{0%{transform:translateX(-50%) rotate(0);}50%{transform:translateX(-50%) rotate(-25deg) scale(1.1);}100%{transform:translateX(-50%) rotate(0);}}
+  @keyframes fluff{0%,100%{transform:translateX(-50%) scale(1);}50%{transform:translateX(-50%) scale(1.2);}}
+  @keyframes hop{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+  @media (prefers-reduced-motion: reduce){ .ride,.pal.cheer{animation:none!important;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Le parc d'attractions 🎡🎠</h1>
+  <div class="now" id="now">Princesse Pétale et Rémi sont au parc ! Choisis une attraction 👇</div>
+  <div class="scene"><div class="ride" id="ride">🎪</div><div class="pals"><div class="pal" id="p1"></div><div class="pal" id="p2"></div></div></div>
+  <div class="tickets" id="tickets">🎟️ 0 / 6</div>
+  <div class="rides" id="rides"></div>
+  <div class="row"><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const R=[
+    {e:"🎠",fr:"Le manège",en:"Carousel",anim:"spin",say:"Le manège tourne, tourne !",sayEn:"Round and round on the carousel!",mel:[523,659,784,659,523,659,784,1047]},
+    {e:"🎡",fr:"La grande roue",en:"Ferris wheel",anim:"wheel",say:"La grande roue monte tout en haut !",sayEn:"Up high on the Ferris wheel!",mel:[392,440,494,523,587,659,698,784]},
+    {e:"🎢",fr:"Les montagnes russes",en:"Roller coaster",anim:"coast",say:"Les montagnes russes ! Ouiii !",sayEn:"Wheee! Roller coaster!",mel:[300,600,900,500,1000,400,800,1200]},
+    {e:"🚗",fr:"Les autos tamponneuses",en:"Bumper cars",anim:"bump",say:"Les autos tamponneuses ! Bonk, bonk !",sayEn:"Bonk! Bumper cars!",mel:[220,0,220,0,262,0,220,0]},
+    {e:"☕",fr:"Les tasses",en:"Teacups",anim:"cup",say:"Les tasses qui tournent tout doucement !",sayEn:"Spinning teacups!",mel:[659,587,523,587,659,659,659,0]},
+    {e:"🍭",fr:"La barbe à papa",en:"Cotton candy",anim:"fluff",say:"Une barbe à papa toute douce ! Miam !",sayEn:"Yummy cotton candy!",mel:[784,988,1175,988,784,0,0,0]}
+  ];
+  const done=new Set(); let soundOn=true, busy=false;
+  const $=id=>document.getElementById(id), now=$("now");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const petale='<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg"><path d="M28 128 Q32 90 60 88 Q88 90 92 128 Z" fill="#C9A8F0"/><circle cx="60" cy="56" r="36" fill="#E8D8FA"/><path d="M24 54 Q22 20 60 18 Q98 20 96 54 Q86 36 70 40 Q60 28 50 40 Q34 36 24 54 Z" fill="#8A5AC8"/><path d="M42 20 L46 4 L54 14 L60 0 L66 14 L74 4 L78 20 Z" fill="#FBD46A"/><ellipse cx="48" cy="58" rx="5" ry="7" fill="#3a2a4a"/><ellipse cx="72" cy="58" rx="5" ry="7" fill="#3a2a4a"/><circle cx="38" cy="70" r="5" fill="#F7A6C8" opacity=".7"/><circle cx="82" cy="70" r="5" fill="#F7A6C8" opacity=".7"/><path d="M52 74 Q60 80 68 74" stroke="#3a2a4a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+  const remi='<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg"><rect x="34" y="88" width="52" height="40" rx="14" fill="#F4CE2E"/><circle cx="60" cy="56" r="36" fill="#BFE6B0"/><path d="M26 52 Q26 20 60 18 Q94 20 94 52 Q84 34 72 38 Q62 26 50 38 Q36 34 26 52 Z" fill="#3F8A30"/><path d="M60 18 Q66 6 76 8 Q70 16 62 20 Z" fill="#6DBE5A"/><ellipse cx="48" cy="58" rx="5" ry="7" fill="#1a3a1a"/><ellipse cx="72" cy="58" rx="5" ry="7" fill="#1a3a1a"/><circle cx="38" cy="70" r="5" fill="#F7A6C8" opacity=".6"/><circle cx="82" cy="70" r="5" fill="#F7A6C8" opacity=".6"/><path d="M50 74 Q60 82 70 74" stroke="#1a3a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+  $("p1").innerHTML=petale; $("p2").innerHTML=remi;
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn||!f0) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"triangle";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.12; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.12; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function renderRides(){ const box=$("rides"); box.innerHTML="";
+    R.forEach((r,i)=>{ const b=document.createElement("button"); b.className="rb"+(done.has(i)?" done":""); b.setAttribute("aria-label",r.fr);
+      b.innerHTML='<span class="re">'+r.e+'</span><span class="rn">'+r.fr+'</span>'; b.addEventListener("click",()=>go(i)); box.appendChild(b); }); }
+  function go(i){ if(busy) return; busy=true; const r=R[i]; const rd=$("ride");
+    rd.textContent=r.e; rd.className="ride"; void rd.offsetWidth; if(!RM()) rd.classList.add(r.anim);
+    ["p1","p2"].forEach(id=>{ const p=$(id); p.classList.remove("cheer"); void p.offsetWidth; p.classList.add("cheer"); });
+    r.mel.forEach((f,k)=>tone(f,f,0.22,0.11,k*0.24));
+    now.innerHTML=r.fr+" ! "+r.e+"<small>"+r.en+"</small>"; say(r.say, r.sayEn);
+    done.add(i); $("tickets").textContent="🎟️ "+done.size+" / 6"; renderRides();
+    setTimeout(()=>{ busy=false; if(done.size===6&&!go.cel){ go.cel=true; [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.12,k*0.1));
+      now.innerHTML="Toutes les attractions ! Quelle belle journée ! 🎉<small>What a fun day!</small>"; say("On a fait toutes les attractions ! Quelle belle journée !","What a fun day at the park!"); } }, 2400);
+  }
+  $("reset").addEventListener("click",()=>{ done.clear(); go.cel=false; $("tickets").textContent="🎟️ 0 / 6"; $("ride").textContent="🎪"; $("ride").className="ride"; renderRides();
+    now.innerHTML="Princesse Pétale et Rémi sont au parc ! Choisis une attraction 👇"; });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  renderRides();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

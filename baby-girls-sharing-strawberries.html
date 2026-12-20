@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>On partage les fraises</title>
+<style>
+  :root{ --ink:#5A2E44; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFBFC,#FCEEF2 50%,#F4E4EE);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:540px;margin:0 auto;padding:16px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+  .now{font-size:clamp(18px,4.8vw,26px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;}
+
+  .plate{background:#fff;border-radius:50%/40%;max-width:280px;margin:6px auto;padding:16px 10px;box-shadow:0 6px 16px rgba(160,90,120,.18), inset 0 -6px 10px rgba(0,0,0,.04);
+    display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:84px;align-items:center;}
+  .berry{font-size:34px;line-height:1;}
+  .plate .empty{font-weight:800;opacity:.5;font-size:14px;}
+
+  .babies{display:flex;justify-content:center;gap:16px;margin:10px 0;}
+  .baby{cursor:pointer;border:none;background:rgba(255,255,255,.65);border-radius:20px;padding:8px;width:clamp(128px,38vw,168px);transition:transform .1s;}
+  .baby:active{transform:scale(.96);}
+  .baby svg{width:78%;height:auto;display:block;margin:0 auto;overflow:visible;}
+  .baby .nm{font-weight:900;font-size:14px;}
+  .bowl{min-height:28px;font-size:20px;letter-spacing:1px;}
+  .cnt{font-weight:900;font-size:22px;}
+  .mouth{transition:transform .12s;transform-origin:center;}
+  .baby.chomp .mouth{transform:scaleY(1.9);}
+  .baby:focus-visible,.btn:focus-visible{outline:3px solid #E06AA0;outline-offset:2px;}
+  .flyer{position:fixed;pointer-events:none;z-index:20;font-size:30px;}
+  .heart{position:fixed;pointer-events:none;z-index:20;font-size:22px;}
+
+  .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#5A2E44;background:#fff;box-shadow:0 5px 0 rgba(170,100,130,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(170,100,130,.3);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .baby.chomp .mouth{transform:none;} .flyer,.heart{display:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>On partage les fraises 🍓💕</h1>
+  <p class="subtitle">Touche un bébé pour lui donner une fraise. Chacune la même chose !</p>
+  <div class="now" id="now">Il y a 6 fraises à partager 🍓</div>
+  <div class="plate" id="plate"></div>
+  <div class="babies" id="babies"></div>
+  <div class="actions">
+    <button class="btn" id="reset">🔁 Recommencer</button>
+    <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const TOTAL=6;
+  const BABIES=[
+    {id:"rose",name:"Bébé Rose",en:"Pink baby",color:"#F7A6C8",eye:"#5a2440",bow:"#E85AA0",n:0},
+    {id:"bleue",name:"Bébé Bleue",en:"Blue baby",color:"#9CC4F0",eye:"#1e3a5a",bow:"#3B82D6",n:0}
+  ];
+  const NUM_FR=["zéro","une","deux","trois","quatre","cinq","six"], NUM_EN=["zero","one","two","three","four","five","six"];
+  let left=TOTAL, soundOn=true, done=false;
+  const $=id=>document.getElementById(id), now=$("now"), plate=$("plate");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function babySVG(b){ return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">'
+    +'<path d="M60 20 L47 12 L47 28 Z" fill="'+b.bow+'"/><path d="M60 20 L73 12 L73 28 Z" fill="'+b.bow+'"/><circle cx="60" cy="20" r="4.5" fill="'+b.bow+'"/>'
+    +'<rect x="26" y="24" width="68" height="92" rx="32" fill="'+b.color+'"/>'
+    +'<ellipse cx="48" cy="60" rx="11" ry="13" fill="#fff"/><ellipse cx="74" cy="60" rx="11" ry="13" fill="#fff"/>'
+    +'<circle cx="48" cy="62" r="5" fill="'+b.eye+'"/><circle cx="74" cy="62" r="5" fill="'+b.eye+'"/><circle cx="46" cy="60" r="1.6" fill="#fff"/><circle cx="72" cy="60" r="1.6" fill="#fff"/>'
+    +'<circle cx="34" cy="80" r="7" fill="#fff" opacity=".3"/><circle cx="86" cy="80" r="7" fill="#fff" opacity=".3"/>'
+    +'<ellipse class="mouth" cx="60" cy="92" rx="8" ry="5" fill="#5a2a34"/></svg>'; }
+  function renderPlate(){ plate.innerHTML = left? '<span class="berry">'+"🍓".repeat(left).split("").join("")+'</span>' : '<span class="empty">L\'assiette est vide !</span>';
+    if(left){ plate.innerHTML=""; for(let i=0;i<left;i++){ const s=document.createElement("span"); s.className="berry"; s.textContent="🍓"; plate.appendChild(s);} } }
+  function renderBabies(){ const box=$("babies"); box.innerHTML="";
+    BABIES.forEach(b=>{ const el=document.createElement("button"); el.className="baby"; el.id="b-"+b.id; el.setAttribute("aria-label","Donner une fraise à "+b.name);
+      el.innerHTML=babySVG(b)+'<div class="nm" style="color:'+b.bow+'">'+b.name+'</div><div class="bowl">'+("🍓".repeat(b.n)||"&nbsp;")+'</div><div class="cnt" style="color:'+b.bow+'">'+b.n+'</div>';
+      el.addEventListener("click",()=>give(b)); box.appendChild(el); }); }
+
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(type,f0,f1,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type;
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  const chomp=()=>tone("sine",220,95,0.18,0.2);
+  const hmm=()=>tone("sine",440,380,0.3,0.1);
+  const tada=()=>[523,659,784,1047].forEach((f,i)=>tone("triangle",f,f,0.3,0.12,i*0.09));
+
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=0.92; a.pitch=1.1; if(frV)a.voice=frV;
+    const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=0.92; b.pitch=1.1; if(enV)b.voice=enV;
+    speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+
+  function hearts(){ if(RM()) return; const r=$("babies").getBoundingClientRect();
+    for(let i=0;i<8;i++){ const h=document.createElement("div"); h.className="heart"; h.textContent=i%2?"💗":"💙";
+      h.style.left=(r.left+r.width*(0.15+Math.random()*0.7))+"px"; h.style.top=(r.top+r.height*0.3)+"px"; document.body.appendChild(h);
+      h.animate([{transform:"translate(0,0) scale(.6)",opacity:0},{transform:"translate(0,-50px) scale(1)",opacity:1,offset:.5},{transform:"translate(0,-100px)",opacity:0}],{duration:1300,delay:i*80}).onfinish=()=>h.remove(); } }
+
+  function give(b){
+    if(done) { hearts(); return; }
+    const other=BABIES.find(x=>x!==b);
+    if(b.n>other.n){ hmm(); now.innerHTML=b.name+" en a déjà plus… 🤔<small>Donne à "+other.name+" pour partager ! · share with the "+other.en+"</small>"; now.style.color=other.bow;
+      say(b.name+" en a déjà plus. On donne à "+other.name+" ?", "Let's give one to the "+other.en+"!"); return; }
+    if(left<=0) return;
+    const pr=plate.getBoundingClientRect(), el=$("b-"+b.id), br=el.getBoundingClientRect();
+    if(!RM()){ const f=document.createElement("div"); f.className="flyer"; f.textContent="🍓"; f.style.left=(pr.left+pr.width/2-15)+"px"; f.style.top=(pr.top+pr.height/2-15)+"px"; document.body.appendChild(f);
+      f.animate([{transform:"translate(0,0)"},{transform:"translate("+((br.left+br.width/2)-(pr.left+pr.width/2))+"px,"+((br.top+br.height*0.35)-(pr.top+pr.height/2))+"px) scale(.6)",opacity:.3}],{duration:450,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>f.remove(); }
+    left--; b.n++; renderPlate();
+    setTimeout(()=>{ renderBabies(); const e2=$("b-"+b.id); e2.classList.add("chomp"); chomp(); setTimeout(()=>e2.classList.remove("chomp"),220);
+      now.innerHTML=b.name+" a "+b.n+" fraise"+(b.n>1?"s":"")+" 🍓<small>"+NUM_EN[b.n]+" for the "+b.en+"</small>"; now.style.color=b.bow;
+      say(NUM_FR[b.n]+" pour "+b.name, NUM_EN[b.n]+" for the "+b.en);
+      if(left===0){ done=true; setTimeout(()=>{ tada(); hearts();
+        now.innerHTML="Bravo, on a partagé ! 3 et 3 💕<small>Well done! Three and three — that's sharing!</small>"; now.style.color="#C0357A";
+        say("Bravo ! Trois et trois. On a bien partagé !","Well done! Three and three. That's sharing!"); },700); }
+    },430);
+  }
+
+  $("reset").addEventListener("click",()=>{ left=TOTAL; done=false; BABIES.forEach(b=>b.n=0); renderPlate(); renderBabies();
+    now.innerHTML="Il y a 6 fraises à partager 🍓"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  renderPlate(); renderBabies();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

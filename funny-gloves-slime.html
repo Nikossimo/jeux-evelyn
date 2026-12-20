@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Slime avec les gants rigolos</title>
+<style>
+  :root{ --ink:#3A4A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFF0F6,#EEF6FF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .btn,.pot,.ing{border:none;cursor:pointer;border-radius:18px;font-weight:900;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,110,150,.25);}
+  .btn{padding:12px 18px;font-size:16px;}
+  .btn:active,.pot:active,.ing:active{transform:translateY(3px);}
+  .btn:disabled,.pot:disabled,.ing:disabled{opacity:.35;cursor:default;}
+  .btn:focus-visible,.pot:focus-visible,.ing:focus-visible,.stage:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .pot{width:74px;padding:6px 4px;font-size:13px;}
+  .pot svg,.ing svg{width:100%;height:auto;display:block;}
+  .pot.on{outline:4px solid #A868D0;}
+  .ing{width:92px;padding:6px 4px;font-size:13px;}
+  .stage{width:min(86vw,330px);margin:8px auto 0;border:none;background:none;padding:0;cursor:pointer;display:block;}
+  .stage svg{width:100%;height:auto;display:block;}
+  .stage.squish svg{animation:squish .6s ease;}
+  .stage.wig svg{animation:wig .5s ease;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes squish{0%,100%{transform:scale(1)}30%{transform:scale(1.18,.78)}60%{transform:scale(.9,1.12)}}
+  @keyframes wig{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}70%{transform:rotate(4deg)}}
+  @media (prefers-reduced-motion: reduce){ .stage.squish svg,.stage.wig svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>On fait du slime avec les gants rigolos ! 🧤✨</h1>
+  <div class="now" id="now"></div>
+  <div class="row" id="pots"></div>
+  <button class="stage" id="stage" aria-label="Le slime"></button>
+  <div class="row" id="ings"></div>
+  <div class="row"><button class="btn" id="mix" disabled>🙌 Malaxer</button><button class="btn" id="reset">🔁 Nouveau slime</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const C={pink:{fr:"rose",en:"pink",c:"#FFA8C8",d:"#E8709A",em:"🩷"},orange:{fr:"orange",en:"orange",c:"#FFC08A",d:"#E8904A",em:"🧡"},
+           white:{fr:"blanc",en:"white",c:"#FFFFFF",d:"#C8D0E0",em:"🤍"},blue:{fr:"bleu",en:"blue",c:"#A8D4FA",d:"#5A9AE0",em:"💙"}};
+  let gloves=false, col=null, glue=false, paint=false, act=false, mixed=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  // ---- drawings
+  function glove(x,y,flip,c){ const s=flip?-1:1; return '<g transform="translate('+x+' '+y+') scale('+s+' 1)">'
+    +'<path d="M-20 30 L-20 0 Q-22 -14 -14 -14 L-14 -30 Q-14 -38 -8 -38 Q-2 -38 -2 -30 L-2 -40 Q-2 -48 4 -48 Q10 -48 10 -40 L10 -34 Q10 -42 16 -42 Q22 -42 22 -34 L22 -4 L30 -14 Q36 -20 40 -14 Q42 -10 38 -4 L24 18 L24 30 Z" fill="'+c+'" stroke="#fff" stroke-width="2"/>'
+    +'<rect x="-22" y="26" width="48" height="12" rx="5" fill="#fff" opacity=".8"/>'
+    +'<circle cx="-6" cy="4" r="2.4" fill="#3A3A50"/><circle cx="8" cy="4" r="2.4" fill="#3A3A50"/><path d="M-3 11 Q1 15 5 11" stroke="#3A3A50" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    +'<path d="M-8 -24 l2 -4 l2 4 l-4 -2 h4 Z" fill="#FFE070"/><path d="M14 -26 c-2 -3 -5 0 -2 2 l2 2 l2 -2 c3 -2 0 -5 -2 -2 Z" fill="#FF7AA8"/><circle cx="4" cy="-36" r="2" fill="#5AC8F0"/><path d="M-14 18 q4 -3 8 0" stroke="#fff" stroke-width="1.6" fill="none"/></g>'; }
+  function potSVG(k){ const o=C[k]; return '<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><path d="M10 22 L50 22 L46 54 L14 54 Z" fill="#fff" stroke="#D0D8E8" stroke-width="2"/><path d="M12 30 L48 30 L46 52 L14 52 Z" fill="'+o.c+'" stroke="'+o.d+'" stroke-width="1"/><rect x="8" y="14" width="44" height="9" rx="4" fill="'+o.d+'"/><circle cx="24" cy="40" r="2" fill="#3A3A50"/><circle cx="36" cy="40" r="2" fill="#3A3A50"/><path d="M27 45 Q30 48 33 45" stroke="#3A3A50" stroke-width="1.6" fill="none"/></svg>'; }
+  function ingSVG(k){ let s='<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">';
+    if(k==="glue") s+='<rect x="20" y="6" width="20" height="10" rx="3" fill="#F8C040"/><path d="M14 18 Q14 14 20 14 L40 14 Q46 14 46 18 L46 54 L14 54 Z" fill="#fff" stroke="#D0D8E8" stroke-width="2"/><rect x="18" y="28" width="24" height="14" rx="3" fill="#FFE8A0"/>';
+    else if(k==="paint") s+='<path d="M24 4 L36 4 L36 14 L42 20 L42 54 L18 54 L18 20 L24 14 Z" fill="'+(col?C[col].c:"#eee")+'" stroke="'+(col?C[col].d:"#ccc")+'" stroke-width="2"/><circle cx="30" cy="36" r="7" fill="#fff" opacity=".5"/>';
+    else s+='<rect x="18" y="6" width="24" height="10" rx="3" fill="#7AC8A8"/><path d="M14 18 L46 18 L46 54 L14 54 Z" fill="#E8F8FF" stroke="#A8D0E8" stroke-width="2"/><path d="M18 34 Q24 30 30 34 T42 34 L42 50 L18 50 Z" fill="#C8ECFF"/><text x="30" y="30" font-size="9" text-anchor="middle" font-weight="900" fill="#3A8AB0">✨</text>';
+    return s+'</svg>'; }
+  function mixColor(t){ if(!col) return "#FFF8E0"; const h=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16)); const a=h("#FFF6D8"), b=h(C[col].c); return "rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")+")"; }
+  function stage(){ let s='<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">';
+    const o=col?C[col]:null;
+    if(mixed>=3){ s+='<ellipse cx="150" cy="182" rx="96" ry="8" fill="rgba(0,0,0,.08)"/><path d="M60 170 Q48 120 90 104 Q100 64 150 66 Q200 64 212 104 Q254 120 240 170 Q150 186 60 170 Z" fill="'+o.c+'" stroke="'+o.d+'" stroke-width="3"/>'
+      +'<ellipse cx="110" cy="96" rx="18" ry="8" fill="#fff" opacity=".7"/><circle cx="96" cy="128" r="3" fill="#fff" opacity=".8"/><circle cx="206" cy="132" r="4" fill="#fff" opacity=".7"/>'
+      +'<circle cx="130" cy="130" r="6" fill="#3A3A50"/><circle cx="170" cy="130" r="6" fill="#3A3A50"/><circle cx="128" cy="128" r="2" fill="#fff"/><circle cx="168" cy="128" r="2" fill="#fff"/><path d="M138 146 Q150 158 162 146" stroke="#3A3A50" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="114" cy="146" r="7" fill="#FF8AB0" opacity=".45"/><circle cx="186" cy="146" r="7" fill="#FF8AB0" opacity=".45"/>';
+      s+=glove(34,150,false,"#C8B0F0")+glove(266,150,true,"#C8B0F0"); }
+    else { s+='<path d="M50 90 Q56 176 150 176 Q244 176 250 90 Z" fill="#fff" stroke="#D0D8E8" stroke-width="4"/>';
+      if(mixed>0) s+='<ellipse cx="150" cy="100" rx="92" ry="16" fill="'+mixColor(mixed/3)+'"/><path d="M90 98 Q120 84 150 100 T210 98" stroke="#fff" stroke-width="'+(9-mixed*2.5)+'" fill="none" opacity=".8"/>';
+      else { if(glue) s+='<ellipse cx="150" cy="100" rx="92" ry="15" fill="#FFF6D8" stroke="#F0E0A8"/>'; if(paint) s+='<circle cx="130" cy="98" r="14" fill="'+o.c+'" stroke="'+o.d+'"/><circle cx="168" cy="102" r="9" fill="'+o.c+'" stroke="'+o.d+'"/>'; if(act) s+='<circle cx="100" cy="96" r="4" fill="#C8ECFF"/><circle cx="196" cy="98" r="4" fill="#C8ECFF"/><circle cx="150" cy="92" r="3" fill="#C8ECFF"/>'; }
+      if(gloves) s+=glove(40,64,false,"#C8B0F0")+glove(260,64,true,"#C8B0F0");
+      else s+='<g opacity=".95">'+glove(120,58,false,"#C8B0F0")+glove(180,58,true,"#C8B0F0")+'</g><text x="150" y="150" font-size="16" text-anchor="middle" font-weight="900" fill="#8A6AC8">touche les gants !</text>'; }
+    return s+'</svg>'; }
+  // ---- audio
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+  function msg(fr,en,c,speak){ now.innerHTML=fr+"<small>"+en+"</small>"; now.style.color=c||"var(--ink)"; if(speak!==false) say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+  function hint(){ if(!gloves) return msg("Mets les gants rigolos ! Touche les gants.","Put on the funny gloves! Tap the gloves.","#8A6AC8",false);
+    if(!col) return msg("Choisis une couleur : rose, orange, blanc ou bleu !","Pick a colour: pink, orange, white or blue!","#8A6AC8",false);
+    if(!glue) return msg("Verse la colle !","Pour the glue!","#B08A10",false);
+    if(!paint) return msg("Ajoute la couleur "+C[col].fr+" !","Add the "+C[col].en+" colour!",C[col].d,false);
+    if(!act) return msg("Ajoute l'activateur magique !","Add the magic activator!","#3A8AB0",false);
+    if(mixed<3) return msg("Malaxe avec les gants ! 🙌","Knead it with the gloves!","var(--ink)",false); }
+  function draw(){ $("stage").innerHTML=stage();
+    $("pots").innerHTML=Object.keys(C).map(k=>'<button class="pot'+(col===k?' on':'')+'" data-k="'+k+'" '+(!gloves||glue?'disabled':'')+' aria-label="'+C[k].fr+'">'+potSVG(k)+C[k].fr+'</button>').join('');
+    const I=[["glue","colle"],["paint","couleur"],["act","activateur"]], st={glue:glue,paint:paint,act:act}, nextI=!glue?"glue":!paint?"paint":!act?"act":null;
+    $("ings").innerHTML=I.map(i=>'<button class="ing" data-i="'+i[0]+'" '+(!col||st[i[0]]||nextI!==i[0]?'disabled':'')+' aria-label="'+i[1]+'">'+ingSVG(i[0])+i[1]+'</button>').join('');
+    $("mix").disabled=!(act&&mixed<3); }
+  function bump(cls){ const el=$("stage"); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  $("stage").addEventListener("click",()=>{
+    if(!gloves){ gloves=true; draw(); bump("wig"); [660,880,990].forEach((f,k)=>tone(f,f,0.15,0.08,k*0.08,"triangle"));
+      msg("Hop ! Les gants rigolos avec des petits dessins ! 🧤","Funny gloves with cute doodles!","#8A6AC8"); setTimeout(()=>{ if(!col) hint(); },2600); return; }
+    if(mixed>=3){ bump("squish"); tone(180,90,0.25,0.14,0,"sine"); tone(300,120,0.2,0.08,0.12,"triangle");
+      const L=[["Splotch ! Tout doux !","Squish! So soft!"],["Ça colle aux gants ! Hi hi !","It sticks to the gloves! Hee hee!"],["Ça s'étire, tout long !","It stretches so long!"],["Pouic ! Le slime rigole !","Pop! The slime giggles!"]];
+      const p=L[Math.floor(Math.random()*L.length)]; msg(p[0]+" "+C[col].em,p[1],C[col].d); } });
+  $("pots").addEventListener("click",e=>{ const b=e.target.closest(".pot"); if(!b||b.disabled) return; col=b.dataset.k; draw(); tone(520,780,0.18,0.08,0,"triangle");
+    msg("Le slime sera "+C[col].fr+" ! "+C[col].em,"The slime will be "+C[col].en+"!",C[col].d); setTimeout(()=>{ if(!glue) hint(); },2400); });
+  $("ings").addEventListener("click",e=>{ const b=e.target.closest(".ing"); if(!b||b.disabled) return; const i=b.dataset.i;
+    if(i==="glue"){ glue=true; [0,.12,.24].forEach(t=>tone(260,200,0.14,0.08,t)); msg("Glou glou ! La colle toute gluante !","Glug glug! Sticky glue!","#B08A10"); }
+    if(i==="paint"){ paint=true; tone(500,350,0.25,0.08); msg("Ploc ! La couleur "+C[col].fr+" ! "+C[col].em,"Plop! The "+C[col].en+" colour!",C[col].d); }
+    if(i==="act"){ act=true; [900,1100,1300].forEach((f,k)=>tone(f,f,0.12,0.06,k*0.08,"triangle")); msg("Pschitt ! L'activateur magique ! ✨","Sparkle! The magic activator!","#3A8AB0"); }
+    draw(); setTimeout(()=>{ if(mixed===0) hint(); },2200); });
+  $("mix").addEventListener("click",()=>{ if(!act||mixed>=3) return; mixed++; bump("wig"); [0,.15,.3].forEach(t=>tone(220,150,0.14,0.1,t,"triangle")); draw();
+    if(mixed<3) msg("Je malaxe… "+mixed+" / 3 🙌","Squish and knead…",mixColor(mixed/3)==="#FFF8E0"?"var(--ink)":C[col].d);
+    else { [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.12,0.2+k*0.1,"triangle"));
+      msg("Le slime "+C[col].fr+" est prêt ! "+C[col].em+" Touche-le pour le faire gigoter !","The "+C[col].en+" slime is ready! Tap it to squish!",C[col].d); } });
+  $("reset").addEventListener("click",()=>{ col=null; glue=false; paint=false; act=false; mixed=0; draw(); tone(600,900,0.2,0.08); hint(); if(gloves) say("On fait un nouveau slime ! Choisis une couleur.","Let's make a new slime! Pick a colour."); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw(); hint();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

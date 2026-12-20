@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La roue des robes de Lila</title>
+<style>
+:root{--ink:#4A3A60}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF0F7,#EEF4FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center}
+h1{font-size:clamp(18px,5vw,26px);margin:6px 0}
+.now{font-size:clamp(17px,4.6vw,22px);font-weight:900;min-height:58px;margin:6px 0}
+.now small{display:block;font-size:13px;font-weight:700;opacity:.75}
+.stage{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+#wheelBox{position:relative;width:min(60vw,240px)}
+#wheel{width:100%;display:block;transition:transform 2.4s cubic-bezier(.2,.8,.2,1)}
+#ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:26px}
+#kid{width:min(34vw,150px)}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:12px 18px;margin:6px;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #E2D6EA}
+.btn:disabled{opacity:.45}
+footer{margin-top:18px;font-weight:700;opacity:.7}
+@media (prefers-reduced-motion: reduce){#wheel{transition:none}}
+</style></head><body>
+<div class="wrap">
+<h1>La roue des robes de Lila 🎡👗</h1>
+<div class="now" id="now">Tourne la roue, ou touche une couleur !<small>Spin the wheel, or tap a colour!</small></div>
+<div class="stage"><div id="wheelBox"><div id="ptr">🔻</div><svg id="wheel" viewBox="0 0 200 200"></svg></div><div id="kid"></div></div>
+<div><button class="btn" id="spin">🎡 Tourner</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){"use strict";
+const C=[{fr:"vert",ff:"verte",en:"green",c:"#92DC7A",d:"#4AA84A"},{fr:"rouge",ff:"rouge",en:"red",c:"#F87A86",d:"#D04A5A"},{fr:"bleu",ff:"bleue",en:"blue",c:"#78A8F4",d:"#3A6AC8"},
+{fr:"noir",ff:"noire",en:"black",c:"#4A4458",d:"#2A2438"},{fr:"blanc",ff:"blanche",en:"white",c:"#FFFFFF",d:"#C8C8D8"},{fr:"coloré",ff:"colorée",en:"colourful",c:"url(#rb)",d:"#B060C0"}];
+const N=C.length, A=360/N, RB='<defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F87A86"/><stop offset=".2" stop-color="#FFB066"/><stop offset=".4" stop-color="#FFE070"/><stop offset=".6" stop-color="#92DC7A"/><stop offset=".8" stop-color="#78A8F4"/><stop offset="1" stop-color="#B890F0"/></linearGradient></defs>';
+const $=id=>document.getElementById(id); let cur=-1, rot=0, busy=false, soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.02); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.1; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.1; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function wheel(){ let s=RB; C.forEach((k,i)=>{ const a0=(i*A-90-A/2)*Math.PI/180, a1=((i+1)*A-90-A/2)*Math.PI/180;
+ s+='<path data-i="'+i+'" style="cursor:pointer" d="M100 100 L'+(100+92*Math.cos(a0))+' '+(100+92*Math.sin(a0))+' A92 92 0 0 1 '+(100+92*Math.cos(a1))+' '+(100+92*Math.sin(a1))+' Z" fill="'+k.c+'" stroke="#fff" stroke-width="3"/>'; });
+ s+='<circle cx="100" cy="100" r="96" fill="none" stroke="#E2D6EA" stroke-width="4"/><circle cx="100" cy="100" r="16" fill="#fff" stroke="#E2D6EA" stroke-width="3"/><text x="100" y="106" font-size="16" text-anchor="middle">⭐</text>'; $("wheel").innerHTML=s; }
+function kid(){ const k=cur<0?{c:"#F4F0F8",d:"#D8D0E4"}:C[cur]; const dark=cur===3, acc=dark?"#F06A9A":k.d;
+ $("kid").innerHTML='<svg viewBox="0 0 120 190" xmlns="http://www.w3.org/2000/svg">'+RB.replace('id="rb"','id="rb2"')+'<ellipse cx="60" cy="186" rx="36" ry="4" fill="rgba(0,0,0,.1)"/>'
+ +'<path d="M30 30 Q24 80 34 96 L86 96 Q96 80 90 30 Z" fill="#7A4A2A"/>'
+ +'<rect x="46" y="150" width="10" height="32" rx="5" fill="#F4CDB0"/><rect x="64" y="150" width="10" height="32" rx="5" fill="#F4CDB0"/><ellipse cx="50" cy="182" rx="9" ry="4.5" fill="'+acc+'"/><ellipse cx="70" cy="182" rx="9" ry="4.5" fill="'+acc+'"/>'
+ +'<path d="M40 94 Q28 120 32 138" stroke="#F4CDB0" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M80 94 Q92 120 88 138" stroke="#F4CDB0" stroke-width="9" stroke-linecap="round" fill="none"/>'
+ +'<path d="M44 86 Q60 80 76 86 L82 100 L76 104 L74 112 L96 156 Q60 166 24 156 L46 112 L44 104 L38 100 Z" fill="'+(cur===5?"url(#rb2)":k.c)+'" stroke="'+k.d+'" stroke-width="2.5" stroke-linejoin="round"/>'
+ +'<path d="M46 112 Q60 118 74 112" stroke="'+acc+'" stroke-width="3" fill="none"/>'
+ +'<rect x="55" y="70" width="10" height="14" fill="#F4CDB0"/><ellipse cx="60" cy="48" rx="26" ry="29" fill="#F4CDB0"/><path d="M32 46 Q32 16 60 16 Q88 16 88 46 Q78 28 60 28 Q42 28 32 46 Z" fill="#7A4A2A"/>'
+ +'<circle cx="50" cy="50" r="4.5" fill="#3A2A40"/><circle cx="70" cy="50" r="4.5" fill="#3A2A40"/><circle cx="48.6" cy="48.4" r="1.5" fill="#fff"/><circle cx="68.6" cy="48.4" r="1.5" fill="#fff"/><path d="M45 44 l-3 -3 M75 44 l3 -3" stroke="#3A2A40" stroke-width="1.6" stroke-linecap="round"/>'
+ +'<circle cx="42" cy="60" r="4.5" fill="#F9A0B8" opacity=".6"/><circle cx="78" cy="60" r="4.5" fill="#F9A0B8" opacity=".6"/><path d="M53 63 Q60 69 67 63" stroke="#C04A6A" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+ +'<circle cx="34" cy="58" r="3" fill="'+(cur===5?"#FFE070":k.c)+'" stroke="'+k.d+'"/><circle cx="86" cy="58" r="3" fill="'+(cur===5?"#FFE070":k.c)+'" stroke="'+k.d+'"/>'
+ +'<text x="60" y="142" font-size="11" text-anchor="middle" font-weight="900" fill="'+(cur===4||cur<0?"#7A6A90":"#fff")+'">Lila</text></svg>'; }
+function dress(i){ cur=i; kid(); const k=C[i]; const F=k.fr.charAt(0).toUpperCase()+k.fr.slice(1), E=k.en.charAt(0).toUpperCase()+k.en.slice(1);
+ $("now").innerHTML=F+" ! Lila met une robe "+k.ff+" ! 👗<small>"+E+"! Lila wears a "+k.en+" dress!</small>"; $("now").style.color=(k.d==="#C8C8D8")?"#8A80A0":k.d;
+ [523,659,784].forEach((f,n)=>tone(f,f,0.2,0.1,n*0.08,"triangle")); say(F+" ! Lila met une robe "+k.ff+" !",E+"! Lila wears a "+k.en+" dress!"); }
+$("wheel").addEventListener("click",e=>{ const p=e.target.closest("path[data-i]"); if(!p||busy) return; dress(+p.dataset.i); });
+$("spin").addEventListener("click",()=>{ if(busy) return; busy=true; $("spin").disabled=true; const i=Math.floor(Math.random()*N);
+ const rm=matchMedia("(prefers-reduced-motion: reduce)").matches; const target=360-i*A; rot+=(rm?0:1080)+((target-rot%360)+360)%360; $("wheel").style.transform="rotate("+rot+"deg)";
+ for(let n=0;n<(rm?1:10);n++) tone(900,900,0.03,0.04,n*0.2,"square");
+ setTimeout(()=>{ dress(i); busy=false; $("spin").disabled=false; }, rm?100:2500); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+wheel(); kid();
+})();
+</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

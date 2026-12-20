@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les trains des couleurs</title>
+<style>
+:root{--ink:#4A3A60}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#EAF6FF,#F2FFF0);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}
+h1{font-size:clamp(18px,5vw,26px);margin:6px 0}
+.now{font-size:clamp(17px,4.6vw,22px);font-weight:900;min-height:58px;margin:6px 0}
+.now small{display:block;font-size:13px;font-weight:700;opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tr{font:inherit;font-weight:800;font-size:15px;border:none;border-radius:18px;padding:8px 4px 6px;background:#fff;color:var(--ink);box-shadow:0 4px 0 #D6E2EA;cursor:pointer}
+.tr svg{width:100%;display:block}
+.tr.on{outline:4px solid #FFC0DA}
+.tr.go svg{animation:go .9s ease}
+@keyframes go{0%{transform:translateX(0)}30%{transform:translateX(10px)}60%{transform:translateX(-6px)}100%{transform:translateX(0)}}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:12px 18px;margin:10px 6px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #D6E2EA;cursor:pointer}
+.btn:disabled{opacity:.45}
+footer{margin-top:18px;font-weight:700;opacity:.7}
+@media (prefers-reduced-motion: reduce){.tr.go svg{animation:none}}
+</style></head><body>
+<div class="wrap">
+<h1>Les trains des couleurs 🚂🌈</h1>
+<div class="now" id="now">Touche un train !<small>Tap a train!</small></div>
+<div class="grid" id="grid"></div>
+<div><button class="btn" id="all">🚂 Tous les trains</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){"use strict";
+const C=[{fr:"rouge",en:"red",c:"#F87A86",d:"#C84A5A"},{fr:"orange",en:"orange",c:"#FFB066",d:"#D8802A"},{fr:"jaune",en:"yellow",c:"#FFE070",d:"#C8A020"},
+{fr:"vert",en:"green",c:"#92DC7A",d:"#4AA84A"},{fr:"bleu",en:"blue",c:"#78A8F4",d:"#3A6AC8"},{fr:"violet",en:"purple",c:"#B890F0",d:"#7A50C0"},
+{fr:"marron",en:"brown",c:"#B8865E",d:"#7A4A28"},{fr:"noir",en:"black",c:"#4A4458",d:"#26202E"},{fr:"blanc",en:"white",c:"#FFFFFF",d:"#B8B8C8"}];
+const $=id=>document.getElementById(id); let soundOn=true, busy=false;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+function toot(){ tone(520,520,0.35,0.07,0,"triangle"); tone(660,660,0.35,0.05,0,"triangle"); tone(520,520,0.5,0.07,0.42,"triangle"); tone(660,660,0.5,0.05,0.42,"triangle"); }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en,keep){ if(!soundOn||!("speechSynthesis" in window)) return; try{ if(!keep) speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.1; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.1; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function train(k){ return '<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="70" width="112" height="4" rx="2" fill="#C8B8A8"/>'
+ +'<rect x="70" y="10" width="12" height="18" rx="2" fill="'+k.d+'"/><circle cx="76" cy="6" r="5" fill="#fff" opacity=".8"/><circle cx="86" cy="2" r="3.5" fill="#fff" opacity=".6"/>'
+ +'<rect x="10" y="14" width="40" height="44" rx="6" fill="'+k.c+'" stroke="'+k.d+'" stroke-width="2.5"/><rect x="18" y="22" width="24" height="16" rx="3" fill="#E8F6FF" stroke="'+k.d+'" stroke-width="2"/>'
+ +'<rect x="48" y="28" width="58" height="30" rx="8" fill="'+k.c+'" stroke="'+k.d+'" stroke-width="2.5"/><path d="M106 50 L114 62 L100 62 Z" fill="'+k.d+'"/>'
+ +'<circle cx="76" cy="42" r="2.6" fill="#2A2438"/><circle cx="90" cy="42" r="2.6" fill="#2A2438"/><path d="M78 49 Q83 54 88 49" stroke="#2A2438" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="72" cy="48" r="3" fill="#F9A0B8" opacity=".7"/><circle cx="94" cy="48" r="3" fill="#F9A0B8" opacity=".7"/>'
+ +[24,48,72,96].map(x=>'<circle cx="'+x+'" cy="62" r="8" fill="#5A5068"/><circle cx="'+x+'" cy="62" r="3" fill="#D8D0E0"/>').join('')+'</svg>'; }
+$("grid").innerHTML=C.map((k,i)=>'<button class="tr" data-i="'+i+'" aria-label="Train '+k.fr+'">'+train(k)+k.fr+'</button>').join('');
+function show(i,keep){ const k=C[i], b=document.querySelector('.tr[data-i="'+i+'"]'); document.querySelectorAll(".tr").forEach(x=>x.classList.remove("on"));
+ b.classList.add("on"); b.classList.remove("go"); void b.offsetWidth; b.classList.add("go"); toot();
+ $("now").innerHTML="Tchou tchou ! Le train "+k.fr+" ! 🚂<small>Choo choo! The "+k.en+" train!</small>"; $("now").style.color=k.d;
+ say("Tchou tchou ! Le train "+k.fr+" !","Choo choo! The "+k.en+" train!",keep); }
+$("grid").addEventListener("click",e=>{ const b=e.target.closest(".tr"); if(!b||busy) return; show(+b.dataset.i); });
+$("all").addEventListener("click",()=>{ if(busy) return; busy=true; $("all").disabled=true; let i=0;
+ (function step(){ if(i>=C.length){ busy=false; $("all").disabled=false; $("now").innerHTML="Bravo ! Tous les trains sont passés ! 🎉<small>All the trains went by!</small>"; $("now").style.color="#6A4AC0"; return; }
+  const k=C[i]; show(i,true); i++; setTimeout(step,3200); })(); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+})();
+</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

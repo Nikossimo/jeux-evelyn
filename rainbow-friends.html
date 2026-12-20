@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les copains arc-en-ciel</title>
+<style>
+  :root{ --ink:#3A3560; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF8,#F1F0FA 50%,#E6E4F4);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:16px 12px 40px;text-align:center;}
+  h1{font-size:clamp(20px,5vw,32px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.8;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(22px,6vw,36px);font-weight:900;line-height:1;min-height:1.05em;margin:4px 0;transition:color .3s ease;}
+  .now .en{display:block;font-size:clamp(13px,3.6vw,18px);font-weight:800;opacity:.55;}
+
+  .friends{display:flex;justify-content:center;align-items:flex-end;gap:6px;flex-wrap:wrap;margin:12px 0;}
+  .friend{cursor:pointer;border:none;background:none;padding:2px;flex:1;min-width:64px;max-width:88px;}
+  .friend svg{width:100%;height:auto;display:block;overflow:visible;}
+  .friend.bounce{animation:bounce .5s cubic-bezier(.34,1.5,.5,1);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:20px;padding:13px 22px;font-weight:900;font-size:17px;
+    color:#fff;background:linear-gradient(90deg,#E8484A,#F39A3E,#F4CE2E,#6DBE5A,#3B82D6,#7B4FD0);box-shadow:0 6px 0 rgba(90,70,140,.35);}
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(90,70,140,.35);}
+  .btn.small{padding:11px 16px;font-size:15px;color:#3A3560;background:#fff;box-shadow:0 5px 0 rgba(130,110,160,.3);}
+  .btn.small:active{box-shadow:0 2px 0 rgba(130,110,160,.3);}
+  .btn:focus-visible,.friend:focus-visible{outline:3px solid #9C7AD8;outline-offset:2px;border-radius:14px;}
+
+  footer{margin-top:16px;font-size:14px;opacity:.62;font-weight:700;}
+  @keyframes bounce{0%,100%{transform:translateY(0) scale(1);}40%{transform:translateY(-18px) scale(1.06);}}
+  @media (prefers-reduced-motion: reduce){ .friend.bounce{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les copains arc-en-ciel 🌈</h1>
+    <p class="subtitle">Touche un copain… ou fais-les tous danser !</p>
+
+    <div class="now" id="now">Touche un copain 👇<span class="en">Tap a friend</span></div>
+
+    <div class="friends" id="friends"></div>
+
+    <div class="actions">
+      <button class="btn" id="dance">🎵 Dansez !</button>
+      <button class="btn small" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FRIENDS=[
+    {fr:"Rouge",en:"Red",css:"#E8484A",note:523},
+    {fr:"Orange",en:"Orange",css:"#F39A3E",note:587},
+    {fr:"Jaune",en:"Yellow",css:"#F4CE2E",note:659},
+    {fr:"Vert",en:"Green",css:"#6DBE5A",note:698},
+    {fr:"Bleu",en:"Blue",css:"#3B82D6",note:784},
+    {fr:"Indigo",en:"Indigo",css:"#3F3FA0",note:880},
+    {fr:"Violet",en:"Violet",css:"#7B4FD0",note:988}
+  ];
+  let soundOn=true;
+  const friendsBox=document.getElementById("friends");
+  const now=document.getElementById("now");
+
+  function darken(hex,a){ const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.round(r*(1-a));g=Math.round(g*(1-a));b=Math.round(b*(1-a)); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+  function friendSVG(col){
+    const eye=darken(col,.55), cheek=darken(col,.15);
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+col+'">'
+      + '<ellipse cx="60" cy="132" rx="30" ry="7" fill="#00000010"/>'
+      + '<ellipse cx="40" cy="118" rx="10" ry="7" fill="currentColor"/><ellipse cx="80" cy="118" rx="10" ry="7" fill="currentColor"/>'
+      + '<ellipse cx="60" cy="70" rx="46" ry="50" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="62" rx="13" ry="16" fill="#fff"/><ellipse cx="72" cy="62" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="65" r="5.6" fill="'+eye+'"/><circle cx="72" cy="65" r="5.6" fill="'+eye+'"/>'
+      + '<circle cx="46" cy="63" r="1.8" fill="#fff"/><circle cx="70" cy="63" r="1.8" fill="#fff"/>'
+      + '<circle cx="30" cy="82" r="7" fill="'+cheek+'" opacity=".4"/><circle cx="90" cy="82" r="7" fill="'+cheek+'" opacity=".4"/>'
+      + '<path d="M48 92 Q60 104 72 92" stroke="'+eye+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+      + '<ellipse cx="20" cy="70" rx="8" ry="14" fill="currentColor"/><ellipse cx="100" cy="70" rx="8" ry="14" fill="currentColor"/>'
+      + '</svg>';
+  }
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function note(f){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=f;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.14,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.42); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      if(en){ const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice; speechSynthesis.speak(u1); speechSynthesis.speak(u2);} else speechSynthesis.speak(u1);
+    }catch(e){} }
+
+  function bounce(el){ el.classList.remove("bounce"); void el.offsetWidth; el.classList.add("bounce"); }
+  function tap(f, el){ bounce(el); note(f.note);
+    now.innerHTML=f.fr+'<span class="en">'+f.en+'</span>'; now.style.color=(f.css==="#F4CE2E")?"#B89A10":f.css; say(f.fr,f.en); }
+
+  FRIENDS.forEach(f=>{ const b=document.createElement("button"); b.className="friend"; b.setAttribute("aria-label",f.fr);
+    b.innerHTML=friendSVG(f.css); b.addEventListener("click",()=>tap(f,b)); friendsBox.appendChild(b); });
+
+  document.getElementById("dance").addEventListener("click",()=>{
+    if("speechSynthesis" in window) speechSynthesis.cancel();
+    const els=friendsBox.querySelectorAll(".friend");
+    FRIENDS.forEach((f,i)=>{ setTimeout(()=>{ bounce(els[i]); note(f.note); }, i*180); });
+    now.innerHTML="On danse tous ensemble ! 🎵🌈<span class=\"en\">Everybody dance!</span>"; now.style.color="#7B4FD0";
+    setTimeout(()=>say("On danse !","Dance!"), FRIENDS.length*180);
+  });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

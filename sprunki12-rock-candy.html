@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les copains mangent du rock candy</title>
+<style>
+  :root{ --ink:#F3EEFA; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#2E2A54,#463E74 60%,#584E88);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:660px;margin:0 auto;padding:14px 8px 40px;text-align:center;}
+  h1{font-size:clamp(16px,4vw,25px);margin:6px 0 2px;text-shadow:0 0 16px rgba(200,190,255,.4);}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.9;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(18px,4.8vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s ease;text-shadow:0 2px 8px rgba(0,0,0,.25);}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.78;color:var(--ink);text-shadow:none;}
+
+  .friends{display:flex;justify-content:center;align-items:flex-end;gap:4px;flex-wrap:wrap;margin:6px 0;}
+  .friend{position:relative;cursor:pointer;border:none;background:none;padding:3px 2px;border-radius:12px;transition:transform .1s ease;
+    flex:1;min-width:58px;max-width:72px;}
+  .friend:active{transform:scale(.96);}
+  .friend.active{box-shadow:inset 0 0 0 3px #FBD46A;background:rgba(255,255,255,.12);}
+  .fw{width:100%;}
+  .char{width:100%;}
+  .char svg{width:100%;height:auto;display:block;overflow:visible;}
+  .char.chomp .mouth{transform:scaleY(2.1);}
+  .char.happy{animation:hop .4s ease;}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .fname{font-weight:800;font-size:9.5px;margin-top:0;}
+  .fcount{font-size:9px;opacity:.85;}
+
+  .rack{background:rgba(255,255,255,.08);border-radius:16px;padding:8px;margin:8px auto 4px;max-width:460px;}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
+  .rc{cursor:pointer;border:none;background:rgba(255,255,255,.12);border-radius:12px;padding:5px 2px 3px;transition:transform .1s ease;
+    display:flex;flex-direction:column;align-items:center;gap:1px;box-shadow:0 3px 0 rgba(0,0,0,.2);}
+  .rc:active{transform:translateY(3px) scale(.94);box-shadow:0 1px 0 rgba(0,0,0,.2);}
+  .rc .rcimg{width:100%;}
+  .rc .rcimg svg{width:100%;height:auto;display:block;overflow:visible;}
+  .rc .rcn{font-weight:800;font-size:7.5px;line-height:1.02;}
+  .rc:focus-visible,.friend:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+  .flyer{position:fixed;pointer-events:none;z-index:20;width:24px;height:24px;transform:rotate(45deg);box-shadow:inset -4px -4px 0 rgba(0,0,0,.18);}
+
+  .total{font-size:12px;font-weight:800;opacity:.85;margin-top:4px;}
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#40376a;background:rgba(255,255,255,.9);box-shadow:0 5px 0 rgba(0,0,0,.22);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22);}
+
+  footer{margin-top:14px;font-size:14px;opacity:.66;font-weight:700;}
+  @keyframes hop{0%,100%{transform:translateY(0);}40%{transform:translateY(-7px);}}
+  @media (prefers-reduced-motion: reduce){ .char.chomp .mouth{transform:none;} .char.happy{animation:none;} .flyer{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les copains mangent du rock candy 💎🍬</h1>
+    <p class="subtitle">Choisis un copain 👆 puis un sucre candi 👇</p>
+
+    <div class="now" id="now">Choisis un copain 👆</div>
+
+    <div class="friends" id="friends"></div>
+
+    <div class="rack"><div class="grid" id="grid"></div></div>
+    <div class="total" id="total"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FRIENDS=[
+    {id:"raddy",  name:"Raddy",  color:"#E8484A",eye:"#5a1a1c",cheek:"#C0393B"},
+    {id:"oren",   name:"Oren",   color:"#F39A3E",eye:"#6a3d16",cheek:"#E07C2A"},
+    {id:"simon",  name:"Simon",  color:"#F4CE2E",eye:"#6a5810",cheek:"#DDB81E"},
+    {id:"vineria",name:"Vineria",color:"#6DBE5A",eye:"#2a4a24",cheek:"#57A346"},
+    {id:"bloo",   name:"Bloo",   color:"#3B82D6",eye:"#12294a",cheek:"#2A6DC0"},
+    {id:"durple", name:"Durple", color:"#7B4FD0",eye:"#2e1a52",cheek:"#6A3EBE"},
+    {id:"pinki",  name:"Pinki",  color:"#F58FBE",eye:"#5a2440",cheek:"#F27DAF"},
+    {id:"black",  name:"Black",  color:"#3A3A42",eye:"#0d0d12",cheek:"#55555f",stroke:"#5a5a64"},
+    {id:"white",  name:"White",  color:"#F2F2F5",eye:"#3a3550",cheek:"#E6CBD6",stroke:"#D8D8E2"},
+    {id:"sky",    name:"Sky",    color:"#4FD6E0",eye:"#0e4a52",cheek:"#38C0CA"},
+    {id:"lime",   name:"Lime",   color:"#A9D93A",eye:"#3f5a10",cheek:"#95C82E"},
+    {id:"brud",   name:"Brud",   color:"#8A5A2B",eye:"#3a2410",cheek:"#754A22"}
+  ];
+  FRIENDS.forEach(f=>f.count=0);
+  const F={}; FRIENDS.forEach(f=>F[f.id]=f);
+  const CANDIES=[
+    {fr:"Fraise",en:"Strawberry",css:"#E8484A",colFr:"rouge",colEn:"red"},
+    {fr:"Orange",en:"Orange",css:"#F39A3E",colFr:"orange",colEn:"orange"},
+    {fr:"Banane",en:"Banana",css:"#F4CE2E",colFr:"jaune",colEn:"yellow"},
+    {fr:"Pastèque",en:"Watermelon",css:"#6DBE5A",colFr:"vert",colEn:"green"},
+    {fr:"Framboise bleue",en:"Blue raspberry",css:"#3B82D6",colFr:"bleu",colEn:"blue"},
+    {fr:"Raisin",en:"Grape",css:"#7B4FD0",colFr:"violet",colEn:"purple"},
+    {fr:"Cerise",en:"Cherry",css:"#F58FBE",colFr:"rose",colEn:"pink"},
+    {fr:"Cerise noire",en:"Black cherry",css:"#3A3A42",colFr:"noir",colEn:"black"},
+    {fr:"Sucre",en:"Sugar",css:"#F2F2F5",colFr:"blanc",colEn:"white"},
+    {fr:"Barbe à papa",en:"Cotton candy",css:"#4FD6E0",colFr:"cyan",colEn:"sky blue"},
+    {fr:"Pomme verte",en:"Green apple",css:"#A9D93A",colFr:"vert clair",colEn:"light green"},
+    {fr:"Root beer",en:"Root beer",css:"#8A5A2B",colFr:"marron",colEn:"brown"}
+  ];
+  let active="raddy", total=0, soundOn=true;
+  const friendsBox=document.getElementById("friends");
+  const grid=document.getElementById("grid");
+  const now=document.getElementById("now");
+  const totalEl=document.getElementById("total");
+
+  function lighten(hex,a){ const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+    r=Math.round(r+(255-r)*a); g=Math.round(g+(255-g)*a); b=Math.round(b+(255-b)*a); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+  function darken(hex,a){ const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+    r=Math.round(r*(1-a)); g=Math.round(g*(1-a)); b=Math.round(b*(1-a)); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+  function rockSVG(css){ const l=lighten(css,.35), d=darken(css,.25); const st=(css==="#F2F2F5")?' stroke="#DcDce4" stroke-width="1"':'';
+    return '<svg viewBox="0 0 60 132" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="27" y="46" width="6" height="82" rx="3" fill="#E3C089"/>'
+      + '<path d="M30 6 L46 22 L50 42 L38 56 L22 56 L10 42 L14 22 Z" fill="'+css+'"'+st+'/>'
+      + '<path d="M30 6 L46 22 L30 30 Z" fill="'+l+'"/><path d="M30 6 L14 22 L30 30 Z" fill="'+d+'"/>'
+      + '<path d="M30 30 L50 42 L38 56 Z" fill="'+d+'" opacity=".7"/><path d="M30 30 L10 42 L22 56 Z" fill="'+l+'" opacity=".7"/>'
+      + '<circle cx="24" cy="24" r="2" fill="#fff" opacity=".7"/></svg>'; }
+  function blobSVG(c){ const stroke=c.stroke?(' stroke="'+c.stroke+'" stroke-width="1.6"'):'';
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"'+stroke+'/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="94" rx="9" ry="5" fill="#3a2030"/></svg>'; }
+
+  function renderFriends(){
+    friendsBox.innerHTML="";
+    FRIENDS.forEach(f=>{ const btn=document.createElement("button"); btn.className="friend"+(f.id===active?" active":""); btn.id="friend-"+f.id; btn.setAttribute("aria-label",f.name);
+      btn.innerHTML='<div class="fw"><div class="char" id="char-'+f.id+'">'+blobSVG(f)+'</div></div>'
+        +'<div class="fname">'+f.name+'</div><div class="fcount" id="c-'+f.id+'">'+f.count+' 💎</div>';
+      btn.addEventListener("click",()=>select(f.id)); friendsBox.appendChild(btn); });
+  }
+  function select(id){ active=id; document.querySelectorAll(".friend").forEach(el=>el.classList.toggle("active",el.id==="friend-"+id));
+    now.innerHTML=F[id].name+" a faim ! 💎<small>touche un rock candy 👇</small>"; now.style.color=(F[id].color==="#F2F2F5")?"#D8D0E0":F[id].color; }
+
+  /* audio */
+  let ctx=null,lp=null,noiseBuf=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5200;
+    const m=ctx.createGain(); m.gain.value=0.6; lp.connect(m); m.connect(ctx.destination);
+    const len=Math.floor(ctx.sampleRate*0.2); noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
+    const d=noiseBuf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; }
+  function crunch(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const src=ctx.createBufferSource(); src.buffer=noiseBuf; const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=2600; bp.Q.value=1;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.14);
+    src.connect(bp); bp.connect(g); g.connect(lp); src.start(t); src.stop(t+0.16);
+    const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(110,t+0.12);
+    const g2=ctx.createGain(); g2.gain.setValueAtTime(0.0001,t); g2.gain.linearRampToValueAtTime(0.14,t+0.02); g2.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+    o.connect(g2); g2.connect(lp); o.start(t); o.stop(t+0.18); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.96; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.96; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function feed(c, ev){
+    const f=F[active]; const char=document.getElementById("char-"+active);
+    const r=ev.currentTarget.getBoundingClientRect(); const b=char.getBoundingClientRect();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="flyer"; el.style.background=c.css;
+      el.style.left=(r.left+r.width/2-12)+"px"; el.style.top=(r.top+r.height/2-12)+"px"; document.body.appendChild(el);
+      const dx=(b.left+b.width/2)-(r.left+r.width/2); const dy=(b.top+b.height*0.5)-(r.top+r.height/2);
+      el.animate([{transform:"translate(0,0) rotate(45deg) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) rotate(200deg) scale(.4)",opacity:0}],
+        {duration:460,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove();
+    }
+    setTimeout(()=>{
+      char.classList.remove("chomp"); void char.offsetWidth; char.classList.add("chomp");
+      char.classList.remove("happy"); void char.offsetWidth; char.classList.add("happy");
+      crunch(); f.count++; total++; document.getElementById("c-"+active).textContent=f.count+" 💎"; totalEl.textContent="Total : "+total+" 💎";
+      now.innerHTML=f.name+" croque "+c.fr+" ! 💎<small>couleur "+c.colFr+" · "+c.en+"</small>"; now.style.color=(f.color==="#F2F2F5")?"#D8D0E0":f.color;
+      say("Crounch ! "+c.fr, f.name+" eats the "+c.colEn+" one!");
+      setTimeout(()=>char.classList.remove("chomp"),200);
+    },320);
+  }
+
+  CANDIES.forEach(c=>{ const b=document.createElement("button"); b.className="rc"; b.setAttribute("aria-label",c.fr);
+    b.innerHTML='<span class="rcimg">'+rockSVG(c.css)+'</span><span class="rcn">'+c.colFr+'</span>';
+    b.addEventListener("click",(ev)=>feed(c,ev)); grid.appendChild(b); });
+
+  document.getElementById("reset").addEventListener("click",()=>{ FRIENDS.forEach(f=>f.count=0); total=0; active="raddy"; renderFriends(); totalEl.textContent="";
+    now.innerHTML="Choisis un copain 👆"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderFriends();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

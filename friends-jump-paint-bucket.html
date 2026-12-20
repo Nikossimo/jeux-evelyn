@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Plouf dans la peinture</title>
+<style>
+  :root{ --ink:#3A3A54; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF8,#F2F2F8 50%,#E6ECF4);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:540px;margin:0 auto;padding:16px 10px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;}
+  .friends{display:flex;justify-content:center;gap:6px;margin:6px 0;}
+  .fr{position:relative;cursor:pointer;border:none;background:rgba(255,255,255,.6);border-radius:16px;padding:4px;width:clamp(72px,21vw,100px);transition:transform .1s;}
+  .fr.active{box-shadow:inset 0 0 0 3px #7B4FD0;background:#fff;}
+  .fr svg{width:88%;height:auto;display:block;margin:0 auto;overflow:visible;}
+  .fr .nm{font-weight:900;font-size:12px;}
+  .buckets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:14px auto 6px;}
+  .bk{cursor:pointer;border:none;background:none;padding:0;transition:transform .1s;}
+  .bk:active{transform:scale(.93);}
+  .bk svg{width:80%;height:auto;display:block;margin:0 auto;overflow:visible;}
+  .bk .bn{font-weight:900;font-size:12px;}
+  .bk:focus-visible,.fr:focus-visible,.btn:focus-visible{outline:3px solid #7B4FD0;outline-offset:2px;border-radius:12px;}
+  .jumper{position:fixed;pointer-events:none;z-index:30;}
+  .jumper svg{width:100%;height:auto;display:block;}
+  .drop{position:fixed;pointer-events:none;z-index:31;border-radius:50%;}
+  .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#3A3A54;background:#fff;box-shadow:0 5px 0 rgba(100,110,150,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(100,110,150,.3);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .jumper,.drop{display:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Plouf dans la peinture 🪣🎨</h1>
+  <p class="subtitle">Choisis un copain 👆 puis un seau de couleur 👇</p>
+  <div class="now" id="now">Choisis un copain 👆</div>
+  <div class="friends" id="friends"></div>
+  <div class="buckets" id="buckets"></div>
+  <div class="actions">
+    <button class="btn" id="wash">🛁 On se lave</button>
+    <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const FRIENDS=[
+    {id:"raddy",name:"Raddy",base:"#E8484A",eye:"#3a1414"},
+    {id:"pinki",name:"Pinki",base:"#F58FBE",eye:"#5a2440"},
+    {id:"oren",name:"Oren",base:"#F39A3E",eye:"#6a3d16"},
+    {id:"vineria",name:"Vineria",base:"#6DBE5A",eye:"#2a4a24"}
+  ];
+  FRIENDS.forEach(f=>f.cur=f.base);
+  const BUCKETS=[
+    {fr:"Rouge",en:"Red",css:"#E8484A"},{fr:"Rose",en:"Pink",css:"#F58FBE"},{fr:"Orange",en:"Orange",css:"#F39A3E"},
+    {fr:"Vert",en:"Green",css:"#6DBE5A"},{fr:"Bleu",en:"Blue",css:"#3B82D6"},{fr:"Jaune",en:"Yellow",css:"#F4CE2E"}
+  ];
+  let active=null, soundOn=true, busy=false;
+  const $=id=>document.getElementById(id), now=$("now");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function blob(color,eye){ return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">'
+    +'<rect x="26" y="22" width="68" height="94" rx="32" fill="'+color+'"/>'
+    +'<ellipse cx="48" cy="60" rx="11" ry="13" fill="#fff"/><ellipse cx="74" cy="60" rx="11" ry="13" fill="#fff"/>'
+    +'<circle cx="48" cy="62" r="5" fill="'+eye+'"/><circle cx="74" cy="62" r="5" fill="'+eye+'"/><circle cx="46" cy="60" r="1.6" fill="#fff"/><circle cx="72" cy="60" r="1.6" fill="#fff"/>'
+    +'<path d="M50 90 Q60 100 70 90" stroke="'+eye+'" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'; }
+  function bucketSVG(c){ return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">'
+    +'<path d="M22 30 Q50 6 78 30" stroke="#8A8A96" stroke-width="3" fill="none"/>'
+    +'<path d="M16 34 L84 34 L76 92 Q50 98 24 92 Z" fill="#D8DCE4" stroke="#B8BCC8" stroke-width="2"/>'
+    +'<ellipse cx="50" cy="34" rx="34" ry="8" fill="'+c+'"/><path d="M30 34 q2 14 6 16 q2 -4 2 -16" fill="'+c+'"/>'
+    +'<ellipse cx="44" cy="32" rx="10" ry="3" fill="#fff" opacity=".35"/></svg>'; }
+  function renderFriends(){ const box=$("friends"); box.innerHTML="";
+    FRIENDS.forEach(f=>{ const b=document.createElement("button"); b.className="fr"+(active===f.id?" active":""); b.id="f-"+f.id; b.setAttribute("aria-label",f.name);
+      b.innerHTML=blob(f.cur,f.eye)+'<div class="nm">'+f.name+'</div>'; b.addEventListener("click",()=>select(f)); box.appendChild(b); }); }
+  function select(f){ if(busy) return; active=f.id; renderFriends(); now.innerHTML=f.name+" est prêt à sauter ! 🤸<small>choisis un seau 👇</small>"; now.style.color=f.cur; tone("sine",600,800,0.15,0.1); }
+
+  let ctx=null,lp=null,nb=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);
+    const len=Math.floor(ctx.sampleRate*0.3); nb=ctx.createBuffer(1,len,ctx.sampleRate); const d=nb.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(type,f0,f1,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type;
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  function splash(delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const s=ctx.createBufferSource(); s.buffer=nb; const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=900;
+    const g=ctx.createGain(); g.gain.value=0.35; s.connect(bp); bp.connect(g); g.connect(lp); s.start(t); tone("sine",500,150,0.3,0.12,delay); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=0.93; a.pitch=1.1; if(frV)a.voice=frV;
+    const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=0.93; b.pitch=1.1; if(enV)b.voice=enV;
+    speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+
+  function jump(bk,el){
+    if(busy) return;
+    if(!active){ now.innerHTML="Choisis d'abord un copain ! 👆<small>pick a friend first</small>"; now.style.color="#7B4FD0"; return; }
+    const f=FRIENDS.find(x=>x.id===active); busy=true;
+    const fr=$("f-"+f.id).getBoundingClientRect(), br=el.getBoundingClientRect();
+    tone("sine",300,700,0.4,0.12);
+    const finish=()=>{ f.cur=bk.css; renderFriends(); splash(0);
+      if(!RM()){ for(let i=0;i<10;i++){ const d=document.createElement("div"); d.className="drop"; const sz=6+Math.random()*8; d.style.width=sz+"px"; d.style.height=sz+"px"; d.style.background=bk.css;
+          d.style.left=(br.left+br.width/2)+"px"; d.style.top=(br.top+br.height*0.3)+"px"; document.body.appendChild(d);
+          const a=-Math.PI*Math.random(), dist=30+Math.random()*50;
+          d.animate([{transform:"translate(0,0)"},{transform:"translate("+Math.cos(a)*dist+"px,"+Math.sin(a)*dist+"px)",opacity:0}],{duration:600}).onfinish=()=>d.remove(); } }
+      now.innerHTML="Plouf ! "+f.name+" est tout "+bk.fr.toLowerCase()+" ! 🎨<small>Splash! "+f.name+" is "+bk.en.toLowerCase()+" now!</small>"; now.style.color=bk.css;
+      say("Plouf ! "+f.name+" est tout "+bk.fr.toLowerCase()+" !", "Splash! "+f.name+" is "+bk.en.toLowerCase()+"!");
+      busy=false; };
+    if(RM()){ finish(); return; }
+    const j=document.createElement("div"); j.className="jumper"; j.style.width=fr.width*0.8+"px"; j.innerHTML=blob(f.cur,f.eye);
+    j.style.left=fr.left+fr.width*0.1+"px"; j.style.top=fr.top+"px"; document.body.appendChild(j);
+    const dx=(br.left+br.width/2)-(fr.left+fr.width/2), dy=(br.top+br.height*0.2)-fr.top;
+    j.animate([{transform:"translate(0,0) scale(1)"},{transform:"translate("+dx/2+"px,"+(dy/2-90)+"px) scale(.9) rotate(180deg)",offset:.5},{transform:"translate("+dx+"px,"+dy+"px) scale(.4) rotate(360deg)",opacity:.2}],{duration:800,easing:"ease-in-out"})
+      .onfinish=()=>{ j.remove(); finish(); };
+  }
+  BUCKETS.forEach(bk=>{ const b=document.createElement("button"); b.className="bk"; b.setAttribute("aria-label","Seau "+bk.fr);
+    b.innerHTML=bucketSVG(bk.css)+'<div class="bn" style="color:'+(bk.css==="#F4CE2E"?"#B89A10":bk.css)+'">'+bk.fr+'</div>'; b.addEventListener("click",()=>jump(bk,b)); $("buckets").appendChild(b); });
+  $("wash").addEventListener("click",()=>{ FRIENDS.forEach(f=>f.cur=f.base); renderFriends(); [0,0.12,0.24].forEach(d=>tone("sine",700,1000,0.12,0.08,d));
+    now.innerHTML="Tout propre ! Chacun retrouve sa couleur 🫧<small>All clean!</small>"; now.style.color="#3B82D6"; say("Tout propre !","All clean!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  renderFriends();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

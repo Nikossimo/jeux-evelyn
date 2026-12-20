@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La famille des doigts super-héros</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#EAF2FF,#FFF2F6);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:84px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+#hand svg{width:min(92vw,400px);display:block;margin:0 auto}.f{cursor:pointer}.f.up{animation:up .6s ease}@keyframes up{40%{transform:translateY(-16px)}}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.f.up{animation:none}}</style></head><body>
+<div class="wrap"><h1>La famille des doigts super-héros 🦸 Finger family</h1>
+<div class="now" id="now">Touche un doigt pour appeler un super-héros !<small>Tap a finger to call a superhero!</small></div>
+<div id="hand"></div>
+<div><button class="btn" id="all">🎵 Toute la famille</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const H=[{fr:"Papa héros",en:"Daddy hero",cfr:"bleu",cen:"blue",c:"#6A9AF0",d:"#3A6AC8",x:104,y:180,h:62,r:-48,em:"⚡",n:392},
+{fr:"Maman héros",en:"Mommy hero",cfr:"rouge",cen:"red",c:"#F87A86",d:"#C84A5A",x:132,y:64,h:120,r:-10,em:"❤️",n:440},
+{fr:"Frère héros",en:"Brother hero",cfr:"vert",cen:"green",c:"#7AD07A",d:"#3AA04A",x:196,y:46,h:136,r:0,em:"🍀",n:494},
+{fr:"Sœur héros",en:"Sister hero",cfr:"rose",cen:"pink",c:"#FFA0CC",d:"#E0609A",x:258,y:62,h:120,r:10,em:"🌸",n:523},
+{fr:"Bébé héros",en:"Baby hero",cfr:"orange",cen:"orange",c:"#FFB060",d:"#D8802A",x:318,y:104,h:90,r:22,em:"⭐",n:587}];
+const $=id=>document.getElementById(id); let soundOn=true, timers=[];
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.9; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.9; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function hero(h,i){ const w=46, top=-h.h;
+ return '<g class="f" id="f'+i+'" data-i="'+i+'" style="transform-box:fill-box;transform-origin:bottom" transform="translate('+h.x+','+(h.y+h.h)+') rotate('+h.r+')">'
+ +'<rect x="'+(-w/2)+'" y="'+top+'" width="'+w+'" height="'+(h.h+30)+'" rx="23" fill="#F8D4B8"/>'
+ +'<path d="M'+(-w/2-6)+' '+(top+40)+' Q0 '+(top+30)+' '+(w/2+6)+' '+(top+40)+' L'+(w/2+12)+' '+(top+92)+' L'+(-w/2-12)+' '+(top+92)+' Z" fill="'+h.d+'" opacity=".9"/>'
+ +'<rect x="'+(-w/2)+'" y="'+(top+36)+'" width="'+w+'" height="'+(h.h-6)+'" rx="10" fill="'+h.c+'"/>'
+ +'<circle cx="0" cy="'+(top+54)+'" r="10" fill="#fff"/><text x="0" y="'+(top+59)+'" font-size="12" text-anchor="middle">'+h.em+'</text>'
+ +'<circle cx="0" cy="'+(top+20)+'" r="22" fill="#F8D4B8"/><path d="M-22 '+(top+16)+' Q0 '+(top-12)+' 22 '+(top+16)+' Q0 '+(top+4)+' -22 '+(top+16)+' Z" fill="'+h.d+'"/>'
+ +'<rect x="-20" y="'+(top+14)+'" width="40" height="11" rx="5.5" fill="'+h.c+'" stroke="'+h.d+'" stroke-width="1.5"/>'
+ +'<circle cx="-8" cy="'+(top+19.5)+'" r="3" fill="#3A2A40"/><circle cx="8" cy="'+(top+19.5)+'" r="3" fill="#3A2A40"/><circle cx="-9" cy="'+(top+18.5)+'" r="1" fill="#fff"/><circle cx="7" cy="'+(top+18.5)+'" r="1" fill="#fff"/>'
+ +'<path d="M-5 '+(top+30)+' Q0 '+(top+35)+' 5 '+(top+30)+'" stroke="#8A4A5A" stroke-width="2" fill="none" stroke-linecap="round"/></g>'; }
+function draw(){ let s='<svg viewBox="-10 0 390 330" xmlns="http://www.w3.org/2000/svg"><ellipse cx="200" cy="322" rx="120" ry="7" fill="rgba(0,0,0,.07)"/>';
+ H.forEach((h,i)=>s+=hero(h,i)); s+='<path d="M80 220 Q80 200 120 196 L330 190 Q350 230 330 300 Q260 324 160 316 Q90 300 80 220 Z" fill="#F8D4B8"/><path d="M110 260 Q120 280 140 284" stroke="#E8B898" stroke-width="3" fill="none" stroke-linecap="round"/>';
+ $("hand").innerHTML=s+'</svg>'; }
+function sing(i){ const h=H[i], g=$("f"+i); g.classList.remove("up"); void g.offsetWidth; g.classList.add("up");
+ [h.n,h.n*1.25,h.n*1.5].forEach((f,k)=>tone(f,f,0.18,0.08,k*0.15)); tone(300,1200,0.3,0.04,0.5,"sine");
+ msg(h.fr+" "+h.cfr+", où es-tu ? Me voici, me voici ! Bonjour ! "+h.em,h.en+", "+h.cen+" hero, where are you? Here I am, here I am! How do you do?",h.d); }
+$("hand").addEventListener("click",e=>{ const g=e.target.closest(".f"); if(!g) return; timers.forEach(clearTimeout); timers=[]; sing(+g.dataset.i); });
+$("all").addEventListener("click",()=>{ timers.forEach(clearTimeout); timers=H.map((h,i)=>setTimeout(()=>sing(i),i*7500)); timers.push(setTimeout(()=>{ [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.09,k*0.1)); msg("Toute la famille des super-héros est là ! 🦸","The whole superhero family is here!"); },H.length*7500)); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

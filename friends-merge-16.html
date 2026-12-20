@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La fusion des copains</title>
+<style>
+  :root{ --ink:#E8E4FA; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#2A2458,#3E3478 55%,#5A4A96);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:540px;margin:0 auto;padding:16px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;text-shadow:0 0 16px rgba(200,180,255,.5);}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+  .now{font-size:clamp(18px,4.8vw,27px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .stage{position:relative;height:170px;max-width:360px;margin:0 auto;display:flex;justify-content:center;align-items:flex-end;}
+  .slot{position:absolute;bottom:0;width:100px;transition:left .7s ease-in-out,opacity .3s;}
+  .slot svg{width:100%;height:auto;display:block;overflow:visible;}
+  #s1{left:6%;} #s2{left:calc(94% - 100px);}
+  .merged{position:absolute;bottom:0;left:50%;transform:translateX(-50%) scale(0);width:130px;transition:transform .5s cubic-bezier(.34,1.5,.5,1);}
+  .merged.show{transform:translateX(-50%) scale(1);}
+  .merged svg{width:100%;height:auto;display:block;overflow:visible;}
+  .spark{position:fixed;pointer-events:none;z-index:20;font-size:18px;}
+  .picks{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:480px;margin:14px auto 6px;}
+  .pk{cursor:pointer;border:none;background:rgba(255,255,255,.1);border-radius:14px;padding:4px 2px;transition:transform .1s;}
+  .pk.on{box-shadow:inset 0 0 0 3px #FBD46A;background:rgba(255,255,255,.2);}
+  .pk:active{transform:scale(.93);}
+  .pk svg{width:90%;height:auto;display:block;margin:0 auto;}
+  .pk .n{font-weight:800;font-size:8px;color:#fff;}
+  .pk:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+  .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#3E3478;background:rgba(255,255,255,.92);box-shadow:0 5px 0 rgba(0,0,0,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3);}
+  footer{margin-top:14px;font-size:14px;opacity:.66;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .slot,.merged{transition:none;} .spark{display:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>La fusion des copains 🫧✨</h1>
+  <p class="subtitle">Choisis 2 copains pour les fusionner !</p>
+  <div class="now" id="now">Choisis le 1er copain 👇</div>
+  <div class="stage" id="stage">
+    <div class="slot" id="s1"></div>
+    <div class="slot" id="s2"></div>
+    <div class="merged" id="merged"></div>
+  </div>
+  <div class="picks" id="picks"></div>
+  <div class="actions">
+    <button class="btn" id="split">↔️ On se sépare</button>
+    <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const F=[
+    {name:"Oren",c:"#F39A3E",eye:"#6a3d16",col:"orange",colEn:"orange"},
+    {name:"Raddy",c:"#E8484A",eye:"#3a1414",col:"rouge",colEn:"red"},
+    {name:"Silver",c:"#C0C4CC",eye:"#4a4e56",col:"argent",colEn:"silver"},
+    {name:"Vineria",c:"#6DBE5A",eye:"#2a4a24",col:"vert",colEn:"green"},
+    {name:"Gray",c:"#9AA0AA",eye:"#2e3238",col:"gris",colEn:"grey"},
+    {name:"Brud",c:"#8A5A2B",eye:"#2a1808",col:"marron",colEn:"brown"},
+    {name:"Garnold",c:"#E8B84B",eye:"#6a5010",col:"doré",colEn:"gold"},
+    {name:"Lime",c:"#A9D93A",eye:"#3a4a10",col:"vert citron",colEn:"lime"},
+    {name:"Sky",c:"#4FD6E0",eye:"#0e4a52",col:"cyan",colEn:"cyan"},
+    {name:"Durple",c:"#7B4FD0",eye:"#2e1a52",col:"violet",colEn:"purple"},
+    {name:"Simon",c:"#F4CE2E",eye:"#6a5810",col:"jaune",colEn:"yellow"},
+    {name:"Tunner",c:"#D9B48A",eye:"#5a4632",col:"beige",colEn:"tan"},
+    {name:"White",c:"#F2F2F5",eye:"#3a3a44",col:"blanc",colEn:"white"},
+    {name:"Pinki",c:"#F58FBE",eye:"#5a2440",col:"rose",colEn:"pink"},
+    {name:"Bloo",c:"#3B82D6",eye:"#12294a",col:"bleu",colEn:"blue"},
+    {name:"Black",c:"#3A3A42",eye:"#0a0a0e",col:"noir",colEn:"black"}
+  ];
+  const MIX={"rouge|jaune":["orange","orange"],"bleu|jaune":["vert","green"],"bleu|rouge":["violet","purple"],"orange|rouge":["rouge orangé","red-orange"],
+    "jaune|orange":["jaune doré","golden"],"jaune|vert":["vert citron","lime"],"bleu|vert":["turquoise","teal"],"bleu|rose":["lavande","lavender"],
+    "rose|rouge":["framboise","raspberry"],"orange|rose":["corail","coral"],"rose|vert":["menthe rosée","minty pink"],"bleu|orange":["brun doux","soft brown"],
+    "jaune|rose":["pêche","peach"],"rouge|vert":["olive","olive"],"orange|vert":["kaki","khaki"],
+    "blanc|rouge":["rose","pink"],"blanc|bleu":["bleu ciel","sky blue"],"blanc|noir":["gris","grey"],"blanc|vert":["vert menthe","mint"],
+    "blanc|violet":["lavande","lavender"],"noir|rouge":["bordeaux","burgundy"],"bleu|noir":["bleu nuit","navy"],"jaune|noir":["moutarde","mustard"],
+    "blanc|jaune":["jaune pâle","pale yellow"],"blanc|orange":["pêche","peach"],"bleu|cyan":["bleu azur","azure"],"rose|violet":["magenta","magenta"],
+    "violet|rouge":["prune","plum"],"cyan|vert":["turquoise","teal"],"doré|marron":["caramel","caramel"],"argent|gris":["gris perle","pearl grey"]};
+  let a=null,b=null,merged=false,soundOn=true,busy=false;
+  const $=id=>document.getElementById(id), now=$("now");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function blob(c,eye){ return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg"><rect x="26" y="22" width="68" height="94" rx="32" fill="'+c+'"/>'
+    +'<ellipse cx="48" cy="60" rx="11" ry="13" fill="#fff"/><ellipse cx="74" cy="60" rx="11" ry="13" fill="#fff"/>'
+    +'<circle cx="48" cy="62" r="5" fill="'+eye+'"/><circle cx="74" cy="62" r="5" fill="'+eye+'"/><circle cx="46" cy="60" r="1.6" fill="#fff"/><circle cx="72" cy="60" r="1.6" fill="#fff"/>'
+    +'<path d="M50 90 Q60 100 70 90" stroke="'+eye+'" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'; }
+  function mergedSVG(x,y){ return '<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">'
+    +'<defs><linearGradient id="gm" x1="0" x2="1"><stop offset="0" stop-color="'+x.c+'"/><stop offset=".45" stop-color="'+x.c+'"/><stop offset=".55" stop-color="'+y.c+'"/><stop offset="1" stop-color="'+y.c+'"/></linearGradient></defs>'
+    +'<rect x="22" y="18" width="96" height="112" rx="44" fill="url(#gm)"/>'
+    +'<ellipse cx="54" cy="60" rx="13" ry="15" fill="#fff"/><ellipse cx="86" cy="60" rx="13" ry="15" fill="#fff"/>'
+    +'<circle cx="54" cy="63" r="6" fill="'+x.eye+'"/><circle cx="86" cy="63" r="6" fill="'+y.eye+'"/><circle cx="52" cy="61" r="2" fill="#fff"/><circle cx="84" cy="61" r="2" fill="#fff"/>'
+    +'<path d="M54 96 Q70 110 86 96" stroke="#2a1a2a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+    +'<text x="100" y="22" font-size="18">✨</text></svg>'; }
+  function combo(x,y){ return x.name.slice(0,Math.ceil(x.name.length/2))+y.name.slice(Math.floor(y.name.length/2)).toLowerCase(); }
+  function renderPicks(){ const box=$("picks"); box.innerHTML="";
+    F.forEach(f=>{ const el=document.createElement("button"); el.className="pk"+((f===a||f===b)?" on":""); el.setAttribute("aria-label",f.name);
+      el.innerHTML=blob(f.c,f.eye)+'<div class="n">'+f.name+'</div>'; el.addEventListener("click",()=>pick(f)); box.appendChild(el); }); }
+
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(type,f0,f1,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type;
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function sparkle(){ if(RM()) return; const r=$("merged").getBoundingClientRect();
+    for(let i=0;i<12;i++){ const s=document.createElement("div"); s.className="spark"; s.textContent=["✨","🫧","⭐"][i%3];
+      s.style.left=(r.left+r.width/2)+"px"; s.style.top=(r.top+r.height/2)+"px"; document.body.appendChild(s);
+      const ang=Math.random()*Math.PI*2, d=40+Math.random()*60;
+      s.animate([{transform:"translate(0,0) scale(0)",opacity:1},{transform:"translate("+Math.cos(ang)*d+"px,"+Math.sin(ang)*d+"px) scale(1)",opacity:0}],{duration:900,delay:i*30}).onfinish=()=>s.remove(); } }
+
+  function reset(){ a=null;b=null;merged=false; $("s1").innerHTML=""; $("s2").innerHTML=""; $("s1").style.opacity=1; $("s2").style.opacity=1;
+    $("s1").style.left="6%"; $("s2").style.left="calc(94% - 100px)"; $("merged").classList.remove("show"); renderPicks(); }
+  function pick(f){
+    if(busy) return;
+    if(merged) reset();
+    if(!a){ a=f; $("s1").innerHTML=blob(f.c,f.eye); tone("sine",500,700,0.15,0.1); renderPicks();
+      now.innerHTML="1er copain : "+f.name+"<small>choisis le 2ème 👇</small>"; now.style.color=f.c; return; }
+    if(f===a) return;
+    b=f; $("s2").innerHTML=blob(f.c,f.eye); renderPicks(); busy=true;
+    now.innerHTML=a.name+" + "+b.name+"… 🫧<small>ils se rapprochent !</small>"; now.style.color="#FBD46A";
+    tone("sine",300,600,0.7,0.1);
+    setTimeout(()=>{ $("s1").style.left="calc(50% - 60px)"; $("s2").style.left="calc(50% - 40px)"; },80);
+    setTimeout(()=>{
+      $("s1").style.opacity=0; $("s2").style.opacity=0;
+      const x=a,y=b; $("merged").innerHTML=mergedSVG(x,y); $("merged").classList.add("show"); merged=true; sparkle();
+      [523,659,784,1047].forEach((fq,i)=>tone("triangle",fq,fq,0.3,0.12,i*0.09));
+      const key=[x.col,y.col].sort().join("|"); const mix=MIX[key]||["une couleur surprise","a surprise colour"]; const nm=combo(x,y);
+      now.innerHTML="Voici "+nm+" ! ✨<small>"+x.col+" + "+y.col+" = "+mix[0]+" · "+x.colEn+" + "+y.colEn+" = "+mix[1]+"</small>"; now.style.color="#fff";
+      say("Fusion ! Voici "+nm+" ! "+x.col+" et "+y.col+" font "+mix[0]+" !", "Merge! Say hello to "+nm+"!");
+      busy=false;
+    }, RM()?100:900);
+  }
+  $("split").addEventListener("click",()=>{ if(busy) return; reset(); tone("sine",700,400,0.3,0.1); now.innerHTML="Chacun retourne à sa place ! 👋<small>choisis 2 copains 👇</small>"; now.style.color="var(--ink)"; });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  renderPicks();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

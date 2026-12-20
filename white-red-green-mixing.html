@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mélange blanc, rouge et vert</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF6EC,#F6F0FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.pots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pot{font:inherit;font-weight:900;font-size:14px;border:none;border-radius:18px;padding:8px 4px;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}.pot svg{width:70%;display:block;margin:0 auto}.pot.in{outline:4px solid #FFC860}
+#bowl svg{width:min(70vw,260px);display:block;margin:8px auto 0}#bowl.mix svg{animation:mx .6s ease}@keyframes mx{30%{transform:rotate(-5deg)}70%{transform:rotate(5deg)}}
+.book{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}.rc{font:inherit;font-size:13px;font-weight:800;border:none;border-radius:14px;padding:6px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #E2D6EA;cursor:pointer;display:flex;align-items:center;gap:4px;justify-content:center}.rc.done{outline:3px solid #7AD07A}
+.dot{display:inline-block;width:16px;height:16px;border-radius:8px;border:1px solid rgba(0,0,0,.15)}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){#bowl.mix svg{animation:none}}</style></head><body>
+<div class="wrap"><h1>Mélange blanc, rouge et vert 🤍❤️💚</h1>
+<div class="now" id="now">Choisis des couleurs, puis touche « Mélanger » !<small>Pick colours, then tap “Mix”!</small></div>
+<div class="pots" id="pots"></div><div id="bowl"></div>
+<div><button class="btn" id="mix">🥄 Mélanger</button><button class="btn" id="clear">🧽 Vider</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<div class="book" id="book"></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const P=[{k:"blanc",fr:"blanc",en:"white",c:"#FFFFFF",sh:"#F4F4F8"},{k:"rouge",fr:"rouge",en:"red",c:"#F04A4A",sh:"#FFB0B0"},{k:"vert",fr:"vert",en:"green",c:"#3AAA4A",sh:"#A8E0A8"}];
+const R=[{set:["blanc","rouge"],fr:"rose",en:"pink",c:"#FF9AC0"},{set:["rouge","vert"],fr:"marron",en:"brown",c:"#8A5A3A"},{set:["blanc","vert"],fr:"vert clair",en:"light green",c:"#A8E89A"}];
+const $=id=>document.getElementById(id); let sel=[], result=null, done=[], soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.9; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.9; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"").replace(/\+/g," plus ")); }
+function pot(p){ return '<svg viewBox="0 0 80 80"><rect x="14" y="20" width="52" height="50" rx="10" fill="#fff" stroke="#D8D0E0" stroke-width="3"/><path d="M16 34 H64 V60 Q64 68 56 68 H24 Q16 68 16 60 Z" fill="'+p.c+'"/><ellipse cx="40" cy="34" rx="24" ry="6" fill="'+p.sh+'"/>'+''+'<rect x="10" y="14" width="60" height="10" rx="4" fill="#E8E0F0"/></svg>'; }
+function draw(){ $("pots").innerHTML=P.map(p=>'<button class="pot'+(sel.includes(p.k)?' in':'')+'" data-k="'+p.k+'">'+pot(p)+p.fr+'</button>').join('');
+ let s='<svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg">';
+ if(result) s+='<ellipse cx="100" cy="62" rx="72" ry="18" fill="'+result.c+'"/><path d="M60 60 Q80 52 100 62 T140 60" stroke="#fff" stroke-width="3" fill="none" opacity=".4"/>'+'';
+ else sel.forEach((k,i)=>{ const p=P.find(x=>x.k===k); s+='<ellipse cx="'+(60+i*40)+'" cy="62" rx="26" ry="12" fill="'+p.c+'"/>'; });
+ s+='<path d="M14 60 Q20 124 100 124 Q180 124 186 60 Z" fill="#fff" stroke="#D8E0EA" stroke-width="3"/>';
+ if(result) s+='<text x="100" y="104" font-size="16" text-anchor="middle" font-weight="900" fill="'+result.c+'">'+result.fr+'</text>';
+ $("bowl").innerHTML=s+'</svg>';
+ $("book").innerHTML=R.map((r,i)=>'<button class="rc'+(done.includes(i)?' done':'')+'" data-i="'+i+'">'+r.set.map(k=>'<span class="dot" style="background:'+P.find(p=>p.k===k).c+'"></span>').join(' + ')+' = <span class="dot" style="background:'+r.c+'"></span> '+(done.includes(i)?r.fr:'?')+'</button>').join(''); }
+$("pots").addEventListener("click",e=>{ const b=e.target.closest(".pot"); if(!b) return; const k=b.dataset.k, p=P.find(x=>x.k===k); result=null;
+ if(sel.includes(k)) sel=sel.filter(x=>x!==k); else { sel.push(k); [0,.1].forEach(d=>tone(400,300,0.12,0.08,d,"sine")); }
+ draw(); msg(sel.length?("Dans le bol : "+sel.map(x=>P.find(p=>p.k===x).fr).join(" et ")+"."):"Le bol est vide.",sel.length?("In the bowl: "+sel.map(x=>P.find(p=>p.k===x).en).join(" and ")+"."):"The bowl is empty."); });
+$("mix").addEventListener("click",()=>{ if(sel.length<2){ tone(330,260,0.2,0.06); msg("Il faut au moins deux couleurs !","You need at least two colours!"); return; }
+ const key=[...sel].sort().join(","); const i=R.findIndex(r=>[...r.set].sort().join(",")===key); const r=R[i]; if(i<0){ result={fr:"marron foncé",c:"#6A4A3A"}; draw(); tone(300,200,0.3,0.06); msg("Oh ! Ça fait un marron foncé tout bizarre ! Essaie une recette du livre.","Oh! That makes a funny dark brown! Try a recipe from the book.","#6A4A3A"); return; }
+ const el=$("bowl"); el.classList.remove("mix"); void el.offsetWidth; el.classList.add("mix"); [0,.15,.3].forEach(t=>tone(260,200,0.13,0.1,t));
+ result=r; if(!done.includes(i)) done.push(i); draw(); [523,659,784,1047].forEach((f,k)=>tone(f,f,0.25,0.08,0.4+k*0.1));
+ const names=r.set.map(k=>P.find(p=>p.k===k)); const all=done.length===R.length;
+ msg(names.map(p=>p.fr).join(" + ")+" = "+r.fr+" !"+(all?" Bravo, tu as trouvé les trois couleurs ! 🎉":""),names.map(p=>p.en).join(" + ")+" = "+r.en+"!"+(all?" You found all three!":""),r.c); });
+$("clear").addEventListener("click",()=>{ sel=[]; result=null; draw(); tone(600,900,0.2,0.07); msg("Le bol est tout propre ! Choisis des couleurs.","The bowl is clean! Pick colours."); });
+$("book").addEventListener("click",e=>{ const b=e.target.closest(".rc"); if(!b) return; const r=R[+b.dataset.i]; sel=[...r.set]; result=null; draw(); tone(700,900,0.12,0.06); msg("La recette : "+r.set.map(k=>P.find(p=>p.k===k).fr).join(" et ")+". Touche « Mélanger » !","Recipe: "+r.set.map(k=>P.find(p=>p.k===k).en).join(" and ")+". Tap “Mix”!"); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

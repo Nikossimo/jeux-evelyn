@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La pizza en papier</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF6EA,#F2F8FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+#pz svg{width:min(78vw,300px);display:block;margin:0 auto}#pz.pop svg{animation:pop .45s ease}@keyframes pop{50%{transform:scale(1.05) rotate(-3deg)}}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}.t{font:inherit;font-weight:800;font-size:11px;border:none;border-radius:16px;padding:6px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #E8DCCB;cursor:pointer}
+.t svg{width:100%;height:44px;display:block}.t.next{outline:4px solid #FFC860}.t:disabled{opacity:.3}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E8DCCB;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){#pz.pop svg{animation:none}}</style></head><body>
+<div class="wrap"><h1>La pizza en papier 🍕✂️ Paper pizza</h1>
+<div class="now" id="now">On fait une pizza en papier ! Commence par la pâte.<small>Let's make a paper pizza! Start with the base.</small></div>
+<div id="pz"></div><div class="pal" id="pal"></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const T=[{k:"base",fr:"la pâte",en:"pizza base"},{k:"sauce",fr:"la sauce tomate",en:"tomato sauce"},{k:"mayo",fr:"la mayonnaise",en:"mayonnaise"},{k:"cheese",fr:"le fromage",en:"cheese"},
+{k:"gp",fr:"le poivron vert",en:"green pepper"},{k:"rp",fr:"le poivron rouge",en:"red pepper"},{k:"onion",fr:"l'oignon",en:"onion"},{k:"mush",fr:"les champignons",en:"mushrooms"},{k:"sal",fr:"le salami",en:"salami"},{k:"oven",fr:"le four",en:"oven"}];
+const $=id=>document.getElementById(id); let n=0, soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+// pseudo-random fixed spots
+const SP=[[-40,-20],[30,-44],[50,10],[-10,40],[-50,24],[10,-10],[-24,-50],[44,40],[-60,-4],[20,58],[60,-20],[-30,10]];
+function piece(k,x,y,i){ const r=(i*47)%180;
+ if(k==="gp") return '<path d="M'+(x-7)+' '+y+' q7 -9 14 0" stroke="#5AB84A" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate('+r+' '+x+' '+y+')"/>';
+ if(k==="rp") return '<path d="M'+(x-7)+' '+y+' q7 -9 14 0" stroke="#F0504A" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate('+r+' '+x+' '+y+')"/>';
+ if(k==="onion") return '<path d="M'+(x-8)+' '+y+' a8 8 0 0 1 16 0" stroke="#E0C8F0" stroke-width="2.5" fill="none" transform="rotate('+r+' '+x+' '+y+')"/>';
+ if(k==="mush") return '<g transform="translate('+x+','+y+') rotate('+(r-90)+')"><path d="M-8 0 a8 7 0 0 1 16 0 Z" fill="#C8A890"/><rect x="-3" y="0" width="6" height="7" rx="2" fill="#F0E2D0"/></g>';
+ if(k==="sal") return '<circle cx="'+x+'" cy="'+y+'" r="10" fill="#D8505A" stroke="#B83A44" stroke-width="1.5"/><circle cx="'+(x-3)+'" cy="'+(y-2)+'" r="1.5" fill="#F8C8C8"/><circle cx="'+(x+4)+'" cy="'+(y+3)+'" r="1.5" fill="#F8C8C8"/>';
+ return ''; }
+function pizza(m,cx,cy,R,showFace){ let s='';
+ if(m>=1){ s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="#F4C27A" stroke="#D89A4A" stroke-width="3"/>'; }
+ if(m>=2) s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R-12)+'" fill="#F06A5A"/>';
+ if(m>=3) s+='<path d="M'+(cx-50*R/100)+' '+(cy-20*R/100)+' q'+(25*R/100)+' -'+(20*R/100)+' '+(50*R/100)+' 0 t'+(50*R/100)+' 0 M'+(cx-60*R/100)+' '+(cy+25*R/100)+' q'+(30*R/100)+' -'+(20*R/100)+' '+(60*R/100)+' 0 t'+(60*R/100)+' 0" stroke="#FFFBEA" stroke-width="'+(4*R/100)+'" fill="none" stroke-linecap="round"/>';
+ if(m>=4){ for(let i=0;i<9;i++){ const a=i*40*Math.PI/180, d=(i%3)*20+18; s+='<ellipse cx="'+(cx+Math.cos(a)*d*R/100)+'" cy="'+(cy+Math.sin(a)*d*R/100)+'" rx="'+(14*R/100)+'" ry="'+(9*R/100)+'" fill="#FFE070" opacity=".9"/>'; } }
+ ["gp","rp","onion","mush","sal"].forEach((k,j)=>{ if(m>=5+j) SP.forEach((p,i)=>{ if((i+j)%2===0) s+=piece(k,cx+p[0]*R/100+(j*3),cy+p[1]*R/100+(j*2),i+j); }); });
+ if(m>=10){ s+='<path d="M'+cx+' '+(cy-R)+' V'+(cy+R)+' M'+(cx-R)+' '+cy+' H'+(cx+R)+' M'+(cx-R*.7)+' '+(cy-R*.7)+' L'+(cx+R*.7)+' '+(cy+R*.7)+' M'+(cx+R*.7)+' '+(cy-R*.7)+' L'+(cx-R*.7)+' '+(cy+R*.7)+'" stroke="#D89A4A" stroke-width="2" opacity=".6"/>'; }
+ return s; }
+function draw(){ let s='<svg viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="260" height="230" rx="14" fill="#fff" stroke="#E8DCCB" stroke-width="3"/><path d="M20 40 H280" stroke="#F0E6D8" stroke-width="2" stroke-dasharray="6 6"/>';
+ s+=pizza(Math.min(n,10),150,140,100);
+ if(n===0) s+='<circle cx="150" cy="140" r="100" fill="none" stroke="#D8C8B8" stroke-width="3" stroke-dasharray="10 8"/><text x="150" y="146" font-size="18" text-anchor="middle" fill="#B8A898" font-weight="800">✂️</text>';
+ if(n>=10) s+='<text x="40" y="60" font-size="20">✨</text><text x="248" y="70" font-size="20">✨</text><text x="250" y="236" font-size="18">⭐</text>';
+ $("pz").innerHTML=s+'</svg>';
+ $("pal").innerHTML=T.map((t,i)=>{ let ic=t.k==="oven"?'<rect x="10" y="8" width="40" height="30" rx="5" fill="#C8C8D8"/><rect x="16" y="16" width="28" height="16" rx="3" fill="#FFB060"/>':(t.k==="base"?'<circle cx="30" cy="24" r="18" fill="#F4C27A" stroke="#D89A4A" stroke-width="2"/>':'<g transform="translate(30,24) scale(.18)">'+pizzaOnly(i)+'</g>');
+  return '<button class="t'+(i===n?' next':'')+'" data-i="'+i+'"'+(i<n?' disabled':'')+'><svg viewBox="0 0 60 48">'+ic+'</svg>'+t.fr.replace(/^(la |le |l'|les )/,"")+'</button>'; }).join(''); }
+function pizzaOnly(i){ const k=T[i].k; if(k==="sauce") return '<circle r="90" fill="#F06A5A"/>'; if(k==="mayo") return '<circle r="90" fill="#F4C27A"/><path d="M-60 -10 q30 -30 60 0 t60 0" stroke="#FFFBEA" stroke-width="18" fill="none" stroke-linecap="round"/>';
+ if(k==="cheese") return '<ellipse cx="-30" rx="40" ry="26" fill="#FFE070"/><ellipse cx="30" cy="10" rx="40" ry="26" fill="#FFD040"/>';
+ let s=''; [[-40,-20],[30,-30],[0,30],[40,30],[-40,40]].forEach((p,j)=>{ s+=piece(k,p[0],p[1],j).replace(/stroke-width="4"/g,'stroke-width="18"').replace(/stroke-width="2.5"/g,'stroke-width="12"'); }); return '<g transform="scale(2.4)">'+s+'</g>'; }
+const NM=["la pâte","la sauce tomate","la mayonnaise","le fromage","le poivron vert","le poivron rouge","l'oignon","les champignons","le salami","le four"];
+$("pal").addEventListener("click",e=>{ const b=e.target.closest(".t"); if(!b) return; const i=+b.dataset.i;
+ if(i<n) return; if(i!==n){ tone(330,260,0.2,0.06); msg("Pas encore ! D'abord : "+NM[n]+".","Not yet! First: the "+T[n].en+"."); return; }
+ const t=T[i]; n++; draw(); const el=$("pz"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+ if(t.k==="oven"){ for(let j=0;j<5;j++) tone(200,220,0.3,0.05,j*0.2,"sine"); tone(1500,1500,0.15,0.08,1.2,"triangle"); [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.09,1.5+k*0.1));
+  msg("Dans le four… ding ! La pizza en papier est prête ! On la coupe en 8 parts ! 🍕","Into the oven… ding! The paper pizza is ready! Cut into 8 slices!","#D8802A"); return; }
+ tone(500+i*50,700+i*50,0.15,0.08); tone(900,900,0.08,0.05,0.15,"sine");
+ const nx=T[n]; msg("Hop ! "+NM[i].replace(/^./,c=>c.toUpperCase())+" ! Maintenant : "+NM[n]+".","Hop! The "+t.en+"! Next: the "+nx.en+"."); });
+$("reset").addEventListener("click",()=>{ n=0; draw(); tone(600,900,0.2,0.08); msg("On fait une pizza en papier ! Commence par la pâte.","Let's make a paper pizza! Start with the base."); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

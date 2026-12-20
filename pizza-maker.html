@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ma pizza</title>
+<style>
+  :root{ --ink:#5A3A2A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFF4E2,#FCE9DC);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:2.3em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;}
+  .pz{width:min(78vw,300px);margin:0 auto;}
+  .pz svg{width:100%;height:auto;display:block;transition:filter .8s;}
+  .pz.baked svg{filter:saturate(1.15) brightness(.93);}
+  .ings{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:440px;margin:10px auto 0;}
+  .ing{cursor:pointer;border:none;border-radius:16px;background:#fff;padding:8px 2px;font-weight:800;font-size:12px;color:var(--ink);box-shadow:0 4px 0 rgba(150,100,70,.25);}
+  .ing b{display:block;font-size:26px;}
+  .ing.next{outline:3px dashed #E8484A;outline-offset:2px;}
+  .ing:disabled{opacity:.35;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,70,.3);}
+  .btn:active{transform:translateY(3px);} .btn:disabled{opacity:.4;}
+  .btn:focus-visible,.ing:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .pz svg{transition:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ma pizza 🍕</h1>
+  <div class="now" id="now">D'abord, la pâte !<small>First, the pizza base!</small></div>
+  <div class="pz" id="pz"></div>
+  <div class="ings" id="ings"></div>
+  <div class="row"><button class="btn" id="bake" disabled>🔥 Cuire</button><button class="btn" id="eat" disabled>😋 Manger</button></div>
+  <div class="row"><button class="btn" id="reset">🔁 Nouvelle pizza</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const I=[
+    {id:"base",e:"🫓",fr:"la pâte",en:"the pizza base"},
+    {id:"sauce",e:"🍅",fr:"la sauce tomate",en:"the tomato sauce"},
+    {id:"mayo",e:"🥚",fr:"la mayonnaise",en:"the mayonnaise"},
+    {id:"cheese",e:"🧀",fr:"le fromage",en:"the cheese"},
+    {id:"gp",e:"🫑",fr:"le poivron vert",en:"the green pepper"},
+    {id:"rp",e:"🌶️",fr:"le poivron rouge",en:"the red pepper"},
+    {id:"onion",e:"🧅",fr:"l'oignon",en:"the onion"},
+    {id:"mush",e:"🍄",fr:"les champignons",en:"the mushrooms"},
+    {id:"sal",e:"🍖",fr:"le salami",en:"the salami"}];
+  let done=new Set(), baked=false, bites=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  // fixed positions (predictable)
+  const P=[[100,60],[140,80],[60,85],[150,125],[50,130],[100,105],[80,150],[125,155],[100,140],[70,110],[130,105],[100,80]];
+  function pizza(){ let s='<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="100" r="96" fill="#EDE6DC"/>';
+    if(done.has("base")) s+='<circle cx="100" cy="100" r="90" fill="#E8B86A"/><circle cx="100" cy="100" r="78" fill="#F4D49A"/>';
+    if(done.has("sauce")) s+='<circle cx="100" cy="100" r="76" fill="#D9442E"/>';
+    if(done.has("mayo")) s+='<path d="M40 80 Q60 70 80 82 T120 80 T160 84 M38 110 Q58 100 78 112 T118 110 T162 114 M46 140 Q66 130 86 142 T126 140 T154 142" stroke="#FFF8E0" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    if(done.has("cheese")) s+='<circle cx="100" cy="100" r="72" fill="#FBE07A" opacity=".85"/>';
+    const top=(fn,k)=>P.forEach((p,i)=>{ if((i+k)%3===0) s+=fn(p[0],p[1]); });
+    if(done.has("gp")) top((x,y)=>'<path d="M'+(x-8)+' '+y+' a8 8 0 1 1 16 0" stroke="#3E9E3A" stroke-width="4" fill="none"/>',0);
+    if(done.has("rp")) top((x,y)=>'<path d="M'+(x-8)+' '+(y+4)+' a8 8 0 1 0 16 0" stroke="#D0202A" stroke-width="4" fill="none"/>',1);
+    if(done.has("onion")) top((x,y)=>'<circle cx="'+(x+10)+'" cy="'+(y-6)+'" r="6" stroke="#F4E8F8" stroke-width="2.5" fill="none"/>',2);
+    if(done.has("mush")) top((x,y)=>'<path d="M'+(x-12)+' '+(y+12)+' a7 6 0 0 1 14 0 Z" fill="#E8D8C4" stroke="#B8987A" stroke-width="1.5"/><rect x="'+(x-8)+'" y="'+(y+12)+'" width="6" height="6" fill="#E8D8C4"/>',1);
+    if(done.has("sal")) top((x,y)=>'<circle cx="'+(x+4)+'" cy="'+(y+4)+'" r="9" fill="#B8323A"/><circle cx="'+(x+1)+'" cy="'+(y+2)+'" r="1.5" fill="#F4C8C8"/><circle cx="'+(x+7)+'" cy="'+(y+6)+'" r="1.5" fill="#F4C8C8"/>',0);
+    for(let b=0;b<bites;b++){ const a=-Math.PI/2+b*Math.PI/4; s+='<path d="M100 100 L'+(100+100*Math.cos(a))+' '+(100+100*Math.sin(a))+' A100 100 0 0 1 '+(100+100*Math.cos(a+Math.PI/4))+' '+(100+100*Math.sin(a+Math.PI/4))+' Z" fill="#FCE9DC"/>'; }
+    return s+'</svg>'; }
+  function nextIdx(){ return I.findIndex(x=>!done.has(x.id)); }
+  function draw(){ $("pz").innerHTML=pizza(); $("pz").classList.toggle("baked",baked); const n=nextIdx(), g=$("ings"); g.innerHTML="";
+    I.forEach((x,i)=>{ const b=document.createElement("button"); b.className="ing"+(i===n?" next":""); b.disabled=done.has(x.id)||baked;
+      b.innerHTML="<b>"+x.e+"</b>"+x.fr; b.addEventListener("click",()=>add(i)); g.appendChild(b); });
+    $("bake").disabled=baked||!done.has("base"); $("eat").disabled=!baked||bites>=8; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function add(i){ const x=I[i];
+    if(i!==0&&!done.has("base")){ now.innerHTML="D'abord, la pâte ! 🫓<small>First, the pizza base!</small>"; say("D'abord, la pâte !","First, the pizza base!"); return; }
+    done.add(x.id); draw(); tone(500,700,0.12,0.1); tone(700,500,0.12,0.06,0.1);
+    now.innerHTML="J'ajoute "+x.fr+" ! "+x.e+"<small>I add "+x.en+"!</small>"; say("J'ajoute "+x.fr+" !","I add "+x.en+"!");
+    if(nextIdx()===-1) setTimeout(()=>{ now.innerHTML="Tout est prêt ! On cuit ? 🔥<small>All ready! Let's bake!</small>"; say("Tout est prêt ! On fait cuire ?","All ready! Let's bake!"); },1800); }
+  $("bake").addEventListener("click",()=>{ baked=true; now.innerHTML="Dans le four… 🔥<small>In the oven…</small>"; say("Dans le four ! Ça chauffe !","In the oven!");
+    tone(120,180,1.4,0.06,0,"sawtooth"); setTimeout(()=>{ draw(); tone(1200,1200,0.15,0.12); tone(1200,1200,0.15,0.12,0.25);
+      now.innerHTML="Ding ! La pizza est cuite ! 🍕<small>Ding! The pizza is ready!</small>"; say("Ding ! La pizza est cuite !","Ding! The pizza is ready!"); },1500); $("bake").disabled=true; });
+  $("eat").addEventListener("click",()=>{ bites++; draw(); [0,.2].forEach(t=>tone(200,150,0.12,0.14,t,"triangle"));
+    if(bites<8){ now.innerHTML="Miam ! Une part ! 😋<small>"+bites+" / 8 · Yummy!</small>"; say("Miam ! Une part !","Yummy! One slice!"); }
+    else { [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.12,k*0.1,"triangle")); now.innerHTML="Toute la pizza est mangée ! Bravo ! 🎉<small>All gone!</small>"; say("Toute la pizza est mangée ! Bravo !","The whole pizza is gone!"); } });
+  $("reset").addEventListener("click",()=>{ done=new Set(); baked=false; bites=0; draw(); now.innerHTML="D'abord, la pâte !<small>First, the pizza base!</small>"; say("Nouvelle pizza ! D'abord, la pâte !","New pizza! First, the base!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

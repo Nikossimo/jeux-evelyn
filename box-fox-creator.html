@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Crée ta boîte rigolote</title>
+<style>
+  :root{ --ink:#F3EEFA; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#2A3050,#3E4670 60%,#525A90);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,30px);margin:6px 0 2px;text-shadow:0 0 16px rgba(200,190,255,.4);}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.9;font-weight:700;margin:0 0 4px;}
+
+  .stage{position:relative;display:flex;justify-content:center;min-height:180px;align-items:flex-end;margin:2px 0;}
+  .big{width:clamp(150px,42vw,200px);}
+  .big svg{width:100%;height:auto;display:block;overflow:visible;}
+  .big.pop{animation:pop .4s ease;}
+  .now{font-size:clamp(15px,3.8vw,19px);font-weight:800;min-height:1.1em;margin:4px 0;opacity:.92;transition:color .3s ease;}
+
+  .panel{background:rgba(255,255,255,.06);border-radius:16px;padding:8px;margin:6px 0;}
+  .label{font-size:12px;font-weight:800;opacity:.7;text-align:left;margin:2px 4px 5px;letter-spacing:.02em;}
+  .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+  .opt{cursor:pointer;border:none;background:rgba(255,255,255,.12);border-radius:12px;min-width:44px;height:44px;
+    padding:0 10px;font-size:15px;font-weight:800;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:5px;
+    box-shadow:inset 0 0 0 2px transparent;transition:transform .08s ease;}
+  .opt:active{transform:scale(.94);}
+  .opt.active{box-shadow:inset 0 0 0 3px #FBD46A;background:rgba(255,255,255,.2);}
+  .opt:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+  .sw{width:26px;height:26px;border-radius:50%;box-shadow:inset -3px -3px 0 rgba(0,0,0,.12);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:#3a406a;background:rgba(255,255,255,.92);box-shadow:0 5px 0 rgba(0,0,0,.22);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22);}
+  .btn.sing{background:#FBD46A;}
+  .btn.dice{background:#B7C7F0;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.66;font-weight:700;}
+  @keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.06);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .big.pop{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Crée ta boîte rigolote 📦🦊</h1>
+    <p class="subtitle">Choisis la forme, la couleur, le visage et un accessoire !</p>
+
+    <div class="stage"><div class="big" id="big"></div></div>
+    <div class="now" id="now">Touche les boutons pour créer 👇</div>
+
+    <div class="panel">
+      <div class="label">📦 FORME · SHAPE</div>
+      <div class="row" id="rowType"></div>
+    </div>
+    <div class="panel">
+      <div class="label">🎨 COULEUR · COLOUR</div>
+      <div class="row" id="rowColor"></div>
+    </div>
+    <div class="panel">
+      <div class="label">👀 YEUX · EYES</div>
+      <div class="row" id="rowEyes"></div>
+    </div>
+    <div class="panel">
+      <div class="label">👄 BOUCHE · MOUTH</div>
+      <div class="row" id="rowMouth"></div>
+    </div>
+    <div class="panel">
+      <div class="label">🎩 ACCESSOIRE · ACCESSORY</div>
+      <div class="row" id="rowAcc"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn dice" id="dice">🎲 Surprise</button>
+      <button class="btn sing" id="sing">🎵 Chante</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {fr:"Rouge",en:"Red",css:"#E8484A",note:262},
+    {fr:"Orange",en:"Orange",css:"#F39A3E",note:294},
+    {fr:"Jaune",en:"Yellow",css:"#F4CE2E",note:330},
+    {fr:"Vert",en:"Green",css:"#6DBE5A",note:349},
+    {fr:"Bleu",en:"Blue",css:"#3B82D6",note:392},
+    {fr:"Cyan",en:"Cyan",css:"#4FD6E0",note:440},
+    {fr:"Violet",en:"Purple",css:"#7B4FD0",note:494},
+    {fr:"Rose",en:"Pink",css:"#F58FBE",note:523},
+    {fr:"Marron",en:"Brown",css:"#B07A3E",note:220},
+    {fr:"Gris",en:"Grey",css:"#9AA0AA",note:247}
+  ];
+  const TYPES=[{id:"box",emo:"📦",fr:"Boîte"},{id:"fox",emo:"🦊",fr:"Renard"}];
+  const EYES=[{id:"grands",emo:"⚫"},{id:"contents",emo:"^^"},{id:"endormis",emo:"˘˘"},{id:"etoiles",emo:"✦"}];
+  const MOUTHS=[{id:"sourire",emo:"‿"},{id:"rond",emo:"o"},{id:"grand",emo:"O"},{id:"petit",emo:"·"}];
+  const ACCS=[{id:"aucun",emo:"∅"},{id:"chapeau",emo:"🎩"},{id:"noeud",emo:"🎀"},{id:"antenne",emo:"📡"},{id:"casquette",emo:"🧢"},{id:"lunettes",emo:"🕶️"}];
+
+  let st={type:"box", color:4, eyes:"grands", mouth:"sourire", acc:"aucun"};
+  let soundOn=true;
+  const big=document.getElementById("big");
+  const now=document.getElementById("now");
+
+  function eyesSVG(type,c){
+    if(type==="contents") return '<path d="M40 62 q8 -10 16 0" stroke="#2b2430" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M66 62 q8 -10 16 0" stroke="#2b2430" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+    if(type==="endormis") return '<path d="M40 62 q8 7 16 0" stroke="#2b2430" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M66 62 q8 7 16 0" stroke="#2b2430" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+    if(type==="etoiles"){
+      function star(cx){ let p=""; for(let i=0;i<5;i++){ const a=-Math.PI/2+i*2*Math.PI/5; const x=cx+Math.cos(a)*9,y=60+Math.sin(a)*9;
+        const a2=a+Math.PI/5, x2=cx+Math.cos(a2)*4, y2=60+Math.sin(a2)*4; p+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)+" L"+x2.toFixed(1)+" "+y2.toFixed(1)+" "; }
+        return '<path d="'+p+'Z" fill="#FBD46A" stroke="#E8A93E" stroke-width="1"/>'; }
+      return star(48)+star(74);
+    }
+    return '<ellipse cx="48" cy="60" rx="12" ry="15" fill="#fff"/><ellipse cx="74" cy="60" rx="12" ry="15" fill="#fff"/>'
+         + '<circle cx="48" cy="64" r="5.2" fill="#2b2733"/><circle cx="74" cy="64" r="5.2" fill="#2b2733"/>'
+         + '<circle cx="46" cy="62" r="1.7" fill="#fff"/><circle cx="72" cy="62" r="1.7" fill="#fff"/>';
+  }
+  function mouthSVG(type,fox){
+    const nose = fox ? '<path d="M55 84 L65 84 L60 90 Z" fill="#3a2733"/>' : '';
+    if(type==="rond") return nose+'<ellipse class="mouth" cx="60" cy="96" rx="7" ry="7" fill="#3a2030"/>';
+    if(type==="grand") return nose+'<ellipse class="mouth" cx="60" cy="97" rx="12" ry="9" fill="#3a2030"/><ellipse cx="60" cy="101" rx="7" ry="4" fill="#E8607A"/>';
+    if(type==="petit") return nose+'<circle class="mouth" cx="60" cy="96" r="3.4" fill="#3a2030"/>';
+    return nose+'<path class="mouth" d="M50 94 Q60 104 70 94" stroke="#2b2430" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  }
+  function accSVG(type,c){
+    if(type==="chapeau") return '<rect x="40" y="2" width="40" height="8" rx="3" fill="#333"/><rect x="48" y="-14" width="24" height="20" rx="3" fill="#333"/><rect x="48" y="0" width="24" height="4" fill="#E8484A"/>';
+    if(type==="noeud") return '<path d="M60 10 L44 2 L44 18 Z" fill="#F27DAF"/><path d="M60 10 L76 2 L76 18 Z" fill="#F27DAF"/><circle cx="60" cy="10" r="5" fill="#E8607A"/>';
+    if(type==="antenne") return '<line x1="60" y1="20" x2="60" y2="4" stroke="'+c.css+'" stroke-width="4"/><circle cx="60" cy="2" r="6" fill="#FBD46A"/>';
+    if(type==="casquette") return '<path d="M36 16 Q60 -2 84 16 Z" fill="#3B82D6"/><path d="M36 16 Q60 8 84 16 L92 20 Q60 14 36 16 Z" fill="#2A6DC0"/>';
+    if(type==="lunettes") return '<circle cx="48" cy="60" r="14" fill="rgba(30,30,40,.75)"/><circle cx="74" cy="60" r="14" fill="rgba(30,30,40,.75)"/><line x1="58" y1="59" x2="64" y2="59" stroke="#222" stroke-width="3"/>';
+    return "";
+  }
+  function bodySVG(c){
+    if(st.type==="fox"){
+      return '<path d="M28 28 L46 54 L26 58 Z" fill="'+c.css+'"/><path d="M92 28 L74 54 L94 58 Z" fill="'+c.css+'"/>'
+        + '<path d="M32 30 L44 50 L30 54 Z" fill="#FBEFE4" opacity=".5"/><path d="M88 30 L76 50 L90 54 Z" fill="#FBEFE4" opacity=".5"/>'
+        + '<ellipse cx="60" cy="78" rx="44" ry="42" fill="'+c.css+'"/>'
+        + '<ellipse cx="60" cy="92" rx="30" ry="24" fill="#FBEFE4"/>';
+    }
+    // box
+    return '<rect x="22" y="34" width="76" height="86" rx="18" fill="'+c.css+'"/>'
+      + '<rect x="22" y="34" width="76" height="20" rx="10" fill="#fff" opacity=".14"/>'
+      + '<line x1="60" y1="34" x2="60" y2="46" stroke="#fff" stroke-width="2" opacity=".25"/>';
+  }
+  function render(pop){
+    const c=COLORS[st.color]; const glasses=st.acc==="lunettes"; const fox=st.type==="fox";
+    const svg='<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">'
+      + accSVG(st.acc,c)
+      + bodySVG(c)
+      + (glasses? accSVG("lunettes",c) : eyesSVG(st.eyes,c))
+      + '<circle cx="34" cy="82" r="6" fill="#fff" opacity=".16"/><circle cx="86" cy="82" r="6" fill="#fff" opacity=".16"/>'
+      + mouthSVG(st.mouth,fox)
+      + '</svg>';
+    big.innerHTML=svg;
+    if(pop){ big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop"); }
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    master=ctx.createGain(); master.gain.value=0.55; lp.connect(master); master.connect(ctx.destination); }
+  function blip(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=freq||440;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.18); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.2); }
+  function sing(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const base=COLORS[st.color].note; const seq=[base,base*1.25,base*1.5,base*1.25]; let t=ctx.currentTime;
+    seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.18,t+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.34); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.36); t+=0.26; });
+    big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop"); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.95; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.95; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function markActive(rowId, val){ document.querySelectorAll("#"+rowId+" .opt").forEach(el=>el.classList.toggle("active", el.dataset.val===String(val))); }
+
+  const rowType=document.getElementById("rowType");
+  TYPES.forEach(tp=>{ const b=document.createElement("button"); b.className="opt"+(tp.id===st.type?" active":""); b.dataset.val=tp.id;
+    b.innerHTML=tp.emo+' <span style="font-size:12px">'+tp.fr+'</span>'; b.setAttribute("aria-label",tp.fr);
+    b.addEventListener("click",()=>{ st.type=tp.id; render(true); markActive("rowType",tp.id); blip(500);
+      now.textContent=(tp.id==="box"?"Une boîte rigolote 📦":"Un petit renard 🦊"); now.style.color=COLORS[st.color].css; }); rowType.appendChild(b); });
+
+  const rowColor=document.getElementById("rowColor");
+  COLORS.forEach((c,i)=>{ const b=document.createElement("button"); b.className="opt"+(i===st.color?" active":""); b.dataset.val=i;
+    b.setAttribute("aria-label",c.fr); b.innerHTML='<span class="sw" style="background:'+c.css+'"></span>';
+    b.addEventListener("click",()=>{ st.color=i; render(true); markActive("rowColor",i); blip(c.note);
+      now.textContent=c.fr+" ! · "+c.en; now.style.color=c.css; say((st.type==="box"?"Boîte ":"Renard ")+c.fr, c.en); }); rowColor.appendChild(b); });
+
+  const rowEyes=document.getElementById("rowEyes");
+  EYES.forEach(e=>{ const b=document.createElement("button"); b.className="opt"+(e.id===st.eyes?" active":""); b.dataset.val=e.id;
+    b.textContent=e.emo; b.setAttribute("aria-label","Yeux "+e.id);
+    b.addEventListener("click",()=>{ st.eyes=e.id; render(true); markActive("rowEyes",e.id); blip(520); }); rowEyes.appendChild(b); });
+
+  const rowMouth=document.getElementById("rowMouth");
+  MOUTHS.forEach(m=>{ const b=document.createElement("button"); b.className="opt"+(m.id===st.mouth?" active":""); b.dataset.val=m.id;
+    b.textContent=m.emo; b.setAttribute("aria-label","Bouche "+m.id);
+    b.addEventListener("click",()=>{ st.mouth=m.id; render(true); markActive("rowMouth",m.id); blip(480); }); rowMouth.appendChild(b); });
+
+  const rowAcc=document.getElementById("rowAcc");
+  ACCS.forEach(a=>{ const b=document.createElement("button"); b.className="opt"+(a.id===st.acc?" active":""); b.dataset.val=a.id;
+    b.textContent=a.emo; b.setAttribute("aria-label",a.id);
+    b.addEventListener("click",()=>{ st.acc=a.id; render(true); markActive("rowAcc",a.id); blip(560); }); rowAcc.appendChild(b); });
+
+  document.getElementById("dice").addEventListener("click",()=>{
+    st.type=TYPES[Math.floor(Math.random()*TYPES.length)].id;
+    st.color=Math.floor(Math.random()*COLORS.length);
+    st.eyes=EYES[Math.floor(Math.random()*EYES.length)].id;
+    st.mouth=MOUTHS[Math.floor(Math.random()*MOUTHS.length)].id;
+    st.acc=ACCS[Math.floor(Math.random()*ACCS.length)].id;
+    render(true); markActive("rowType",st.type); markActive("rowColor",st.color); markActive("rowEyes",st.eyes); markActive("rowMouth",st.mouth); markActive("rowAcc",st.acc);
+    const c=COLORS[st.color]; blip(c.note);
+    now.textContent="Surprise ! Un nouveau copain "+c.fr+" 🎉"; now.style.color=c.css;
+    say("Surprise ! Un copain "+c.fr, "Surprise! A "+c.en+" one");
+  });
+  document.getElementById("sing").addEventListener("click",()=>{ sing(); now.textContent="🎵 Ton copain chante !"; now.style.color=COLORS[st.color].css; say("Je chante !","I'm singing!"); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false"); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render(false);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mommy attend un bébé</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF4E8,#FFF0F6);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0;color:#D8702A}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+#m svg{width:min(62vw,240px);display:block;margin:0 auto}#m.pop svg{animation:pop .5s ease}@keyframes pop{50%{transform:scale(1.04)}}.hb{animation:hb .8s ease-in-out infinite}@keyframes hb{50%{transform:scale(1.25)}}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.t{font:inherit;font-weight:800;font-size:12px;border:none;border-radius:16px;padding:8px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #EADCCB;cursor:pointer}
+.t .e{font-size:30px;display:block}.t.next{outline:4px solid #FFB866}.t:disabled{opacity:.35}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #EADCCB;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){#m.pop svg,.hb{animation:none}}</style></head><body>
+<div class="wrap"><h1>Mommy attend un bébé 🧡👶</h1>
+<div class="now" id="now"></div>
+<div id="m"></div><div class="tools" id="tools"></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const S=[{e:"🩺",fr:"Écouter",s:"Le docteur écoute le ventre… boum boum, boum boum ! Le cœur du bébé !",se:"The doctor listens… thump thump! The baby's heartbeat!"},
+{e:"🤚",fr:"Toucher",s:"Pose ta main sur le ventre… oh ! Le bébé fait un petit coucou !",se:"Put your hand on the tummy… oh! The baby says hello!"},
+{e:"🥗",fr:"Bon repas",s:"Mommy mange des fruits et des légumes, c'est bon pour le bébé.",se:"Mommy eats fruit and vegetables, good for the baby."},
+{e:"🛏️",fr:"Repos",s:"Mommy se repose avec un coussin tout doux.",se:"Mommy rests with a soft pillow."},
+{e:"🧸",fr:"Le berceau",s:"On prépare le berceau avec une couverture et un doudou.",se:"We get the crib ready with a blanket and a teddy."},
+{e:"👶",fr:"Bébé",s:"Le bébé est arrivé ! Bienvenue petit bébé ! Mommy fait un gros câlin.",se:"The baby is here! Welcome little baby! Mommy gives a big hug."}];
+const $=id=>document.getElementById(id); let step=0, soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.9; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.9; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en){ $("now").innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function draw(){ const born=step>=6; let s='<svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="212" rx="56" ry="6" fill="rgba(0,0,0,.08)"/>';
+ if(step>=5) s+='<g transform="translate(180,170)"><rect x="-28" y="-14" width="56" height="30" rx="8" fill="#FFE8D0" stroke="#E0B890" stroke-width="2"/><rect x="-24" y="-20" width="48" height="10" rx="5" fill="#FFF4E8" stroke="#E0B890" stroke-width="2"/><text x="-8" y="8" font-size="16">🧸</text></g>';
+ if(step===4) s+='<rect x="30" y="150" width="140" height="40" rx="14" fill="#FFD8E6"/>';
+ s+='<rect x="44" y="30" width="112" height="176" rx="56" fill="#FFB066"/>';
+ if(!born) s+='<ellipse cx="100" cy="150" rx="40" ry="36" fill="#FFC488" stroke="#E8964A" stroke-width="2"/><path d="M90 150 a6 6 0 0 1 10 -5 a6 6 0 0 1 10 5 l-10 10 Z" fill="#FF8AB0" opacity=".7"/>';
+ s+='<path d="M76 70 L71 62 M80 68 L78 59 M124 70 L129 62 M120 68 L122 59" stroke="#3A1A10" stroke-width="2.5" stroke-linecap="round"/>';
+ s+=(step===4?'<path d="M70 80 Q80 72 90 80 M110 80 Q120 72 130 80" stroke="#3A1A10" stroke-width="4" fill="none" stroke-linecap="round"/>':'<circle cx="80" cy="80" r="8" fill="#2A1A10"/><circle cx="120" cy="80" r="8" fill="#2A1A10"/><circle cx="77" cy="77" r="2.6" fill="#fff"/><circle cx="117" cy="77" r="2.6" fill="#fff"/>');
+ s+='<circle cx="64" cy="100" r="8" fill="#fff" opacity=".4"/><circle cx="136" cy="100" r="8" fill="#fff" opacity=".4"/><path d="M86 102 Q100 116 114 102" stroke="#7A3A10" stroke-width="4" fill="none" stroke-linecap="round"/>';
+ s+='<text x="100" y="196" font-size="11" text-anchor="middle" font-weight="900" fill="#8A4A10">Mommy</text>';
+ if(step===1) s+='<g class="hb" style="transform-box:fill-box;transform-origin:center"><text x="150" y="140" font-size="22">💓</text></g><path d="M30 190 Q20 150 66 146" stroke="#6A7A9A" stroke-width="3" fill="none"/><circle cx="68" cy="146" r="7" fill="#C8D0E0" stroke="#6A7A9A" stroke-width="2"/>';
+ if(step===2) s+='<text x="112" y="160" font-size="22">🤚</text><text x="150" y="130" font-size="16">✨</text>';
+ if(step===3) s+='<text x="150" y="150" font-size="22">🍎</text><text x="30" y="150" font-size="22">🥕</text>';
+ if(born) s+='<g transform="translate(100,148)"><ellipse rx="34" ry="22" fill="#FFF4E8" stroke="#E0C8A8" stroke-width="2"/><circle cx="0" cy="-8" r="14" fill="#FFC8A0"/><path d="M-4 -22 q4 -6 8 0" stroke="#C88A50" stroke-width="2" fill="none"/><path d="M-6 -8 q2 2 4 0 M2 -8 q2 2 4 0" stroke="#3A2A20" stroke-width="1.5" fill="none"/><path d="M-3 -2 Q0 1 3 -2" stroke="#C04A6A" stroke-width="1.5" fill="none"/></g><text x="24" y="40" font-size="20">✨</text><text x="168" y="40" font-size="20">💛</text>';
+ $("m").innerHTML=s+'</svg>'; }
+function tools(){ $("tools").innerHTML=S.map((t,i)=>'<button class="t'+(i===step?' next':'')+'" data-i="'+i+'"'+(i!==step?' disabled':'')+'><span class="e">'+t.e+'</span>'+t.fr+'</button>').join(''); }
+const SND=[()=>[0,.25,.8,1.05,1.6,1.85].forEach(d=>tone(90,70,0.12,0.15,d)),()=>{tone(700,900,0.15,0.07);tone(900,1100,0.15,0.06,0.2);},()=>[0,.2].forEach(d=>tone(300,250,0.12,0.08,d,"triangle")),()=>tone(500,300,0.8,0.04),()=>[0,.15].forEach(d=>tone(660,880,0.12,0.06,d,"triangle")),()=>[523,659,784,1047,1319].forEach((f,k)=>tone(f,f,0.3,0.08,k*0.12,"triangle"))];
+$("tools").addEventListener("click",e=>{ const b=e.target.closest(".t"); if(!b||+b.dataset.i!==step) return; const t=S[step]; SND[step](); step++; draw(); tools(); const el=$("m"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); msg(t.s,t.se); });
+function start(){ step=0; draw(); tools(); msg("Mommy attend un bébé ! Il grandit dans son ventre. On l'aide ?","Mommy is expecting a baby! The baby is growing in her tummy. Let's help!"); }
+$("reset").addEventListener("click",()=>{ tone(600,900,0.2,0.08); start(); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+start();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

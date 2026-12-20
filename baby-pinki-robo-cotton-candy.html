@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La barbe à papa de bébé Pinki</title>
+<style>
+  :root{ --ink:#FFF3FA; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#5A3E7E,#7A56A0 55%,#9270B8);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;text-shadow:0 0 18px rgba(255,180,220,.45);}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.9;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(20px,5.6vw,30px);font-weight:900;min-height:1.15em;margin:4px 0 8px;transition:color .3s ease;text-shadow:0 2px 8px rgba(0,0,0,.25);}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.78;color:var(--ink);text-shadow:none;}
+
+  .machineArea{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:210px;margin:4px 0;}
+  .machine{position:relative;width:min(76%,290px);}
+  .machine svg{width:100%;height:auto;display:block;overflow:visible;}
+  .swirl{transform-origin:150px 150px;}
+  .spinning .swirl{animation:spin .5s linear infinite;}
+  .fluff{transform-origin:150px 96px;transition:transform .4s cubic-bezier(.34,1.4,.6,1);}
+  .fluff.grow{transform:scale(1);}
+  .fluff.small{transform:scale(0);}
+
+  .keys{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;max-width:320px;margin:10px auto 8px;}
+  .key{border:none;cursor:pointer;border-radius:50%;aspect-ratio:1;box-shadow:0 4px 0 rgba(0,0,0,.22), inset 0 2px 5px rgba(255,255,255,.4);transition:transform .08s ease;}
+  .key:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.22), inset 0 2px 5px rgba(255,255,255,.4);}
+  .key:focus-visible,.friend:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+
+  .friendWrap{display:flex;justify-content:center;margin:8px 0 2px;}
+  .friend{position:relative;cursor:pointer;border:none;background:none;padding:6px;border-radius:16px;transition:transform .1s ease;}
+  .friend:active{transform:scale(.96);}
+  .friend.ready{box-shadow:inset 0 0 0 2px #FBD46A;background:rgba(255,255,255,.08);}
+  .fw{width:clamp(100px,28vw,132px);}
+  .char{width:100%;}
+  .char svg{width:100%;height:auto;display:block;overflow:visible;}
+  .fname{font-weight:800;font-size:14px;margin-top:2px;}
+  .fcount{font-size:12px;opacity:.8;}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .char.chomp .mouth{transform:scaleY(2.1);}
+  .robo{position:fixed;pointer-events:none;z-index:20;font-size:34px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#5a3f6e;background:rgba(255,255,255,.92);box-shadow:0 5px 0 rgba(0,0,0,.22);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22);}
+
+  footer{margin-top:14px;font-size:14px;opacity:.66;font-weight:700;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion: reduce){ .spinning .swirl{animation:none;} .fluff{transition:none;} .char.chomp .mouth{transform:none;} .robo{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La barbe à papa de bébé Pinki 🦾🍭</h1>
+    <p class="subtitle">Choisis une couleur : la main-robot la donne à bébé Pinki !</p>
+
+    <div class="now" id="now">Choisis une couleur 👇</div>
+
+    <div class="machineArea"><div class="machine" id="machine"></div></div>
+
+    <div class="keys" id="keys"></div>
+
+    <div class="friendWrap" id="friendWrap"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FLAVOURS=[
+    {fr:"Rose",en:"Pink",css:"#F5A9D0",light:"#FBD0E6",scentFr:"Fraise",scentEn:"Strawberry",emo:"🍓"},
+    {fr:"Bleu",en:"Blue",css:"#7FB0F0",light:"#BBD6F8",scentFr:"Myrtille",scentEn:"Blueberry",emo:"🫐"},
+    {fr:"Violet",en:"Purple",css:"#C29CE8",light:"#E0CCF4",scentFr:"Raisin",scentEn:"Grape",emo:"🍇"},
+    {fr:"Jaune",en:"Yellow",css:"#F6E07A",light:"#FBEEB0",scentFr:"Citron",scentEn:"Lemon",emo:"🍋"},
+    {fr:"Vert",en:"Green",css:"#A9E08A",light:"#CDEEB8",scentFr:"Pomme",scentEn:"Apple",emo:"🍏"},
+    {fr:"Orange",en:"Orange",css:"#F6B96A",light:"#FBD6A8",scentFr:"Orange",scentEn:"Orange",emo:"🍊"}
+  ];
+  const PINKI={id:"pinki",name:"bébé Pinki",baby:true,color:"#F58FBE",eye:"#5a2440",cheek:"#F27DAF"};
+  PINKI.count=0;
+
+  let current=null, soundOn=true, spinning=false, busy=false;
+  const now=document.getElementById("now");
+  const machine=document.getElementById("machine");
+  const friendWrap=document.getElementById("friendWrap");
+
+  function fluffCluster(fl){
+    if(!fl) return "";
+    const c=fl.css, l=fl.light;
+    const puffs=[[150,70,26],[126,84,20],[174,84,20],[138,64,18],[162,64,18],[150,92,22],[116,74,15],[184,74,15]];
+    let s='';
+    puffs.forEach(p=>{ s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="'+c+'"/>'; });
+    puffs.forEach(p=>{ s+='<circle cx="'+(p[0]-p[2]*0.3)+'" cy="'+(p[1]-p[2]*0.3)+'" r="'+(p[2]*0.4)+'" fill="'+l+'" opacity=".7"/>'; });
+    return s;
+  }
+  function machineSVG(){
+    const fl=current;
+    return '<svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg">'
+      + '<g class="fluff '+(fl?'grow':'small')+'" id="fluffG">'+ (fl?fluffCluster(fl):'') +'</g>'
+      + '<rect x="147" y="96" width="6" height="96" rx="3" fill="#EBD6B0"/>'
+      + '<path d="M60 150 A90 90 0 0 0 240 150 Z" fill="#D94E90"/>'
+      + '<ellipse cx="150" cy="150" rx="90" ry="20" fill="#F26BA8"/>'
+      + '<ellipse cx="150" cy="150" rx="90" ry="20" fill="none" stroke="#B03E78" stroke-width="3"/>'
+      + '<g class="swirl"><circle cx="150" cy="150" r="16" fill="#FBD46A"/>'
+      + '<path d="M150 150 q10 -12 20 0 q-10 12 -20 0" fill="#E8A93E"/>'
+      + '<path d="M150 150 q-10 12 -20 0 q10 -12 20 0" fill="#E8A93E"/></g>'
+      + '<rect x="120" y="168" width="60" height="16" rx="6" fill="#B03E78"/>'
+      + '<rect x="112" y="184" width="76" height="10" rx="5" fill="#8E2F62"/>'
+      + '</svg>';
+  }
+  function render(){ machine.innerHTML=machineSVG(); }
+
+  function blobSVG(c){
+    const baby=c.baby; const h=baby?128:140;
+    return '<svg viewBox="0 0 120 '+h+'" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="'+(h-12)+'" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="'+(h-12)+'" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="'+(baby?28:24)+'" width="72" height="'+(baby?84:98)+'" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="94" rx="9" ry="5" fill="#3a2030"/></svg>';
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    master=ctx.createGain(); master.gain.value=0.6; lp.connect(master); master.connect(ctx.destination); }
+  function whirr(dur){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="triangle";
+    o.frequency.setValueAtTime(160,t); o.frequency.linearRampToValueAtTime(230,t+dur*0.5); o.frequency.linearRampToValueAtTime(150,t+dur);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.1,t+0.06);
+    g.gain.setValueAtTime(0.1,t+dur-0.1); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  function servo(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="square"; o.frequency.setValueAtTime(420,t); o.frequency.linearRampToValueAtTime(620,t+0.3);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.06,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.34);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.36); }
+  function chompSound(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(90,t+0.16);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.22,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.2); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function setReady(on){ document.querySelector(".friend").classList.toggle("ready",on); }
+
+  function makeCandy(fl){
+    if(spinning||busy) return; spinning=true; current=null; render();
+    machine.classList.add("spinning"); whirr(1.1);
+    now.innerHTML="La machine tourne… 🌀<small>barbe à papa "+fl.fr.toLowerCase()+"</small>"; now.style.color=fl.css;
+    setTimeout(()=>{
+      current=fl; render();
+      requestAnimationFrame(()=>{ const g=document.getElementById("fluffG"); if(g){ g.classList.remove("small"); g.classList.add("grow"); } });
+      machine.classList.remove("spinning"); spinning=false; setReady(true);
+      now.innerHTML="Barbe à papa "+fl.fr+" ! 🍭<small>"+fl.scentFr+" · touche bébé Pinki 👇</small>"; now.style.color=fl.css;
+      say(fl.fr+", parfum "+fl.scentFr, fl.en+", "+fl.scentEn);
+    }, 1100);
+  }
+  function feed(){
+    if(!current){ now.innerHTML="Fais d'abord la barbe à papa 👆<small>choisis une couleur</small>"; now.style.color="#FBD46A"; return; }
+    if(spinning||busy) return; busy=true;
+    const fl=current; const char=document.getElementById("char-pinki");
+    const r1=machine.getBoundingClientRect(); const r2=char.getBoundingClientRect();
+    const g=document.getElementById("fluffG"); if(g){ g.classList.remove("grow"); g.classList.add("small"); }
+    servo(); setReady(false);
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="robo"; el.textContent="🦾🍭";
+      el.style.left=(r1.left+r1.width/2-24)+"px"; el.style.top=(r1.top+r1.height*0.4)+"px"; document.body.appendChild(el);
+      const dx=(r2.left+r2.width/2)-(r1.left+r1.width/2); const dy=(r2.top+r2.height*0.5)-(r1.top+r1.height*0.4);
+      el.animate([{transform:"translate(0,0) rotate(-10deg)",opacity:1},
+                  {transform:"translate("+(dx*0.5)+"px,"+(dy*0.5-20)+"px) rotate(6deg)",opacity:1,offset:.5},
+                  {transform:"translate("+dx+"px,"+dy+"px) rotate(0)",opacity:0}],
+        {duration:800,easing:"cubic-bezier(.4,0,.6,1)"}).onfinish=()=>el.remove();
+    }
+    setTimeout(()=>{
+      char.classList.remove("chomp"); void char.offsetWidth; char.classList.add("chomp");
+      chompSound(); PINKI.count++; document.getElementById("cc-pinki").textContent=PINKI.count+" 😋";
+      now.innerHTML="Bébé Pinki mange la barbe à papa "+fl.fr+" ! 🍭<small>Miam, "+fl.scentFr+" ! · "+fl.en+"</small>"; now.style.color="#E4B8D0";
+      say("Miam ! "+fl.scentFr, "Baby Pinki loves it!");
+      setTimeout(()=>char.classList.remove("chomp"),200);
+      busy=false;
+    }, 780);
+    current=null;
+  }
+
+  const keys=document.getElementById("keys");
+  FLAVOURS.forEach(fl=>{ const b=document.createElement("button"); b.className="key"; b.style.background=fl.css;
+    b.setAttribute("aria-label",fl.fr+", "+fl.scentFr); b.addEventListener("click",()=>makeCandy(fl)); keys.appendChild(b); });
+
+  function renderFriend(){
+    friendWrap.innerHTML="";
+    const btn=document.createElement("button"); btn.className="friend"; btn.id="friend-pinki"; btn.setAttribute("aria-label","Donner à bébé Pinki");
+    btn.innerHTML='<div class="fw"><div class="char" id="char-pinki">'+blobSVG(PINKI)+'</div></div>'
+      +'<div class="fname">bébé Pinki</div><div class="fcount" id="cc-pinki">'+PINKI.count+' 😋</div>';
+    btn.addEventListener("click",feed);
+    friendWrap.appendChild(btn);
+  }
+  document.getElementById("reset").addEventListener("click",()=>{ current=null; render(); setReady(false);
+    PINKI.count=0; renderFriend(); now.innerHTML="Choisis une couleur 👇"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render(); renderFriend();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

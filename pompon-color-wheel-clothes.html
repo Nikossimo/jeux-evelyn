@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La roue des couleurs de Pompon</title>
+<style>
+:root{--ink:#4A3A60}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF0F7,#EEF4FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center}
+h1{font-size:clamp(18px,5vw,26px);margin:6px 0}
+.now{font-size:clamp(17px,4.6vw,22px);font-weight:900;min-height:58px;margin:6px 0}
+.now small{display:block;font-size:13px;font-weight:700;opacity:.75}
+.stage{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+#wheelBox{position:relative;width:min(60vw,240px)}
+#wheel{width:100%;display:block;transition:transform 2.4s cubic-bezier(.2,.8,.2,1)}
+#ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:26px}
+#kid{width:min(34vw,150px)}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:12px 18px;margin:6px;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #E2D6EA}
+.btn:disabled{opacity:.45}
+footer{margin-top:18px;font-weight:700;opacity:.7}
+@media (prefers-reduced-motion: reduce){#wheel{transition:none}}
+</style></head><body>
+<div class="wrap">
+<h1>La roue des couleurs de Pompon 🎡👕</h1>
+<div class="now" id="now">Tourne la roue, ou touche une couleur !<small>Spin the wheel, or tap a colour!</small></div>
+<div class="stage"><div id="wheelBox"><div id="ptr">🔻</div><svg id="wheel" viewBox="0 0 200 200"></svg></div><div id="kid"></div></div>
+<div><button class="btn" id="spin">🎡 Tourner</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){"use strict";
+const C=[{fr:"rouge",en:"red",c:"#F87A86",d:"#D04A5A"},{fr:"jaune",en:"yellow",c:"#FFE070",d:"#D8B020"},{fr:"orange",en:"orange",c:"#FFB066",d:"#E0802A"},{fr:"bleu",en:"blue",c:"#78A8F4",d:"#3A6AC8"},
+{fr:"cyan",en:"cyan",c:"#7ADCE8",d:"#2AAAB8"},{fr:"vert",en:"green",c:"#92DC7A",d:"#4AA84A"},{fr:"blanc",en:"white",c:"#FFFFFF",d:"#C8C8D8"},{fr:"violet",en:"purple",c:"#B890F0",d:"#7A50C0"}];
+const $=id=>document.getElementById(id); let cur=-1, rot=0, busy=false, soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.02); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.1; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.1; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function wheel(){ let s=""; C.forEach((k,i)=>{ const a0=(i*45-90-22.5)*Math.PI/180, a1=((i+1)*45-90-22.5)*Math.PI/180;
+ s+='<path data-i="'+i+'" style="cursor:pointer" d="M100 100 L'+(100+92*Math.cos(a0))+' '+(100+92*Math.sin(a0))+' A92 92 0 0 1 '+(100+92*Math.cos(a1))+' '+(100+92*Math.sin(a1))+' Z" fill="'+k.c+'" stroke="#fff" stroke-width="3"/>'; });
+ s+='<circle cx="100" cy="100" r="96" fill="none" stroke="#E2D6EA" stroke-width="4"/><circle cx="100" cy="100" r="16" fill="#fff" stroke="#E2D6EA" stroke-width="3"/><text x="100" y="106" font-size="16" text-anchor="middle">⭐</text>'; $("wheel").innerHTML=s; }
+function kid(){ const k=cur<0?{c:"#F4F0F8",d:"#D8D0E4"}:C[cur];
+ $("kid").innerHTML='<svg viewBox="0 0 120 170" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="166" rx="36" ry="4" fill="rgba(0,0,0,.1)"/>'
+ +'<rect x="42" y="128" width="13" height="34" rx="6" fill="#F8D4B8"/><rect x="65" y="128" width="13" height="34" rx="6" fill="#F8D4B8"/><ellipse cx="48" cy="162" rx="10" ry="5" fill="#E890B0"/><ellipse cx="72" cy="162" rx="10" ry="5" fill="#E890B0"/>'
+ +'<path d="M24 92 Q16 112 22 124" stroke="#F8D4B8" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M96 92 Q104 112 98 124" stroke="#F8D4B8" stroke-width="11" stroke-linecap="round" fill="none"/>'
+ +'<path d="M36 84 Q60 76 84 84 L96 100 L88 106 L86 98 L92 138 L28 138 L34 98 L32 106 L24 100 Z" fill="'+k.c+'" stroke="'+k.d+'" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="104" r="3" fill="'+k.d+'"/><circle cx="60" cy="116" r="3" fill="'+k.d+'"/>'
+ +'<circle cx="60" cy="48" r="34" fill="#F8D4B8"/><path d="M26 44 Q30 12 60 12 Q90 12 94 44 Q84 30 60 30 Q40 30 26 44 Z" fill="#8A5A3A"/><circle cx="60" cy="10" r="9" fill="'+k.c+'" stroke="'+k.d+'" stroke-width="2"/>'
+ +'<circle cx="48" cy="50" r="5" fill="#3A2A40"/><circle cx="72" cy="50" r="5" fill="#3A2A40"/><circle cx="46.5" cy="48" r="1.6" fill="#fff"/><circle cx="70.5" cy="48" r="1.6" fill="#fff"/>'
+ +'<circle cx="40" cy="62" r="5" fill="#F9A0B8" opacity=".6"/><circle cx="80" cy="62" r="5" fill="#F9A0B8" opacity=".6"/><path d="M52 64 Q60 72 68 64" stroke="#A04A5A" stroke-width="3" fill="none" stroke-linecap="round"/>'
+ +'<text x="60" y="132" font-size="11" text-anchor="middle" font-weight="900" fill="'+(cur===6||cur===1||cur<0?"#7A6A90":"#fff")+'">Pompon</text></svg>'; }
+function dress(i){ cur=i; kid(); const k=C[i]; const F=k.fr.charAt(0).toUpperCase()+k.fr.slice(1), E=k.en.charAt(0).toUpperCase()+k.en.slice(1);
+ $("now").innerHTML=F+" ! Pompon s'habille en "+k.fr+" ! 👕<small>"+E+"! Pompon wears "+k.en+" clothes!</small>"; $("now").style.color=k.d==="#C8C8D8"?"#8A80A0":k.d;
+ [523,659,784].forEach((f,n)=>tone(f,f,0.2,0.1,n*0.08,"triangle")); say(F+" ! Pompon s'habille en "+k.fr+" !",E+"! Pompon wears "+k.en+" clothes!"); }
+$("wheel").addEventListener("click",e=>{ const p=e.target.closest("path[data-i]"); if(!p||busy) return; dress(+p.dataset.i); });
+$("spin").addEventListener("click",()=>{ if(busy) return; busy=true; $("spin").disabled=true; const i=Math.floor(Math.random()*8);
+ const rm=matchMedia("(prefers-reduced-motion: reduce)").matches; const target=360-i*45; rot+=(rm?0:1080)+((target-rot%360)+360)%360; $("wheel").style.transform="rotate("+rot+"deg)";
+ for(let n=0;n<(rm?1:10);n++) tone(900,900,0.03,0.04,n*0.2,"square");
+ setTimeout(()=>{ dress(i); busy=false; $("spin").disabled=false; }, rm?100:2500); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+wheel(); kid();
+})();
+</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

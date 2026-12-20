@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les pansements du caneton</title>
+<style>
+:root{--ink:#4A3A60}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFFBE6,#EEF8FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}
+h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:58px;margin:6px 0}
+.now small{display:block;font-size:13px;font-weight:700;opacity:.75}
+#duck{width:min(86vw,340px);margin:0 auto}
+#duck svg{width:100%;display:block}
+.sc{cursor:pointer}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.pb{font:inherit;font-weight:800;font-size:13px;border:none;border-radius:16px;padding:8px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #E2D6CA;cursor:pointer}
+.pb svg{width:100%;display:block}
+.pb.on{outline:4px solid #F8A8C8}
+.btn{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:18px;padding:11px 16px;margin:10px 5px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6CA;cursor:pointer}
+#duck.happy svg{animation:hop .6s ease 2}
+@keyframes hop{50%{transform:translateY(-10px)}}
+footer{margin-top:18px;font-weight:700;opacity:.7}
+@media (prefers-reduced-motion: reduce){#duck.happy svg{animation:none}}
+</style></head><body>
+<div class="wrap">
+<h1>Les pansements de Coin-Coin le caneton 🐥🩹</h1>
+<div class="now" id="now">Coin-Coin a des griffures ! Choisis un pansement, puis touche une griffure.<small>The duckling has scratches! Pick a bandage, then tap a scratch.</small></div>
+<div id="duck"></div>
+<div class="pal" id="pal"></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){"use strict";
+const C=[{fr:"vert",en:"green",c:"#92DC7A",d:"#4AA84A"},{fr:"bleu",en:"blue",c:"#78A8F4",d:"#3A6AC8"},{fr:"rouge",en:"red",c:"#F87A86",d:"#C84A5A"},{fr:"rose",en:"pink",c:"#FFA8CC",d:"#E0609A"},{fr:"orange",en:"orange",c:"#FFB066",d:"#D8802A"}];
+const S=[{x:120,y:118,r:-20,fr:"la tête",en:"head"},{x:92,y:196,r:30,fr:"l'aile",en:"wing"},{x:200,y:200,r:-15,fr:"le ventre",en:"tummy"},{x:236,y:168,r:20,fr:"le dos",en:"back"},{x:150,y:268,r:0,fr:"la patte",en:"foot"}];
+const $=id=>document.getElementById(id); let sel=-1, put=S.map(()=>-1), soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+function quack(){ tone(520,380,0.14,0.06,0,"sawtooth"); tone(520,380,0.14,0.06,0.2,"sawtooth"); }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function band(k,w){ w=w||46; return '<rect x="'+(-w/2)+'" y="-10" width="'+w+'" height="20" rx="9" fill="'+k.c+'" stroke="'+k.d+'" stroke-width="2"/><rect x="-9" y="-7" width="18" height="14" rx="3" fill="#fff" opacity=".7"/>'
+ +'<circle cx="'+(-w/2+7)+'" cy="-3" r="1.3" fill="'+k.d+'"/><circle cx="'+(-w/2+7)+'" cy="4" r="1.3" fill="'+k.d+'"/><circle cx="'+(w/2-7)+'" cy="-3" r="1.3" fill="'+k.d+'"/><circle cx="'+(w/2-7)+'" cy="4" r="1.3" fill="'+k.d+'"/>'; }
+function duck(){ const ok=put.every(p=>p>=0); let s='<svg viewBox="0 0 320 310" xmlns="http://www.w3.org/2000/svg"><ellipse cx="160" cy="298" rx="90" ry="8" fill="rgba(0,0,0,.08)"/>'
+ +'<path d="M120 270 l-14 18 h30 Z M184 270 l-14 18 h30 Z" fill="#FFA040"/>'
+ +'<ellipse cx="170" cy="200" rx="100" ry="76" fill="#FFE070"/><path d="M262 170 Q296 150 290 186 Q280 196 262 196 Z" fill="#FFE070"/>'
+ +'<path d="M60 186 Q90 160 128 196 Q100 232 64 214 Z" fill="#FFD040"/>'
+ +'<circle cx="130" cy="110" r="66" fill="#FFE070"/><path d="M118 46 Q130 30 136 48 Q146 34 144 54" stroke="#FFD040" stroke-width="6" fill="none" stroke-linecap="round"/>'
+ +'<path d="M60 118 Q30 120 38 134 Q56 142 78 128 Z" fill="#FFA040"/>'
+ +(ok?'<path d="M92 98 Q102 88 112 98 M142 98 Q152 88 162 98" stroke="#3A2A20" stroke-width="5" fill="none" stroke-linecap="round"/>'
+    :'<circle cx="102" cy="100" r="8" fill="#3A2A20"/><circle cx="152" cy="100" r="8" fill="#3A2A20"/><circle cx="99" cy="97" r="2.5" fill="#fff"/><circle cx="149" cy="97" r="2.5" fill="#fff"/><path d="M106 116 q4 10 0 14" stroke="#7ACCF0" stroke-width="4" stroke-linecap="round" fill="none"/>')
+ +'<circle cx="86" cy="124" r="9" fill="#FFA8B8" opacity=".6"/><circle cx="174" cy="124" r="9" fill="#FFA8B8" opacity=".6"/>';
+ S.forEach((p,i)=>{ s+='<g class="sc" data-i="'+i+'" transform="translate('+p.x+','+p.y+') rotate('+p.r+')"><rect x="-30" y="-20" width="60" height="40" fill="transparent"/>'
+  +(put[i]>=0?band(C[put[i]]):'<path d="M-16 -6 L16 -10 M-16 2 L16 -2 M-14 10 L14 6" stroke="#E86A7A" stroke-width="3" stroke-linecap="round"/>')+'</g>'; });
+ $("duck").innerHTML=s+'</svg>'; }
+function pal(){ $("pal").innerHTML=C.map((k,i)=>'<button class="pb'+(i===sel?' on':'')+'" data-i="'+i+'"><svg viewBox="-30 -14 60 28">'+band(k,52)+'</svg>'+k.fr+'</button>').join(''); }
+$("pal").addEventListener("click",e=>{ const b=e.target.closest(".pb"); if(!b) return; sel=+b.dataset.i; pal(); const k=C[sel]; tone(600,800,0.12,0.07,0,"triangle");
+ msg("Le pansement "+k.fr+" ! Touche une griffure.","The "+k.en+" bandage! Tap a scratch.",k.d); });
+$("duck").addEventListener("click",e=>{ const g=e.target.closest(".sc"); if(!g) return; const i=+g.dataset.i, p=S[i];
+ if(sel<0){ quack(); msg("Aïe ! D'abord, choisis un pansement en bas.","Ouch! First pick a bandage below."); return; }
+ const k=C[sel]; put[i]=sel; duck(); tone(700,500,0.1,0.08,0,"triangle"); tone(900,900,0.08,0.05,0.12,"triangle");
+ if(put.every(x=>x>=0)){ quack(); [523,659,784,1047].forEach((f,n)=>tone(f,f,0.25,0.1,0.4+n*0.1,"triangle")); const el=$("duck"); el.classList.remove("happy"); void el.offsetWidth; el.classList.add("happy");
+  msg("Coin coin ! Merci ! Coin-Coin est tout soigné, avec ses pansements de toutes les couleurs ! 🌈","Quack quack! Thank you! The duckling is all better!","#4AA84A"); }
+ else msg("Un pansement "+k.fr+" sur "+p.fr+" ! 🩹","A "+k.en+" bandage on the "+p.en+"!",k.d); });
+$("reset").addEventListener("click",()=>{ put=S.map(()=>-1); sel=-1; duck(); pal(); tone(600,900,0.2,0.08); msg("Coin-Coin a des griffures ! Choisis un pansement, puis touche une griffure.","The duckling has scratches! Pick a bandage, then tap a scratch."); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+duck(); pal();
+})();
+</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La poussette de bébé Sky</title>
+<style>
+  :root{ --ink:#334458; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF8,#E8F2F6 50%,#DCEAF2);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:580px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(18px,4.8vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .scene{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:6px;min-height:210px;margin:2px 0;}
+  .pinki{width:clamp(84px,22vw,110px);}
+  .pinki svg{width:100%;height:auto;display:block;overflow:visible;}
+  .pinki.happy{animation:hop .4s ease;}
+  .stroller{width:clamp(150px,42vw,220px);position:relative;}
+  .stroller svg{width:100%;height:auto;display:block;overflow:visible;}
+  .stroller.rock{animation:rock 1.2s ease;}
+  .tear{position:absolute;font-size:16px;pointer-events:none;z-index:5;}
+
+  .flavours{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 6px;}
+  .fl{cursor:pointer;border:none;border-radius:14px;padding:8px 8px 6px;background:#fff;box-shadow:0 4px 10px rgba(100,130,160,.16);
+    display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .1s ease;min-width:66px;}
+  .fl:active{transform:scale(.93);}
+  .fl .sw{width:24px;height:24px;border-radius:50%;box-shadow:inset -3px -3px 0 rgba(0,0,0,.12);}
+  .fl .fn{font-weight:800;font-size:11px;color:#334458;}
+  .fl:focus-visible,.btn:focus-visible{outline:3px solid #7FB0D8;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#334458;background:#fff;box-shadow:0 5px 0 rgba(110,140,170,.28);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(110,140,170,.28);}
+  .btn.hug{background:#F5C6E2;}
+  .btn.rockb{background:#BFD6F0;}
+  .flyer{position:fixed;pointer-events:none;z-index:20;font-size:28px;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes hop{0%,100%{transform:translateY(0);}40%{transform:translateY(-9px);}}
+  @keyframes rock{0%,100%{transform:rotate(0);}25%{transform:rotate(-4deg);}75%{transform:rotate(4deg);}}
+  @media (prefers-reduced-motion: reduce){ .pinki.happy{animation:none;} .stroller.rock{animation:none;} .tear{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La poussette de bébé Sky 👶🍦</h1>
+    <p class="subtitle">Bébé Sky pleure… console-la avec une glace ou un câlin !</p>
+
+    <div class="now" id="now">Bébé Sky pleure… 😢</div>
+
+    <div class="scene">
+      <div class="pinki" id="pinki"></div>
+      <div class="stroller" id="stroller"></div>
+    </div>
+
+    <div class="flavours" id="flavours"></div>
+
+    <div class="actions">
+      <button class="btn hug" id="hug">🤗 Câlin</button>
+      <button class="btn rockb" id="rockb">🤱 Bercer</button>
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FLAVOURS=[
+    {fr:"Pistache",en:"Pistachio",css:"#A9C97A",emo:"🍨"},
+    {fr:"Chocolat",en:"Chocolate",css:"#7A4A28",emo:"🍫"},
+    {fr:"Mangue",en:"Mango",css:"#F6B93E",emo:"🥭"},
+    {fr:"Fraise",en:"Strawberry",css:"#F58FBE",emo:"🍓"}
+  ];
+  const PINKI={color:"#F58FBE",eye:"#5a2440",cheek:"#F27DAF"};
+  let happy=false, count=0, soundOn=true, busy=false;
+  const stroller=document.getElementById("stroller");
+  const pinki=document.getElementById("pinki");
+  const scene=document.querySelector(".scene");
+  const now=document.getElementById("now");
+
+  function babyFace(){
+    // dans la poussette
+    if(happy){
+      return '<ellipse cx="112" cy="60" rx="9" ry="11" fill="#fff"/><ellipse cx="134" cy="60" rx="9" ry="11" fill="#fff"/>'
+        +'<circle cx="112" cy="62" r="4" fill="#0e4a52"/><circle cx="134" cy="62" r="4" fill="#0e4a52"/>'
+        +'<circle cx="110.5" cy="60.5" r="1.3" fill="#fff"/><circle cx="132.5" cy="60.5" r="1.3" fill="#fff"/>'
+        +'<path d="M108 74 Q123 86 138 74" stroke="#20505a" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    } else {
+      return '<path d="M104 60 q8 6 16 0" stroke="#20505a" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+        +'<path d="M126 60 q8 6 16 0" stroke="#20505a" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+        +'<path d="M110 80 Q123 72 136 80" stroke="#20505a" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    }
+  }
+  function strollerSVG(){
+    return '<svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg">'
+      // roues
+      + '<circle cx="70" cy="176" r="18" fill="#4A5566"/><circle cx="70" cy="176" r="7" fill="#8A94A6"/>'
+      + '<circle cx="170" cy="176" r="18" fill="#4A5566"/><circle cx="170" cy="176" r="7" fill="#8A94A6"/>'
+      // barre / poignée
+      + '<path d="M200 60 L214 40" stroke="#7FB0D8" stroke-width="8" stroke-linecap="round"/>'
+      + '<path d="M60 158 L120 90 L200 62" stroke="#7FB0D8" stroke-width="7" fill="none" stroke-linecap="round"/>'
+      + '<path d="M180 158 L120 90" stroke="#7FB0D8" stroke-width="7" fill="none" stroke-linecap="round"/>'
+      // nacelle
+      + '<path d="M52 150 Q52 96 120 96 L176 96 L166 150 Q164 158 150 158 L66 158 Q54 158 52 150 Z" fill="#BFE0F0"/>'
+      // capote
+      + '<path d="M52 108 Q60 60 120 62 L120 108 Z" fill="#7FB0D8"/>'
+      // tête bébé Sky qui dépasse
+      + '<circle cx="123" cy="62" r="30" fill="#4FD6E0"/>'
+      + '<circle cx="110" cy="74" r="5" fill="#38C0CA" opacity=".6"/><circle cx="136" cy="74" r="5" fill="#38C0CA" opacity=".6"/>'
+      + babyFace()
+      + '</svg>';
+  }
+  function render(){ stroller.innerHTML=strollerSVG(); }
+  render();
+
+  function pinkiSVG(c){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<path d="M50 90 Q60 100 70 90" stroke="#2b2030" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+  }
+  pinki.innerHTML=pinkiSVG(PINKI);
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function coo(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[523,659,784]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.13,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); t+=0.12; }); }
+  function chompSound(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(90,t+0.16);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.2,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.12; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.12; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  let tearTimer=null;
+  function startTears(){
+    stopTears();
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    tearTimer=setInterval(()=>{
+      if(happy) return;
+      const sr=stroller.getBoundingClientRect(); const sc=scene.getBoundingClientRect();
+      [0,1].forEach(k=>{ const t=document.createElement("div"); t.className="tear"; t.textContent="💧";
+        t.style.left=(sr.left-sc.left+sr.width*(0.46+k*0.1))+"px"; t.style.top=(sr.top-sc.top+sr.height*0.36)+"px"; scene.appendChild(t);
+        t.animate([{transform:"translateY(0)",opacity:.9},{transform:"translateY(28px)",opacity:0}],{duration:900,easing:"ease-in"}).onfinish=()=>t.remove(); });
+    }, 900);
+  }
+  function stopTears(){ if(tearTimer){ clearInterval(tearTimer); tearTimer=null; } }
+
+  function soothe(msgFr,msgEn){
+    happy=true; render(); stopTears();
+    pinki.classList.remove("happy"); void pinki.offsetWidth; pinki.classList.add("happy");
+    coo();
+    now.innerHTML=msgFr; now.style.color="#38A8C0"; say(msgEn.fr, msgEn.en);
+    setTimeout(()=>pinki.classList.remove("happy"),400);
+  }
+
+  function feed(fl){
+    if(busy) return; busy=true;
+    const sr=stroller.getBoundingClientRect();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="flyer"; el.textContent="🍦";
+      el.style.left=(sr.left+sr.width*0.2)+"px"; el.style.top=(sr.top+sr.height+4)+"px"; document.body.appendChild(el);
+      const tx=sr.left+sr.width*0.52, ty=sr.top+sr.height*0.32;
+      el.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+(tx-(sr.left+sr.width*0.2))+"px,"+(ty-(sr.top+sr.height+4))+"px) scale(.5)",opacity:0}],
+        {duration:500,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove();
+    }
+    setTimeout(()=>{
+      chompSound(); count++;
+      soothe("Bébé Sky adore la glace "+fl.fr.toLowerCase()+" ! 😊<small>elle ne pleure plus · "+fl.en+"</small>",
+             {fr:"Miam ! Bébé Sky adore la glace "+fl.fr+".", en:"Yum! Baby Sky loves it."});
+      busy=false;
+    }, 480);
+  }
+
+  const box=document.getElementById("flavours");
+  FLAVOURS.forEach(fl=>{ const b=document.createElement("button"); b.className="fl"; b.setAttribute("aria-label","Glace "+fl.fr);
+    b.innerHTML='<span class="sw" style="background:'+fl.css+'"></span><span class="fn">'+fl.fr+'</span>';
+    b.addEventListener("click",()=>feed(fl)); box.appendChild(b); });
+
+  document.getElementById("hug").addEventListener("click",()=>{ soothe("Un gros câlin ! 🤗<small>bébé Sky est contente 💙</small>",{fr:"Un gros câlin ! Bébé Sky est contente.",en:"A big hug! Baby Sky is happy."}); });
+  document.getElementById("rockb").addEventListener("click",()=>{ stroller.classList.remove("rock"); void stroller.offsetWidth; stroller.classList.add("rock");
+    soothe("On berce la poussette… 🤱<small>bébé Sky se calme 💙</small>",{fr:"On berce bébé Sky.",en:"We rock baby Sky."}); });
+  document.getElementById("reset").addEventListener("click",()=>{ happy=false; count=0; render(); startTears();
+    now.innerHTML="Bébé Sky pleure… 😢<small>donne-lui une glace ou un câlin 👇</small>"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  now.innerHTML="Bébé Sky pleure… 😢<small>donne-lui une glace ou un câlin 👇</small>";
+  startTears();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

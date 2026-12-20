@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bataille de pop it</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF2E6,#FFEEF6);color:var(--ink);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:14px 8px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:8px}.side{border-radius:22px;padding:6px}.side svg.ch{width:70%;display:block;margin:0 auto}.side.me{outline:4px solid #FFC860}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px;border-radius:20px}.bub{aspect-ratio:1/1;border:none;border-radius:50%;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.15),0 3px 0 rgba(0,0,0,.08)}
+.bub.p{box-shadow:inset 0 5px 6px rgba(0,0,0,.22);filter:brightness(.88)}.bar{height:12px;border-radius:6px;background:#fff;margin:6px 4px;overflow:hidden}.bar i{display:block;height:100%;width:0;transition:width .2s}
+.pick{display:flex;justify-content:center;gap:10px;margin:6px 0}.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:8px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+.hop{animation:hop .5s ease 3}@keyframes hop{50%{transform:translateY(-12px)}}footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.hop{animation:none}.bar i{transition:none}}</style></head><body>
+<div class="wrap"><h1>Bataille de pop it 🫧 Oren contre Pinki</h1>
+<div class="now" id="now">Choisis ton champion : Oren ou Pinki ?<small>Pick your champion: Oren or Pinki?</small></div>
+<div class="pick" id="pick"><button class="btn" data-p="0">🧡 Oren</button><button class="btn" data-p="1">🩷 Pinki</button></div>
+<div class="arena" id="arena"></div>
+<div><button class="btn" id="reset">🔁 Revanche</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const P=[{n:"Oren",c:"#FFB066",d:"#D8802A",bg:"#FFE8D0",cols:["#FF8A8A","#FFB066","#FFE070","#8ADC7A"]},{n:"Pinki",c:"#F58FBE",d:"#D0407E",bg:"#FFE0EE",cols:["#FF9AC8","#C8A8F0","#8AC8F8","#FFD0E6"]}];
+const N=16; const $=id=>document.getElementById(id); let me=-1, popped=[[],[]], timer=null, over=false, soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function chibi(i,happy){ const k=P[i]; return '<svg class="ch" id="ch'+i+'" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="114" rx="26" ry="4" fill="rgba(0,0,0,.08)"/>'
+ +(i===1?'<path d="M60 14 L44 4 L44 24 Z M60 14 L76 4 L76 24 Z" fill="'+k.d+'"/><circle cx="60" cy="14" r="5" fill="'+k.d+'"/>':'')
+ +'<rect x="44" y="80" width="32" height="30" rx="14" fill="'+k.c+'"/><circle cx="60" cy="52" r="40" fill="'+k.c+'"/>'
+ +'<ellipse cx="44" cy="52" rx="10" ry="12" fill="#fff"/><ellipse cx="76" cy="52" rx="10" ry="12" fill="#fff"/><circle cx="44" cy="55" r="6.5" fill="#2A1A2A"/><circle cx="76" cy="55" r="6.5" fill="#2A1A2A"/><circle cx="41" cy="51" r="2.5" fill="#fff"/><circle cx="73" cy="51" r="2.5" fill="#fff"/>'
+ +'<circle cx="32" cy="70" r="6" fill="#fff" opacity=".4"/><circle cx="88" cy="70" r="6" fill="#fff" opacity=".4"/>'+(happy?'<path d="M50 70 Q60 82 70 70" stroke="#5A2A3A" stroke-width="3.5" fill="#7A2A3A"/>':'<path d="M52 72 Q60 78 68 72" stroke="#5A2A3A" stroke-width="3" fill="none" stroke-linecap="round"/>')+'</svg>'; }
+function board(i){ const k=P[i]; return '<div class="board" style="background:'+k.c+'">'+Array.from({length:N},(x,j)=>'<button class="bub'+(popped[i].includes(j)?' p':'')+'" data-s="'+i+'" data-j="'+j+'" style="background:'+k.cols[Math.floor(j/4)]+'" aria-label="bulle"></button>').join('')+'</div>'; }
+function draw(win){ $("arena").innerHTML=[0,1].map(i=>'<div class="side'+(i===me?' me':'')+'" style="background:'+P[i].bg+'">'+chibi(i,win===i)+'<b style="color:'+P[i].d+'">'+P[i].n+(i===me?' (toi)':'')+'</b><div class="bar"><i style="width:'+(popped[i].length/N*100)+'%;background:'+P[i].d+'"></i></div>'+board(i)+'</div>').join(''); }
+function pop(i,j){ if(popped[i].includes(j)) return false; popped[i].push(j); tone(900+Math.random()*300,300,0.07,0.1,0,"sine"); return true; }
+function end(w){ over=true; clearInterval(timer); draw(w); const el=$("ch"+w); if(el) el.classList.add("hop"); [523,659,784,1047,1319].forEach((f,k)=>tone(f,f,0.3,0.09,k*0.1));
+ msg(w===me?"Bravo ! "+P[w].n+" a gagné la bataille de pop it ! 🏆":P[w].n+" a gagné cette fois ! Tu veux une revanche ?",w===me?P[w].n+" wins the pop it battle!":P[w].n+" wins this time! Rematch?",P[w].d); }
+function start(p){ me=p; popped=[[],[]]; over=false; $("pick").style.display="none"; draw(); const other=1-me;
+ msg("Prêt ? Pop pop pop ! Éclate toutes les bulles de "+P[me].n+" avant "+P[other].n+" !","Ready? Pop all of "+P[me].n+"'s bubbles before "+P[other].n+"!",P[me].d);
+ clearInterval(timer); setTimeout(()=>{ timer=setInterval(()=>{ if(over) return; const left=[...Array(N).keys()].filter(j=>!popped[other].includes(j)); if(!left.length) return; pop(other,left[Math.floor(Math.random()*left.length)]); draw(); if(popped[other].length===N) end(other); },1300); },2500); }
+$("pick").addEventListener("click",e=>{ const b=e.target.closest(".btn"); if(b) start(+b.dataset.p); });
+$("arena").addEventListener("click",e=>{ const b=e.target.closest(".bub"); if(!b||over||me<0) return; const i=+b.dataset.s, j=+b.dataset.j; if(i!==me){ tone(330,260,0.15,0.05); msg("Ça, c'est le pop it de "+P[i].n+" ! Éclate les bulles de "+P[me].n+".","That's "+P[i].n+"'s pop it! Pop "+P[me].n+"'s bubbles."); return; }
+ if(pop(i,j)){ draw(); if(popped[i].length===N) end(i); } });
+$("reset").addEventListener("click",()=>{ clearInterval(timer); over=false; me=-1; popped=[[],[]]; $("pick").style.display="flex"; $("arena").innerHTML=""; tone(600,900,0.2,0.08); msg("Choisis ton champion : Oren ou Pinki ?","Pick your champion: Oren or Pinki?"); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

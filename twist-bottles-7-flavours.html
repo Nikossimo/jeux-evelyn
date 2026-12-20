@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Les bouteilles à tourner</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#F2F8FF,#FFF2F6);color:var(--ink);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.shelf{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;border-bottom:8px solid #E8D0B8;padding-bottom:2px}.b{border:none;background:none;padding:0;cursor:pointer}.b svg{width:100%;display:block}.b.on svg{filter:drop-shadow(0 0 5px #FFC860)}
+#big svg{width:min(30vw,120px);display:block;margin:8px auto 0;cursor:pointer}.cap{transition:transform .6s ease;transform-origin:50px 22px}.cap.tw{transform:rotate(-200deg) translateY(-10px)}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.cap{transition:none}}@media (max-width:420px){.shelf{grid-template-columns:repeat(7,1fr)}}</style></head><body>
+<div class="wrap"><h1>Les bouteilles à tourner 🧃🌈</h1>
+<div class="now" id="now">Choisis une bouteille, puis tourne le bouchon et bois !<small>Pick a bottle, twist the cap and drink!</small></div>
+<div class="shelf" id="shelf"></div><div id="big"></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const F=[{fr:"framboise rose",en:"pink raspberry",c:"#FF8AB8",d:"#D8407A",e:"🩷"},{fr:"baies sauvages bleues",en:"blue wildberry",c:"#6A9AF0",d:"#2A5AC0",e:"🫐"},{fr:"cola",en:"cola mix",c:"#8A5A3A",d:"#5A3A20",e:"🥤"},
+{fr:"pomme verte",en:"green apple",c:"#8ADC6A",d:"#4AA03A",e:"🍏"},{fr:"orange",en:"orange",c:"#FFA848",d:"#D8701A",e:"🍊"},{fr:"cerise rouge foncé",en:"dark red cherry",c:"#B8203A",d:"#7A1020",e:"🍒"},{fr:"fraise rouge",en:"red strawberry",c:"#F0405A",d:"#B82038",e:"🍓"}];
+const $=id=>document.getElementById(id); let cur=-1, st=F.map(()=>0), soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function bottle(k,s0,big){ const lvl=s0>=2?(s0>=3?.15:.55):1; const top=60+(1-lvl)*86;
+ let s='<svg viewBox="0 0 100 170" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="164" rx="28" ry="4" fill="rgba(0,0,0,.08)"/>'
+ +'<path d="M36 40 L36 52 Q22 60 22 76 L22 150 Q22 160 32 160 L68 160 Q78 160 78 150 L78 76 Q78 60 64 52 L64 40 Z" fill="rgba(255,255,255,.85)" stroke="#C8D0E0" stroke-width="2.5"/>'
+ +'<clipPath id="cl'+(big?'B':'')+F.indexOf(k)+'"><path d="M36 40 L36 52 Q22 60 22 76 L22 150 Q22 160 32 160 L68 160 Q78 160 78 150 L78 76 Q78 60 64 52 L64 40 Z"/></clipPath>'
+ +'<rect x="20" y="'+top+'" width="60" height="'+(162-top)+'" fill="'+k.c+'" clip-path="url(#cl'+(big?'B':'')+F.indexOf(k)+')"/>'
+ +'<path d="M30 80 V146" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>'
+ +'<rect x="26" y="96" width="48" height="34" rx="8" fill="#fff" opacity=".9"/><text x="50" y="120" font-size="18" text-anchor="middle">'+k.e+'</text>'
+ +'<g class="cap'+(s0>=1&&big?' tw':'')+'"><rect x="33" y="22" width="34" height="20" rx="5" fill="'+k.d+'"/>'+[37,43,49,55,61].map(x=>'<rect x="'+x+'" y="24" width="2" height="16" fill="#fff" opacity=".35"/>').join('')+'</g>';
+ if(s0>=3) s+='<text x="50" y="14" font-size="14" text-anchor="middle">✨</text>';
+ return s+'</svg>'; }
+function draw(){ $("shelf").innerHTML=F.map((k,i)=>'<button class="b'+(i===cur?' on':'')+'" data-i="'+i+'" aria-label="'+k.fr+'">'+bottle(k,st[i],false)+'</button>').join('');
+ $("big").innerHTML=cur>=0?bottle(F[cur],st[cur],true):''; }
+$("shelf").addEventListener("click",e=>{ const b=e.target.closest(".b"); if(!b) return; cur=+b.dataset.i; draw(); const k=F[cur]; tone(600,800,0.12,0.07);
+ msg("La bouteille "+k.fr+" ! "+(st[cur]===0?"Touche-la pour tourner le bouchon !":"Touche-la pour boire !"),"The "+k.en+" bottle! "+(st[cur]===0?"Tap to twist the cap!":"Tap to drink!"),k.d); });
+$("big").addEventListener("click",()=>{ if(cur<0) return; const k=F[cur];
+ if(st[cur]===0){ st[cur]=1; draw(); for(let i=0;i<6;i++) tone(900+i*60,800+i*60,0.05,0.04,i*0.08,"square"); tone(1400,600,0.15,0.08,0.55,"triangle"); msg("Twist twist… pop ! Le bouchon est ouvert !","Twist twist… pop! The cap is open!",k.d); }
+ else if(st[cur]<3){ st[cur]++; draw(); [0,.3,.6].forEach(d=>tone(300,220,0.2,0.07,d)); const done=st.every(x=>x>=3);
+  if(st[cur]===3){ tone(900,1200,0.2,0.06,0.9,"triangle"); msg("Glou glou ! Tout bu ! Miam, le goût "+k.fr+" !"+(done?" Bravo, tu as goûté toutes les bouteilles ! 🎉":""),"Gulp gulp! All gone! Yummy "+k.en+"!"+(done?" You tasted every bottle!":""),k.d); if(done) [523,659,784,1047].forEach((f,n)=>tone(f,f,0.3,0.09,1.2+n*0.1,"triangle")); }
+  else msg("Glou glou ! Ça a le goût de "+k.fr+" ! Encore une gorgée ?","Gulp gulp! It tastes like "+k.en+"! One more sip?",k.d); }
+ else msg("Cette bouteille est vide ! Choisis-en une autre.","This bottle is empty! Pick another one.",k.d); });
+$("reset").addEventListener("click",()=>{ st=F.map(()=>0); cur=-1; draw(); tone(600,900,0.2,0.08); msg("Choisis une bouteille, puis tourne le bouchon et bois !","Pick a bottle, twist the cap and drink!"); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

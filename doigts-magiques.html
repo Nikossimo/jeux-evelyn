@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Doigts magiques · Magic Fingers</title>
+<style>
+  :root{
+    --bg1:#e8f4fd; --bg2:#d6ecfa; --blue:#7fb8e6; --blue-d:#4a8cc4; --ink:#2f4a63;
+    --card:#ffffffcc; --lav:#cdb9f0; --mint:#bfe8de; --star:#ffd66b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  button{font-family:inherit;color:inherit;border:0;cursor:pointer}
+  .screen{position:fixed;inset:0;display:none;flex-direction:column}
+  .screen.on{display:flex}
+
+  /* ---------- Menu ---------- */
+  #menu{align-items:center;overflow-y:auto;padding:18px 14px 10px}
+  #menu h1{margin:6px 0 0;font-size:clamp(28px,6vw,46px);text-align:center}
+  #menu .sub{margin:2px 0 14px;opacity:.7;font-size:clamp(15px,3.2vw,20px)}
+  .bubbles{font-size:clamp(28px,7vw,44px);letter-spacing:6px;margin-bottom:6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;width:min(760px,100%)}
+  .mode{background:var(--card);border-radius:26px;padding:16px 10px;box-shadow:0 6px 0 #b9d6ee;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s}
+  .mode:active{transform:translateY(4px);box-shadow:0 2px 0 #b9d6ee}
+  .mode .ic{font-size:48px;line-height:1.1}
+  .mode .fr{font-weight:800;font-size:19px}
+  .mode .en{font-size:15px;opacity:.65}
+  .mode.mix{background:linear-gradient(135deg,#d9ccf6,#c4e3f7);grid-column:1/-1}
+  footer{margin-top:auto;padding:16px 0 6px;font-size:15px;opacity:.75;text-align:center}
+
+  /* ---------- Game ---------- */
+  #top{display:flex;align-items:center;gap:10px;padding:10px 12px 0}
+  .round{width:54px;height:54px;border-radius:50%;background:var(--card);font-size:26px;box-shadow:0 4px 0 #b9d6ee;flex:none}
+  .round:active{transform:translateY(3px);box-shadow:0 1px 0 #b9d6ee}
+  #stars{margin-left:auto;background:var(--card);border-radius:30px;padding:8px 16px;font-size:24px;font-weight:800;box-shadow:0 4px 0 #b9d6ee}
+  #talk{display:flex;align-items:center;gap:10px;padding:10px 14px 0;min-height:96px}
+  #friend{font-size:64px;line-height:1;flex:none;transition:transform .3s}
+  #friend.happy{animation:jump .6s ease 2}
+  #bubble{background:#fff;border-radius:22px;padding:10px 16px;position:relative;box-shadow:0 3px 0 #c9e0f2;flex:1;max-width:620px}
+  #bubble:before{content:"";position:absolute;left:-10px;top:24px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+  #instFr{font-size:clamp(18px,4.2vw,26px);font-weight:800}
+  #instEn{font-size:clamp(14px,3.3vw,19px);opacity:.6}
+  #play{position:relative;flex:1;touch-action:none;overflow:hidden}
+  #emo{position:absolute;left:50%;top:50%;font-size:clamp(110px,30vmin,220px);line-height:1;transform:translate(-50%,-50%);
+       filter:drop-shadow(0 10px 8px #4a8cc433);will-change:transform;z-index:3}
+  #emo.breathe{animation:breathe 2.4s ease-in-out infinite}
+  #emo .to{position:absolute;left:0;top:0;opacity:0}
+  #target{position:absolute;font-size:clamp(90px,24vmin,170px);line-height:1;transform:translate(-50%,-50%);display:none;z-index:2;
+          border-radius:50%;padding:18px;background:#ffffff88;border:5px dashed var(--blue);transition:transform .2s,background .2s}
+  #target.over{transform:translate(-50%,-50%) scale(1.15);background:#bfe8dedd;border-color:#5fb79f}
+  #arrow{position:absolute;font-size:clamp(60px,16vmin,110px);display:none;z-index:1;opacity:.85;transform:translate(-50%,-50%)}
+  #ring{position:absolute;left:50%;top:50%;width:clamp(170px,44vmin,320px);height:clamp(170px,44vmin,320px);transform:translate(-50%,-50%) rotate(-90deg);display:none;z-index:2;pointer-events:none}
+  #ring circle{fill:none;stroke-width:14;stroke-linecap:round}
+  #hand{position:absolute;font-size:64px;z-index:6;pointer-events:none;opacity:0;left:0;top:0}
+  #again{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--card);border-radius:20px;padding:8px 18px;font-size:20px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:7}
+  .fx{position:absolute;font-size:44px;pointer-events:none;z-index:8}
+  #party{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#e8f4fdee;z-index:20;text-align:center}
+  #party.on{display:flex}
+  #party .big{font-size:96px;animation:jump 1s ease infinite}
+  #party h2{margin:8px 0 0;font-size:clamp(28px,7vw,44px)}
+  #party p{margin:2px 0 18px;font-size:20px;opacity:.7}
+  #party button{background:var(--blue);color:#fff;font-size:22px;font-weight:800;border-radius:24px;padding:14px 28px;box-shadow:0 5px 0 var(--blue-d)}
+  @keyframes breathe{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
+  @keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-18px) scale(1.1)}}
+  @media (prefers-reduced-motion:reduce){#emo.breathe,#friend.happy,#party .big{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ MENU ============ -->
+<section id="menu" class="screen on">
+  <div class="bubbles">🐳🦋🫐🪼🐬</div>
+  <h1>Doigts magiques 👆</h1>
+  <div class="sub">Magic Fingers · choisis un jeu / pick a game</div>
+  <div class="grid" id="modes"></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</section>
+
+<!-- ============ JEU ============ -->
+<section id="game" class="screen">
+  <div id="top">
+    <button class="round" id="home" aria-label="Menu">🏠</button>
+    <button class="round" id="repeat" aria-label="Répéter / Repeat">🗣️</button>
+    <button class="round" id="snd" aria-label="Son / Sound">🔊</button>
+    <div id="stars">⭐ 0</div>
+  </div>
+  <div id="talk">
+    <div id="friend">😢</div>
+    <div id="bubble"><div id="instFr"></div><div id="instEn"></div></div>
+  </div>
+  <div id="play">
+    <div id="arrow"></div>
+    <div id="target"></div>
+    <svg id="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="#ffffffaa"/><circle id="ringFill" cx="50" cy="50" r="42" stroke="#9b7fe0" stroke-dasharray="264" stroke-dashoffset="264"/></svg>
+    <div id="emo"></div>
+    <div id="hand">👆</div>
+    <div id="again"></div>
+  </div>
+</section>
+
+<div id="party">
+  <div class="big">🥳</div>
+  <h2>Super Evelyn !</h2>
+  <p>Amazing, Evelyn! ⭐⭐⭐⭐⭐</p>
+  <button id="partyGo">Encore ! · Again! ▶️</button>
+</div>
+
+<script>
+/* ---------------- Données ---------------- */
+const ITEMS=[
+  {e:'🐳',fr:'la baleine',en:'the whale',c:'sea'},
+  {e:'🐋',fr:'la grande baleine',en:'the big whale',c:'sea'},
+  {e:'🐟',fr:'le poisson',en:'the fish',c:'sea'},
+  {e:'🐬',fr:'le dauphin',en:'the dolphin',c:'sea'},
+  {e:'🦈',fr:'le requin',en:'the shark',c:'sea'},
+  {e:'🪼',fr:'la méduse',en:'the jellyfish',c:'sea'},
+  {e:'🧜‍♀️',fr:'la sirène',en:'the mermaid',c:'sea'},
+  {e:'🐦',fr:"l'oiseau",en:'the bird',c:'sky'},
+  {e:'🦋',fr:'le papillon',en:'the butterfly',c:'sky'},
+  {e:'✈️',fr:"l'avion",en:'the plane',c:'sky'},
+  {e:'🛸',fr:'la soucoupe volante',en:'the flying saucer',c:'sky'},
+  {e:'🪁',fr:'le cerf-volant',en:'the kite',c:'sky'},
+  {e:'🛰️',fr:'le satellite',en:'the satellite',c:'sky'},
+  {e:'🚙',fr:'la voiture',en:'the car',c:'road'},
+  {e:'🛻',fr:'le pick-up',en:'the pickup truck',c:'road'},
+  {e:'🚲',fr:'le vélo',en:'the bike',c:'road'},
+  {e:'🛴',fr:'la trottinette',en:'the scooter',c:'road'},
+  {e:'🦕',fr:'le dinosaure',en:'the dinosaur',c:'park'},
+  {e:'🥏',fr:'le frisbee',en:'the frisbee',c:'park'},
+  {e:'🫐',fr:'les myrtilles',en:'the blueberries',c:'bowl'},
+  {e:'💎',fr:'le diamant',en:'the diamond',c:'bowl'},
+  {e:'🌍',fr:'la Terre',en:'the Earth',c:'sky'}
+];
+const TARGETS={
+  sea:{e:'🌊',fr:'dans la mer',en:'into the sea'},
+  sky:{e:'🌌',fr:'dans le ciel',en:'into the sky'},
+  road:{e:'🅿️',fr:'au parking',en:'to the parking'},
+  park:{e:'🏞️',fr:'dans le parc',en:'to the park'},
+  bowl:{e:'🥣',fr:'dans le bol',en:'into the bowl'}
+};
+const RUB=[
+  {e:'🧊',to:'💧',fr:'le glaçon',en:'the ice cube'},
+  {e:'❄️',to:'💦',fr:'le flocon',en:'the snowflake'},
+  {e:'🥶',to:'😅',fr:'le bonhomme gelé',en:'the frozen face'}
+];
+const DIRS={
+  right:{a:'➡️',fr:'vers la droite',en:'to the right',x:1,y:0},
+  left:{a:'⬅️',fr:'vers la gauche',en:'to the left',x:-1,y:0},
+  up:{a:'⬆️',fr:'vers le haut',en:'up',x:0,y:-1},
+  down:{a:'⬇️',fr:'vers le bas',en:'down',x:0,y:1}
+};
+const SAD=['😢','😭','🥲','😥','😓','😰'];
+const HAPPY=['😂','🤣','😇','😅','🥹'];
+const CONF=['💙','🩵','💎','🫧','⭐','🔷','💧','🦋','🐬','🌠'];
+const BRAVO=[['Bravo !','Well done!'],['Super !','Great job!'],['Génial !','Awesome!'],['Trop fort !','So good!'],['Youpi !','Hooray!']];
+const MODES=[
+  {k:'tap',ic:'👆',fr:'Toucher',en:'Tap'},
+  {k:'double',ic:'✌️',fr:'Deux fois',en:'Double tap'},
+  {k:'hold',ic:'✋',fr:'Rester appuyé',en:'Press & hold'},
+  {k:'swipe',ic:'↔️',fr:'Glisser',en:'Swipe'},
+  {k:'drag',ic:'🤏',fr:'Déplacer',en:'Drag'},
+  {k:'rub',ic:'🫧',fr:'Frotter',en:'Rub'},
+  {k:'mix',ic:'🎲',fr:'Tout mélangé',en:'Mix them all'}
+];
+
+/* ---------------- Helpers ---------------- */
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const play=$('play'),emo=$('emo'),target=$('target'),arrow=$('arrow'),ring=$('ring'),ringFill=$('ringFill'),hand=$('hand');
+let mode='tap',R=null,busy=false,stars=0,soundOn=true,lastTap=0,idleT=null,g=null,holdRaf=null,rubAmt=0;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- Son ---------------- */
+let ac=null;
+function unlock(){ if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(ac&&ac.state==='suspended')ac.resume(); }
+function tone(f,d=.15,type='sine',v=.18,when=0,f2){
+  if(!soundOn||!ac)return;
+  const t=ac.currentTime+when,o=ac.createOscillator(),gn=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t); if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+.015);gn.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+d+.05);
+}
+const sPop=()=>tone(520,.12,'sine',.2,0,900);
+const sSoft=()=>tone(330,.18,'triangle',.12);
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.16,i*.09));
+const sRub=()=>tone(700+Math.random()*300,.05,'triangle',.05);
+let voices=[];
+function loadVoices(){voices=speechSynthesis.getVoices()}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function say(fr,en){
+  if(!soundOn||!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([txt,l])=>{
+    if(!txt)return;
+    const u=new SpeechSynthesisUtterance(txt);
+    u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.9;u.pitch=1.1;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  });
+}
+
+/* ---------------- Menu ---------------- */
+MODES.forEach(m=>{
+  const b=document.createElement('button');
+  b.className='mode'+(m.k==='mix'?' mix':'');
+  b.innerHTML=`<span class="ic">${m.ic}</span><span class="fr">${m.fr}</span><span class="en">${m.en}</span>`;
+  b.onclick=()=>{unlock();mode=m.k;stars=0;updStars();$('menu').classList.remove('on');$('game').classList.add('on');newRound();};
+  $('modes').appendChild(b);
+});
+$('home').onclick=()=>{clearHint();speechSynthesis&&speechSynthesis.cancel();$('game').classList.remove('on');$('menu').classList.add('on');};
+$('repeat').onclick=()=>{unlock();R&&say(R.fr,R.en);showHint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+$('partyGo').onclick=()=>{$('party').classList.remove('on');newRound();};
+function updStars(){$('stars').textContent='⭐ '+stars;}
+
+/* ---------------- Manches ---------------- */
+function setEmo(x,y,s=1,rot=0){emo.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) scale(${s}) rotate(${rot}deg)`;}
+function place(el,l,t){el.style.left=l+'%';el.style.top=t+'%';}
+
+function newRound(){
+  busy=false;lastTap=0;rubAmt=0;g=null;cancelHold();
+  const act=mode==='mix'?pick(['tap','double','hold','swipe','drag','rub']):mode;
+  $('friend').textContent=pick(SAD);$('friend').classList.remove('happy');
+  target.style.display='none';arrow.style.display='none';ring.style.display='none';
+  emo.getAnimations().forEach(a=>a.cancel());
+  emo.style.opacity=1;emo.className='breathe';emo.style.transition='';
+  place(emo,50,50);setEmo(0,0);
+  R={act};
+  if(act==='rub'){
+    const it=pick(RUB);R.item=it;
+    emo.innerHTML=`<span class="from">${it.e}</span><span class="to">${it.to}</span>`;
+    R.fr=`Frotte ${it.fr} pour le faire fondre !`;R.en=`Rub ${it.en} to melt it!`;
+  }else{
+    const it=pick(ITEMS);R.item=it;emo.textContent=it.e;
+    if(act==='tap'){R.fr=`Touche ${it.fr} !`;R.en=`Tap ${it.en}!`;}
+    if(act==='double'){R.fr=`Touche ${it.fr} deux fois !`;R.en=`Tap ${it.en} two times!`;}
+    if(act==='hold'){R.fr=`Reste appuyé sur ${it.fr} !`;R.en=`Press and hold ${it.en}!`;ring.style.display='block';ringFill.style.strokeDashoffset=264;}
+    if(act==='swipe'){
+      const dk=pick(Object.keys(DIRS)),d=DIRS[dk];R.dir=d;
+      arrow.textContent=d.a;arrow.style.display='block';
+      place(arrow,50+d.x*32,50+d.y*30);
+      R.fr=`Fais glisser ${it.fr} ${d.fr} !`;R.en=`Swipe ${it.en} ${d.en}!`;
+    }
+    if(act==='drag'){
+      const T=TARGETS[it.c];R.target=T;target.textContent=T.e;target.style.display='block';target.classList.remove('over');
+      const portrait=play.clientHeight>play.clientWidth;
+      const flip=Math.random()<.5;
+      if(portrait){place(emo,50,flip?72:28);place(target,50,flip?26:74);}
+      else{place(emo,flip?72:28,50);place(target,flip?26:74,50);}
+      R.fr=`Emmène ${it.fr} ${T.fr} !`;R.en=`Bring ${it.en} ${T.en}!`;
+    }
+  }
+  $('instFr').textContent=R.fr;$('instEn').textContent=R.en;
+  say(R.fr,R.en);
+  clearHint();setTimeout(()=>{if(!busy)showHint()},1400);
+  resetIdle();
+}
+
+/* ---------------- Main fantôme (aide) ---------------- */
+function center(el){const r=el.getBoundingClientRect(),p=play.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};}
+function clearHint(){hand.getAnimations().forEach(a=>a.cancel());hand.style.opacity=0;clearTimeout(idleT);}
+function resetIdle(){clearTimeout(idleT);idleT=setTimeout(()=>{if(!busy&&$('game').classList.contains('on'))showHint()},6000);}
+function showHint(){
+  if(!R||busy)return;
+  hand.getAnimations().forEach(a=>a.cancel());
+  const c=center(emo);hand.style.left=(c.x-18)+'px';hand.style.top=(c.y+10)+'px';
+  const T=(x,y,s=1)=>`translate(${x}px,${y}px) scale(${s})`;
+  let k,o={duration:1600,iterations:3,easing:'ease-in-out'};
+  switch(R.act){
+    case 'tap':k=[{opacity:1,transform:T(0,30)},{opacity:1,transform:T(0,0,.85)},{opacity:1,transform:T(0,30)}];o.duration=900;break;
+    case 'double':k=[{opacity:1,transform:T(0,30)},{transform:T(0,0,.85),offset:.2},{transform:T(0,25),offset:.4},{transform:T(0,0,.85),offset:.6},{opacity:1,transform:T(0,30)}];o.duration=1300;break;
+    case 'hold':k=[{opacity:1,transform:T(0,30)},{opacity:1,transform:T(0,0,.85),offset:.2},{opacity:1,transform:T(0,0,.85),offset:.85},{opacity:0,transform:T(0,30)}];o.duration=2200;o.iterations=2;break;
+    case 'swipe':{const d=R.dir,L=Math.min(play.clientWidth,play.clientHeight)*.32;k=[{opacity:0,transform:T(0,0)},{opacity:1,transform:T(0,0,.9),offset:.15},{opacity:1,transform:T(d.x*L,d.y*L,.9),offset:.8},{opacity:0,transform:T(d.x*L,d.y*L)}];break;}
+    case 'drag':{const t=center(target);k=[{opacity:0,transform:T(0,0)},{opacity:1,transform:T(0,0,.9),offset:.15},{opacity:1,transform:T(t.x-c.x,t.y-c.y,.9),offset:.8},{opacity:0,transform:T(t.x-c.x,t.y-c.y)}];o.duration=2000;break;}
+    case 'rub':k=[{opacity:1,transform:T(-50,0)},{transform:T(50,-10)},{transform:T(-50,10)},{transform:T(50,0)},{opacity:1,transform:T(-50,0)}];o.duration=1400;break;
+  }
+  if(RM){o.iterations=1;}
+  hand.animate(k,o);
+  resetIdle();
+}
+
+/* ---------------- Gestes ---------------- */
+function hitEmo(x,y,pad=50){const r=emo.getBoundingClientRect();return x>r.left-pad&&x<r.right+pad&&y>r.top-pad&&y<r.bottom+pad;}
+function overTarget(x,y){const r=target.getBoundingClientRect();return x>r.left-20&&x<r.right+20&&y>r.top-20&&y<r.bottom+20;}
+function gentle(fr,en){const a=$('again');a.textContent=`${fr} · ${en}`;a.style.opacity=1;sSoft();setTimeout(()=>a.style.opacity=0,1600);}
+
+play.addEventListener('contextmenu',e=>e.preventDefault());
+play.addEventListener('pointerdown',e=>{
+  unlock();if(busy||!R)return;
+  try{play.setPointerCapture(e.pointerId)}catch(_){}
+  clearHint();resetIdle();
+  g={id:e.pointerId,x0:e.clientX,y0:e.clientY,t0:performance.now(),on:hitEmo(e.clientX,e.clientY),px:e.clientX,py:e.clientY};
+  if(g.on){emo.classList.remove('breathe');}
+  if(R.act==='hold'&&g.on)startHold();
+  if(R.act==='drag'&&g.on){sPop();setEmo(0,0,1.12);}
+  if((R.act==='tap'||R.act==='double')&&g.on)setEmo(0,0,.92);
+});
+play.addEventListener('pointermove',e=>{
+  if(!g||e.pointerId!==g.id||busy)return;
+  const dx=e.clientX-g.x0,dy=e.clientY-g.y0,step=Math.hypot(e.clientX-g.px,e.clientY-g.py);
+  g.px=e.clientX;g.py=e.clientY;
+  if(R.act==='hold'&&Math.hypot(dx,dy)>45)cancelHold(true);
+  if(R.act==='drag'&&g.on){setEmo(dx,dy,1.12);target.classList.toggle('over',overTarget(e.clientX,e.clientY));}
+  if(R.act==='swipe')setEmo(dx*.35,dy*.35);
+  if(R.act==='rub'&&hitEmo(e.clientX,e.clientY,30)){
+    rubAmt+=step;if(Math.random()<.35)sRub();
+    const p=Math.min(rubAmt/1300,1);
+    emo.querySelector('.from').style.opacity=1-p;emo.querySelector('.to').style.opacity=p;
+    setEmo(Math.sin(rubAmt/18)*6,0,1-p*.08,Math.sin(rubAmt/25)*6);
+    if(p>=1)win();
+  }
+});
+function endPointer(e){
+  if(!g||e.pointerId!==g.id)return;
+  const G=g;g=null;if(busy)return;
+  const dx=e.clientX-G.x0,dy=e.clientY-G.y0,dist=Math.hypot(dx,dy);
+  switch(R.act){
+    case 'tap':
+      if(G.on&&dist<40)win();else{setEmo(0,0);emo.classList.add('breathe');}
+      break;
+    case 'double':
+      if(G.on&&dist<40){
+        const now=performance.now();
+        if(now-lastTap<550)win();
+        else{lastTap=now;sPop();setEmo(0,0,1.08);setTimeout(()=>{if(!busy)setEmo(0,0)},150);}
+      }else setEmo(0,0);
+      break;
+    case 'hold':cancelHold(G.on);break;
+    case 'swipe':{
+      const d=R.dir;
+      if(dist>70){
+        const ok=Math.abs(dx)>Math.abs(dy)?(Math.sign(dx)===d.x&&d.x!==0):(Math.sign(dy)===d.y&&d.y!==0);
+        if(ok)win();else{setEmo(0,0);gentle(`Plutôt ${d.fr} ${d.a}`,`Try ${d.en} ${d.a}`);}
+      }else setEmo(0,0);
+      break;}
+    case 'drag':
+      if(G.on){
+        if(overTarget(e.clientX,e.clientY))win();
+        else{emo.style.transition='transform .35s cubic-bezier(.3,1.6,.5,1)';setEmo(0,0);target.classList.remove('over');setTimeout(()=>emo.style.transition='',380);}
+      }
+      break;
+    case 'rub':if(rubAmt<1300)setEmo(0,0);break;
+  }
+}
+play.addEventListener('pointerup',endPointer);
+play.addEventListener('pointercancel',endPointer);
+
+/* Appui long */
+let holdStart=0,holdOsc=null;
+function startHold(){
+  holdStart=performance.now();
+  if(soundOn&&ac){const o=ac.createOscillator(),gn=ac.createGain();o.type='sine';o.frequency.setValueAtTime(300,ac.currentTime);o.frequency.linearRampToValueAtTime(700,ac.currentTime+1.3);gn.gain.value=.06;o.connect(gn).connect(ac.destination);o.start();holdOsc={o,gn};}
+  const loop=()=>{
+    const p=Math.min((performance.now()-holdStart)/1300,1);
+    ringFill.style.strokeDashoffset=264*(1-p);setEmo(0,0,1+p*.25);
+    if(p>=1){stopOsc();holdRaf=null;win();return;}
+    holdRaf=requestAnimationFrame(loop);
+  };
+  holdRaf=requestAnimationFrame(loop);
+}
+function stopOsc(){if(holdOsc){try{holdOsc.o.stop()}catch(_){}holdOsc=null;}}
+function cancelHold(tooEarly){
+  if(holdRaf){cancelAnimationFrame(holdRaf);holdRaf=null;stopOsc();ringFill.style.strokeDashoffset=264;setEmo(0,0);
+    if(tooEarly&&!busy)gentle('Reste appuyé plus longtemps ✋','Hold a bit longer ✋');}
+}
+
+/* ---------------- Victoire ---------------- */
+function burst(n=14){
+  const c=center(emo);
+  for(let i=0;i<n;i++){
+    const s=document.createElement('div');s.className='fx';s.textContent=pick(CONF.concat([R.item.e]));
+    s.style.left=(c.x-22)+'px';s.style.top=(c.y-22)+'px';play.appendChild(s);
+    const a=Math.random()*Math.PI*2,L=120+Math.random()*160;
+    s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1.1) rotate(${Math.random()*80-40}deg)`,opacity:0}],{duration:RM?400:1100+Math.random()*500,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();
+  }
+}
+function win(){
+  if(busy)return;busy=true;clearHint();cancelHold(false);
+  emo.classList.remove('breathe');
+  const T=(x,y,s,r=0)=>`translate(-50%,-50%) translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
+  const dur=RM?200:700;
+  switch(R.act){
+    case 'tap':emo.animate([{transform:T(0,0,1)},{transform:T(0,0,1.35)},{transform:T(0,0,1)}],{duration:dur});break;
+    case 'double':emo.animate([{transform:T(0,0,1,0)},{transform:T(0,0,1.2,360)}],{duration:dur,fill:'forwards'});break;
+    case 'hold':emo.animate([{transform:T(0,0,1.25)},{transform:T(0,0,1.5)},{transform:T(0,0,1.1)}],{duration:dur,fill:'forwards'});ring.style.display='none';break;
+    case 'swipe':{const d=R.dir,L=Math.max(play.clientWidth,play.clientHeight);emo.animate([{transform:T(0,0,1)},{transform:T(d.x*L,d.y*L,.8)}],{duration:RM?200:900,easing:'ease-in',fill:'forwards'});break;}
+    case 'drag':{const t=center(target),c0=emo.getBoundingClientRect(),p=play.getBoundingClientRect();
+      const ex=parseFloat(emo.style.left)/100*p.width,ey=parseFloat(emo.style.top)/100*p.height;
+      emo.animate([{transform:T(c0.left+c0.width/2-p.left-ex,c0.top+c0.height/2-p.top-ey,1.1)},{transform:T(t.x-ex,t.y-ey,.55)}],{duration:RM?150:450,fill:'forwards'});
+      target.classList.remove('over');target.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(1.25)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:600});break;}
+    case 'rub':emo.animate([{transform:T(0,0,1)},{transform:T(0,-20,1.2)},{transform:T(0,0,1)}],{duration:dur});break;
+  }
+  setTimeout(burst,R.act==='swipe'?0:150);
+  sWin();
+  const f=$('friend');f.textContent=pick(HAPPY);f.classList.add('happy');
+  const b=pick(BRAVO);$('instFr').textContent=b[0]+' 💙';$('instEn').textContent=b[1];
+  setTimeout(()=>say(b[0],b[1]),250);
+  stars++;updStars();
+  setTimeout(()=>{
+    if(!$('game').classList.contains('on'))return;
+    if(stars%5===0){$('party').classList.add('on');say('Super Evelyn ! Tu as gagné cinq étoiles !','Amazing Evelyn! You got five stars!');sWin();setTimeout(sWin,400);}
+    else newRound();
+  },2400);
+}
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

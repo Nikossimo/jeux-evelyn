@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La robe de Pinki</title>
+<style>
+  :root{ --ink:#5A3450; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFF6FB,#FBE8F4 50%,#F4DCEE);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:16px 12px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(20px,5.4vw,30px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .pinkiWrap{display:flex;justify-content:center;margin:2px 0;position:relative;}
+  .pinki{width:clamp(150px,44vw,210px);}
+  .pinki svg{width:100%;height:auto;display:block;overflow:visible;}
+  .pinki.shimmer #dress{animation:shim .6s ease;}
+  .spark{position:fixed;pointer-events:none;z-index:20;font-size:20px;}
+
+  .palette{display:flex;justify-content:center;gap:11px;flex-wrap:wrap;margin:12px 0 6px;}
+  .col{cursor:pointer;border:none;border-radius:50%;width:50px;height:50px;box-shadow:0 5px 0 rgba(0,0,0,.16), inset -4px -4px 0 rgba(0,0,0,.1);transition:transform .1s ease;}
+  .col:active{transform:scale(.9);}
+  .col:focus-visible,.btn:focus-visible{outline:3px solid #E88AB8;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#5A3450;background:#fff;box-shadow:0 5px 0 rgba(160,110,150,.28);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(160,110,150,.28);}
+  .btn.dice{background:#F5C6E2;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes shim{0%{transform:scale(1);}40%{transform:scale(1.04);filter:brightness(1.2);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .pinki.shimmer #dress{animation:none;} .spark{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La robe de Pinki 👗🎨</h1>
+    <p class="subtitle">Choisis une couleur pour teindre sa robe !</p>
+
+    <div class="now" id="now">Choisis une couleur 👇</div>
+
+    <div class="pinkiWrap"><div class="pinki" id="pinki"></div></div>
+
+    <div class="palette" id="palette"></div>
+
+    <div class="actions">
+      <button class="btn dice" id="dice">🎲 Surprise</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {fr:"Rouge",en:"Red",css:"#E8484A"},
+    {fr:"Bleu",en:"Blue",css:"#3B82D6"},
+    {fr:"Jaune",en:"Yellow",css:"#F4CE2E"},
+    {fr:"Vert",en:"Green",css:"#6DBE5A"},
+    {fr:"Violet",en:"Purple",css:"#7B4FD0"},
+    {fr:"Orange",en:"Orange",css:"#F39A3E"}
+  ];
+  let dress="#EDE6EE", soundOn=true;
+  const pinki=document.getElementById("pinki");
+  const now=document.getElementById("now");
+  const pal=document.getElementById("palette");
+
+  function lighten(hex,a){ if(hex[0]!=="#")return hex; const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.round(r+(255-r)*a);g=Math.round(g+(255-g)*a);b=Math.round(b+(255-b)*a); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+  function pinkiSVG(){
+    const c="#F58FBE";
+    return '<svg viewBox="0 0 160 180" xmlns="http://www.w3.org/2000/svg">'
+      // pieds
+      + '<ellipse cx="66" cy="170" rx="14" ry="7" fill="'+c+'"/><ellipse cx="94" cy="170" rx="14" ry="7" fill="'+c+'"/>'
+      // corps (tête + haut)
+      + '<rect x="44" y="18" width="72" height="86" rx="34" fill="'+c+'"/>'
+      // robe (jupe évasée + bustier) — recolorable
+      + '<g id="dress">'
+      + '<path d="M50 92 L110 92 L128 158 Q128 164 118 164 L42 164 Q32 164 32 158 Z" fill="'+dress+'"/>'
+      + '<path d="M42 158 q10 8 18 0 q10 8 18 0 q10 8 18 0 q10 8 18 0" fill="none" stroke="'+lighten(dress,.35)+'" stroke-width="4"/>'
+      + '<rect x="52" y="78" width="56" height="18" rx="6" fill="'+dress+'"/>'
+      + '<path d="M58 78 L52 62 M102 78 L108 62" stroke="'+dress+'" stroke-width="6" stroke-linecap="round"/>'
+      + '<circle cx="66" cy="120" r="4" fill="'+lighten(dress,.4)+'"/><circle cx="94" cy="128" r="4" fill="'+lighten(dress,.4)+'"/><circle cx="80" cy="112" r="4" fill="'+lighten(dress,.4)+'"/>'
+      + '</g>'
+      // visage
+      + '<ellipse cx="66" cy="52" rx="12" ry="15" fill="#fff"/><ellipse cx="94" cy="52" rx="12" ry="15" fill="#fff"/>'
+      + '<circle cx="66" cy="55" r="5" fill="#5a2440"/><circle cx="94" cy="55" r="5" fill="#5a2440"/>'
+      + '<circle cx="64" cy="53" r="1.6" fill="#fff"/><circle cx="92" cy="53" r="1.6" fill="#fff"/>'
+      + '<circle cx="52" cy="70" r="6" fill="#F27DAF" opacity=".6"/><circle cx="108" cy="70" r="6" fill="#F27DAF" opacity=".6"/>'
+      + '<path d="M70 82 Q80 90 90 82" stroke="#5a2440" stroke-width="3" fill="none" stroke-linecap="round"/>'
+      // petit nœud
+      + '<path d="M80 20 L68 12 L68 26 Z" fill="#E8607A"/><path d="M80 20 L92 12 L92 26 Z" fill="#E8607A"/><circle cx="80" cy="20" r="4" fill="#D0405E"/>'
+      + '</svg>';
+  }
+  function render(){ pinki.innerHTML=pinkiSVG(); }
+  render();
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function shimmer(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[659,880,1175]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.11,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.3); t+=0.06; }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.1; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.12; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+  function sparkle(){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r=pinki.getBoundingClientRect();
+    for(let i=0;i<8;i++){ const s=document.createElement("div"); s.className="spark"; s.textContent="✨";
+      s.style.left=(r.left+r.width*(0.25+Math.random()*0.5))+"px"; s.style.top=(r.top+r.height*(0.5+Math.random()*0.3))+"px"; document.body.appendChild(s);
+      s.animate([{transform:"scale(0)",opacity:1},{transform:"scale(1.2) translateY(-24px)",opacity:0}],{duration:800,delay:i*40,easing:"ease-out"}).onfinish=()=>s.remove(); } }
+
+  function dye(c){
+    dress=c.css; render(); pinki.classList.remove("shimmer"); void pinki.offsetWidth; pinki.classList.add("shimmer");
+    shimmer(); sparkle();
+    now.innerHTML="Robe "+c.fr+" ! 👗<small>que c'est joli ! · "+c.en+"</small>"; now.style.color=c.css;
+    say("La robe de Pinki est "+c.fr, "Pinki's dress is "+c.en);
+  }
+
+  COLORS.forEach(c=>{ const b=document.createElement("button"); b.className="col"; b.style.background=c.css; b.setAttribute("aria-label",c.fr);
+    b.addEventListener("click",()=>dye(c)); pal.appendChild(b); });
+
+  document.getElementById("dice").addEventListener("click",()=>dye(COLORS[Math.floor(Math.random()*COLORS.length)]));
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La piscine à œufs surprises</title>
+<style>
+  :root{ --ink:#F3EEFA; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#2E3A66,#46568E 60%,#5E6EA6);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:14px 8px 40px;text-align:center;}
+  h1{font-size:clamp(17px,4.1vw,26px);margin:6px 0 2px;text-shadow:0 0 16px rgba(200,190,255,.4);}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.9;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(19px,5vw,28px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s ease;text-shadow:0 2px 8px rgba(0,0,0,.25);}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.78;color:var(--ink);text-shadow:none;}
+
+  .fam{display:flex;justify-content:center;align-items:flex-end;gap:4px;flex-wrap:wrap;margin:6px 0;}
+  .member{position:relative;cursor:pointer;border:none;background:none;padding:3px 2px;border-radius:12px;transition:transform .1s ease;flex:1;min-width:56px;max-width:74px;}
+  .member.active{box-shadow:inset 0 0 0 3px #FBD46A;background:rgba(255,255,255,.12);}
+  .member:active{transform:scale(.95);}
+  .mw{width:100%;}
+  .char{width:100%;}
+  .char svg{width:100%;height:auto;display:block;overflow:visible;}
+  .char.happy{animation:hop .4s ease;}
+  .char.chomp .mouth{transform:scaleY(1.6);}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .mn{font-weight:800;font-size:9.5px;margin-top:0;}
+  .mc{font-size:8.5px;opacity:.8;}
+
+  .pool{position:relative;background:linear-gradient(180deg,#5AC0E0,#3B9AD0);border-radius:0 0 26px 26px;box-shadow:inset 0 6px 14px rgba(0,0,0,.2), inset 0 0 0 5px rgba(255,255,255,.25);
+    padding:14px 10px 12px;margin:8px auto 4px;max-width:440px;}
+  .pool::before{content:"~ ~ ~ ~ ~";position:absolute;top:4px;left:0;right:0;text-align:center;color:rgba(255,255,255,.4);font-size:14px;letter-spacing:6px;}
+  .eggs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px;}
+  .egg{cursor:pointer;border:none;background:none;padding:2px;transition:transform .1s ease;}
+  .egg svg{width:100%;height:auto;display:block;overflow:visible;}
+  .egg.float{animation:float 2.6s ease-in-out infinite;}
+  .egg:active{transform:scale(.9);}
+  .egg:focus-visible,.member:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+  .flyer{position:fixed;pointer-events:none;z-index:20;width:36px;}
+  .flyer svg{width:100%;height:auto;display:block;}
+  .confetti{position:fixed;pointer-events:none;z-index:19;border-radius:2px;}
+
+  .total{font-size:12px;font-weight:800;opacity:.85;margin-top:6px;}
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#40376a;background:rgba(255,255,255,.9);box-shadow:0 5px 0 rgba(0,0,0,.22);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22);}
+
+  footer{margin-top:14px;font-size:14px;opacity:.66;font-weight:700;}
+  @keyframes hop{0%,100%{transform:translateY(0);}40%{transform:translateY(-8px);}}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-5px) rotate(3deg);}}
+  @media (prefers-reduced-motion: reduce){ .char.happy,.egg.float{animation:none;} .char.chomp .mouth{transform:none;} .flyer,.confetti{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La piscine à œufs surprises 🥚🏊</h1>
+    <p class="subtitle">Choisis un copain 👆 puis attrape un œuf 👇</p>
+
+    <div class="now" id="now">Choisis un copain 👆</div>
+
+    <div class="fam" id="fam"></div>
+
+    <div class="pool"><div class="eggs" id="eggs"></div></div>
+    <div class="total" id="total"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FAM=[
+    {id:"papa",name:"Papa",color:"#3B5A8A",eye:"#12294a",cheek:"#2A4A78",costume:"papa"},
+    {id:"maman",name:"Maman",color:"#C266A0",eye:"#5a2a48",cheek:"#B0568E",costume:"maman"},
+    {id:"johnny",name:"Johnny",color:"#6FA8E0",eye:"#1e3a5a",cheek:"#5A92D0"},
+    {id:"dolly",name:"Dolly",color:"#F58FBE",eye:"#5a2440",cheek:"#F27DAF"},
+    {id:"henry",name:"Henry",color:"#7B4FD0",eye:"#2e1a52",cheek:"#6A3EBE"},
+    {id:"chiya",name:"Chiya",color:"#6DBE5A",eye:"#2a4a24",cheek:"#57A346"}
+  ];
+  FAM.forEach(f=>f.count=0);
+  const FM={}; FAM.forEach(f=>FM[f.id]=f);
+  const EGGCOLORS=[
+    {fr:"rouge",en:"red",css:"#E8484A"},
+    {fr:"vert",en:"green",css:"#6DBE5A"},
+    {fr:"bleu",en:"blue",css:"#3B82D6"},
+    {fr:"rose",en:"pink",css:"#F58FBE"},
+    {fr:"violet",en:"purple",css:"#7B4FD0"}
+  ];
+  const N=8;
+  let active=null, total=0, soundOn=true, busy=false;
+  const famBox=document.getElementById("fam");
+  const eggsBox=document.getElementById("eggs");
+  const now=document.getElementById("now");
+  const totalEl=document.getElementById("total");
+
+  function eggSVG(c){
+    return '<svg viewBox="0 0 60 78" xmlns="http://www.w3.org/2000/svg">'
+      + '<ellipse cx="30" cy="42" rx="24" ry="30" fill="'+c.css+'"/>'
+      + '<ellipse cx="22" cy="28" rx="7" ry="10" fill="#fff" opacity=".3"/>'
+      + '<path d="M8 44 q7 -5 14 0 q7 5 14 0 q7 -5 14 0" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/>'
+      + '<circle cx="20" cy="56" r="3" fill="#fff" opacity=".5"/><circle cx="40" cy="50" r="3.5" fill="#fff" opacity=".5"/></svg>';
+  }
+  function blobSVG(c){
+    let top="",face="";
+    if(c.costume==="papa"){ top='<rect x="40" y="20" width="20" height="4" rx="2" fill="#2a2a2a"/>';
+      face='<path d="M52 96 q8 4 16 0" stroke="'+c.eye+'" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>'; }
+    if(c.costume==="maman"){ top='<circle cx="82" cy="30" r="6" fill="#F4CE2E"/><circle cx="82" cy="30" r="2.5" fill="#F39A3E"/>';
+      face='<path d="M38 52 l-5 -4 M78 52 l5 -4" stroke="'+c.eye+'" stroke-width="2" stroke-linecap="round"/>'; }
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + top
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="12" ry="15" fill="#fff"/><ellipse cx="74" cy="60" rx="12" ry="15" fill="#fff"/>'
+      + '<circle cx="48" cy="63" r="5" fill="'+c.eye+'"/><circle cx="74" cy="63" r="5" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="61" r="1.5" fill="#fff"/><circle cx="72" cy="61" r="1.5" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + face
+      + '<ellipse class="mouth" cx="60" cy="92" rx="8" ry="5" fill="#3a2030"/></svg>';
+  }
+
+  function renderFam(){
+    famBox.innerHTML="";
+    FAM.forEach(f=>{ const btn=document.createElement("button"); btn.className="member"+(f.id===active?" active":""); btn.id="mem-"+f.id; btn.setAttribute("aria-label",f.name);
+      btn.innerHTML='<div class="mw"><div class="char" id="char-'+f.id+'">'+blobSVG(f)+'</div></div>'
+        +'<div class="mn">'+f.name+'</div><div class="mc" id="mc-'+f.id+'">'+f.count+' 🥚</div>';
+      btn.addEventListener("click",()=>select(f.id)); famBox.appendChild(btn); });
+  }
+  function select(id){ active=id; document.querySelectorAll(".member").forEach(el=>el.classList.toggle("active",el.id==="mem-"+id));
+    now.innerHTML=FM[id].name+" veut un œuf ! 🥚<small>attrape un œuf dans la piscine 👇</small>"; now.style.color=FM[id].color; }
+
+  function randEgg(){ return EGGCOLORS[Math.floor(Math.random()*EGGCOLORS.length)]; }
+  function renderEggs(){
+    eggsBox.innerHTML="";
+    for(let i=0;i<N;i++){ const c=randEgg(); const b=document.createElement("button"); b.className="egg float"; b.style.animationDelay=(i*0.2)+"s"; b.id="egg-"+i; b._c=c;
+      b.setAttribute("aria-label","Œuf "+c.fr); b.innerHTML=eggSVG(c); b.addEventListener("click",(ev)=>grab(i,ev)); eggsBox.appendChild(b); }
+  }
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4800;
+    const m=ctx.createGain(); m.gain.value=0.6; lp.connect(m); m.connect(ctx.destination); }
+  function crackS(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="square"; o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(90,t+0.1);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.14,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.13);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.15); }
+  function tada(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[523,659,784]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.3); t+=0.08; }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.96; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.96; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+  function confetti(x,y,col){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for(let i=0;i<12;i++){ const d=document.createElement("div"); d.className="confetti"; const s=6+Math.random()*6;
+      d.style.width=s+"px"; d.style.height=s+"px"; d.style.background=Math.random()<0.5?col:EGGCOLORS[Math.floor(Math.random()*5)].css;
+      d.style.left=(x-s/2)+"px"; d.style.top=(y-s/2)+"px"; document.body.appendChild(d);
+      const a=Math.random()*Math.PI*2,dist=30+Math.random()*70; const dx=Math.cos(a)*dist,dy=Math.sin(a)*dist-20;
+      d.animate([{transform:"translate(0,0)",opacity:1},{transform:"translate("+dx+"px,"+(dy+100)+"px) rotate(360deg)",opacity:0}],{duration:850,easing:"cubic-bezier(.2,.6,.4,1)"}).onfinish=()=>d.remove(); } }
+
+  function grab(i, ev){
+    if(busy) return;
+    if(!active){ now.innerHTML="Choisis d'abord un copain ! 👆<small>en haut</small>"; now.style.color="#FBD46A"; return; }
+    busy=true;
+    const egg=ev.currentTarget; const c=egg._c; const f=FM[active];
+    const r=egg.getBoundingClientRect(); crackS();
+    const char=document.getElementById("char-"+active); const b=char.getBoundingClientRect();
+    confetti(r.left+r.width/2, r.top+r.height/2, c.css);
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="flyer"; el.innerHTML=eggSVG(c);
+      el.style.left=(r.left+r.width/2-18)+"px"; el.style.top=(r.top+r.height/2-24)+"px"; document.body.appendChild(el);
+      const dx=(b.left+b.width/2)-(r.left+r.width/2); const dy=(b.top+b.height*0.5)-(r.top+r.height/2);
+      el.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale(.3)",opacity:0}],{duration:520,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove();
+    }
+    now.innerHTML="Un œuf "+c.fr+" ! 🥚<small>pour "+f.name+" · "+c.en+"</small>"; now.style.color=c.css;
+    setTimeout(()=>{
+      tada(); char.classList.remove("happy"); void char.offsetWidth; char.classList.add("happy");
+      char.classList.remove("chomp"); void char.offsetWidth; char.classList.add("chomp");
+      f.count++; total++; document.getElementById("mc-"+active).textContent=f.count+" 🥚"; totalEl.textContent="Total : "+total+" 🥚";
+      say(f.name+", un œuf "+c.fr+" !", f.name+", a "+c.en+" egg!");
+      setTimeout(()=>char.classList.remove("chomp"),200);
+      // respawn this egg with a new colour
+      const nc=randEgg(); egg._c=nc; egg.innerHTML=eggSVG(nc); egg.setAttribute("aria-label","Œuf "+nc.fr);
+      busy=false;
+    }, 480);
+  }
+
+  document.getElementById("reset").addEventListener("click",()=>{ FAM.forEach(f=>f.count=0); total=0; active=null; renderFam(); renderEggs(); totalEl.textContent="";
+    now.innerHTML="Choisis un copain 👆"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderFam(); renderEggs();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

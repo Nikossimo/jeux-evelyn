@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Magenta et Simon, les inséparables</title>
+<style>
+  :root{ --ink:#3A3A50; }
+  *{box-sizing:border-box;} html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(180deg,#EAF2FF,#F2F4F8);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,27px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,23px);font-weight:900;min-height:2.3em;margin:4px 0 6px;color:#B02A88;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .stage{width:min(92vw,380px);margin:0 auto;} .stage svg{width:100%;height:auto;display:block;}
+  .stage.pop svg{animation:pop .6s ease;}
+  .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+  .tool{border:none;cursor:pointer;border-radius:18px;padding:8px 4px;font-weight:900;font-size:13px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,100,.22);}
+  .tool b{display:block;font-size:28px;}
+  .tool:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%,100%{transform:scale(1)}40%{transform:scale(1.08)}}
+  @media (prefers-reduced-motion: reduce){ .stage.pop svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Magenta et Simon, les inséparables 💗💛</h1>
+  <div class="now" id="now">Magenta et Simon s'entraident ! Choisis ce qu'ils font ensemble.<small>Magenta and Simon help each other! Pick what they do together.</small></div>
+  <div class="stage" id="stage"></div>
+  <div class="tools">
+    <button class="tool" data-a="hand"><b>🤝</b>la main</button><button class="tool" data-a="five"><b>🙌</b>tope là</button><button class="tool" data-a="share"><b>🍑🍌</b>partager</button>
+    <button class="tool" data-a="hug"><b>🤗</b>câlin</button><button class="tool" data-a="fuse"><b>✨</b>fusion</button><button class="tool" data-a="sound" id="sound" aria-pressed="true"><b>🔊</b>son</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  let mode="", fused=false, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  // ---- audio
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+
+
+  function blob(x,c,dark,label,happy,arm,extra){ let s='<g transform="translate('+x+',0)"><ellipse cx="0" cy="186" rx="34" ry="5" fill="rgba(0,0,0,.08)"/><ellipse cx="-14" cy="180" rx="13" ry="7" fill="'+c+'"/><ellipse cx="14" cy="180" rx="13" ry="7" fill="'+c+'"/><rect x="-36" y="80" width="72" height="100" rx="34" fill="'+c+'" stroke="#E2D6E0" stroke-width="2"/>';
+    if(arm) s+='<path d="'+arm+'" stroke="'+c+'" stroke-width="11" fill="none" stroke-linecap="round"/>';
+    s+='<ellipse cx="-13" cy="114" rx="10" ry="12" fill="#fff"/><ellipse cx="13" cy="114" rx="10" ry="12" fill="#fff"/><circle cx="-13" cy="117" r="5" fill="'+dark+'"/><circle cx="13" cy="117" r="5" fill="'+dark+'"/><circle cx="-15" cy="114" r="1.8" fill="#fff"/><circle cx="11" cy="114" r="1.8" fill="#fff"/>'
+      +'<circle cx="-25" cy="132" r="5" fill="#FF8AB0" opacity=".5"/><circle cx="25" cy="132" r="5" fill="#FF8AB0" opacity=".5"/>'
+      +(happy?'<path d="M-9 140 Q0 150 9 140" stroke="'+dark+'" stroke-width="3.5" fill="#fff" stroke-linecap="round"/>':'<path d="M-8 141 Q0 148 8 141" stroke="'+dark+'" stroke-width="3.2" fill="none" stroke-linecap="round"/>')
+      +(extra||'')+'<text x="0" y="168" font-size="11" text-anchor="middle" font-weight="900" fill="'+(label==="Simon"?"#8A6A10":"#fff")+'">'+label+'</text></g>'; return s; }
+  const bow='<path d="M0 82 L-14 72 L-14 92 Z M0 82 L14 72 L14 92 Z" fill="#E85AA0"/><circle cx="0" cy="82" r="5" fill="#D0407E"/>';
+  const drop='<path d="M0 82 L-8 70 L0 58 L8 70 Z" fill="#F8A0E0" stroke="#B02A88" stroke-width="1.5"/>';
+  const shine='<path d="M-10 82 L-16 62 M10 82 L16 62" stroke="#D8B020" stroke-width="3" stroke-linecap="round"/><circle cx="-16" cy="60" r="5" fill="#FFE070" stroke="#D8B020" stroke-width="2"/><circle cx="16" cy="60" r="5" fill="#FFE070" stroke="#D8B020" stroke-width="2"/>';
+  function scene(){ let s='<svg viewBox="0 0 380 200" xmlns="http://www.w3.org/2000/svg">'; const h=mode!=="";
+    if(fused){ s+='<defs><linearGradient id="fz" x1="0" x2="1"><stop offset="0" stop-color="#E85AC0"/><stop offset="1" stop-color="#FFE070"/></linearGradient></defs>'
+      +'<g transform="translate(190,0) scale(1.15) translate(0,-24)"><ellipse cx="0" cy="186" rx="40" ry="5" fill="rgba(0,0,0,.08)"/><ellipse cx="-16" cy="180" rx="14" ry="7" fill="#E85AC0"/><ellipse cx="16" cy="180" rx="14" ry="7" fill="#FFE070"/><rect x="-42" y="80" width="84" height="100" rx="38" fill="url(#fz)"/>'+drop+'<g transform="translate(22,6) scale(.7)">'+shine+'</g>'
+      +'<ellipse cx="-14" cy="114" rx="10" ry="12" fill="#fff"/><ellipse cx="14" cy="114" rx="10" ry="12" fill="#fff"/><circle cx="-14" cy="117" r="5" fill="#5A1A2A"/><circle cx="14" cy="117" r="5" fill="#3A3A50"/><path d="M-10 140 Q0 152 10 140" stroke="#5A1A2A" stroke-width="3.5" fill="#fff" stroke-linecap="round"/><circle cx="-28" cy="132" r="5" fill="#FF8AB0" opacity=".5"/><circle cx="28" cy="132" r="5" fill="#FF8AB0" opacity=".5"/><text x="0" y="168" font-size="11" text-anchor="middle" font-weight="900" fill="#fff">Simenta</text></g>'
+      +[[60,40],[320,50],[90,150],[300,150],[190,20]].map(p=>'<text x="'+p[0]+'" y="'+p[1]+'" font-size="18" text-anchor="middle">✨</text>').join('');
+      return s+'</svg>'; }
+    const near=(mode==="hand"||mode==="hug"||mode==="five");
+    const px=near?150:110, ox=near?230:270;
+    let pa='', oa='', ex='';
+    if(mode==="hand"){ pa='M36 140 Q46 150 40 150'; oa='M-36 140 Q-46 150 -40 150'; ex='<text x="190" y="152" font-size="18" text-anchor="middle">🤝</text>'; }
+    if(mode==="five"){ pa='M30 110 Q44 90 40 70'; oa='M-30 110 Q-44 90 -40 70'; ex='<text x="190" y="72" font-size="22" text-anchor="middle">✋</text><text x="190" y="52" font-size="14" text-anchor="middle">💥</text>'; }
+    if(mode==="hug"){ pa='M34 120 Q60 120 70 130'; oa='M-34 120 Q-60 120 -70 130'; ex='<text x="190" y="70" font-size="22" text-anchor="middle">💗</text>'; }
+    if(mode==="share"){ ex='<text x="150" y="160" font-size="22" text-anchor="middle">🍌</text><text x="230" y="160" font-size="22" text-anchor="middle">🍑</text><path d="M160 60 Q190 40 220 60" stroke="#E0A0A0" stroke-width="2" fill="none" stroke-dasharray="4 4" marker-end=""/>'; }
+    s+=blob(px,"#E85AC0","#4A0A3A","Magenta",h,pa,drop)+blob(ox,"#FFE070","#3A3020","Simon",h,oa,shine)+ex;
+    return s+'</svg>'; }
+  function draw(){ $("stage").innerHTML=scene(); const e=$("stage"); e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); }
+  function msg(fr,en){ now.innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+  document.querySelector(".tools").addEventListener("click",e=>{ const b=e.target.closest(".tool"); if(!b) return; const a=b.dataset.a;
+    if(a==="sound"){ soundOn=!soundOn; b.setAttribute("aria-pressed",soundOn); b.innerHTML=soundOn?"<b>🔊</b>son":"<b>🔇</b>silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); return; }
+    if(a==="fuse"){ fused=!fused; mode=""; draw(); if(fused){ [523,659,784,1047,1319].forEach((f,k)=>tone(f,f,0.3,0.09,k*0.08,"triangle")); msg("Fusion ! Magenta et jaune, ça fait Simenta, rose et jaune comme un coucher de soleil ! ✨","Fusion! Magenta and yellow make Simenta, like a sunset!"); }
+      else { [1047,784,523].forEach((f,k)=>tone(f,f,0.2,0.08,k*0.08,"triangle")); msg("Pop ! Magenta et Simon sont de nouveau deux copains !","Pop! Magenta and Simon are two friends again!"); } return; }
+    fused=false; mode=a; draw();
+    if(a==="hand"){ tone(523,659,0.3,0.08,0,"sine"); msg("Magenta et Simon se donnent la main. Ensemble, on est plus forts !","Magenta and Simon hold hands. Together we are stronger!"); }
+    if(a==="five"){ tone(1200,600,0.08,0.12,0,"square"); msg("Tope là ! Magenta et Simon font équipe !","High five! Magenta and Simon are a team!"); }
+    if(a==="share"){ [0,.2].forEach(t=>tone(600,800,0.12,0.07,t,"triangle")); msg("Magenta donne une pêche à Simon, et Simon donne une banane à Magenta. On partage !","Magenta gives Simon a peach, Simon gives Magenta a banana. Sharing!"); }
+    if(a==="hug"){ [523,659,784].forEach((f,k)=>tone(f,f,0.3,0.07,k*0.12,"sine")); msg("Un gros câlin entre Magenta et Simon ! 💗","A big hug between Magenta and Simon!"); } });
+  $("stage").innerHTML=scene();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

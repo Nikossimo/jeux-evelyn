@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pinki fête Halloween</title>
+<style>
+  :root{ --ink:#F0E6FA; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#241832,#3A2450 60%,#4E345E);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;text-shadow:0 0 16px rgba(255,180,80,.4);}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .zones{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:4px 0;}
+  .zone{cursor:pointer;border:none;border-radius:13px;padding:8px 13px;font-weight:800;font-size:13px;color:#F0E6FA;
+    background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 2px transparent;transition:transform .08s ease;}
+  .zone.active{background:rgba(255,170,80,.35);box-shadow:inset 0 0 0 3px #F3A03E;}
+  .zone:active{transform:scale(.95);}
+
+  .now{font-size:clamp(18px,4.8vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 4px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .charWrap{display:flex;justify-content:center;margin:2px 0;position:relative;}
+  .pinki{width:clamp(150px,44vw,205px);}
+  .pinki svg{width:100%;height:auto;display:block;overflow:visible;}
+  .pinki.shimmer{animation:shim .55s ease;}
+  .ghost{position:fixed;pointer-events:none;z-index:20;font-size:34px;}
+
+  .palette{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:380px;margin:12px auto 6px;}
+  .col{cursor:pointer;border:none;border-radius:50%;aspect-ratio:1;box-shadow:0 5px 0 rgba(0,0,0,.3), inset -4px -4px 0 rgba(0,0,0,.14);transition:transform .1s ease;}
+  .col:active{transform:scale(.9);}
+  .col:focus-visible,.zone:focus-visible,.btn:focus-visible{outline:3px solid #F3A03E;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#3A2450;background:rgba(255,255,255,.92);box-shadow:0 5px 0 rgba(0,0,0,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3);}
+  .btn.boo{background:#F3A03E;color:#fff;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.7;font-weight:700;}
+  @keyframes shim{0%{transform:scale(1);}40%{transform:scale(1.03);filter:brightness(1.2);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .pinki.shimmer{animation:none;} .ghost{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Pinki fête Halloween 🎃👻</h1>
+    <p class="subtitle">Choisis quoi colorier, puis une couleur !</p>
+
+    <div class="zones">
+      <button class="zone active" id="zHat">🎩 Chapeau</button>
+      <button class="zone" id="zCape">🦇 Cape</button>
+      <button class="zone" id="zDress">👗 Robe</button>
+      <button class="zone" id="zHair">💇 Cheveux</button>
+      <button class="zone" id="zShoes">👟 Chaussures</button>
+    </div>
+
+    <div class="now" id="now">Choisis une couleur 👇</div>
+
+    <div class="charWrap"><div class="pinki" id="pinki"></div></div>
+
+    <div class="palette" id="palette"></div>
+
+    <div class="actions">
+      <button class="btn boo" id="boo">👻 Bouh !</button>
+      <button class="btn" id="dice">🎲 Surprise</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {fr:"Rouge foncé",en:"Dark red",css:"#8E2A2E"},
+    {fr:"Orange foncé",en:"Dark orange",css:"#A85A1E"},
+    {fr:"Jaune foncé",en:"Dark yellow",css:"#A88A10"},
+    {fr:"Vert foncé",en:"Dark green",css:"#2E6A2A"},
+    {fr:"Bleu foncé",en:"Dark blue",css:"#1E3A6E"},
+    {fr:"Indigo foncé",en:"Dark indigo",css:"#2A2A5E"},
+    {fr:"Violet foncé",en:"Dark violet",css:"#4A2A6E"}
+  ];
+  let hat="#2A2A5E", cape="#4A2A6E", dress="#8E2A2E", hair="#3A2450", shoes="#2A2A5E", zone="hat", soundOn=true;
+  const pinki=document.getElementById("pinki");
+  const now=document.getElementById("now");
+  const pal=document.getElementById("palette");
+
+  function lighten(hex,a){ const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.round(r+(255-r)*a);g=Math.round(g+(255-g)*a);b=Math.round(b+(255-b)*a); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+  function pinkiSVG(){
+    const c="#F58FBE";
+    return '<svg viewBox="0 0 170 210" xmlns="http://www.w3.org/2000/svg">'
+      // petite lune + citrouille déco
+      + '<circle cx="26" cy="24" r="12" fill="#F8EEC0" opacity=".8"/><text x="132" y="30" font-size="18">🎃</text>'
+      // chaussures
+      + '<ellipse cx="64" cy="200" rx="19" ry="9" fill="'+shoes+'"/><ellipse cx="106" cy="200" rx="19" ry="9" fill="'+shoes+'"/>'
+      // cape derrière
+      + '<g id="cape"><path d="M42 96 Q85 84 128 96 L140 190 Q85 176 30 190 Z" fill="'+cape+'"/><path d="M42 96 Q85 84 128 96" stroke="'+lighten(cape,.25)+'" stroke-width="4" fill="none"/></g>'
+      // robe
+      + '<g id="dress"><path d="M54 104 L116 104 L130 184 Q130 188 122 188 L48 188 Q40 188 40 184 Z" fill="'+dress+'"/>'
+      + '<rect x="58" y="92" width="54" height="16" rx="6" fill="'+dress+'"/></g>'
+      // tête
+      + '<rect x="46" y="40" width="78" height="72" rx="34" fill="'+c+'"/>'
+      // cheveux
+      + '<g id="hair"><path d="M50 56 Q46 32 85 30 Q124 32 120 56 Q108 44 85 46 Q62 44 50 56 Z" fill="'+hair+'"/></g>'
+      // chapeau pointu
+      + '<g id="hat"><path d="M40 44 L130 44 Q120 36 85 36 Q50 36 40 44 Z" fill="'+hat+'"/><path d="M85 -4 L106 42 L64 42 Z" fill="'+hat+'"/><rect x="60" y="36" width="50" height="7" rx="3" fill="'+lighten(hat,.25)+'"/></g>'
+      // visage mignon
+      + '<ellipse cx="68" cy="68" rx="11" ry="14" fill="#fff"/><ellipse cx="102" cy="68" rx="11" ry="14" fill="#fff"/>'
+      + '<circle cx="68" cy="71" r="4.6" fill="#5a2440"/><circle cx="102" cy="71" r="4.6" fill="#5a2440"/>'
+      + '<circle cx="66" cy="69" r="1.5" fill="#fff"/><circle cx="100" cy="69" r="1.5" fill="#fff"/>'
+      + '<circle cx="54" cy="86" r="6" fill="#F27DAF" opacity=".6"/><circle cx="116" cy="86" r="6" fill="#F27DAF" opacity=".6"/>'
+      + '<path d="M76 96 Q85 104 94 96" stroke="#5a2440" stroke-width="3" fill="none" stroke-linecap="round"/>'
+      + '</svg>';
+  }
+  function render(){ pinki.innerHTML=pinkiSVG(); }
+  render();
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function shimmer(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[659,880,1175]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.11,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.3); t+=0.06; }); }
+  function boo(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(300,t); o.frequency.linearRampToValueAtTime(500,t+0.2); o.frequency.linearRampToValueAtTime(360,t+0.5);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12,t+0.05); g.gain.exponentialRampToValueAtTime(0.0001,t+0.55);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.57); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+  function ghosts(){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r=pinki.getBoundingClientRect();
+    for(let i=0;i<6;i++){ const s=document.createElement("div"); s.className="ghost"; s.textContent=Math.random()<0.5?"👻":"🦇";
+      s.style.left=(r.left+r.width*(0.1+Math.random()*0.8))+"px"; s.style.top=(r.top+r.height*0.4)+"px"; document.body.appendChild(s);
+      s.animate([{transform:"translate(0,0) scale(.5)",opacity:0},{transform:"translate("+(Math.random()*60-30)+"px,-70px) scale(1)",opacity:.95,offset:.5},{transform:"translate("+(Math.random()*80-40)+"px,-140px) scale(1.1)",opacity:0}],{duration:1400,delay:i*80,easing:"ease-out"}).onfinish=()=>s.remove(); } }
+
+  const ZL={hat:["Chapeau","hat"],cape:["Cape","cape"],dress:["Robe","dress"],hair:["Cheveux","hair"],shoes:["Chaussures","shoes"]};
+  function setZone(z){ zone=z;
+    ["Hat","Cape","Dress","Hair","Shoes"].forEach(k=>{ const el=document.getElementById("z"+k); if(el) el.classList.toggle("active",("z"+k)===("z"+z.charAt(0).toUpperCase()+z.slice(1))); });
+    now.innerHTML="Colorie : "+ZL[z][0]+"<small>choisis une couleur 👇</small>"; now.style.color="var(--ink)"; }
+
+  function dye(c){
+    if(zone==="hat") hat=c.css; else if(zone==="cape") cape=c.css; else if(zone==="dress") dress=c.css; else if(zone==="hair") hair=c.css; else shoes=c.css;
+    render(); pinki.classList.remove("shimmer"); void pinki.offsetWidth; pinki.classList.add("shimmer"); shimmer();
+    now.innerHTML=ZL[zone][0]+" "+c.fr.toLowerCase()+" ! ✨<small>"+ZL[zone][1]+" · "+c.en+"</small>"; now.style.color=lighten(c.css,.35);
+    say(ZL[zone][0]+" "+c.fr, ZL[zone][1]+" "+c.en);
+  }
+
+  COLORS.forEach(c=>{ const b=document.createElement("button"); b.className="col"; b.style.background=c.css; b.setAttribute("aria-label",c.fr);
+    b.addEventListener("click",()=>dye(c)); pal.appendChild(b); });
+
+  document.getElementById("zHat").addEventListener("click",()=>setZone("hat"));
+  document.getElementById("zCape").addEventListener("click",()=>setZone("cape"));
+  document.getElementById("zDress").addEventListener("click",()=>setZone("dress"));
+  document.getElementById("zHair").addEventListener("click",()=>setZone("hair"));
+  document.getElementById("zShoes").addEventListener("click",()=>setZone("shoes"));
+  document.getElementById("boo").addEventListener("click",()=>{ boo(); ghosts(); now.innerHTML="Bouh ! 👻 Joyeux Halloween !<small>Boo! Happy Halloween!</small>"; now.style.color="#F3A03E"; say("Bouh ! Joyeux Halloween !","Boo! Happy Halloween!"); });
+  document.getElementById("dice").addEventListener("click",()=>dye(COLORS[Math.floor(Math.random()*COLORS.length)]));
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le relooking de Lime</title>
+<style>
+  :root{ --ink:#3F5A10; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FBFFF0,#EEF6DC 50%,#E4F0CE);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .zones{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:4px 0;}
+  .zone{cursor:pointer;border:none;border-radius:13px;padding:8px 12px;font-weight:800;font-size:13px;color:#3F5A10;
+    background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 2px transparent;transition:transform .08s ease;}
+  .zone.active{background:#CDE89A;box-shadow:inset 0 0 0 3px #8FB84A;}
+  .zone:active{transform:scale(.95);}
+
+  .now{font-size:clamp(18px,4.8vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 4px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .charWrap{display:flex;justify-content:center;margin:2px 0;}
+  .lime{width:clamp(150px,44vw,205px);}
+  .lime svg{width:100%;height:auto;display:block;overflow:visible;}
+  .lime.shimmer{animation:shim .55s ease;}
+  .spark{position:fixed;pointer-events:none;z-index:20;font-size:20px;}
+
+  .palette{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:360px;margin:10px auto 6px;}
+  .col{cursor:pointer;border:none;border-radius:50%;aspect-ratio:1;box-shadow:0 5px 0 rgba(0,0,0,.16), inset -4px -4px 0 rgba(0,0,0,.1);transition:transform .1s ease;}
+  .col:active{transform:scale(.9);}
+  .col:focus-visible,.zone:focus-visible,.btn:focus-visible{outline:3px solid #8FB84A;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#3F5A10;background:#fff;box-shadow:0 5px 0 rgba(120,150,70,.28);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(120,150,70,.28);}
+  .btn.face{background:#CDE89A;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes shim{0%{transform:scale(1);}40%{transform:scale(1.03);filter:brightness(1.12);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .lime.shimmer{animation:none;} .spark{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Le relooking de Lime 💚💄</h1>
+    <p class="subtitle">Choisis quoi maquiller, puis une couleur !</p>
+
+    <div class="zones">
+      <button class="zone active" id="zDress">👗 Robe</button>
+      <button class="zone" id="zLips">💄 Lèvres</button>
+      <button class="zone" id="zLash">👁️ Cils</button>
+      <button class="zone" id="zHair">💇 Cheveux</button>
+    </div>
+
+    <div class="now" id="now">Choisis une couleur 👇</div>
+
+    <div class="charWrap"><div class="lime" id="lime"></div></div>
+
+    <div class="palette" id="palette"></div>
+
+    <div class="actions">
+      <button class="btn face" id="face">🤢 Dégoûté</button>
+      <button class="btn" id="dice">🎲 Surprise</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {fr:"Rouge",en:"Red",css:"#E8484A"},
+    {fr:"Vert",en:"Green",css:"#6DBE5A"},
+    {fr:"Bleu",en:"Blue",css:"#3B82D6"},
+    {fr:"Cyan",en:"Cyan",css:"#4FD6E0"},
+    {fr:"Magenta",en:"Magenta",css:"#D6357A"},
+    {fr:"Jaune",en:"Yellow",css:"#F4CE2E"}
+  ];
+  let dress="#EDE6EE", lips="#E86A88", lash="#2b2030", hair="#8A5A2B", zone="dress", expr="happy", soundOn=true;
+  const lime=document.getElementById("lime");
+  const now=document.getElementById("now");
+  const pal=document.getElementById("palette");
+
+  function lighten(hex,a){ const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.round(r+(255-r)*a);g=Math.round(g+(255-g)*a);b=Math.round(b+(255-b)*a); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+  function limeSVG(){
+    const c="#A9D93A", eye="#3f5a10";
+    const hStroke=(hair==="#F2F2F5")?' stroke="#DcDce4" stroke-width="1"':'';
+    let mouth,eyes;
+    if(expr==="happy"){
+      eyes='<ellipse cx="62" cy="60" rx="12" ry="15" fill="#fff"/><ellipse cx="90" cy="60" rx="12" ry="15" fill="#fff"/>'
+          +'<circle cx="62" cy="63" r="5" fill="'+eye+'"/><circle cx="90" cy="63" r="5" fill="'+eye+'"/>'
+          +'<circle cx="60" cy="61" r="1.6" fill="#fff"/><circle cx="88" cy="61" r="1.6" fill="#fff"/>';
+      mouth='<path d="M66 92 Q76 104 86 92" stroke="'+lips+'" stroke-width="6" fill="none" stroke-linecap="round"/>';
+    } else {
+      eyes='<path d="M52 60 q10 -5 20 0" stroke="'+eye+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+          +'<ellipse cx="90" cy="60" rx="11" ry="13" fill="#fff"/><circle cx="90" cy="62" r="4.5" fill="'+eye+'"/>';
+      mouth='<path d="M64 96 q6 -7 12 0 q6 7 12 0" stroke="'+lips+'" stroke-width="5" fill="none" stroke-linecap="round"/>'
+          +'<path d="M72 102 q4 8 8 0 Z" fill="'+lighten(lips,.1)+'"/>'
+          +'<circle cx="102" cy="46" r="4" fill="#8ED96A" opacity=".8"/>';
+    }
+    // cils (lash color)
+    const lashes=(expr==="happy")
+      ? '<path d="M50 52 l-6 -4 M55 49 l-4 -6 M60 47 l-2 -6 M78 47 l2 -6 M83 49 l4 -6 M88 52 l6 -4" stroke="'+lash+'" stroke-width="2.4" stroke-linecap="round"/>'
+      : '<path d="M78 47 l2 -6 M83 49 l4 -6 M88 52 l6 -4" stroke="'+lash+'" stroke-width="2.4" stroke-linecap="round"/>';
+    function braid(x){ let s=''; for(let i=0;i<3;i++){ s+='<circle cx="'+x+'" cy="'+(104+i*15)+'" r="'+(9-i*0.8)+'" fill="'+hair+'"'+hStroke+'/>'; } return s; }
+    return '<svg viewBox="0 0 170 195" xmlns="http://www.w3.org/2000/svg">'
+      + '<ellipse cx="72" cy="186" rx="14" ry="7" fill="'+c+'"/><ellipse cx="98" cy="186" rx="14" ry="7" fill="'+c+'"/>'
+      + '<g id="hairBack">'+braid(40)+braid(130)+'</g>'
+      + '<rect x="46" y="32" width="78" height="94" rx="36" fill="'+c+'"/>'
+      // robe
+      + '<g id="dress"><path d="M52 108 L118 108 L136 178 Q136 184 126 184 L44 184 Q34 184 34 178 Z" fill="'+dress+'"/>'
+      + '<rect x="56" y="94" width="60" height="18" rx="6" fill="'+dress+'"/>'
+      + '<path d="M62 94 L56 78 M110 94 L116 78" stroke="'+dress+'" stroke-width="6" stroke-linecap="round"/>'
+      + '<path d="M44 178 q10 8 18 0 q10 8 18 0 q10 8 18 0 q10 8 18 0" fill="none" stroke="'+lighten(dress,.35)+'" stroke-width="4"/></g>'
+      // cheveux dessus
+      + '<g id="hairTop"><path d="M48 50 Q44 20 85 18 Q126 20 122 50 Q110 36 85 38 Q60 36 48 50 Z" fill="'+hair+'"'+hStroke+'/></g>'
+      + eyes + lashes
+      + '<circle cx="50" cy="78" r="6" fill="#8FB84A" opacity=".6"/><circle cx="102" cy="78" r="6" fill="#8FB84A" opacity=".6"/>'
+      + mouth
+      + '</svg>';
+  }
+  function render(){ lime.innerHTML=limeSVG(); }
+  render();
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function shimmer(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[659,880,1175]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.11,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.3); t+=0.06; }); }
+  function grimace(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="triangle"; o.frequency.setValueAtTime(300,t); o.frequency.linearRampToValueAtTime(180,t+0.14); o.frequency.linearRampToValueAtTime(250,t+0.28);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.13,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.42); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+  function sparkle(){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r=lime.getBoundingClientRect();
+    for(let i=0;i<8;i++){ const s=document.createElement("div"); s.className="spark"; s.textContent="✨";
+      s.style.left=(r.left+r.width*(0.2+Math.random()*0.6))+"px"; s.style.top=(r.top+r.height*(0.1+Math.random()*0.6))+"px"; document.body.appendChild(s);
+      s.animate([{transform:"scale(0)",opacity:1},{transform:"scale(1.2) translateY(-22px)",opacity:0}],{duration:800,delay:i*40,easing:"ease-out"}).onfinish=()=>s.remove(); } }
+
+  const ZL={dress:["Robe","dress"],lips:["Rouge à lèvres","lipstick"],lash:["Cils","eyelashes"],hair:["Cheveux","hair"]};
+  function setZone(z){ zone=z; ["Dress","Lips","Lash","Hair"].forEach(k=>document.getElementById("z"+k).classList.toggle("active","z"+k==="z"+z.charAt(0).toUpperCase()+z.slice(1)));
+    // simpler explicit:
+    document.getElementById("zDress").classList.toggle("active",z==="dress");
+    document.getElementById("zLips").classList.toggle("active",z==="lips");
+    document.getElementById("zLash").classList.toggle("active",z==="lash");
+    document.getElementById("zHair").classList.toggle("active",z==="hair");
+    now.innerHTML="Colorie : "+ZL[z][0]+"<small>choisis une couleur 👇</small>"; now.style.color="var(--ink)"; }
+
+  function dye(c){
+    if(zone==="dress") dress=c.css; else if(zone==="lips") lips=c.css; else if(zone==="lash") lash=c.css; else hair=c.css;
+    render(); lime.classList.remove("shimmer"); void lime.offsetWidth; lime.classList.add("shimmer"); shimmer(); sparkle();
+    now.innerHTML=ZL[zone][0]+" "+c.fr.toLowerCase()+" ! ✨<small>"+ZL[zone][1]+" · "+c.en+"</small>"; now.style.color=(c.css==="#F4CE2E")?"#B89A10":c.css;
+    say(ZL[zone][0]+" "+c.fr, ZL[zone][1]+" "+c.en);
+  }
+
+  COLORS.forEach(c=>{ const b=document.createElement("button"); b.className="col"; b.style.background=c.css; b.setAttribute("aria-label",c.fr);
+    b.addEventListener("click",()=>dye(c)); pal.appendChild(b); });
+
+  document.getElementById("zDress").addEventListener("click",()=>setZone("dress"));
+  document.getElementById("zLips").addEventListener("click",()=>setZone("lips"));
+  document.getElementById("zLash").addEventListener("click",()=>setZone("lash"));
+  document.getElementById("zHair").addEventListener("click",()=>setZone("hair"));
+  document.getElementById("face").addEventListener("click",function(){
+    expr=(expr==="happy")?"disgust":"happy"; render(); lime.classList.remove("shimmer"); void lime.offsetWidth; lime.classList.add("shimmer");
+    if(expr==="disgust"){ this.textContent="😊 Content"; grimace(); now.innerHTML="Lime fait « beurk ! » 🤢<small>dégoûté · disgusted</small>"; now.style.color="#6DBE5A"; say("Beurk ! Lime est dégoûtée","Yuck! Lime is disgusted"); }
+    else { this.textContent="🤢 Dégoûté"; shimmer(); now.innerHTML="Lime est contente ! 😊<small>happy</small>"; now.style.color="#8FB84A"; say("Lime est contente","Lime is happy"); }
+  });
+  document.getElementById("dice").addEventListener("click",()=>dye(COLORS[Math.floor(Math.random()*COLORS.length)]));
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

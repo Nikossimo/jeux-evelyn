@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Glace magique — mélange des couleurs</title>
+<style>
+  :root{
+    --bg1:#FFF6FA; --bg2:#F3EAFB; --ink:#524063; --cream:#FFFFFF;
+    --cone:#E0A96D; --cone2:#C98B4E;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 480px at 50% -8%,#FFFFFF,var(--bg1) 45%,var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:18px 16px 40px;text-align:center;}
+  h1{font-size:clamp(21px,5.4vw,36px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 8px;}
+
+  /* la glace construite */
+  .icecream{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    min-height:210px;margin:6px auto 2px;}
+  .scoops{display:flex;flex-direction:column-reverse;align-items:center;}
+  .scoop{width:clamp(80px,24vw,98px);height:clamp(58px,17vw,72px);
+    border-radius:50% 50% 46% 46%;margin-top:-24px;
+    box-shadow:inset -8px -10px 0 rgba(0,0,0,.10),0 5px 10px rgba(0,0,0,.10);}
+  .scoop:first-child{margin-top:0;}
+  .scoop.drop{animation:drop .45s cubic-bezier(.34,1.3,.5,1);}
+  .cone{width:clamp(70px,20vw,88px);height:clamp(88px,25vw,110px);margin-top:-6px;
+    background:
+      repeating-linear-gradient(60deg,rgba(0,0,0,.10) 0 2px,transparent 2px 15px),
+      repeating-linear-gradient(-60deg,rgba(0,0,0,.10) 0 2px,transparent 2px 15px),
+      linear-gradient(var(--cone),var(--cone2));
+    clip-path:polygon(0 0,100% 0,50% 100%);}
+  .empty-note{color:#C6A9D6;font-weight:800;font-size:16px;margin-bottom:6px;}
+
+  /* atelier de mélange */
+  .mixer{background:rgba(255,255,255,.7);border-radius:24px;padding:14px 12px 16px;
+    box-shadow:0 10px 24px rgba(90,70,110,.12);max-width:440px;margin:10px auto 6px;}
+  .mixer h2{font-size:16px;margin:0 0 8px;opacity:.8;}
+  .preview{display:flex;align-items:center;justify-content:center;gap:14px;}
+  .previewScoop{width:74px;height:58px;border-radius:50% 50% 46% 46%;background:#EDEDF2;
+    box-shadow:inset -7px -9px 0 rgba(0,0,0,.08),0 4px 8px rgba(0,0,0,.10);transition:background .4s ease;}
+  .previewName{font-size:clamp(17px,4.6vw,22px);font-weight:900;min-height:1.2em;text-align:left;}
+  .previewName small{display:block;font-size:13px;font-weight:800;opacity:.65;}
+  .place{margin-top:12px;border:none;cursor:pointer;border-radius:20px;padding:13px 22px;font-weight:900;
+    font-size:clamp(16px,4.4vw,19px);color:#5a4a2b;background:#FBD46A;
+    box-shadow:0 5px 0 rgba(90,70,110,.2);transition:transform .1s ease, box-shadow .1s ease;}
+  .place:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(90,70,110,.2);}
+  .place:disabled{opacity:.5;cursor:default;}
+
+  .paints{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 12px;max-width:440px;margin-left:auto;margin-right:auto;}
+  @media(max-width:460px){ .paints{grid-template-columns:repeat(4,1fr);gap:8px;} }
+  .paint{border:none;cursor:pointer;border-radius:18px;padding:11px 5px 9px;
+    background:var(--cream);box-shadow:0 6px 14px rgba(90,70,110,.14);
+    display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);transition:transform .1s ease;}
+  .paint:active{transform:scale(.93);}
+  .paint:focus-visible,.place:focus-visible,.btn:focus-visible{outline:3px solid #C69BE6;outline-offset:2px;}
+  .paint .blob{width:clamp(34px,9vw,46px);height:clamp(34px,9vw,46px);border-radius:50%;
+    box-shadow:inset -5px -6px 0 rgba(0,0,0,.10),0 4px 6px rgba(0,0,0,.12);}
+  .paint .lbl{font-weight:800;font-size:clamp(12px,3vw,15px);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:16px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,70,110,.14);
+    transition:transform .1s ease, box-shadow .1s ease;}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(90,70,110,.14);}
+
+  footer{margin-top:22px;font-size:14px;opacity:.62;font-weight:700;}
+
+  @keyframes drop{0%{transform:translateY(-60px);opacity:0;}60%{opacity:1;}100%{transform:translateY(0);}}
+  @media (prefers-reduced-motion: reduce){
+    .scoop.drop{animation:none !important;} .paint{transition:none;}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Glace magique — mélange des couleurs 🍦🎨</h1>
+    <p class="subtitle">Mélange une couleur, puis pose la boule sur le cornet !</p>
+
+    <div class="icecream">
+      <div class="empty-note" id="emptyNote">Ton cornet est prêt 🍦</div>
+      <div class="scoops" id="scoops"></div>
+      <div class="cone" aria-hidden="true"></div>
+    </div>
+
+    <div class="mixer">
+      <h2>Ta couleur en cours</h2>
+      <div class="preview">
+        <div class="previewScoop" id="previewScoop"></div>
+        <div class="previewName" id="previewName">Mélange une couleur…</div>
+      </div>
+      <button class="place" id="place" disabled>🍨 Poser la boule</button>
+    </div>
+
+    <div class="paints" id="paints"></div>
+
+    <div class="actions">
+      <button class="btn" id="undo">↩︎ Annuler</button>
+      <button class="btn" id="clearMix">🧽 Vider le mélange</button>
+      <button class="btn" id="newCone">🍦 Nouvelle glace</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const PAINTS=[
+    {id:"rouge",name:"Rouge",css:"#E23B3B",prim:"r",freq:261.63},
+    {id:"jaune",name:"Jaune",css:"#F4CE2E",prim:"y",freq:329.63},
+    {id:"bleu", name:"Bleu", css:"#3B6FD6",prim:"b",freq:392.00},
+    {id:"blanc",name:"Blanc",css:"#FFFFFF",prim:"w",freq:523.25},
+  ];
+  const MAX=6;
+  const mix={r:0,y:0,b:0,w:0};
+  const history=[];
+  let cone=[];
+  let soundOn=true;
+
+  /* mélange RYB */
+  const C={"000":[1,1,1],"100":[0.89,0.23,0.23],"010":[0.96,0.81,0.18],"001":[0.16,0.37,0.72],
+    "110":[0.95,0.55,0.15],"101":[0.55,0.20,0.60],"011":[0.16,0.66,0.35],"111":[0.22,0.16,0.12]};
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  function ryb2rgb(r,y,b){
+    const o=[0,0,0];
+    for(let i=0;i<3;i++){
+      const x0=lerp(lerp(C["000"][i],C["001"][i],b),lerp(C["010"][i],C["011"][i],b),y);
+      const x1=lerp(lerp(C["100"][i],C["101"][i],b),lerp(C["110"][i],C["111"][i],b),y);
+      o[i]=lerp(x0,x1,r);
+    }
+    return o.map(v=>Math.round(Math.max(0,Math.min(1,v))*255));
+  }
+  function mixColor(){
+    const m=Math.max(mix.r,mix.y,mix.b);
+    let rgb = m===0 ? null : ryb2rgb(mix.r/m,mix.y/m,mix.b/m);
+    if(m===0 && mix.w>0) rgb=[255,255,255];
+    if(rgb && mix.w>0){ const total=mix.r+mix.y+mix.b; const w=mix.w/(mix.w+Math.max(total,1))*0.9; rgb=rgb.map(v=>Math.round(lerp(v,255,w))); }
+    return rgb;
+  }
+  const NAMES=[
+    ["Rouge","Red",[220,50,50]],["Orange","Orange",[240,140,40]],["Jaune","Yellow",[245,215,60]],
+    ["Vert","Green",[60,170,90]],["Vert clair","Light green",[150,210,130]],["Bleu","Blue",[55,100,205]],
+    ["Bleu clair","Light blue",[130,175,230]],["Turquoise","Turquoise",[60,190,185]],["Violet","Purple",[140,75,175]],
+    ["Rose","Pink",[240,150,190]],["Marron","Brown",[130,85,45]],["Gris","Grey",[155,150,160]],
+    ["Blanc","White",[248,248,248]],["Noir","Black",[45,40,45]]
+  ];
+  function nameOf(rgb){ let best=NAMES[0],bd=Infinity;
+    for(const n of NAMES){ const d=(rgb[0]-n[2][0])**2+(rgb[1]-n[2][1])**2+(rgb[2]-n[2][2])**2; if(d<bd){bd=d;best=n;} } return best; }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    master=ctx.createGain(); master.gain.value=0.7; lp.connect(master); master.connect(ctx.destination); }
+  function tone(freq,down){
+    if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    if(down){ o.frequency.setValueAtTime(freq,t); o.frequency.exponentialRampToValueAtTime(freq*0.6,t+0.25); }
+    else o.frequency.value=freq;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(0.2,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.45);
+  }
+
+  /* rendu */
+  const scoopsEl=document.getElementById("scoops");
+  const emptyNote=document.getElementById("emptyNote");
+  const previewScoop=document.getElementById("previewScoop");
+  const previewName=document.getElementById("previewName");
+  const placeBtn=document.getElementById("place");
+
+  function renderCone(justAdded){
+    emptyNote.style.display = cone.length ? "none":"block";
+    scoopsEl.innerHTML=cone.map((rgb,i)=>{
+      const isNew=justAdded && i===cone.length-1;
+      return `<div class="scoop${isNew?' drop':''}" style="background:rgb(${rgb[0]},${rgb[1]},${rgb[2]})"></div>`;
+    }).join("");
+  }
+  function renderMix(){
+    const rgb=mixColor();
+    if(!rgb){
+      previewScoop.style.background="#EDEDF2";
+      previewName.innerHTML="Mélange une couleur…";
+      placeBtn.disabled=true;
+    }else{
+      previewScoop.style.background=`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+      const nm=nameOf(rgb);
+      previewName.innerHTML=`${nm[0]}<small>${nm[1]}</small>`;
+      placeBtn.disabled = cone.length>=MAX;
+      if(cone.length>=MAX) previewName.innerHTML=`${nm[0]}<small>Glace pleine ! 🍦</small>`;
+    }
+  }
+
+  function addPaint(p){ mix[p.prim]++; history.push(p.prim); renderMix(); tone(p.freq,false); }
+
+  function placeScoop(){
+    const rgb=mixColor();
+    if(!rgb || cone.length>=MAX) return;
+    cone.push(rgb);
+    mix.r=mix.y=mix.b=mix.w=0; history.length=0;
+    renderCone(true); renderMix();
+    tone(523.25,true); // petit "plop" descendant
+  }
+
+  /* boutons */
+  const paintsBox=document.getElementById("paints");
+  PAINTS.forEach(p=>{
+    const b=document.createElement("button");
+    b.className="paint"; b.setAttribute("aria-label","Ajouter "+p.name);
+    const border = p.id==="blanc" ? "border:2px solid #E6E0F0;" : "";
+    b.innerHTML=`<span class="blob" style="background:${p.css};${border}"></span><span class="lbl">${p.name}</span>`;
+    b.addEventListener("click",()=>addPaint(p));
+    paintsBox.appendChild(b);
+  });
+  placeBtn.addEventListener("click",placeScoop);
+  document.getElementById("undo").addEventListener("click",()=>{
+    const last=history.pop(); if(last){ mix[last]=Math.max(0,mix[last]-1); renderMix(); }
+  });
+  document.getElementById("clearMix").addEventListener("click",()=>{
+    mix.r=mix.y=mix.b=mix.w=0; history.length=0; renderMix();
+  });
+  document.getElementById("newCone").addEventListener("click",()=>{
+    cone=[]; mix.r=mix.y=mix.b=mix.w=0; history.length=0; renderCone(false); renderMix();
+  });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+  });
+
+  renderCone(false); renderMix();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

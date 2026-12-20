@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le goûter de Céleste</title>
+<style>
+  :root{ --ink:#3A3A6A; }
+  *{box-sizing:border-box;} html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(180deg,#E8E0FF,#FFE8F4 60%,#FFF6E0);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;position:relative;}
+  h1{font-size:clamp(19px,4.6vw,27px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,23px);font-weight:900;min-height:2.3em;margin:4px 0 6px;color:#6A4AC0;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .scene{position:relative;width:min(90vw,360px);margin:0 auto;}
+  .scene svg.bg{width:100%;height:auto;display:block;}
+  .cel{position:absolute;left:50%;bottom:4%;width:46%;transform:translateX(-50%);}
+  .cel svg{width:100%;height:auto;display:block;}
+  .cel.yum svg{animation:yum .5s ease;}
+  .bite{position:absolute;left:50%;top:38%;font-size:42px;transform:translate(-50%,-50%);opacity:0;pointer-events:none;}
+  .bite.go{animation:bite .7s ease;}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
+  .food{border:none;cursor:pointer;border-radius:18px;padding:8px 2px;font-weight:900;font-size:12px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(120,100,180,.25);}
+  .food b{display:block;font-size:30px;line-height:1.2;}
+  .food:active{transform:translateY(3px);}
+  .food.done{background:#F2EEFF;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(120,100,180,.25);}
+  .btn:focus-visible,.food:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes yum{0%,100%{transform:scale(1)}40%{transform:scale(1.06,.95)}}
+  @keyframes bite{0%{opacity:1;transform:translate(-50%,40px) scale(1.2)}70%{opacity:1;transform:translate(-50%,-50%) scale(.8)}100%{opacity:0;transform:translate(-50%,-50%) scale(.2)}}
+  @media (prefers-reduced-motion: reduce){ .cel.yum svg,.bite.go{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Le goûter de Céleste au pays des rêves 🦄✨</h1>
+  <div class="now" id="now">Donne à manger et à boire à Céleste !<small>Give Céleste something to eat and drink!</small></div>
+  <div class="scene"><svg class="bg" viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="260" rx="26" fill="#EDE4FF"/><path d="M0 200 Q90 170 180 200 T360 200 L360 260 L0 260 Z" fill="#FFD8EA"/><path d="M40 70 A60 60 0 0 1 160 70" stroke="#FFB0B0" stroke-width="6" fill="none"/><path d="M46 70 A54 54 0 0 1 154 70" stroke="#FFE08A" stroke-width="6" fill="none"/><path d="M52 70 A48 48 0 0 1 148 70" stroke="#A8E4A8" stroke-width="6" fill="none"/><path d="M58 70 A42 42 0 0 1 142 70" stroke="#A8D4FA" stroke-width="6" fill="none"/>
+  <g fill="#fff"><circle cx="270" cy="50" r="16"/><circle cx="290" cy="44" r="20"/><circle cx="312" cy="52" r="15"/></g><g fill="#FFE070"><circle cx="30" cy="140" r="3"/><circle cx="330" cy="120" r="3"/><circle cx="210" cy="30" r="2.5"/><circle cx="110" cy="130" r="2"/><circle cx="250" cy="150" r="2.5"/></g><circle cx="320" cy="200" r="0"/></svg>
+    <div class="cel" id="cel"></div><div class="bite" id="bite"></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="row"><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const F=[{e:"🥐",fr:"croissant au chocolat",en:"chocolate croissant",d:0,lab:"croissant choco"},
+    {e:"🥤",fr:"cola",en:"cola",d:1,lab:"cola"},
+    {e:"🍋‍🟩",fr:"citron vert",en:"lime",d:0,lab:"citron vert",emo:"🟢"},
+    {e:"🍭",fr:"sucette",en:"lollipop",d:0,lab:"sucette"},
+    {e:"🧁",fr:"cupcake",en:"cupcake",d:0,lab:"cupcake"},
+    {e:"🌈",fr:"bonbon cheveux rigolos",en:"funny hair candy",d:0,lab:"bonbon cheveux"},
+    {e:"🍓",fr:"fraise",en:"strawberry",d:0,lab:"fraise"},
+    {e:"🍹",fr:"cola à la fraise",en:"strawberry cola",d:1,lab:"cola fraise"}];
+  let soundOn=true; const done=new Set();
+  const $=id=>document.getElementById(id), now=$("now");
+  // ---- audio
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+
+  function pbSVG(open,munch){ return '<svg viewBox="0 0 140 170" xmlns="http://www.w3.org/2000/svg"><ellipse cx="70" cy="166" rx="40" ry="4" fill="rgba(0,0,0,.1)"/>'
+    +'<path d="M40 104 L100 104 L120 162 L20 162 Z" fill="#1E3A8A"/>'
+    +'<path d="M52 106 L70 116 L88 106 L84 102 L70 110 L56 102 Z" fill="#F4CE2E"/><path d="M66 112 L60 128 L70 121 L80 128 L74 112 Z" fill="#F4CE2E"/>'
+    +'<path d="M70 4 L63 32 L77 32 Z" fill="#F4CE2E" stroke="#E0A820" stroke-width="2"/><path d="M65 24 l10 -3 M66 15 l7 -2" stroke="#E0A820" stroke-width="1.5"/>'
+    +'<path d="M38 40 L34 16 L50 32 Z M102 40 L106 16 L90 32 Z" fill="#A8DCF8" stroke="#7ABCE8" stroke-width="2"/>'
+    +'<ellipse cx="70" cy="66" rx="40" ry="38" fill="#A8DCF8"/>'
+    +'<path d="M32 56 Q28 26 62 30 Q54 40 44 44 Q36 48 32 56 Z" fill="#9A5AD8"/><path d="M108 52 Q120 80 110 104 Q104 82 100 62 Z M30 58 Q20 82 30 104 Q36 84 40 64 Z" fill="#9A5AD8"/><path d="M62 30 Q80 22 96 34 Q84 34 76 40 Z" fill="#B880F0"/>'
+    +'<ellipse cx="70" cy="86" rx="20" ry="13" fill="#D0ECFC"/><path d="M63 84 q2 -3 4 0 M73 84 q2 -3 4 0" stroke="#5A7AB0" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    +'<ellipse cx="54" cy="62" rx="9" ry="11" fill="#fff"/><ellipse cx="86" cy="62" rx="9" ry="11" fill="#fff"/><circle cx="54" cy="65" r="6" fill="#5A7AC0"/><circle cx="86" cy="65" r="6" fill="#5A7AC0"/><circle cx="54" cy="66" r="3" fill="#1A2A5A"/><circle cx="86" cy="66" r="3" fill="#1A2A5A"/><circle cx="52" cy="62" r="1.6" fill="#fff"/><circle cx="84" cy="62" r="1.6" fill="#fff"/>'
+    +'<path d="M46 54 l-5 -5 M50 51 l-2 -6 M94 54 l5 -5 M90 51 l2 -6" stroke="#3A2A6A" stroke-width="2" stroke-linecap="round"/>'
+    +'<circle cx="40" cy="78" r="5" fill="#F9A0C0" opacity=".6"/><circle cx="100" cy="78" r="5" fill="#F9A0C0" opacity=".6"/>'
+    +(open?'<ellipse cx="70" cy="95" rx="7" ry="'+(munch?2.5:6)+'" fill="#7A2A5A"/>':'<path d="M63 94 Q70 100 77 94" stroke="#3A2A6A" stroke-width="2.6" fill="none" stroke-linecap="round"/>')
+    +'<text x="70" y="136" font-size="10" text-anchor="middle" font-weight="900" fill="#fff">Céleste</text></svg>'; }
+
+  function msg(fr,en){ now.innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+  function draw(){ $("cel").innerHTML=pbSVG(false,false); $("grid").innerHTML=F.map((f,i)=>'<button class="food'+(done.has(i)?' done':'')+'" data-i="'+i+'" aria-label="'+f.fr+'"><b>'+f.e+'</b>'+f.lab+'</button>').join(''); }
+  $("grid").addEventListener("click",e=>{ const b=e.target.closest(".food"); if(!b) return; const i=+b.dataset.i, f=F[i]; done.add(i);
+    const bt=$("bite"); bt.textContent=f.e; bt.classList.remove("go"); void bt.offsetWidth; bt.classList.add("go");
+    const c=$("cel"); c.classList.remove("yum"); void c.offsetWidth; c.classList.add("yum");
+    setTimeout(()=>{ c.innerHTML=pbSVG(true,true); },350); setTimeout(()=>{ c.innerHTML=pbSVG(true,false); },650); setTimeout(()=>{ c.innerHTML=pbSVG(false,false); },1200);
+    if(f.d){ [0,.15,.3,.45].forEach(t=>tone(400,250,0.12,0.08,0.35+t)); [0,1,2].forEach(k=>tone(1200+k*200,1500+k*200,0.05,0.03,0.9+k*0.05,"triangle")); msg("Glou glou ! Céleste boit le "+f.fr+" ! "+f.e,"Gulp gulp! Céleste drinks the "+f.en+"!"); }
+    else { [0,.2].forEach(t=>tone(260,180,0.12,0.12,0.35+t,"triangle")); msg("Miam ! Céleste mange "+(f.fr==="sucette"?"la ":f.fr==="fraise"?"la ":"le ")+f.fr+" ! "+f.e,"Yum! Céleste eats the "+f.en+"!"); }
+    draw(); $("cel").innerHTML=pbSVG(false,false);
+    if(done.size===F.length) setTimeout(()=>{ [523,659,784,1047,1319].forEach((n,k)=>tone(n,n,0.3,0.1,k*0.1,"triangle")); msg("Céleste a tout goûté ! Merci, c'était délicieux ! 💜✨","Céleste tasted everything! Thank you, it was delicious!"); },1700); });
+  $("reset").addEventListener("click",()=>{ done.clear(); draw(); tone(600,900,0.2,0.08); msg("On recommence le goûter !","Snack time again!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

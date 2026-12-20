@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pinki et les nuages acidulés</title>
+<style>
+  :root{ --ink:#5A3A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFEEF6,#F4F0FF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .pk{width:150px;margin:0 auto;}
+  .pk svg{width:100%;height:auto;display:block;}
+  .pk.sour svg{animation:sour .5s ease 2;}
+  .tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:440px;margin:10px auto 0;}
+  .c{cursor:pointer;border:none;background:rgba(255,255,255,.7);border-radius:16px;padding:4px 2px;font-weight:800;font-size:11px;color:var(--ink);}
+  .c svg{width:100%;height:auto;display:block;}
+  .c:disabled{opacity:.3;}
+  .count{font-weight:900;margin-top:6px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,150,.3);}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible,.c:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes sour{0%,100%{transform:scale(1)}30%{transform:scale(.92,1.08) rotate(-4deg)}60%{transform:scale(1.06,.94) rotate(4deg)}}
+  @media (prefers-reduced-motion: reduce){ .pk.sour svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pinki mange des nuages acidulés ☁️🍬</h1>
+  <div class="now" id="now">Donne un bonbon nuage à Pinki !<small>Give Pinki a squishy cloud candy!</small></div>
+  <div class="pk" id="pk"></div>
+  <div class="tray" id="tray"></div>
+  <div class="count" id="count"></div>
+  <div class="row"><button class="btn" id="reset">🔁 Nouveaux bonbons</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const F=[{fr:"cerise",en:"cherry",col:"rouge",ce:"red",c:"#E8304A"},{fr:"pomme",en:"apple",col:"vert",ce:"green",c:"#6DBE5A"},
+    {fr:"ananas",en:"pineapple",col:"jaune",ce:"yellow",c:"#F4CE2E"},{fr:"mandarine",en:"mandarin",col:"orange",ce:"orange",c:"#F39A3E"},{fr:"framboise",en:"raspberry",col:"violet",ce:"purple",c:"#9A4AC8"}];
+  const left=F.map(()=>2); let eaten=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  function cloud(c,big){ return '<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="44" r="18" fill="'+c+'"/><circle cx="52" cy="34" r="22" fill="'+c+'"/><circle cx="70" cy="46" r="16" fill="'+c+'"/><rect x="28" y="44" width="46" height="18" rx="9" fill="'+c+'"/>'
+    +[[34,30],[56,22],[70,38],[44,50],[60,52],[28,46]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.8" fill="#fff" opacity=".85"/>').join('')
+    +'<ellipse cx="44" cy="28" rx="6" ry="3" fill="#fff" opacity=".45"/></svg>'; }
+  function pinki(state,c){ let s='<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="134" rx="34" ry="5" fill="rgba(0,0,0,.1)"/>'
+    +'<path d="M60 22 L46 12 L46 30 Z" fill="#E85AA0"/><path d="M60 22 L74 12 L74 30 Z" fill="#E85AA0"/><circle cx="60" cy="22" r="5" fill="#D0407E"/>'
+    +'<rect x="24" y="26" width="72" height="102" rx="34" fill="#F58FBE"/>';
+    if(state==="sour"){ s+='<path d="M38 62 L54 58 M38 54 L54 60" stroke="#5a2440" stroke-width="3.5" stroke-linecap="round"/><path d="M82 62 L66 58 M82 54 L66 60" stroke="#5a2440" stroke-width="3.5" stroke-linecap="round"/><path d="M48 92 Q54 86 60 92 Q66 98 72 92" stroke="#5a2440" stroke-width="3.5" fill="none" stroke-linecap="round"/><text x="92" y="40" font-size="16">💦</text>'; }
+    else { s+='<ellipse cx="47" cy="62" rx="11" ry="13" fill="#fff"/><ellipse cx="73" cy="62" rx="11" ry="13" fill="#fff"/><circle cx="47" cy="65" r="5.5" fill="#5a2440"/><circle cx="73" cy="65" r="5.5" fill="#5a2440"/><circle cx="45" cy="62" r="2" fill="#fff"/><circle cx="71" cy="62" r="2" fill="#fff"/>';
+      s+= state==="chew" ? '<ellipse cx="60" cy="94" rx="12" ry="7" fill="'+c+'"/><path d="M48 94 Q60 100 72 94" stroke="#5a2440" stroke-width="3" fill="none"/>' : '<path d="M48 90 Q60 102 72 90" stroke="#5a2440" stroke-width="3.5" fill="#E8607A" stroke-linecap="round"/>'; }
+    s+='<circle cx="34" cy="80" r="6" fill="#fff" opacity=".35"/><circle cx="86" cy="80" r="6" fill="#fff" opacity=".35"/><text x="60" y="118" font-size="11" text-anchor="middle" font-weight="900" fill="#fff">Pinki</text></svg>'; return s; }
+  function draw(){ const t=$("tray"); t.innerHTML=""; F.forEach((f,i)=>{ const b=document.createElement("button"); b.className="c"; b.disabled=left[i]===0; b.setAttribute("aria-label",f.fr);
+      b.innerHTML=cloud(f.c)+f.fr+(left[i]?" ×"+left[i]:""); b.addEventListener("click",()=>eat(i)); t.appendChild(b); });
+    $("count").textContent=eaten?("Bonbons mangés : "+eaten+" / 10 😋"):""; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.2; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.2; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  const txt=c=>c==="#F4CE2E"?"#B89A10":c;
+  let busy=false;
+  function eat(i){ if(busy||left[i]===0) return; busy=true; const f=F[i]; left[i]--; eaten++; draw();
+    const pk=$("pk"); pk.innerHTML=pinki("chew",f.c); [0,.2,.4].forEach(t=>tone(220,160,0.12,0.13,t,"triangle"));
+    now.innerHTML="Squish ! Un nuage "+f.col+" à la "+f.fr+" ! ☁️<small>Squish! A "+f.ce+" "+f.en+" cloud!</small>"; now.style.color=txt(f.c);
+    say("Squish ! Un nuage à la "+f.fr+" !","Squish! "+f.en+" cloud!");
+    setTimeout(()=>{ pk.innerHTML=pinki("sour"); pk.classList.remove("sour"); void pk.offsetWidth; pk.classList.add("sour"); tone(900,1400,0.15,0.08,0,"square"); tone(1400,900,0.15,0.06,0.15,"square");
+      now.innerHTML="Oh ! C'est acidulé ! Ça pique un peu ! 😖<small>So sour!</small>"; say("Oh ! C'est acidulé ! Ça pique !","Oh! So sour!"); },1300);
+    setTimeout(()=>{ pk.innerHTML=pinki("happy"); busy=false;
+      if(eaten>=10){ [523,659,784,1047].forEach((n,k)=>tone(n,n,0.3,0.12,k*0.1,"triangle")); now.innerHTML="Tous les bonbons sont mangés ! Bravo ! 🎉<small>All gone!</small>"; now.style.color="#A868D0"; say("Pinki a mangé tous les bonbons ! Bravo !","Pinki ate all the candies!"); }
+      else { now.innerHTML="Miam ! C'est bon quand même ! 😋<small>Yummy anyway!</small>"; say("Miam ! C'est bon quand même !","Yummy anyway!"); } },2700); }
+  $("reset").addEventListener("click",()=>{ left.fill(2); eaten=0; busy=false; $("pk").innerHTML=pinki("happy"); draw(); now.innerHTML="Nouveaux bonbons ! ☁️<small>Fresh candies!</small>"; now.style.color="var(--ink)"; tone(600,900,0.2,0.08); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  $("pk").innerHTML=pinki("happy"); draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

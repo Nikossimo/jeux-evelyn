@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mélange des couleurs</title>
+<style>
+  :root{
+    --bg1:#F6F1FB;      /* lavande très clair */
+    --bg2:#EDE6F7;
+    --ink:#4A3F63;      /* texte doux */
+    --card:#FFFFFF;
+    --shadow:0 10px 30px rgba(90,70,130,.15);
+    --radius:26px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1200px 600px at 50% -10%, #FFFFFF 0%, var(--bg1) 45%, var(--bg2) 100%);
+    min-height:100%;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:22px 16px 40px;text-align:center;}
+
+  h1{font-size:clamp(28px,7vw,46px);margin:6px 0 2px;letter-spacing:.3px;}
+  .subtitle{font-size:clamp(15px,3.8vw,19px);opacity:.85;margin:0 0 16px;font-weight:700;}
+
+  /* ---- le pot ---- */
+  .stage{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0 18px;}
+  .jar{position:relative;width:170px;height:210px;}
+  .jar-lid{
+    position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:120px;height:26px;border-radius:12px;
+    background:linear-gradient(#EAD9C4,#D9C3A6);
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);
+    z-index:3;
+  }
+  .jar-body{
+    position:absolute;top:22px;left:50%;transform:translateX(-50%);
+    width:150px;height:184px;
+    border-radius:20px 20px 30px 30px;
+    background:rgba(255,255,255,.55);
+    box-shadow:var(--shadow), inset 0 0 0 4px rgba(255,255,255,.7);
+    overflow:hidden;
+    border:3px solid rgba(180,165,210,.35);
+  }
+  .liquid{
+    position:absolute;left:0;right:0;bottom:0;height:0%;
+    background:#ffffff;
+    border-radius:40% 40% 0 0 / 18px 18px 0 0;
+    transition:height .6s cubic-bezier(.4,0,.2,1), background-color .6s ease;
+  }
+  .jar-shine{
+    position:absolute;top:12px;left:16px;width:22px;height:120px;border-radius:20px;
+    background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0));
+    z-index:2;pointer-events:none;
+  }
+  .empty-label{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-weight:800;color:#B7A9D0;font-size:18px;z-index:1;
+  }
+  .drop-fall{
+    position:absolute;top:6px;left:50%;transform:translateX(-50%);
+    width:20px;height:24px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    z-index:2;
+  }
+
+  .color-name{
+    font-size:clamp(20px,5.4vw,26px);font-weight:800;min-height:1.2em;
+    transition:color .4s ease;
+  }
+
+  /* ---- recette ---- */
+  .recipe{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px 0 18px;}
+  .chip{
+    display:flex;align-items:center;gap:6px;
+    background:var(--card);border-radius:16px;padding:6px 12px;
+    box-shadow:0 4px 12px rgba(90,70,130,.10);font-weight:800;font-size:15px;
+  }
+  .chip .dot{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.06);}
+  .chip.zero{opacity:.4;}
+
+  /* ---- gouttes de peinture ---- */
+  .paints{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 20px;}
+  @media(max-width:460px){ .paints{grid-template-columns:repeat(2,1fr);} }
+  .paint{
+    border:none;cursor:pointer;border-radius:22px;padding:14px 6px 12px;
+    background:var(--card);box-shadow:var(--shadow);
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    transition:transform .12s ease;
+    color:var(--ink);
+  }
+  .paint:active{transform:scale(.94);}
+  .paint:focus-visible{outline:3px solid #9C86D8;outline-offset:2px;}
+  .paint .blob{
+    width:clamp(46px,12vw,60px);height:clamp(46px,12vw,60px);border-radius:50%;
+    box-shadow:inset -6px -8px 0 rgba(0,0,0,.10), 0 6px 10px rgba(0,0,0,.12);
+  }
+  .paint .lbl{font-weight:800;font-size:clamp(14px,3.6vw,17px);}
+
+  /* ---- boutons ---- */
+  .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+  .btn{
+    border:none;cursor:pointer;border-radius:18px;padding:12px 20px;font-weight:800;font-size:16px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,70,130,.18);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(90,70,130,.18);}
+  .btn:focus-visible{outline:3px solid #9C86D8;outline-offset:2px;}
+
+  footer{margin-top:26px;font-size:14px;opacity:.65;font-weight:700;}
+
+  @keyframes fall{
+    0%{top:6px;opacity:0;}
+    15%{opacity:1;}
+    100%{opacity:1;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .liquid{transition:background-color .3s ease;}
+    .drop-fall{display:none !important;}
+    .paint{transition:none;}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Mélange des couleurs 🎨</h1>
+    <p class="subtitle">Touche les gouttes pour créer de nouvelles couleurs</p>
+
+    <div class="stage">
+      <div class="jar" aria-hidden="true">
+        <div class="jar-lid"></div>
+        <div class="jar-body" id="jarBody">
+          <div class="liquid" id="liquid"></div>
+          <div class="empty-label" id="emptyLabel">Pot vide</div>
+          <div class="jar-shine"></div>
+        </div>
+      </div>
+      <div class="color-name" id="colorName" aria-live="polite"></div>
+    </div>
+
+    <div class="recipe" id="recipe"></div>
+
+    <div class="paints" id="paints"></div>
+
+    <div class="actions">
+      <button class="btn" id="undo">↩︎ Annuler</button>
+      <button class="btn" id="empty">🫗 Vider le pot</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  // gouttes disponibles : 3 primaires + blanc pour éclaircir
+  const PAINTS = [
+    {id:"rouge", name:"Rouge", css:"#E23B3B", prim:"r"},
+    {id:"jaune", name:"Jaune", css:"#F4CE2E", prim:"y"},
+    {id:"bleu",  name:"Bleu",  css:"#3B6FD6", prim:"b"},
+    {id:"blanc", name:"Blanc", css:"#FFFFFF", prim:"w"},
+  ];
+
+  const counts = {r:0, y:0, b:0, w:0};
+  const history = [];
+
+  /* ---- modèle de mélange peinture (RYB) ---- */
+  const CORNERS = {
+    "000":[1,1,1],          // blanc (rien)
+    "100":[0.89,0.23,0.23], // rouge
+    "010":[0.96,0.81,0.18], // jaune
+    "001":[0.16,0.37,0.72], // bleu
+    "110":[0.95,0.55,0.15], // orange
+    "101":[0.55,0.20,0.60], // violet
+    "011":[0.16,0.66,0.35], // vert
+    "111":[0.22,0.16,0.12], // presque noir / marron
+  };
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  function ryb2rgb(r,y,b){
+    const out=[0,0,0];
+    for(let i=0;i<3;i++){
+      const x0 = lerp(lerp(CORNERS["000"][i],CORNERS["001"][i],b),
+                      lerp(CORNERS["010"][i],CORNERS["011"][i],b), y);
+      const x1 = lerp(lerp(CORNERS["100"][i],CORNERS["101"][i],b),
+                      lerp(CORNERS["110"][i],CORNERS["111"][i],b), y);
+      out[i]=lerp(x0,x1,r);
+    }
+    return out.map(v=>Math.round(Math.max(0,Math.min(1,v))*255));
+  }
+
+  function currentColor(){
+    const m = Math.max(counts.r, counts.y, counts.b);
+    let rgb;
+    if(m===0){ rgb=[255,255,255]; }
+    else { rgb = ryb2rgb(counts.r/m, counts.y/m, counts.b/m); }
+    // le blanc éclaircit
+    const total = counts.r+counts.y+counts.b;
+    if(counts.w>0){
+      const w = counts.w/(counts.w + Math.max(total,1)) * 0.9;
+      rgb = rgb.map(v=>Math.round(lerp(v,255,w)));
+    }
+    return rgb;
+  }
+
+  /* ---- nom de couleur en français ---- */
+  const NAMES=[
+    ["Rouge",[220,50,50]], ["Orange",[240,140,40]], ["Jaune",[245,215,60]],
+    ["Vert",[60,170,90]], ["Vert clair",[150,210,130]], ["Bleu",[55,100,205]],
+    ["Bleu clair",[130,175,230]], ["Turquoise",[60,190,185]], ["Violet",[140,75,175]],
+    ["Rose",[240,150,190]], ["Marron",[130,85,45]], ["Gris",[155,150,160]],
+    ["Blanc",[248,248,248]], ["Noir",[45,40,45]],
+  ];
+  function nameOf(rgb){
+    let best="", bd=Infinity;
+    for(const [n,c] of NAMES){
+      const d=(rgb[0]-c[0])**2+(rgb[1]-c[1])**2+(rgb[2]-c[2])**2;
+      if(d<bd){bd=d;best=n;}
+    }
+    return best;
+  }
+
+  /* ---- rendu ---- */
+  const liquid=document.getElementById("liquid");
+  const emptyLabel=document.getElementById("emptyLabel");
+  const colorName=document.getElementById("colorName");
+  const recipe=document.getElementById("recipe");
+  const jarBody=document.getElementById("jarBody");
+
+  function render(){
+    const total = counts.r+counts.y+counts.b+counts.w;
+    if(total===0){
+      liquid.style.height="0%";
+      liquid.style.backgroundColor="#ffffff";
+      emptyLabel.style.display="flex";
+      colorName.textContent="";
+      colorName.style.color="var(--ink)";
+    } else {
+      const rgb=currentColor();
+      const css=`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+      const level=Math.min(85, 18 + total*9);
+      liquid.style.height=level+"%";
+      liquid.style.backgroundColor=css;
+      emptyLabel.style.display="none";
+      const nm=nameOf(rgb);
+      colorName.textContent=nm;
+      // texte sombre sur couleur claire, clair sur couleur foncée
+      const lum=(rgb[0]*0.299+rgb[1]*0.587+rgb[2]*0.114);
+      colorName.style.color = css;
+      colorName.style.textShadow = lum>180 ? "0 1px 1px rgba(0,0,0,.18)" : "none";
+    }
+    // recette
+    recipe.innerHTML="";
+    PAINTS.forEach(p=>{
+      const c=counts[p.prim];
+      const chip=document.createElement("div");
+      chip.className="chip"+(c===0?" zero":"");
+      chip.innerHTML=`<span class="dot" style="background:${p.css}"></span>${p.name} ${c}`;
+      recipe.appendChild(chip);
+    });
+  }
+
+  function dropAnim(css){
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const d=document.createElement("div");
+    d.className="drop-fall";
+    d.style.background=css;
+    jarBody.appendChild(d);
+    const totalNow = counts.r+counts.y+counts.b+counts.w;
+    const level=Math.min(85, 18 + totalNow*9);
+    const bodyH=jarBody.clientHeight;
+    const endY = bodyH - (bodyH*level/100) - 24;
+    d.animate(
+      [{transform:"translateX(-50%) translateY(0)",opacity:0},
+       {transform:"translateX(-50%) translateY(6px)",opacity:1,offset:.15},
+       {transform:`translateX(-50%) translateY(${Math.max(endY,10)}px)`,opacity:1}],
+      {duration:520,easing:"cubic-bezier(.4,0,.2,1)"}
+    ).onfinish=()=>d.remove();
+  }
+
+  function addPaint(p){
+    counts[p.prim]++;
+    history.push(p.prim);
+    render();
+    dropAnim(p.css);
+  }
+
+  /* ---- construction des boutons ---- */
+  const paintsBox=document.getElementById("paints");
+  PAINTS.forEach(p=>{
+    const b=document.createElement("button");
+    b.className="paint";
+    b.setAttribute("aria-label","Ajouter une goutte "+p.name);
+    const border = p.id==="blanc" ? "box-shadow:inset -6px -8px 0 rgba(0,0,0,.06), 0 6px 10px rgba(0,0,0,.12); border:2px solid #E6E0F0;" : "";
+    b.innerHTML=`<span class="blob" style="background:${p.css};${border}"></span><span class="lbl">${p.name}</span>`;
+    b.addEventListener("click",()=>addPaint(p));
+    paintsBox.appendChild(b);
+  });
+
+  document.getElementById("undo").addEventListener("click",()=>{
+    const last=history.pop();
+    if(last){ counts[last]=Math.max(0,counts[last]-1); render(); }
+  });
+  document.getElementById("empty").addEventListener("click",()=>{
+    counts.r=counts.y=counts.b=counts.w=0;
+    history.length=0;
+    render();
+  });
+
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

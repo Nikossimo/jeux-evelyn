@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le plus gros raviolis violet</title>
+<style>
+  :root{ --ink:#6A3A4A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#F6EEFF,#FFF4F6);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,27px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .pair{display:flex;justify-content:center;gap:24px;}
+  .d{cursor:pointer;border:none;background:none;padding:0;width:min(36vw,140px);transition:transform .6s ease,opacity .6s;}
+  .d svg{width:100%;height:auto;display:block;}
+  .d.sq svg{animation:sq .45s ease;}
+  .big{width:min(92vw,400px);margin:0 auto;display:none;cursor:pointer;border:none;background:none;padding:0;}
+  .big svg{width:100%;height:auto;display:block;}
+  .big.sq svg{animation:sq .45s ease;}
+  .big.pop svg{animation:pop .6s cubic-bezier(.34,1.5,.5,1);}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(200,100,130,.3);}
+  .btn:active{transform:translateY(3px);} .btn:disabled{opacity:.4;}
+  .btn:focus-visible,.d:focus-visible,.big:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes sq{0%,100%{transform:scale(1)}35%{transform:scale(1.18,.72)}65%{transform:scale(.92,1.08)}}
+  @keyframes pop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion: reduce){ .d,.d.sq svg,.big.sq svg,.big.pop svg{animation:none;transition:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Raviolis rouge + raviolis bleu = le plus gros raviolis violet 🥟❤️💙💜</h1>
+  <div class="now" id="now">Écrase les deux raviolis !<small>Squish both dumplings!</small></div>
+  <div class="pair" id="pair"><button class="d" id="dr" aria-label="Raviolis rouge"></button><button class="d" id="dw" aria-label="Raviolis bleu"></button></div>
+  <button class="big" id="big" aria-label="Gros raviolis violet"></button>
+  <div class="row"><button class="btn" id="merge" disabled>✨ Fusionner</button><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  let r=0, w=0, merged=false, squ=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  function dumpling(c,edge,blush,happy){ return '<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg"><ellipse cx="70" cy="100" rx="52" ry="6" fill="rgba(0,0,0,.08)"/>'
+    +'<path d="M14 82 Q10 30 70 22 Q130 30 126 82 Q126 98 70 98 Q14 98 14 82 Z" fill="'+c+'" stroke="'+edge+'" stroke-width="2.5"/>'
+    +'<path d="M40 30 Q46 40 52 28 Q58 40 64 26 Q70 40 76 26 Q82 40 88 28 Q94 40 100 30" stroke="'+edge+'" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+    +'<ellipse cx="44" cy="50" rx="10" ry="5" fill="#fff" opacity=".45"/>'
+    +'<circle cx="56" cy="66" r="4" fill="#3A2A30"/><circle cx="84" cy="66" r="4" fill="#3A2A30"/><circle cx="55" cy="64.5" r="1.4" fill="#fff"/><circle cx="83" cy="64.5" r="1.4" fill="#fff"/>'
+    +(happy?'<path d="M62 74 Q70 84 78 74" stroke="#3A2A30" stroke-width="3" fill="#E8607A" stroke-linecap="round"/>':'<path d="M64 76 Q70 80 76 76" stroke="#3A2A30" stroke-width="2.5" fill="none" stroke-linecap="round"/>')
+    +'<circle cx="44" cy="74" r="6" fill="'+blush+'" opacity=".7"/><circle cx="96" cy="74" r="6" fill="'+blush+'" opacity=".7"/></svg>'; }
+  function draw(){ $("dr").innerHTML=dumpling("#E8484A","#B82A30","#FF9AA8",r>0); $("dw").innerHTML=dumpling("#3B82D6","#2A5AA8","#F9B8C8",w>0);
+    $("big").innerHTML=dumpling("#8A5AD8","#6A3AB8","#F4A0D0",true); $("merge").disabled=!(r>0&&w>0)||merged; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3500;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  function squishSnd(){ tone(merged?140:220,merged?60:90,merged?0.45:0.3,0.15); tone(600,900,0.12,0.04,0.22); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function anim(el,c){ el.classList.remove("sq","pop"); void el.offsetWidth; el.classList.add(c); }
+  $("dr").addEventListener("click",()=>{ if(merged) return; r++; draw(); anim($("dr"),"sq"); squishSnd();
+    now.innerHTML="Squish ! Le raviolis rouge ! ❤️<small>Squish! The red dumpling!</small>"; now.style.color="#D8303A"; say("Squish ! Le raviolis rouge !","Squish! The red dumpling!");
+    if(w>0) setTimeout(()=>{ now.innerHTML="Maintenant, fusionne ! ✨<small>Now merge them!</small>"; now.style.color="var(--ink)"; },1500); });
+  $("dw").addEventListener("click",()=>{ if(merged) return; w++; draw(); anim($("dw"),"sq"); squishSnd();
+    now.innerHTML="Squish ! Le raviolis bleu ! 💙<small>Squish! The blue dumpling!</small>"; now.style.color="#3B82D6"; say("Squish ! Le raviolis bleu !","Squish! The blue dumpling!");
+    if(r>0) setTimeout(()=>{ now.innerHTML="Maintenant, fusionne ! ✨<small>Now merge them!</small>"; now.style.color="var(--ink)"; },1500); });
+  $("merge").addEventListener("click",()=>{ merged=true; draw(); const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("dr").style.transform="translateX(60%) scale(.6)"; $("dw").style.transform="translateX(-60%) scale(.6)"; tone(300,700,0.5,0.1);
+    setTimeout(()=>{ $("pair").style.display="none"; const b=$("big"); b.style.display="block"; anim(b,"pop"); [523,659,784,1047].forEach((f,k)=>tone(f,f,0.28,0.11,k*0.09,"triangle"));
+      now.innerHTML="Rouge + bleu = violet ! Le plus gros raviolis ! 💜<small>Red + blue = the biggest purple squishy dumpling! · écrase-le !</small>"; now.style.color="#7B4FD0";
+      say("Rouge et bleu, ça fait violet ! Le plus gros raviolis squishy !","Red and blue make purple! The biggest squishy dumpling!"); }, reduce?50:650); });
+  $("big").addEventListener("click",()=>{ squ++; anim($("big"),"sq"); squishSnd();
+    const fr=["Squish !","Tout doux !","Il est énorme !","Hi hi, ça chatouille !"][squ%4], en=["Squish!","So soft!","It's huge!","Hee hee, that tickles!"][squ%4];
+    now.innerHTML=fr+" 💜<small>"+en+"</small>"; say(fr,en); });
+  $("reset").addEventListener("click",()=>{ r=0; w=0; merged=false; squ=0; $("pair").style.display=""; $("big").style.display="none"; $("dr").style.transform=""; $("dw").style.transform=""; draw();
+    now.innerHTML="Écrase les deux raviolis !<small>Squish both dumplings!</small>"; now.style.color="var(--ink)"; tone(600,900,0.2,0.08); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

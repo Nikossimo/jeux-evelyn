@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La machine à repas</title>
+<style>
+  :root{ --ink:#EAF0FA; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#3E3060,#5A4890 55%,#7460A8);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;text-shadow:0 0 16px rgba(220,200,255,.4);}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.9;font-weight:700;margin:0 0 8px;}
+
+  .now{font-size:clamp(20px,5.4vw,30px);font-weight:900;min-height:1.15em;margin:4px 0 8px;transition:color .3s ease;text-shadow:0 2px 8px rgba(0,0,0,.25);}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.78;color:var(--ink);text-shadow:none;}
+
+  .machine{background:linear-gradient(180deg,#8A6FD0,#6A50B0);border-radius:22px;padding:12px;
+    box-shadow:0 12px 26px rgba(0,0,0,.35), inset 0 3px 8px rgba(255,255,255,.2);max-width:340px;margin:0 auto;}
+  .window{position:relative;background:linear-gradient(180deg,#2a2a3a,#3a3a52);border-radius:14px;height:130px;
+    display:flex;align-items:center;justify-content:center;box-shadow:inset 0 3px 10px rgba(0,0,0,.5);overflow:hidden;}
+  .window .disp{font-size:64px;line-height:1;}
+  .window .disp.dropAnim{animation:drop .5s cubic-bezier(.5,0,.7,1);}
+  .window .empty{opacity:.5;font-weight:800;font-size:14px;}
+  .keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 6px;}
+  .key{border:none;cursor:pointer;border-radius:12px;padding:8px 2px 6px;background:rgba(255,255,255,.16);
+    display:flex;flex-direction:column;align-items:center;gap:2px;color:#EAF0FA;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.2);transition:transform .08s ease;}
+  .key:active{transform:scale(.92);}
+  .key .ke{font-size:24px;line-height:1;}
+  .key .kn{font-weight:800;font-size:8.5px;line-height:1.02;}
+  .key:focus-visible,.friend:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+  .tray{background:#5A46A0;border-radius:10px;height:16px;box-shadow:inset 0 4px 8px rgba(0,0,0,.4);}
+
+  .friends{display:flex;justify-content:center;align-items:flex-end;gap:26px;margin:14px 0 6px;}
+  .friend{position:relative;cursor:pointer;border:none;background:none;padding:6px;border-radius:16px;transition:transform .1s ease;}
+  .friend:active{transform:scale(.96);}
+  .friend.ready{box-shadow:inset 0 0 0 2px #FBD46A;background:rgba(255,255,255,.08);}
+  .fw{width:clamp(90px,25vw,116px);}
+  .char{width:100%;}
+  .char svg{width:100%;height:auto;display:block;overflow:visible;}
+  .fname{font-weight:800;font-size:13px;margin-top:2px;}
+  .fcount{font-size:12px;opacity:.8;}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .char.chomp .mouth{transform:scaleY(2.1);}
+  .falling{position:fixed;pointer-events:none;z-index:20;font-size:28px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#4a3878;background:rgba(255,255,255,.9);box-shadow:0 5px 0 rgba(0,0,0,.24);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.24);}
+
+  footer{margin-top:16px;font-size:14px;opacity:.66;font-weight:700;}
+  @keyframes drop{0%{transform:translateY(-70px);opacity:0;}60%{opacity:1;}100%{transform:translateY(0);}}
+  @media (prefers-reduced-motion: reduce){ .char.chomp .mouth{transform:none;} .falling{display:none;} .window .disp.dropAnim{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La machine à repas 🍕🍲</h1>
+    <p class="subtitle">Choisis un plat… puis donne-le à Johny ou Maman !</p>
+
+    <div class="now" id="now">Choisis un plat 👇</div>
+
+    <div class="machine">
+      <div class="window" id="window"><span class="empty" id="empty">Choisis un plat 🍽️</span><div class="disp" id="disp" style="display:none"></div></div>
+      <div class="keypad" id="keypad"></div>
+      <div class="tray"></div>
+    </div>
+
+    <div class="friends" id="friends"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const ITEMS=[
+    {id:"pizza",  fr:"Pizza",   en:"Pizza",    emo:"🍕", drink:false},
+    {id:"soupe",  fr:"Soupe",   en:"Soup",     emo:"🍲", drink:true},
+    {id:"muffin", fr:"Muffins", en:"Muffins",  emo:"🧁", drink:false},
+    {id:"pancake",fr:"Pancake", en:"Pancake",  emo:"🥞", drink:false},
+    {id:"pudding",fr:"Pudding", en:"Pudding",  emo:"🍮", drink:false}
+  ];
+  const FRIENDS=[
+    {id:"johny", name:"Johny", color:"#6FA8E0", eye:"#1e3a5a", cheek:"#5A92D0", costume:null},
+    {id:"maman", name:"Maman", color:"#C266A0", eye:"#5a2a48", cheek:"#B0568E", costume:"maman"}
+  ];
+  FRIENDS.forEach(f=>f.count=0);
+  const F={}; FRIENDS.forEach(f=>F[f.id]=f);
+
+  let tray=null, soundOn=true;
+  const now=document.getElementById("now");
+  const windowEl=document.getElementById("window");
+  const disp=document.getElementById("disp");
+  const emptyEl=document.getElementById("empty");
+  const keypad=document.getElementById("keypad");
+  const friendsBox=document.getElementById("friends");
+
+  function blobSVG(c){
+    let top="",face="";
+    if(c.costume==="maman"){ top='<circle cx="82" cy="30" r="7" fill="#F4CE2E"/><circle cx="82" cy="30" r="3" fill="#F39A3E"/>';
+      face='<path d="M38 52 l-6 -4 M42 50 l-4 -5 M78 52 l6 -4 M76 50 l4 -5" stroke="#5a2a48" stroke-width="2" stroke-linecap="round"/>'; }
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + top
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + face
+      + '<ellipse class="mouth" cx="60" cy="94" rx="9" ry="5" fill="#3a2030"/></svg>';
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5000;
+    master=ctx.createGain(); master.gain.value=0.62; lp.connect(master); master.connect(ctx.destination); }
+  function whirr(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="triangle";
+    o.frequency.setValueAtTime(120,t); o.frequency.linearRampToValueAtTime(200,t+0.3); o.frequency.linearRampToValueAtTime(90,t+0.5);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.14,t+0.05);
+    g.gain.setValueAtTime(0.14,t+0.4); g.gain.exponentialRampToValueAtTime(0.0001,t+0.55); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.58); }
+  function chompSound(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(90,t+0.16);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.22,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+  function slurp(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(280,t); o.frequency.linearRampToValueAtTime(170,t+0.22);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.26);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.28); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function setReady(on){ document.querySelectorAll(".friend").forEach(el=>el.classList.toggle("ready",on)); }
+
+  function dispense(it){
+    tray=it; emptyEl.style.display="none"; disp.style.display="block"; disp.textContent=it.emo;
+    disp.classList.remove("dropAnim"); void disp.offsetWidth; disp.classList.add("dropAnim"); whirr();
+    now.innerHTML=it.fr+" ! "+it.emo+"<small>donne à Johny ou Maman 👇 · "+it.en+"</small>"; now.style.color="#EAF0FA"; setReady(true);
+    say(it.fr, it.en);
+  }
+  ITEMS.forEach(it=>{ const b=document.createElement("button"); b.className="key"; b.setAttribute("aria-label",it.fr);
+    b.innerHTML='<span class="ke">'+it.emo+'</span><span class="kn">'+it.fr+'</span>';
+    b.addEventListener("click",()=>dispense(it)); keypad.appendChild(b); });
+
+  function renderFriends(){
+    friendsBox.innerHTML="";
+    FRIENDS.forEach(f=>{ const btn=document.createElement("button"); btn.className="friend"; btn.id="friend-"+f.id; btn.setAttribute("aria-label","Donner à "+f.name);
+      btn.innerHTML='<div class="fw"><div class="char" id="char-'+f.id+'">'+blobSVG(f)+'</div></div>'
+        +'<div class="fname">'+f.name+'</div><div class="fcount" id="c-'+f.id+'">'+f.count+' 😋</div>';
+      btn.addEventListener("click",()=>feed(f.id)); friendsBox.appendChild(btn); });
+  }
+  function feed(id){
+    const f=F[id];
+    if(!tray){ now.innerHTML="La machine est vide<small>choisis d'abord un plat 👇</small>"; now.style.color="#FBD46A"; return; }
+    const it=tray; const char=document.getElementById("char-"+id);
+    const r1=windowEl.getBoundingClientRect(); const r2=char.getBoundingClientRect();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="falling"; el.textContent=it.emo;
+      el.style.left=(r1.left+r1.width/2-14)+"px"; el.style.top=(r1.top+r1.height/2-14)+"px"; document.body.appendChild(el);
+      const dx=(r2.left+r2.width/2)-(r1.left+r1.width/2); const dy=(r2.top+r2.height*0.5)-(r1.top+r1.height/2);
+      el.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale(.4)",opacity:0}],
+        {duration:520,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove();
+    }
+    setReady(false);
+    const drink=it.drink;
+    setTimeout(()=>{
+      char.classList.remove("chomp"); void char.offsetWidth; char.classList.add("chomp");
+      if(drink) slurp(); else chompSound(); f.count++; document.getElementById("c-"+id).textContent=f.count+" 😋";
+      now.innerHTML=f.name+(drink?" boit la ":" mange ")+it.fr+" ! "+it.emo+"<small>Miam ! · "+it.en+"</small>"; now.style.color=f.color;
+      say(drink?("Slurp ! "+it.fr):("Miam ! "+it.fr), f.name+(drink?" drinks the ":" eats the ")+it.en+"!");
+      setTimeout(()=>char.classList.remove("chomp"),200);
+    },460);
+    tray=null; disp.style.display="none"; emptyEl.style.display="block"; emptyEl.textContent="Choisis un plat 🍽️";
+  }
+
+  document.getElementById("reset").addEventListener("click",()=>{ tray=null; disp.style.display="none"; emptyEl.style.display="block";
+    FRIENDS.forEach(f=>f.count=0); renderFriends(); now.innerHTML="Choisis un plat 👇"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderFriends();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

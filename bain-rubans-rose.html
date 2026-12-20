@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Le bain des rubans · Ribbon Bath</title>
+<style>
+  :root{--bg1:#ff9cc0;--bg2:#fff0f6;--ink:#5a3b5c;--card:#ffffffd9;--pink:#f48fb1;--lav:#c9b6f2;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(170deg,var(--bg1),var(--bg2));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:10px;padding:10px 12px 0}
+  .round{width:52px;height:52px;border-radius:50%;background:var(--card);font-size:24px;box-shadow:0 4px 0 #e3c6d9;flex:none}
+  .round:active{transform:translateY(3px);box-shadow:0 1px 0 #e3c6d9}
+  #eq{margin-left:auto;background:var(--card);border-radius:24px;padding:6px 12px;display:flex;align-items:center;gap:4px;font-size:22px;font-weight:800;box-shadow:0 4px 0 #e3c6d9}
+  #eq svg{width:34px;height:34px}
+  #eq .ok{opacity:.25;transition:opacity .4s}
+  #eq .ok.on{opacity:1}
+  #talk{display:flex;align-items:center;gap:8px;padding:8px 12px 0}
+  #chef{width:clamp(90px,22vmin,130px);flex:none;transition:transform .3s}
+  #chef.jump{animation:jump .5s ease 2}
+  #bubble{background:#fff;border-radius:22px;padding:10px 16px;position:relative;box-shadow:0 3px 0 #ead3e2;flex:1;max-width:620px}
+  #bubble:before{content:"";position:absolute;left:-10px;top:26px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+  #fr{font-size:clamp(18px,4.2vw,26px);font-weight:800}
+  #en{font-size:clamp(14px,3.3vw,19px);opacity:.6}
+  #stage{position:relative;flex:1;touch-action:none;overflow:hidden}
+  .ing{position:absolute;width:clamp(100px,24vmin,160px);transform:translate(-50%,-50%);z-index:5;filter:drop-shadow(0 8px 6px #a0608033);cursor:grab}
+  .ing.breathe{animation:breathe 2.2s ease-in-out infinite}
+  .ing .lbl{display:block;text-align:center;font-weight:800;font-size:15px;margin-top:2px}
+  .ing .lbl small{display:block;font-weight:600;opacity:.6;font-size:12px}
+  #bowl{position:absolute;left:50%;top:70%;width:clamp(200px,50vmin,330px);transform:translate(-50%,-50%);z-index:3;transition:transform .2s}
+  #bowl.over{transform:translate(-50%,-50%) scale(1.08)}
+  #spoon{position:absolute;width:70px;z-index:6;pointer-events:none;opacity:0;transform:translate(-30%,-85%) rotate(20deg)}
+  #bar{position:absolute;left:50%;top:calc(70% + clamp(100px,25vmin,165px));transform:translateX(-50%);width:min(60vw,300px);height:16px;border-radius:10px;background:#ffffffaa;overflow:hidden;opacity:0;transition:opacity .3s}
+  #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9b6f2,#f48fb1);border-radius:10px}
+  #again{bottom:auto!important;top:34%}
+  #tub{position:absolute;left:50%;top:72%;width:min(86vw,380px);transform:translate(-50%,-50%);z-index:4;display:none}
+  .bub{position:absolute;font-size:46px;z-index:9;cursor:pointer;transform:translate(-50%,-50%)}
+  #pop{position:absolute;left:50%;top:50%;width:clamp(150px,36vmin,230px);transform:translate(-50%,-50%) scale(0);z-index:7;cursor:pointer}
+  #hand{position:absolute;font-size:60px;z-index:9;pointer-events:none;opacity:0;left:0;top:0}
+  #again{white-space:nowrap;position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:none;background:#f48fb1;color:#fff;font-size:22px;font-weight:800;border-radius:24px;padding:14px 26px;box-shadow:0 5px 0 #d1668f;z-index:10}
+  .fx{position:absolute;font-size:40px;pointer-events:none;z-index:8}
+  .crumb{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:8}
+  footer{text-align:center;font-size:14px;opacity:.7;padding:4px 0 8px}
+  @keyframes breathe{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
+  @keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
+  @media (prefers-reduced-motion:reduce){.ing.breathe,#chef.jump{animation:none}}
+  #talk,#top{position:relative;z-index:2}
+  #bubble{background:#fff}
+  .deco{position:fixed;font-size:30px;opacity:.85;pointer-events:none;z-index:0}
+  #app{z-index:1}
+  .ing .lbl{color:#7a3b4c}
+  .zb{transition:filter .6s}
+  .zombie .zb{filter:drop-shadow(0 0 8px #fff)}
+  footer{color:#7a3b4c}
+</style>
+</head>
+<body>
+<div class="deco" style="left:4%;top:16%">🎀</div><div class="deco" style="right:6%;top:22%">🩷</div><div class="deco" style="left:3%;bottom:10%">🐰</div><div class="deco" style="right:4%;bottom:12%">🎀</div><div class="deco" style="right:30%;top:12%">✨</div><div class="deco" style="left:28%;bottom:20%">🎀</div>
+<div id="app">
+  <div id="top">
+    <button class="round" id="repeat" aria-label="Répéter">🗣️</button>
+    <button class="round" id="snd" aria-label="Son">🔊</button>
+    <div id="eq">
+      <svg viewBox="0 0 100 100" class="ok" id="eqR"><use href="#gRasp"/></svg>+
+      <svg viewBox="0 0 100 120" class="ok" id="eqC"><use href="#gWhiteJar"/></svg><svg viewBox="0 0 100 120" class="ok" id="eqY" style="display:none"><use href="#gYel"/></svg>=
+      <svg viewBox="0 0 100 120" class="ok" id="eqP"><use href="#gPopR"/></svg>
+    </div>
+  </div>
+
+  <div id="talk">
+    <svg id="chef" viewBox="0 0 140 150" aria-label="Lapine rose">
+      <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+      <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+      <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+      <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+      <g id="eyes"><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+      <ellipse cx="70" cy="96" rx="6" ry="4.5" fill="#e8667a"/>
+      <ellipse id="mouth" cx="70" cy="110" rx="7" ry="4" fill="#9a3d5a"/>
+      <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+      <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#9fd3f2"/><circle cx="38" cy="38" r="3" fill="#fff"/>
+    </svg>
+    <div id="bubble"><div id="fr"></div><div id="en"></div></div>
+  </div>
+
+  <div id="stage">
+    <svg id="bowl" viewBox="0 0 200 140">
+      <ellipse cx="100" cy="40" rx="92" ry="22" fill="#a68bd8"/>
+      <ellipse cx="100" cy="42" rx="84" ry="17" id="batter" fill="#e6ecf2"/>
+      <g id="pieces"></g>
+      <g id="swirl" opacity="0"><path d="M60 42 q20 -12 40 0 t40 0" stroke="#3d8bfd" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M70 48 q15 -8 30 0 t30 0" stroke="#ffd84a" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+      <path d="M8 40 Q20 132 100 132 Q180 132 192 40 Q180 62 100 62 Q20 62 8 40Z" fill="#c9b6f2"/>
+      <path d="M30 80 Q60 110 100 112" stroke="#ffffff88" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="140" cy="95" r="5" fill="#fff" opacity=".8"/><circle cx="158" cy="82" r="4" fill="#fff" opacity=".8"/>
+    </svg>
+    <div id="bar"><i id="barFill"></i></div>
+    <svg id="tub" viewBox="0 -30 300 240">
+      <rect x="40" y="186" width="16" height="22" rx="6" fill="#c9b6f2"/><rect x="244" y="186" width="16" height="22" rx="6" fill="#c9b6f2"/>
+      <ellipse cx="150" cy="96" rx="132" ry="22" fill="#e9e2f7"/>
+      <g id="babyIn"><svg x="92" y="-34" width="116" height="125" viewBox="0 0 140 150" class="zb">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M64 106 q6 5 12 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <g transform="translate(70 40)"><path d="M0 0 L-28 -16 Q-36 0 -28 16Z" fill="#ff4f9a"/><path d="M0 0 L28 -16 Q36 0 28 16Z" fill="#ff4f9a"/><path d="M-4 4 L-14 30 L-6 26 L-2 34Z M4 4 L14 30 L6 26 L2 34Z" fill="#e0357f"/><circle r="7" fill="#ff7fb8"/><path d="M-24 -8 Q-16 0 -24 8 M24 -8 Q16 0 24 8" stroke="#ffd6e6" stroke-width="3" fill="none"/></g><ellipse id="bm" cx="70" cy="114" rx="0" ry="0" fill="#7a3d3d"/></svg></g>
+      <ellipse id="water" cx="150" cy="98" rx="124" ry="18" fill="#e8f2f8"/>
+      <g id="foam" opacity="0"><circle cx="70" cy="92" r="12" fill="#fff"/><circle cx="92" cy="88" r="14" fill="#fff"/><circle cx="210" cy="90" r="13" fill="#fff"/><circle cx="232" cy="94" r="11" fill="#fff"/><circle cx="114" cy="96" r="9" fill="#fff"/><circle cx="188" cy="97" r="9" fill="#fff"/></g>
+      <path d="M18 96 Q24 190 150 190 Q276 190 282 96 Q270 118 150 118 Q30 118 18 96Z" fill="#c9b6f2"/>
+      <path d="M50 140 Q90 172 150 174" stroke="#ffffff88" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M262 92 v-40 q0 -12 -12 -12 h-10" stroke="#b39ae6" stroke-width="8" fill="none" stroke-linecap="round"/>
+    </svg>
+
+    <div class="ing" id="ingR" data-k="R">
+      <svg viewBox="0 0 100 100"><use href="#gRasp"/></svg>
+      <span class="lbl">Poudre rouge<small>Red powder</small></span>
+    </div>
+    <div class="ing" id="ingC" data-k="C">
+      <svg viewBox="0 0 100 100"><use href="#gWhiteJar"/></svg>
+      <span class="lbl">Poudre blanche<small>White powder</small></span>
+    </div>
+    <div class="ing" id="ingY" data-k="Y">
+      <svg viewBox="0 0 100 100"><use href="#gYel"/></svg>
+      <span class="lbl">Poudre jaune<small>Yellow powder</small></span>
+    </div>
+
+    <svg id="spoon" viewBox="0 0 40 120"><rect x="16" y="30" width="8" height="88" rx="4" fill="#d9a066"/><ellipse cx="20" cy="18" rx="15" ry="18" fill="#e8b67c"/></svg>
+
+    <svg id="pop" viewBox="0 0 100 120">
+      <g id="bites"></g><use href="#gPopRball"/>
+    </svg>
+
+    <div id="hand">👆</div>
+    <button id="again">Encore ! · Again! 🔁</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+
+<!-- Dessins réutilisables -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="gWhiteBall"><circle cx="50" cy="62" r="28" fill="#fff" stroke="#e3dce6" stroke-width="3"/><path d="M30 56 q20 -10 40 0" stroke="#e3dce6" stroke-width="3" fill="none"/><ellipse cx="40" cy="48" rx="7" ry="4" fill="#f4eef6"/></g>
+    <g id="gWhiteJar"><path d="M22 38 h56 v46 q0 10 -10 10 h-36 q-10 0 -10 -10z" fill="#ffffffcc" stroke="#d9e4ee" stroke-width="3"/>
+      <path d="M25 60 q25 -14 50 0 v24 q0 7 -7 7 h-36 q-7 0 -7 -7z" fill="#ffffff" stroke="#e8dde2" stroke-width="2"/>
+      <g fill="#e3d6dc"><circle cx="36" cy="72" r="2"/><circle cx="52" cy="66" r="2"/><circle cx="62" cy="78" r="2"/></g>
+      <rect x="18" y="26" width="64" height="14" rx="5" fill="#d9cfd4"/></g>
+    <g id="gYel"><path d="M22 38 h56 v46 q0 10 -10 10 h-36 q-10 0 -10 -10z" fill="#ffffffcc" stroke="#d9e4ee" stroke-width="3"/>
+      <path d="M25 60 q25 -14 50 0 v24 q0 7 -7 7 h-36 q-7 0 -7 -7z" fill="#ffd84a"/>
+      <g fill="#ffffff" opacity=".6"><circle cx="36" cy="72" r="2"/><circle cx="52" cy="66" r="2"/><circle cx="62" cy="78" r="2"/></g>
+      <rect x="18" y="26" width="64" height="14" rx="5" fill="#f5b82e"/></g>
+    <g id="gRasp"><path d="M22 38 h56 v46 q0 10 -10 10 h-36 q-10 0 -10 -10z" fill="#ffffffcc" stroke="#d9e4ee" stroke-width="3"/>
+      <path d="M25 60 q25 -14 50 0 v24 q0 7 -7 7 h-36 q-7 0 -7 -7z" fill="#ef3b3b"/>
+      <g fill="#ffffff" opacity=".6"><circle cx="36" cy="72" r="2"/><circle cx="52" cy="66" r="2"/><circle cx="62" cy="78" r="2"/></g>
+      <rect x="18" y="26" width="64" height="14" rx="5" fill="#c62828"/>
+      <rect x="32" y="44" width="36" height="12" rx="4" fill="#fff"/><text x="50" y="53.5" font-size="9" text-anchor="middle" fill="#6a7a8a" font-family="sans-serif">✦</text></g>
+    <g id="gPopBall">
+      <circle cx="50" cy="40" r="32" fill="#8a5a3c"/>
+      <path d="M20 34 Q50 14 80 34 Q72 22 50 18 Q28 22 20 34Z" fill="#a8744f"/>
+      <g stroke-width="4" stroke-linecap="round"><path d="M36 30 l6 -3" stroke="#ffd66b"/><path d="M58 26 l6 3" stroke="#8fd3f4"/><path d="M48 46 l5 4" stroke="#f48fb1"/><path d="M66 44 l-4 5" stroke="#b6e3a8"/><path d="M32 50 l6 2" stroke="#fff"/></g>
+    </g>
+    <g id="gPop"><path d="M22 38 h56 v46 q0 10 -10 10 h-36 q-10 0 -10 -10z" fill="#ffffffcc" stroke="#d9e4ee" stroke-width="3"/>
+      <path d="M25 60 q25 -14 50 0 v24 q0 7 -7 7 h-36 q-7 0 -7 -7z" fill="#3d8bfd"/>
+      <g fill="#ffffff" opacity=".6"><circle cx="36" cy="72" r="2"/><circle cx="52" cy="66" r="2"/><circle cx="62" cy="78" r="2"/></g>
+      <rect x="18" y="26" width="64" height="14" rx="5" fill="#2a6fd6"/>
+      <rect x="32" y="44" width="36" height="12" rx="4" fill="#fff"/><text x="50" y="53.5" font-size="9" text-anchor="middle" fill="#6a7a8a" font-family="sans-serif">✧</text></g>
+    <g id="gPopRball">
+      <circle cx="50" cy="40" r="32" fill="#ff9cbc"/>
+      <path d="M22 44 Q50 30 78 44" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
+      <g fill="#ffffff"><circle cx="34" cy="28" r="2.5"/><circle cx="60" cy="22" r="2"/><circle cx="68" cy="54" r="2.5"/><circle cx="40" cy="58" r="2"/><circle cx="52" cy="48" r="1.6"/></g>
+      <g fill="#ffd84a"><circle cx="46" cy="24" r="2.5"/><circle cx="30" cy="48" r="2"/><circle cx="72" cy="36" r="2.5"/></g><text x="50" y="50" font-size="16" text-anchor="middle">🎀</text>
+      <ellipse cx="38" cy="20" rx="9" ry="5" fill="#fff" opacity=".55"/>
+    </g>
+    <g id="gPopR"><use href="#gPopRball"/></g>
+  </defs>
+</svg>
+
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage'),bowl=$('bowl'),hand=$('hand'),pop=$('pop');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let soundOn=true,state='add',added={R:false,C:false},mixAmt=0,bites=0,line=['',''],idleT=null;
+const MIX_GOAL=1800,BITES=4;
+
+/* ---------- Son ---------- */
+let ac=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.16,when=0,f2){
+  if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);
+}
+function noise(d=.12,v=.12,hp=1500){
+  if(!soundOn||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),c=n.getChannelData(0);
+  for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=hp;g.gain.value=v;
+  s.buffer=n;s.connect(f).connect(g).connect(ac.destination);s.start();
+}
+const sPlop=()=>{tone(300,.18,'sine',.2,0,120);};
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.15,i*.09));
+const sCrunch=()=>{noise(.14,.18,1200);setTimeout(()=>noise(.08,.12,2500),70);};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){
+  if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{if(!t)return;const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.9;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});
+}
+function talk(fr,en,speak=true){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;if(speak)say(fr,en);}
+function chefHappy(){const c=$('chef');c.classList.remove('jump');void c.offsetWidth;c.classList.add('jump');}
+function mouth(open){const m=$('mouth');m.setAttribute('ry',open?12:4);m.setAttribute('rx',open?11:7);}
+
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+$('again').onclick=()=>{unlock();start();};
+
+/* ---------- Mise en place ---------- */
+function setPos(el,l,t){el.style.left=l+'%';el.style.top=t+'%';el.style.transform='';}
+function start(){
+  state='add';added={R:false,C:false,Y:true};mixAmt=0;bites=0;
+  $('again').style.display='none';
+  ['eqR','eqC','eqY','eqP'].forEach(i=>$(i).classList.remove('on'));
+  $('pieces').innerHTML='';$('bites').innerHTML='';
+  $('batter').setAttribute('fill','#e6ecf2');$('swirl').setAttribute('opacity',0);
+  $('barFill').style.width='0';$('bar').style.opacity=0;
+  pop.getAnimations().forEach(a=>a.cancel());pop.style.transform='translate(-50%,-50%) scale(0)';
+  bowl.style.display='';const tb=document.getElementById('tub');if(tb)tb.classList.remove('zombie');bowl.style.opacity=1;$('tub').style.display='none';$('water').setAttribute('fill','#e8f2f8');$('foam').setAttribute('opacity',0);
+  document.querySelectorAll('.bub').forEach(b=>b.remove());popped=0;
+  ['ingR','ingC'].forEach(id=>{const e=$(id);e.getAnimations().forEach(a=>a.cancel());e.style.display='';e.style.opacity=1;e.classList.add('breathe');});
+  setPos($('ingR'),22,24);setPos($('ingC'),78,24);$('ingY').style.display='none';
+  mouth(false);
+  talk('C\'est l\'heure des rubans ! 🎀 Lapine rose, fais ta bombe de bain rose pour bébé Lapin rose ! Mets la poudre rouge et la poudre blanche dans le bol !',"It's ribbon time! 🎀 Pink bunny, make your pink bath bomb for baby Pink Bunny! Put the red powder and the white powder in the bowl!");
+  setTimeout(hint,1500);
+}
+
+/* ---------- Main d'aide ---------- */
+function ctr(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};}
+function clearHint(){hand.getAnimations().forEach(a=>a.cancel());hand.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,6000);}
+function hint(){
+  clearHint();const T=(x,y,s=1)=>`translate(${x}px,${y}px) scale(${s})`;let from,k,o={duration:2000,iterations:RM?1:2,easing:'ease-in-out'};
+  if(state==='add'){
+    const id=!added.R?'ingR':(!added.C?'ingC':(!added.Y?'ingY':null));if(!id)return;
+    from=ctr($(id));const b=ctr(bowl);
+    k=[{opacity:0,transform:T(0,0)},{opacity:1,transform:T(0,0,.9),offset:.15},{opacity:1,transform:T(b.x-from.x,b.y-from.y-20,.9),offset:.8},{opacity:0,transform:T(b.x-from.x,b.y-from.y-20)}];
+  }else if(state==='mix'){
+    from=ctr(bowl);from.y-=40;
+    k=[{opacity:1,transform:T(-50,0)},{transform:T(0,-18)},{transform:T(50,0)},{transform:T(0,18)},{opacity:1,transform:T(-50,0)}];o.duration=1400;o.iterations=RM?1:3;
+  }else if(state==='drop'){
+    from=ctr(pop);const t=ctr($('tub'));
+    k=[{opacity:0,transform:T(0,0)},{opacity:1,transform:T(0,0,.9),offset:.15},{opacity:1,transform:T(t.x-from.x,t.y-from.y-20,.9),offset:.8},{opacity:0,transform:T(t.x-from.x,t.y-from.y-20)}];
+  }else if(state==='pop'){
+    const b=document.querySelector('.bub');if(!b)return;from=ctr(b);
+    k=[{opacity:1,transform:T(0,30)},{opacity:1,transform:T(0,0,.85)},{opacity:1,transform:T(0,30)}];o.duration=900;o.iterations=RM?1:3;
+  }else return;
+  hand.style.left=(from.x-18)+'px';hand.style.top=(from.y+8)+'px';hand.animate(k,o);idle();
+}
+
+/* ---------- Gestes ---------- */
+let drag=null,mixing=null,bomb=null;
+function inTub(x,y){const r=$('tub').getBoundingClientRect();return x>r.left&&x<r.right&&y>r.top&&y<r.bottom;}
+function inBowl(x,y,pad=10){const r=bowl.getBoundingClientRect();return x>r.left-pad&&x<r.right+pad&&y>r.top-pad&&y<r.bottom+pad;}
+stage.addEventListener('contextmenu',e=>e.preventDefault());
+stage.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button'))return;
+  unlock();clearHint();idle();
+  try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  if(state==='add'){
+    const el=e.target.closest('.ing');if(!el||added[el.dataset.k])return;
+    el.classList.remove('breathe');
+    drag={el,id:e.pointerId,x0:e.clientX,y0:e.clientY};tone(600,.08,'sine',.12,0,800);
+  }else if(state==='mix'&&inBowl(e.clientX,e.clientY,40)){
+    mixing={id:e.pointerId,px:e.clientX,py:e.clientY};$('spoon').style.opacity=1;moveSpoon(e);
+  }else if(state==='drop'&&e.target.closest('#pop')){bomb={id:e.pointerId,x0:e.clientX,y0:e.clientY};tone(600,.08,'sine',.12,0,800);}
+  else if(state==='pop'){const b=e.target.closest('.bub');if(b)popBubble(b);}
+});
+stage.addEventListener('pointermove',e=>{
+  if(drag&&e.pointerId===drag.id){
+    const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+    drag.el.style.transform=`translate(-50%,-50%) translate(${dx}px,${dy}px) scale(1.1)`;drag.el.dataset.dx=dx;drag.el.dataset.dy=dy;
+    bowl.classList.toggle('over',inBowl(e.clientX,e.clientY));
+  }
+  if(bomb&&e.pointerId===bomb.id){
+    const dx=e.clientX-bomb.x0,dy=e.clientY-bomb.y0;
+    pop.style.transform=`translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.8)`;
+  }
+  if(mixing&&e.pointerId===mixing.id){
+    moveSpoon(e);
+    if(inBowl(e.clientX,e.clientY,40)){
+      const step=Math.hypot(e.clientX-mixing.px,e.clientY-mixing.py);mixAmt+=step;
+      if(Math.random()<.18)noise(.06,.05,800);
+      updMix();
+    }
+    if(mixing){mixing.px=e.clientX;mixing.py=e.clientY;}
+  }
+});
+function endP(e){
+  if(drag&&e.pointerId===drag.id){
+    const el=drag.el;drag=null;bowl.classList.remove('over');
+    if(inBowl(e.clientX,e.clientY))drop(el);
+    else{el.style.transition='transform .35s cubic-bezier(.3,1.6,.5,1)';el.style.transform='translate(-50%,-50%)';
+      setTimeout(()=>{el.style.transition='';el.classList.add('breathe');},380);}
+  }
+  if(mixing&&e.pointerId===mixing.id){mixing=null;$('spoon').style.opacity=0;}
+  if(bomb&&e.pointerId===bomb.id){
+    bomb=null;
+    if(inTub(e.clientX,e.clientY))fizz();
+    else{pop.animate([{transform:pop.style.transform},{transform:'translate(-50%,-50%) scale(1)'}],{duration:350,easing:'cubic-bezier(.3,1.6,.5,1)'});pop.style.transform='translate(-50%,-50%) scale(1)';}
+  }
+}
+stage.addEventListener('pointerup',endP);stage.addEventListener('pointercancel',endP);
+
+/* ---------- Étape 1 : dans le bol ---------- */
+function drop(el){
+  const k=el.dataset.k;added[k]=true;
+  const b=ctr(bowl),c=ctr(el);
+  const ox=+el.dataset.dx||0,oy=+el.dataset.dy||0;
+  el.animate([{transform:el.style.transform},{transform:`translate(-50%,-50%) translate(${b.x-c.x+ox}px,${b.y-c.y-30+oy}px) scale(.3)`,opacity:0}],{duration:RM?100:420,fill:'forwards'})
+    .onfinish=()=>{el.style.display='none';};
+  setTimeout(()=>{
+    sPlop();splash();
+    // petits morceaux dans le bol
+    const col={R:['#ef3b3b','#c62828'],C:['#ffffff','#f1eaf3'],Y:['#ffd84a','#f5b82e']}[k];
+    for(let i=0;i<6;i++){const ci=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      ci.setAttribute('cx',45+Math.random()*110);ci.setAttribute('cy',36+Math.random()*12);ci.setAttribute('r',5+Math.random()*4);ci.setAttribute('fill',col[i%2]);$('pieces').appendChild(ci);}
+    $('eq'+k).classList.add('on');
+    chefHappy();
+    if(added.R&&added.C&&added.Y){
+      state='mix';$('bar').style.opacity=1;
+      talk('Mélange, mélange ! Tourne la cuillère dans le bol !','Mix, mix! Stir the spoon in the bowl!');
+      setTimeout(hint,1600);
+    }else{
+      const next=!added.R?['Maintenant la poudre rouge !','Now the red powder!']:(!added.C?['Maintenant la poudre blanche !','Now the white powder!']:['Maintenant la poudre jaune !','Now the yellow powder!']);
+      talk(next[0],next[1]);setTimeout(hint,1600);
+    }
+  },RM?100:400);
+}
+function splash(){
+  const b=ctr(bowl);
+  for(let i=0;i<8;i++){const s=document.createElement('div');s.className='crumb';
+    s.style.background=['#f48fb1','#c9b6f2','#ffd66b','#fff'][i%4];s.style.left=b.x+'px';s.style.top=(b.y-40)+'px';stage.appendChild(s);
+    const a=-Math.PI*Math.random(),L=40+Math.random()*60;
+    s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px)`,opacity:0}],{duration:600}).onfinish=()=>s.remove();}
+}
+
+/* ---------- Étape 2 : mélanger ---------- */
+function moveSpoon(e){const p=stage.getBoundingClientRect(),s=$('spoon');s.style.left=(e.clientX-p.left)+'px';s.style.top=(e.clientY-p.top)+'px';}
+function mixColor(p){ // vers violet clair
+  const a=[230,236,242],b=[255,156,188];return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*p)).join(',')})`;}
+let lastMixSay=0;
+function updMix(){
+  const p=Math.min(mixAmt/MIX_GOAL,1);
+  $('barFill').style.width=(p*100)+'%';
+  $('batter').setAttribute('fill',mixColor(p));
+  $('swirl').setAttribute('opacity',(Math.sin(p*Math.PI)*.9).toFixed(2));
+  $('pieces').setAttribute('opacity',(1-p).toFixed(2));
+  const pieces=$('pieces');pieces.setAttribute('transform',`rotate(${mixAmt/6} 100 42)`);
+  if(p>.5&&lastMixSay===0){lastMixSay=1;talk('Encore un peu… mix mix !','A little more… mix mix!');}
+  if(p>=1){state='done';finishMix();}
+}
+
+/* ---------- Étape 3 : la bombe de bain ---------- */
+function finishMix(){
+  lastMixSay=0;mixing=null;$('spoon').style.opacity=0;$('bar').style.opacity=0;
+  sWin();chefHappy();$('eqP').classList.add('on');
+  const b=ctr(bowl),p=stage.getBoundingClientRect();
+  pop.style.left='50%';pop.style.top='42%';
+  const dy=b.y-p.height*.42;
+  pop.animate([{transform:`translate(-50%,-50%) translate(0,${dy}px) scale(.1)`},{transform:'translate(-50%,-50%) translate(0,-30px) scale(1.15)',offset:.7},{transform:'translate(-50%,-50%) scale(1)'}],{duration:RM?200:900,easing:'ease-out',fill:'forwards'});
+  setTimeout(()=>{confetti(ctr(pop),14);
+    talk('Ta-da ! Une bombe de bain rose avec un joli ruban ! Rouge et blanc, ça fait rose !','Ta-da! A pink bath bomb with a pretty ribbon! Red and white make pink!');
+    setTimeout(showTub,3200);},RM?200:900);
+}
+function confetti(c,n){
+  const E=['🎀','🫧','🩷','🎀','✨','🎀'];
+  for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+    s.style.left=(c.x-20)+'px';s.style.top=(c.y-20)+'px';stage.appendChild(s);
+    const a=Math.random()*Math.PI*2,L=100+Math.random()*150;
+    s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1.1)`,opacity:0}],{duration:RM?400:1200+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}
+}
+
+/* ---------- Étape 4 : croquer ---------- */
+const BITE_POS=[[78,28],[24,30],[60,66],[40,10]];
+function bite(e){
+  if(bites>=BITES)return;
+  const [bx,by]=BITE_POS[bites];bites++;
+  for(let i=-1;i<=1;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',bx+i*9);c.setAttribute('cy',by+Math.abs(i)*4);c.setAttribute('r',11);c.setAttribute('fill','#000');$('bites').appendChild(c);}
+  sCrunch();mouth(true);setTimeout(()=>mouth(false),350);chefHappy();
+  const pr=stage.getBoundingClientRect();
+  for(let i=0;i<7;i++){const s=document.createElement('div');s.className='crumb';s.style.background=i%2?'#ffc2dc':'#bfe3fa';
+    s.style.left=(e.clientX-pr.left)+'px';s.style.top=(e.clientY-pr.top)+'px';stage.appendChild(s);
+    s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${(Math.random()-.5)*120}px,${60+Math.random()*80}px)`,opacity:0}],{duration:700}).onfinish=()=>s.remove();}
+  pop.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(.93)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:200});
+  const lines=[['Miam ! Tout doux et sucré !','Yum! So soft and sweet!'],['Crunch crunch !','Crunch crunch!'],['Trop bon !','So yummy!']];
+  if(bites<BITES){const l=lines[(bites-1)%lines.length];talk(l[0],l[1]);}
+  else{
+    setTimeout(()=>{
+      pop.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(0)'}],{duration:400,fill:'forwards'});
+      confetti(ctr(pop),18);sWin();
+      talk('Tout mangé ! Bravo Evelyn !','All gone! Well done, Evelyn!');
+      state='end';$('again').style.display='block';
+    },400);
+  }
+}
+
+/* ---------- Le bain ---------- */
+let popped=0;const NB=6;
+function showTub(){
+  bowl.animate([{opacity:1},{opacity:0}],{duration:400}).onfinish=()=>{bowl.style.display='none';};
+  const t=$('tub');t.style.display='block';
+  t.animate([{transform:'translate(-50%,-50%) translateY(80px)',opacity:0},{transform:'translate(-50%,-50%)',opacity:1}],{duration:RM?100:600,easing:'ease-out'});
+  pop.style.top='30%';
+  talk('Glisse la bombe de bain dans la baignoire de bébé Lapin rose !',"Drag the bath bomb into baby Pink Bunny's bath!");
+  state='drop';setTimeout(hint,2600);
+}
+function fizz(){
+  state='busy';clearHint();
+  const t=ctr($('tub')),c=ctr(pop);
+  pop.animate([{transform:pop.style.transform},{transform:`translate(-50%,-50%) translate(${t.x-c.x}px,${t.y-c.y-10}px) scale(.3)`,opacity:0}],{duration:RM?100:500,fill:'forwards'});
+  setTimeout(()=>{
+    noise(1.8,.12,2500);sPlop();
+    const w=$('water');
+    w.animate([{fill:'#e8f2f8'},{fill:'#ffa8c0'}],{duration:RM?100:1800,fill:'forwards'});w.setAttribute('fill','#ffa8c0');zombies();
+    $('foam').setAttribute('opacity',1);
+    for(let i=0;i<16;i++)setTimeout(()=>{const r=$('tub').getBoundingClientRect(),p=stage.getBoundingClientRect();
+      const b=document.createElement('div');b.className='fx';b.textContent='🫧';b.style.fontSize=(18+Math.random()*22)+'px';
+      b.style.left=(r.left-p.left+r.width*(.2+Math.random()*.6))+'px';b.style.top=(r.top-p.top+r.height*.4)+'px';stage.appendChild(b);
+      b.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.random()*40-20}px,${-100-Math.random()*120}px)`,opacity:0}],{duration:1400+Math.random()*800}).onfinish=()=>b.remove();
+    },i*110);
+    const bi=$('babyIn');bi.animate([{transform:'translateY(0)'},{transform:'translateY(-8px)'},{transform:'translateY(0)'}],{duration:400,iterations:4});
+    const m=$('bm');m.setAttribute('ry',8);m.setAttribute('rx',8);setTimeout(()=>{m.setAttribute('ry',3);m.setAttribute('rx',5)},1800);
+    chefHappy();
+    talk('Pschhh ! L\'eau devient toute rose ! Bébé Lapin rose a un grand nœud de ruban sur la tête !','Fizzzz! The water turns all pink! Baby Pink Bunny has a big ribbon bow on her head!');
+    setTimeout(makeBubbles,3600);
+  },RM?120:520);
+}
+function makeBubbles(){
+  const r=$('tub').getBoundingClientRect(),p=stage.getBoundingClientRect();
+  for(let i=0;i<NB;i++){const b=document.createElement('div');b.className='bub';b.textContent='🫧';
+    b.style.left=(r.left-p.left+r.width*(.12+i*.15))+'px';b.style.top=(r.top-p.top-30-(i%2)*50)+'px';stage.appendChild(b);
+    b.animate([{transform:'translate(-50%,-50%) translateY(0)'},{transform:'translate(-50%,-50%) translateY(-10px)'},{transform:'translate(-50%,-50%) translateY(0)'}],{duration:1600+i*120,iterations:Infinity});}
+  talk('Fais éclater les bulles !','Pop the bubbles!');state='pop';setTimeout(hint,2200);
+}
+function popBubble(b){
+  const r=b.getBoundingClientRect(),p=stage.getBoundingClientRect();b.remove();popped++;
+  tone(900+popped*80,.08,'sine',.15,0,1400);confetti({x:r.left-p.left+r.width/2,y:r.top-p.top+r.height/2},5);
+  if(popped>=NB){state='end';clearHint();sWin();chefHappy();
+    talk('Il pleut des rubans ! Bébé Lapin rose est toute propre et Lapine rose lui fait un câlin ! Bravo Evelyn ! 🎀','It\'s raining ribbons! Baby Pink Bunny is all clean and Pink Bunny gives her a hug! Well done, Evelyn! 🎀');santa();
+    setTimeout(()=>$('again').style.display='block',1500);}
+}
+function santa(){
+  const sp=stage.getBoundingClientRect();
+  const RB=['#ff4f9a','#ff8fc0','#c86bff','#5aa2ff','#ffd84a','#4cbf4c'];const mac=()=>{const c=RB[Math.floor(Math.random()*RB.length)];return `<svg viewBox="0 0 40 60" width="30"><path d="M20 2 q14 8 0 16 q-14 8 0 16 q14 8 0 16 q-10 6 -4 8" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`;};
+  for(let i=0;i<(RM?5:20);i++)setTimeout(()=>{const f=document.createElement('div');f.className='fx';f.innerHTML=Math.random()<.35?'<span style="font-size:30px">🎀</span>':mac();f.style.left=(Math.random()*(sp.width-44))+'px';f.style.top='-30px';stage.appendChild(f);
+    f.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${Math.random()*40-20}px,${sp.height*.55}px) rotate(${Math.random()*300-150}deg)`,opacity:0}],{duration:RM?600:2400,easing:'ease-in'}).onfinish=()=>f.remove();
+    tone(600+Math.random()*500,.06,'sine',.06);},i*140);
+  chefHappy();setTimeout(chefHappy,700);
+}
+function zombies(){
+  const g=$('babyIn');document.getElementById('tub').classList.add('zombie');
+  {const wr=$('water').getBoundingClientRect(),sp=stage.getBoundingClientRect();
+   for(let i=0;i<14;i++){const t=document.createElement('div');t.className='fx';t.textContent=i%2?'✨':'⭐';t.style.fontSize='14px';
+     t.style.left=(wr.left-sp.left+wr.width*(.08+Math.random()*.84))+'px';t.style.top=(wr.top-sp.top+wr.height*(.1+Math.random()*.6))+'px';stage.appendChild(t);
+     t.animate([{opacity:0},{opacity:1},{opacity:.3},{opacity:1},{opacity:0}],{duration:RM?800:5000,delay:i*120}).onfinish=()=>t.remove();}}
+  g.querySelectorAll('.zb').forEach((z,i)=>{z.animate([{transform:'rotate(0)'},{transform:`rotate(${i?6:-6}deg)`},{transform:'rotate(0)'}],{duration:700,iterations:6});});
+  const r=$('tub').getBoundingClientRect(),p=stage.getBoundingClientRect();
+  ['Joli ! 🎀','Hihi ! 🩷'].forEach((t,i)=>setTimeout(()=>{const b=document.createElement('div');b.className='fx';b.style.cssText+='background:#fff;border-radius:14px;padding:2px 8px;font-size:15px;font-weight:800;white-space:nowrap';
+    b.textContent=t;b.style.left=(r.left-p.left+r.width*(i?.62:.12))+'px';b.style.top=(r.top-p.top-30)+'px';stage.appendChild(b);
+    b.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}],{duration:2600}).onfinish=()=>b.remove();},400+i*700));
+}
+(function berries(){if(RM)return;setInterval(()=>{const f=document.createElement('div');f.className='deco';f.textContent=Math.random()<.5?'🎀':'✨';f.style.fontSize=(12+Math.random()*12)+'px';f.style.left=(Math.random()*innerWidth)+'px';f.style.top='-20px';document.body.appendChild(f);
+  f.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${Math.random()*60-30}px,${innerHeight+30}px) rotate(${Math.random()*360}deg)`}],{duration:7000+Math.random()*4000,easing:'linear'}).onfinish=()=>f.remove();},800);})();
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

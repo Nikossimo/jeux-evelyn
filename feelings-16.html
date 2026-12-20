@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ce que je ressens</title>
+<style>
+  :root{ --ink:#3A3A54; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF8,#F2F2F8 50%,#E8ECF4);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .modes{display:flex;justify-content:center;gap:8px;margin:4px 0;}
+  .mode{cursor:pointer;border:none;border-radius:14px;padding:8px 14px;font-weight:800;font-size:14px;color:#3A3A54;background:rgba(255,255,255,.7);}
+  .mode.active{background:#C6D8F4;box-shadow:inset 0 0 0 3px #7B9AD8;}
+  .stars{font-size:18px;min-height:1.2em;letter-spacing:2px;}
+  .card{max-width:340px;margin:6px auto;border-radius:24px;padding:12px;min-height:180px;background:#fff;box-shadow:0 6px 16px rgba(90,100,140,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .3s;}
+  .card .fe{font-size:72px;line-height:1;}
+  .card .fn{font-size:clamp(20px,5.6vw,28px);font-weight:900;margin-top:4px;}
+  .card .fs{font-size:14px;font-weight:800;opacity:.8;}
+  .card .help{font-size:14px;font-weight:800;margin-top:6px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.7);}
+  .card.pop{animation:pop .4s ease;}
+  .sec{font-size:13px;font-weight:900;opacity:.7;margin:10px 0 4px;}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-width:420px;margin:0 auto;}
+  .fb{cursor:pointer;border:none;border-radius:16px;padding:7px 2px;box-shadow:0 4px 0 rgba(0,0,0,.1);display:flex;flex-direction:column;align-items:center;gap:1px;}
+  .fb .e{font-size:30px;line-height:1;} .fb .n{font-size:10.5px;font-weight:800;color:#3A3A54;}
+  .fb:active{transform:translateY(2px);}
+  .fb.no{animation:shake .4s ease;}
+  .fb:focus-visible,.btn:focus-visible,.mode:focus-visible{outline:3px solid #7B9AD8;outline-offset:2px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:10px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#3A3A54;background:#fff;box-shadow:0 5px 0 rgba(100,110,150,.3);}
+  .tip{font-size:12.5px;opacity:.75;margin-top:8px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(.9);}60%{transform:scale(1.04);}100%{transform:scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}75%{transform:translateX(4px);}}
+  @media (prefers-reduced-motion: reduce){ .card.pop,.fb.no{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ce que je ressens 😊😢</h1>
+  <div class="modes"><button class="mode active" id="mLearn">🔎 Découvrir</button><button class="mode" id="mFind">🎯 Trouve !</button></div>
+  <div class="stars" id="stars"></div>
+  <div class="card" id="card"><div class="fe">🙂</div><div class="fn">Comment je me sens ?</div><div class="fs">How do I feel? · touche un visage 👇</div></div>
+  <div class="sec">💭 Les émotions · Feelings</div>
+  <div class="grid" id="g1"></div>
+  <div class="sec">🧍 Mon corps · My body</div>
+  <div class="grid" id="g2"></div>
+  <div class="row"><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <div class="tip">💡 Toutes les émotions sont normales. On peut les dire avec des mots, et demander de l'aide.</div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const E=[
+    {g:1,e:"😊",fr:"content",frf:"contente",en:"happy",bg:"#FBE8A8",help:"Je peux sourire et partager ma joie !",helpEn:"I can smile and share my joy!"},
+    {g:1,e:"😢",fr:"triste",frf:"triste",en:"sad",bg:"#C8DCF4",help:"Un câlin et des mots doux, ça aide.",helpEn:"A hug and kind words help."},
+    {g:1,e:"😠",fr:"en colère",frf:"en colère",en:"angry",bg:"#F8C4C0",help:"Je respire fort, comme si je soufflais une bougie.",helpEn:"I take a big breath, like blowing out a candle."},
+    {g:1,e:"😲",fr:"surpris",frf:"surprise",en:"surprised",bg:"#E8DCFA",help:"Oh ! Je regarde ce qui se passe.",helpEn:"Oh! I look at what happened."},
+    {g:1,e:"😨",fr:"effrayé",frf:"effrayée",en:"scared",bg:"#D8D8EC",help:"Je vais près d'un adulte qui me rassure.",helpEn:"I go to a grown-up who makes me feel safe."},
+    {g:1,e:"🤩",fr:"tout excité",frf:"toute excitée",en:"excited",bg:"#FCD8EC",help:"Je saute de joie… puis je respire doucement.",helpEn:"I jump for joy… then breathe slowly."},
+    {g:1,e:"😟",fr:"inquiet",frf:"inquiète",en:"worried",bg:"#DCE8E0",help:"Je dis ce qui m'inquiète à quelqu'un.",helpEn:"I tell someone what worries me."},
+    {g:1,e:"🥱",fr:"je m'ennuie",frf:"je m'ennuie",en:"bored",bg:"#ECE6DC",help:"Je choisis un jeu ou un dessin.",helpEn:"I choose a game or a drawing.",self:true},
+    {g:2,e:"😴",fr:"fatigué",frf:"fatiguée",en:"tired",bg:"#D4D8F4",help:"Je me repose ou je fais un petit dodo.",helpEn:"I rest or take a nap."},
+    {g:2,e:"🍽️",fr:"j'ai faim",frf:"j'ai faim",en:"hungry",bg:"#FAE0C4",help:"Je demande à manger.",helpEn:"I ask for something to eat.",self:true},
+    {g:2,e:"🥤",fr:"j'ai soif",frf:"j'ai soif",en:"thirsty",bg:"#C8ECF4",help:"Je demande un verre d'eau.",helpEn:"I ask for a glass of water.",self:true},
+    {g:2,e:"🥵",fr:"j'ai chaud",frf:"j'ai chaud",en:"hot",bg:"#FAC8B4",help:"J'enlève mon pull et je bois de l'eau.",helpEn:"I take off my sweater and drink water.",self:true},
+    {g:2,e:"🥶",fr:"j'ai froid",frf:"j'ai froid",en:"cold",bg:"#CCE4FA",help:"Je mets un pull ou une couverture.",helpEn:"I put on a sweater or a blanket.",self:true},
+    {g:2,e:"🤒",fr:"malade",frf:"malade",en:"sick",bg:"#DCF0D0",help:"Je le dis à un adulte, et je me repose.",helpEn:"I tell a grown-up and rest."},
+    {g:2,e:"🤕",fr:"j'ai mal",frf:"j'ai mal",en:"hurt",bg:"#F8D8D8",help:"Je montre où j'ai mal à un adulte.",helpEn:"I show a grown-up where it hurts.",self:true}
+  ];
+  let mode="learn", target=null, score=0, soundOn=true;
+  const $=id=>document.getElementById(id), card=$("card");
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.88; x.pitch=1.05; if(frV)x.voice=frV; speechSynthesis.speak(x);
+    if(en){ const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.88; y.pitch=1.05; if(enV)y.voice=enV; speechSynthesis.speak(y); } }catch(e){} }
+  const sentFr=e=>e.self?(e.frf.charAt(0).toUpperCase()+e.frf.slice(1)):"Je suis "+e.frf;
+  const sentEn=e=>"I feel "+e.en;
+  const label=e=>e.self?e.frf:e.frf;
+  function show(e){ card.style.background=e.bg; card.innerHTML='<div class="fe">'+e.e+'</div><div class="fn">'+sentFr(e)+'</div><div class="fs">'+sentEn(e)+'</div><div class="help">💡 '+e.help+'</div>';
+    card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop"); }
+  function nextT(){ let e; do{ e=E[Math.floor(Math.random()*E.length)]; }while(e===target); target=e;
+    card.style.background="#fff"; card.innerHTML='<div class="fe">❓</div><div class="fn">'+sentFr(e)+'</div><div class="fs">Trouve le bon visage · '+sentEn(e)+'</div>';
+    say("Trouve : "+sentFr(e)+" !", sentEn(e)); }
+  function build(g,box){ E.filter(e=>e.g===g).forEach(e=>{ const b=document.createElement("button"); b.className="fb"; b.style.background=e.bg; b.setAttribute("aria-label",label(e));
+    b.innerHTML='<span class="e">'+e.e+'</span><span class="n">'+label(e)+'</span>';
+    b.addEventListener("click",()=>{
+      if(mode==="learn"){ show(e); tone(523,659,0.25,0.08); say(sentFr(e)+". "+e.help, sentEn(e)+". "+e.helpEn); return; }
+      if(e===target){ show(e); score++; $("stars").textContent="⭐".repeat(Math.min(score,10)); [523,659,784].forEach((f,i)=>tone(f,f,0.25,0.1,i*0.09,"triangle"));
+        say("Bravo ! "+sentFr(e)+".", "Yes! "+sentEn(e)+"."); setTimeout(nextT,2600); }
+      else { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); tone(330,280,0.25,0.08); say("Ça, c'est : "+label(e)+". Essaie encore !"); }
+    }); $(box).appendChild(b); }); }
+  build(1,"g1"); build(2,"g2");
+  function setMode(m){ mode=m; score=0; $("stars").textContent=""; $("mLearn").classList.toggle("active",m==="learn"); $("mFind").classList.toggle("active",m==="find");
+    if(m==="find") nextT(); else { card.style.background="#fff"; card.innerHTML='<div class="fe">🙂</div><div class="fn">Comment je me sens ?</div><div class="fs">How do I feel? · touche un visage 👇</div>'; } }
+  $("mLearn").addEventListener("click",()=>setMode("learn")); $("mFind").addEventListener("click",()=>setMode("find"));
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>On console bébé</title>
+<style>
+  :root{ --ink:#4A3A5E; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FCFCFF,#EEF0FA 50%,#F4EAF2);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:500px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;}
+  .baby{width:clamp(170px,48vw,210px);margin:0 auto;}
+  .baby svg{width:100%;height:auto;display:block;overflow:visible;}
+  .baby.rock{animation:rock 1.2s ease-in-out 2;}
+  .meter{display:flex;justify-content:center;gap:6px;margin:6px 0;font-size:22px;}
+  .meter span{opacity:.25;transition:opacity .4s;} .meter span.on{opacity:1;}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:400px;margin:10px auto;}
+  .ab{cursor:pointer;border:none;background:#fff;border-radius:18px;padding:8px 2px;box-shadow:0 4px 0 rgba(120,110,160,.22);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:11px;color:#4A3A5E;}
+  .ab .ae{font-size:28px;line-height:1;}
+  .ab:disabled{opacity:.4;}
+  .ab:active{transform:translateY(3px);}
+  .ab:focus-visible,.btn:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#4A3A5E;background:#fff;box-shadow:0 5px 0 rgba(120,110,160,.3);}
+  .tip{font-size:12.5px;opacity:.75;margin-top:8px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes rock{0%,100%{transform:rotate(0);}25%{transform:rotate(-6deg);}75%{transform:rotate(6deg);}}
+  @media (prefers-reduced-motion: reduce){ .baby.rock{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>On console bébé 👶💕</h1>
+  <div class="now" id="now"></div>
+  <div class="baby" id="baby"></div>
+  <div class="meter" id="meter"></div>
+  <div class="grid" id="grid"></div>
+  <div class="row"><button class="btn" id="again">👶 Bébé a encore besoin d'aide</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <div class="tip">💡 Quand quelqu'un pleure, on peut l'aider avec douceur : un câlin, de la musique, un doudou…</div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const A=[
+    {id:"hug",e:"🤗",fr:"Câlin",en:"Cuddle",say:"Un gros câlin tout doux.",sayEn:"A soft cuddle."},
+    {id:"paci",e:"🍭",fr:"Tétine",en:"Pacifier",say:"Voilà ta tétine.",sayEn:"Here's your pacifier."},
+    {id:"milk",e:"🍼",fr:"Biberon",en:"Bottle",say:"Un bon biberon de lait.",sayEn:"A bottle of milk."},
+    {id:"rock",e:"🌙",fr:"Bercer",en:"Rock",say:"On berce bébé, doucement.",sayEn:"Rock-a-bye, gently."},
+    {id:"song",e:"🎵",fr:"Berceuse",en:"Lullaby",say:"Une petite chanson douce.",sayEn:"A soft lullaby."},
+    {id:"teddy",e:"🧸",fr:"Doudou",en:"Teddy",say:"Voilà ton doudou.",sayEn:"Here's your teddy."},
+    {id:"diaper",e:"🧷",fr:"Couche",en:"Diaper",say:"Une couche toute propre.",sayEn:"A clean diaper."},
+    {id:"pat",e:"🤲",fr:"Caresse",en:"Gentle pat",say:"Une petite caresse sur le dos.",sayEn:"A gentle pat."}
+  ];
+  const REASONS=[{fr:"Bébé a faim",en:"Baby is hungry",best:"milk"},{fr:"Bébé est fatigué",en:"Baby is tired",best:"rock"},{fr:"Bébé a perdu son doudou",en:"Baby lost the teddy",best:"teddy"},
+    {fr:"Bébé a besoin d'une couche propre",en:"Baby needs a clean diaper",best:"diaper"},{fr:"Bébé veut un câlin",en:"Baby wants a cuddle",best:"hug"}];
+  let sad=4, reason=REASONS[0], soundOn=true, cryTimer=null;
+  const $=id=>document.getElementById(id), now=$("now"), baby=$("baby");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function face(level){ const skin="#F8DCC8";
+    let eyes, mouth, extra="";
+    if(level>=3){ eyes='<path d="M68 92 q10 8 20 0" stroke="#3a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M112 92 q10 8 20 0" stroke="#3a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/>';
+      mouth='<path d="M84 136 Q100 120 116 136 Q100 132 84 136 Z" fill="#c84a5a"/>'; extra='<path d="M74 100 Q70 116 74 124 Q80 116 74 100 Z" fill="#8FD0F0"/><path d="M126 100 Q122 116 126 124 Q132 116 126 100 Z" fill="#8FD0F0"/>'; }
+    else if(level>=1){ eyes='<ellipse cx="78" cy="96" rx="8" ry="9" fill="#3a2a2a"/><ellipse cx="122" cy="96" rx="8" ry="9" fill="#3a2a2a"/><circle cx="75" cy="93" r="2.5" fill="#fff"/><circle cx="119" cy="93" r="2.5" fill="#fff"/>';
+      mouth='<path d="M88 132 Q100 126 112 132" stroke="#a04a5a" stroke-width="4" fill="none" stroke-linecap="round"/>'; extra='<path d="M74 106 Q72 114 74 118 Q78 114 74 106 Z" fill="#8FD0F0"/>'; }
+    else { eyes='<path d="M68 96 q10 -10 20 0" stroke="#3a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M112 96 q10 -10 20 0" stroke="#3a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/>';
+      mouth='<path d="M82 124 Q100 146 118 124 Z" fill="#c84a5a"/>'; extra='<text x="140" y="60" font-size="20">💖</text>'; }
+    return '<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><circle cx="34" cy="100" r="16" fill="'+skin+'"/><circle cx="166" cy="100" r="16" fill="'+skin+'"/><circle cx="100" cy="100" r="70" fill="'+skin+'"/>'
+      +'<path d="M30 92 Q30 30 100 28 Q170 30 170 92 Q150 54 100 52 Q50 54 30 92 Z" fill="#B8D4F4"/><circle cx="100" cy="24" r="9" fill="#fff"/>'
+      +eyes+'<circle cx="64" cy="118" r="11" fill="#F49AB0" opacity="'+(level>=3?.9:.6)+'"/><circle cx="136" cy="118" r="11" fill="#F49AB0" opacity="'+(level>=3?.9:.6)+'"/><ellipse cx="100" cy="112" rx="5" ry="3.5" fill="#E8B898"/>'+mouth+extra+'</svg>'; }
+  function renderMeter(){ $("meter").innerHTML=[0,1,2,3].map(i=>'<span class="'+(i<sad?"on":"")+'">💧</span>').join("")+(sad===0?' <span class="on">😊</span>':''); }
+  function render(){ baby.innerHTML=face(sad); renderMeter(); document.querySelectorAll(".ab").forEach(b=>b.disabled=sad===0); }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2200;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.05); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  function whimper(){ if(sad<=0) return; const v=0.025+sad*0.012; tone(520,440,0.5,v,0,"triangle"); tone(500,400,0.6,v,0.6,"triangle"); }
+  function startCry(){ clearInterval(cryTimer); whimper(); cryTimer=setInterval(()=>{ if(sad>0) whimper(); else clearInterval(cryTimer); },2600); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.88; x.pitch=1.05; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.88; y.pitch=1.05; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function newRound(){ reason=REASONS[Math.floor(Math.random()*REASONS.length)]; sad=4; render();
+    now.innerHTML=reason.fr+"… il pleure 😢<small>"+reason.en+" · comment l'aider ?</small>"; say(reason.fr+". Il pleure. Comment peut-on l'aider ?", reason.en+". How can we help?"); startCry(); }
+  A.forEach(a=>{ const b=document.createElement("button"); b.className="ab"; b.setAttribute("aria-label",a.fr);
+    b.innerHTML='<span class="ae">'+a.e+'</span>'+a.fr; b.addEventListener("click",()=>{ if(sad===0) return;
+      const step=(a.id===reason.best)?2:1; sad=Math.max(0,sad-step); render();
+      if(a.id==="rock"&&!RM()){ baby.classList.remove("rock"); void baby.offsetWidth; baby.classList.add("rock"); }
+      if(a.id==="song") [523,440,392,330,392,440].forEach((f,i)=>tone(f,f,0.45,0.08,i*0.4));
+      else tone(440,660,0.3,0.08);
+      if(sad===0){ clearInterval(cryTimer); setTimeout(()=>[523,659,784].forEach((f,i)=>tone(f,f,0.3,0.1,i*0.12,"triangle")),300);
+        now.innerHTML="Bébé est consolé ! Il sourit 😊💕<small>Baby feels better now!</small>"; say(a.say+" Bébé est consolé, il sourit ! Merci de l'avoir aidé.", "Baby feels better! Thank you for helping.");
+      } else { now.innerHTML=a.e+" "+a.say+(step===2?" C'était ce qu'il fallait ! 🌟":"")+"<small>"+a.sayEn+"</small>"; say(a.say+(step===2?" C'était exactement ce qu'il voulait !":" Ça va un peu mieux."), a.sayEn); }
+    }); $("grid").appendChild(b); });
+  $("again").addEventListener("click",newRound);
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  newRound();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

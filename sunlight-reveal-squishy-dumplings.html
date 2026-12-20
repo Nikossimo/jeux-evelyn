@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Raviolis au soleil</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,sans-serif;background:#EEF2F8;color:#4A3A60;min-height:100vh;transition:background 1.2s}body.sun{background:linear-gradient(#FFF4C8,#FFF8EC)}
+.wrap{max-width:560px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:64px;margin:6px 0}.now small{display:block;font-size:14px;opacity:.75}
+.sky{font-size:64px;height:80px;line-height:80px;transition:transform 1.2s,opacity 1.2s}.sky .s{display:inline-block;transition:transform 1.2s,opacity 1.2s}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.d{border:none;background:none;padding:0;cursor:pointer;font:inherit;font-weight:800;color:#4A3A60;touch-action:manipulation}.d svg{display:block;width:100%;transform-origin:50% 92%;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}.d.sq svg{transform:scale(1.2,.65);transition:transform .2s}
+.d .bodyc{transition:fill 1.4s}.lb{min-height:40px;transition:opacity .8s}.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:12px 16px;margin:8px 3px 0;background:#fff;color:#4A3A60;box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){body,.sky .s,.d svg,.d.sq svg,.d .bodyc,.lb{transition:none}}</style></head><body>
+<div class="wrap"><h1>Raviolis squishy qui changent au soleil ☀️🥟</h1>
+<div class="now" id="now">Les raviolis sont tout blancs à l'ombre… Mets-les au soleil !<small>The dumplings are white in the shade… Put them in the sun!</small></div>
+<div class="sky"><span class="s" id="cl">☁️</span><span class="s" id="su" style="opacity:.25;transform:scale(.6)">☀️</span></div>
+<div class="row" id="row"></div>
+<div><button class="btn" id="sunb">☀️ Soleil</button><button class="btn" id="shade">☁️ Ombre</button><button class="btn" id="sound">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);let soundOn=true,ctx=null,sun=false,tms=[];
+const D=[{fr:"orange",en:"orange",c:"#FFB066",d:"#E07A20"},{fr:"bleu",en:"blue",c:"#8AC0FF",d:"#3A7AD8"},{fr:"violet",en:"purple",c:"#C8A8F0",d:"#8A5AC8"}];const W="#FAF8F6",WD="#D8D4DE";
+function tone(f0,f1,d,g,dl,ty){if(!soundOn)return;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();const t=ctx.currentTime+(dl||0),o=ctx.createOscillator(),G=ctx.createGain();o.type=ty||"triangle";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);G.gain.setValueAtTime(.0001,t);G.gain.linearRampToValueAtTime(g,t+.03);G.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(G);G.connect(ctx.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+let fv=null,ev=null;function lv(){const v=speechSynthesis.getVoices();fv=v.find(x=>/^fr/i.test(x.lang))||null;ev=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}if("speechSynthesis"in window){lv();speechSynthesis.onvoiceschanged=lv}
+function say(fr,en){if(!soundOn||!("speechSynthesis"in window))return;try{speechSynthesis.cancel();const a=new SpeechSynthesisUtterance(fr);a.lang="fr-FR";a.rate=.9;a.pitch=1.15;if(fv)a.voice=fv;const b=new SpeechSynthesisUtterance(en);b.lang="en-GB";b.rate=.9;b.pitch=1.15;if(ev)b.voice=ev;speechSynthesis.speak(a);speechSynthesis.speak(b)}catch(e){}}
+function msg(fr,en){$("now").innerHTML=fr+"<small>"+en+"</small>";say(fr.replace(/[^\p{L}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\s!?,.'’-]/gu,""))}
+function dump(k){return '<svg viewBox="0 0 200 170" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="160" rx="80" ry="7" fill="rgba(0,0,0,.08)"/><path class="bodyc" id="b'+k+'" d="M14 130 Q10 40 100 34 Q190 40 186 130 Q180 158 100 158 Q20 158 14 130Z" fill="'+W+'" stroke="'+WD+'" stroke-width="2.5"/>'
+ +[0,1,2,3,4].map(i=>{const x=40+i*30;return'<path class="bodyc" id="p'+k+i+'" d="M'+x+' 46 Q'+(x+8)+' 70 '+(x+4)+' 90" stroke="'+WD+'" stroke-width="3" fill="none" stroke-linecap="round"/>'}).join('')
+ +'<ellipse cx="60" cy="80" rx="18" ry="8" fill="#fff" opacity=".5"/><g id="f'+k+'"><circle cx="80" cy="112" r="6" fill="#2A1A2A"/><circle cx="120" cy="112" r="6" fill="#2A1A2A"/><circle cx="78" cy="109" r="2" fill="#fff"/><circle cx="118" cy="109" r="2" fill="#fff"/><path d="M92 124 Q100 132 108 124" stroke="#5A2A3A" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="64" cy="124" r="6" fill="#FF8AA8" opacity=".45"/><circle cx="136" cy="124" r="6" fill="#FF8AA8" opacity=".45"/></g></svg>'}
+$("row").innerHTML=D.map((p,k)=>'<button class="d" data-k="'+k+'">'+dump(k)+'<div class="lb" id="l'+k+'">blanc<br><small>white</small></div></button>').join("");
+function paint(k,on){const p=D[k];$("b"+k).setAttribute("fill",on?p.c:W);$("b"+k).setAttribute("stroke",on?p.d:WD);for(let i=0;i<5;i++)$("p"+k+i).setAttribute("stroke",on?p.d:WD);$("l"+k).innerHTML=on?p.fr+"<br><small>"+p.en+"</small>":"blanc<br><small>white</small>"}
+function clear(){tms.forEach(clearTimeout);tms=[]}
+$("sunb").onclick=()=>{if(sun)return;sun=true;clear();document.body.classList.add("sun");$("cl").style.opacity=".2";$("cl").style.transform="translateX(-30px) scale(.6)";$("su").style.opacity="1";$("su").style.transform="scale(1.1)";
+ [392,523,659].forEach((f,i)=>tone(f,f*1.01,.5,.06,i*.15,"sine"));msg("Le soleil arrive… regarde bien !","Here comes the sun… watch closely!");
+ D.forEach((p,k)=>tms.push(setTimeout(()=>{paint(k,true);[660,880,1100].forEach((f,i)=>tone(f,f,.15,.06,i*.07));},1400+k*1200)));
+ tms.push(setTimeout(()=>{[523,659,784,1047].forEach((f,i)=>tone(f,f,.3,.08,i*.1));msg("Magique ! Au soleil, les raviolis deviennent orange, bleu et violet !","Magic! In the sun the dumplings turn orange, blue and purple!")},1400+3*1200))};
+$("shade").onclick=()=>{if(!sun)return;sun=false;clear();document.body.classList.remove("sun");$("cl").style.opacity="1";$("cl").style.transform="";$("su").style.opacity=".25";$("su").style.transform="scale(.6)";D.forEach((p,k)=>paint(k,false));tone(600,300,.5,.06,0,"sine");msg("À l'ombre, ils redeviennent tout blancs !","In the shade they turn white again!")};
+$("row").addEventListener("pointerdown",e=>{const b=e.target.closest(".d");if(!b)return;b.classList.add("sq");tone(220,120,.35,.12,0,"sine")});
+function up(e){const b=document.querySelector(".d.sq");if(!b)return;b.classList.remove("sq");tone(140,320,1,.05,0,"sine");const k=+b.dataset.k,p=D[k];
+ const on=$("b"+k).getAttribute("fill")!==W;msg(on?"Squish ! Le ravioli "+p.fr+" remonte tout doucement !":"Squish ! Il est encore blanc… il faut du soleil !",on?"Squish! The "+p.en+" dumpling rises slowly!":"Squish! Still white… it needs sunshine!")}
+window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
+$("sound").onclick=function(){soundOn=!soundOn;this.textContent=soundOn?"🔊 Son":"🔇 Silence";if(!soundOn&&"speechSynthesis"in window)speechSynthesis.cancel()};})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

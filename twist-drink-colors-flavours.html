@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tourne et bois</title>
+<style>
+  :root{ --ink:#4A4A74; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FCEFF6,#EAF4FC);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:440px;margin:0 auto;}
+  .pick{cursor:pointer;border:none;background:rgba(255,255,255,.6);border-radius:16px;padding:4px 2px;font-weight:800;font-size:12px;color:var(--ink);}
+  .pick svg{width:100%;height:auto;display:block;}
+  .pick.on{outline:3px solid #A868D0;}
+  .stage{display:none;}
+  .big{width:170px;margin:0 auto;}
+  .big svg{width:100%;height:auto;display:block;}
+  #cap{transform-box:fill-box;transform-origin:center;transition:transform .5s ease;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:#4A4A74;background:#fff;box-shadow:0 5px 0 rgba(100,110,160,.3);}
+  .btn:active{transform:translateY(3px);}
+  .btn:disabled{opacity:.4;}
+  .btn:focus-visible,.pick:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ #cap,#liq{transition:none!important;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tourne et bois 🌀🥤</h1>
+  <div class="now" id="now">Choisis une boisson !<small>Pick a drink!</small></div>
+  <div id="menu"><div class="grid" id="grid"></div></div>
+  <div class="stage" id="stage">
+    <div class="big" id="big"></div>
+    <div class="row">
+      <button class="btn" id="twist">🌀 Tourner</button>
+      <button class="btn" id="drink" disabled>🥤 Boire</button>
+    </div>
+  </div>
+  <div class="row"><button class="btn" id="back">🔙 Les boissons</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const D=[
+    {fr:"rouge",en:"red",f:"fraise",fe:"strawberry",e:"🍓",c:"#E8484A"},
+    {fr:"orange",en:"orange",f:"orange",fe:"orange",e:"🍊",c:"#F39A3E"},
+    {fr:"jaune",en:"yellow",f:"citron",fe:"lemon",e:"🍋",c:"#F4CE2E"},
+    {fr:"vert",en:"green",f:"pomme verte",fe:"green apple",e:"🍏",c:"#6DBE5A"},
+    {fr:"bleu",en:"blue",f:"framboise bleue",fe:"blue raspberry",e:"🫐",c:"#3B82D6"},
+    {fr:"violet",en:"purple",f:"raisin",fe:"grape",e:"🍇",c:"#7B4FD0"},
+    {fr:"rose",en:"pink",f:"pastèque",fe:"watermelon",e:"🍉",c:"#F58FBE"},
+    {fr:"turquoise",en:"turquoise",f:"noix de coco",fe:"coconut",e:"🥥",c:"#4FD6E0"}];
+  const $=id=>document.getElementById(id), now=$("now");
+  let cur=null, open=false, level=100, soundOn=true;
+  function bottle(d,lv,big){ const top=40+(150-40)*(1-lv/100);
+    return '<svg viewBox="0 0 100 200" xmlns="http://www.w3.org/2000/svg">'
+     +'<defs><clipPath id="cl'+(big?'b':d.en)+'"><path d="M30 40 L70 40 Q82 50 82 66 L82 182 Q82 194 70 194 L30 194 Q18 194 18 182 L18 66 Q18 50 30 40 Z"/></clipPath></defs>'
+     +'<path d="M30 40 L70 40 Q82 50 82 66 L82 182 Q82 194 70 194 L30 194 Q18 194 18 182 L18 66 Q18 50 30 40 Z" fill="rgba(255,255,255,.7)" stroke="#B8C8DC" stroke-width="3"/>'
+     +'<rect '+(big?'id="liq" style="transition:y .8s,height .8s" ':'')+'x="10" y="'+top+'" width="80" height="'+(200-top)+'" fill="'+d.c+'" clip-path="url(#cl'+(big?'b':d.en)+')"/>'
+     +'<rect x="24" y="100" width="52" height="46" rx="10" fill="#fff" opacity=".9"/><text x="50" y="132" font-size="26" text-anchor="middle">'+d.e+'</text>'
+     +'<circle cx="38" cy="84" r="3" fill="#3A3A50"/><circle cx="62" cy="84" r="3" fill="#3A3A50"/><path d="M43 90 Q50 96 57 90" stroke="#3A3A50" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+     +'<rect x="34" y="30" width="32" height="12" fill="#E8EEF6" stroke="#B8C8DC" stroke-width="2"/>'
+     +'<g '+(big?'id="cap"':'')+'><rect x="28" y="8" width="44" height="24" rx="6" fill="'+d.c+'" stroke="#fff" stroke-width="2"/><path d="M36 10 V30 M44 10 V30 M52 10 V30 M60 10 V30" stroke="#fff" stroke-width="2" opacity=".6"/></g>'
+     +'</svg>'; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function txt(d){ return d.c==="#F4CE2E"?"#B89A10":d.c; }
+  function menu(){ $("menu").style.display=""; $("stage").style.display="none"; const g=$("grid"); g.innerHTML="";
+    D.forEach(d=>{ const b=document.createElement("button"); b.className="pick"; b.setAttribute("aria-label",d.f);
+      b.innerHTML=bottle(d,100,false)+d.e+" "+d.fr; b.addEventListener("click",()=>choose(d)); g.appendChild(b); });
+    now.innerHTML="Choisis une boisson !<small>Pick a drink!</small>"; now.style.color="var(--ink)"; }
+  function choose(d){ cur=d; open=false; level=100; $("menu").style.display="none"; $("stage").style.display="";
+    $("big").innerHTML=bottle(d,100,true); $("drink").disabled=true; $("twist").textContent="🌀 Tourner";
+    tone(600,800,0.15,0.1); now.innerHTML="Boisson "+d.fr+" · "+d.f+" "+d.e+"<small>"+d.en+" · "+d.fe+" drink</small>"; now.style.color=txt(d);
+    say("Boisson "+d.fr+". Goût "+d.f+" !", d.en+" drink. "+d.fe+" flavour!"); }
+  $("twist").addEventListener("click",()=>{ if(!cur) return; const cap=$("cap");
+    if(!open){ open=true; cap.style.transform="translate(0,-8px) rotate(-200deg)"; [0,.1,.2].forEach(t=>tone(900,700,0.08,0.08,t,"triangle")); tone(300,1200,0.2,0.06,0.35);
+      $("drink").disabled=level<=0; $("twist").textContent="🌀 Fermer"; now.innerHTML="C'est ouvert ! 🌀<small>It's open!</small>"; say("Je tourne ! C'est ouvert !","Twist! It's open!"); }
+    else { open=false; cap.style.transform=""; [0,.1,.2].forEach(t=>tone(700,900,0.08,0.08,t,"triangle"));
+      $("drink").disabled=true; $("twist").textContent="🌀 Tourner"; now.innerHTML="C'est fermé ! 🔒<small>It's closed!</small>"; say("C'est fermé !","It's closed!"); } });
+  $("drink").addEventListener("click",()=>{ if(!open||level<=0) return; level-=25; const top=40+110*(1-level/100); const l=$("liq");
+    l.setAttribute("y",top); l.setAttribute("height",200-top); [0,.18,.36].forEach(t=>tone(260,180,0.14,0.13,t));
+    if(level>0){ now.innerHTML="Glou glou ! Miam, "+cur.f+" ! "+cur.e+"<small>Gulp! Yummy "+cur.fe+"!</small>"; say("Glou glou ! Miam, "+cur.f+" !","Gulp gulp! Yummy "+cur.fe+"!"); }
+    else { $("drink").disabled=true; setTimeout(()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,0.3,0.12,i*0.1,"triangle")),500);
+      now.innerHTML="Tout bu ! Bravo ! 🎉<small>All gone!</small>"; say("Tout bu ! Bravo !","All gone! Well done!"); } });
+  $("back").addEventListener("click",menu);
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  menu();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

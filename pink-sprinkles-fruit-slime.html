@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Slime rose aux fruits</title>
+<style>
+  :root{ --ink:#3A4A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFF0F6,#EEF6FF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .btn,.pot,.ing{border:none;cursor:pointer;border-radius:18px;font-weight:900;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,110,150,.25);}
+  .btn{padding:12px 18px;font-size:16px;}
+  .btn:active,.pot:active,.ing:active{transform:translateY(3px);}
+  .btn:disabled,.pot:disabled,.ing:disabled{opacity:.35;cursor:default;}
+  .btn:focus-visible,.pot:focus-visible,.ing:focus-visible,.stage:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .pot{width:80px;padding:6px 4px;font-size:13px;}
+  .pot svg,.ing svg{width:100%;height:auto;display:block;}
+  .pot.on{outline:4px solid #A868D0;}
+  .ing{width:92px;padding:6px 4px;font-size:13px;}
+  .stage{width:min(86vw,330px);margin:8px auto 0;border:none;background:none;padding:0;cursor:pointer;display:block;}
+  .stage svg{width:100%;height:auto;display:block;}
+  .stage.squish svg{animation:squish .6s ease;}
+  .stage.wig svg{animation:wig .5s ease;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes squish{0%,100%{transform:scale(1)}30%{transform:scale(1.18,.78)}60%{transform:scale(.9,1.12)}}
+  @keyframes wig{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}70%{transform:rotate(4deg)}}
+  @media (prefers-reduced-motion: reduce){ .stage.squish svg,.stage.wig svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Slime rose + vermicelles + fruits 🩷🌈🍓🥝🍊🍉</h1>
+  <div class="now" id="now"></div>
+  <div class="row" id="pots"></div>
+  <button class="stage" id="stage" aria-label="Le slime"></button>
+    <div class="row"><button class="btn" id="mix" disabled>🙌 Malaxer</button><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const G=[{k:"pink",fr:"Rose",en:"Pink",d:"#E8709A",say:["Glou glou ! Le slime tout rose !","Glug glug! Pink slime!"]},
+    {k:"spr",fr:"Vermicelles",en:"Sprinkles",d:"#C870A0",say:["Tchic tchic ! Des vermicelles de toutes les couleurs !","Shake shake! Rainbow sprinkles!"]},
+    {k:"fruit",fr:"Fruits",en:"Fruits",d:"#E8504A",say:["Ploc ploc ! Des petits fruits : fraise, kiwi, orange et pastèque !","Plop plop! Little fruits: strawberry, kiwi, orange and watermelon!"]}];
+  const cut={}; let mixed=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  const all=()=>G.every(g=>cut[g.k]);
+  const SP=["#FFE070","#A8D4FA","#B8F0C8","#C8B0F0","#FFFFFF","#FFC08A"];
+  function sprinkles(n,cx,cy,rx,ry){ let s=''; for(let i=0;i<n;i++){ const a=i*2.4, r=.25+(i%6)/7; s+='<rect x="'+(cx+Math.cos(a)*rx*r)+'" y="'+(cy+Math.sin(a)*ry*r)+'" width="7" height="2.6" rx="1.3" fill="'+SP[i%6]+'" transform="rotate('+(i*47)+' '+(cx+Math.cos(a)*rx*r)+' '+(cy+Math.sin(a)*ry*r)+')"/>'; } return s; }
+  function fruitAt(t,x,y,r){ if(t===0) return '<path d="M'+(x-r)+' '+(y-r*.6)+' Q'+x+' '+(y-r)+' '+(x+r)+' '+(y-r*.6)+' Q'+(x+r*.9)+' '+(y+r*.8)+' '+x+' '+(y+r*1.1)+' Q'+(x-r*.9)+' '+(y+r*.8)+' '+(x-r)+' '+(y-r*.6)+' Z" fill="#E8384F"/><path d="M'+(x-r*.6)+' '+(y-r*.8)+' L'+x+' '+(y-r*1.2)+' L'+(x+r*.6)+' '+(y-r*.8)+'" stroke="#4CA83A" stroke-width="'+(r*.35)+'" fill="none"/><circle cx="'+(x-r*.3)+'" cy="'+y+'" r="'+(r*.12)+'" fill="#FFE08A"/><circle cx="'+(x+r*.3)+'" cy="'+(y+r*.3)+'" r="'+(r*.12)+'" fill="#FFE08A"/>';
+    if(t===1) return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#8A6A3A"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*.82)+'" fill="#7CC040"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*.3)+'" fill="#F4F8D8"/>';
+    if(t===2) return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#F59A30"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*.8)+'" fill="#FFC870"/><path d="M'+(x-r*.8)+' '+y+' H'+(x+r*.8)+' M'+x+' '+(y-r*.8)+' V'+(y+r*.8)+'" stroke="#FFE8B8" stroke-width="'+(r*.15)+'"/>';
+    return '<path d="M'+(x-r)+' '+(y-r*.3)+' A'+r+' '+r+' 0 0 0 '+(x+r)+' '+(y-r*.3)+' Z" fill="#4CB050"/><path d="M'+(x-r*.8)+' '+(y-r*.3)+' A'+(r*.8)+' '+(r*.8)+' 0 0 0 '+(x+r*.8)+' '+(y-r*.3)+' Z" fill="#FF6F8A"/><circle cx="'+x+'" cy="'+(y+r*.15)+'" r="'+(r*.1)+'" fill="#2A2A30"/>'; }
+  function gloveSVG(g,done){ let s='<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">';
+    if(g.k==="pink") s+='<path d="M10 22 L50 22 L46 54 L14 54 Z" fill="#fff" stroke="#D0D8E8" stroke-width="2"/>'+(done?'':'<path d="M12 28 L48 28 L46 52 L14 52 Z" fill="#FFA8C8" stroke="#E8709A"/>')+'<rect x="8" y="14" width="44" height="9" rx="4" fill="#E8709A"/>';
+    else if(g.k==="spr") s+='<rect x="18" y="4" width="24" height="10" rx="3" fill="#C8B0F0"/><rect x="14" y="14" width="32" height="42" rx="8" fill="#fff" stroke="#D0D8E8" stroke-width="2"/>'+(done?'':sprinkles(14,30,36,12,14));
+    else s+='<path d="M8 30 Q10 56 30 56 Q50 56 52 30 Z" fill="#fff" stroke="#D0D8E8" stroke-width="2"/>'+(done?'':fruitAt(0,20,30,7)+fruitAt(1,38,30,7)+fruitAt(2,28,20,7)+fruitAt(3,30,40,8));
+    return s+'</svg>'; }
+  function stage(){ let s='<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">';
+    if(mixed>=3){ s+='<ellipse cx="150" cy="182" rx="100" ry="8" fill="rgba(0,0,0,.08)"/><path d="M56 170 Q44 120 88 104 Q100 62 150 64 Q200 62 214 104 Q258 120 244 170 Q150 188 56 170 Z" fill="#FFA8C8" stroke="#E8709A" stroke-width="3"/><ellipse cx="108" cy="92" rx="16" ry="7" fill="#fff" opacity=".6"/>'
+      +sprinkles(26,150,130,84,40)+fruitAt(0,84,140,11)+fruitAt(1,216,146,11)+fruitAt(2,186,90,10)+fruitAt(3,112,98,12)+fruitAt(0,232,124,9)+fruitAt(2,70,158,9)
+      +'<circle cx="130" cy="124" r="6.5" fill="#3A3A50"/><circle cx="170" cy="124" r="6.5" fill="#3A3A50"/><circle cx="128" cy="122" r="2" fill="#fff"/><circle cx="168" cy="122" r="2" fill="#fff"/><path d="M138 142 Q150 154 162 142" stroke="#3A3A50" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="114" cy="142" r="7" fill="#FF6A9A" opacity=".4"/><circle cx="186" cy="142" r="7" fill="#FF6A9A" opacity=".4"/>'; }
+    else { s+='<path d="M50 90 Q56 176 150 176 Q244 176 250 90 Z" fill="#fff" stroke="#D0D8E8" stroke-width="4"/>';
+      if(mixed>0) s+='<ellipse cx="150" cy="100" rx="92" ry="16" fill="#FFA8C8"/><path d="M90 98 Q120 86 150 100 T210 98" stroke="#FFD0E0" stroke-width="'+(9-mixed*2.5)+'" fill="none"/>'+sprinkles(8+mixed*5,150,100,80,10)+fruitAt(1,120,98,7)+fruitAt(3,182,100,8);
+      else { if(cut.pink) s+='<ellipse cx="150" cy="102" rx="92" ry="15" fill="#FFA8C8" stroke="#E8709A"/>';
+        if(cut.spr) s+=sprinkles(18,150,98,80,9);
+        if(cut.fruit) s+=fruitAt(0,110,96,8)+fruitAt(1,140,100,8)+fruitAt(2,170,94,8)+fruitAt(3,198,100,9); }
+      if(!Object.keys(cut).length) s+='<text x="150" y="146" font-size="15" text-anchor="middle" font-weight="900" fill="#C870A0">ajoute les ingrédients !</text>'; }
+    return s+'</svg>'; }
+  // ---- audio
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+  function msg(fr,en,c){ now.innerHTML=fr+"<small>"+en+"</small>"; now.style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+  function hint(){ now.style.color="#8A6AC8"; if(!all()) now.innerHTML="Touche le rose, les vermicelles et les fruits !<small>Tap the pink, the sprinkles and the fruits!</small>"; else if(mixed<3) now.innerHTML="Tout est dans le bol ! Mélange ! 🙌<small>Everything is in the bowl! Mix it!</small>"; }
+  function draw(){ $("stage").innerHTML=stage();
+    $("pots").innerHTML=G.map(g=>'<button class="pot" data-k="'+g.k+'" '+(cut[g.k]?'disabled':'')+' aria-label="'+g.fr+'">'+gloveSVG(g,!!cut[g.k])+g.fr+'</button>').join('');
+    $("mix").disabled=!(all()&&mixed<3); }
+  function bump(cls){ const el=$("stage"); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  $("pots").addEventListener("click",e=>{ const b=e.target.closest(".pot"); if(!b||b.disabled) return; const g=G.find(x=>x.k===b.dataset.k); cut[g.k]=true;
+    if(g.k==="pink") [0,.12,.24].forEach(t=>tone(300,180,0.14,0.08,t)); else if(g.k==="spr") [0,1,2,3,4,5].forEach(i=>tone(1400+i*80,1200,0.04,0.05,i*0.06,"triangle")); else [0,.2,.4,.6].forEach(t=>tone(600,400,0.1,0.08,t));
+    if(false) [0,1,2,3].forEach(i=>tone(700+i*150,1100+i*150,0.08,0.05,0.5+i*0.08));
+    draw(); bump("wig"); msg(g.say[0],g.say[1],g.d); setTimeout(()=>{ if(mixed===0) hint(); },3200); });
+  $("mix").addEventListener("click",()=>{ if(!all()||mixed>=3) return; mixed++; bump("wig"); [0,.15,.3].forEach(t=>tone(220,150,0.14,0.1,t,"triangle")); draw();
+    if(mixed<3) msg("Je mélange… "+mixed+" / 3 🙌","Mix, mix…","#C870A0");
+    else { [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.12,0.2+k*0.1,"triangle"));
+      msg("Le slime rose est prêt, avec des vermicelles et des petits fruits ! Touche-le !","The pink slime is ready, with sprinkles and little fruits! Tap it!","#C870A0"); } });
+  $("stage").addEventListener("click",()=>{ if(mixed<3) return; bump("squish"); tone(180,90,0.25,0.14,0,"sine"); tone(300,120,0.2,0.08,0.12,"triangle");
+    const L=[["Splotch ! Tout doux !","Squish! So soft!"],["Crounch crounch, les vermicelles !","Crunch crunch, the sprinkles!"],["Coucou les petits fruits !","Hello little fruits!"],["Ça s'étire, tout long !","It stretches so long!"]];
+    const p=L[Math.floor(Math.random()*L.length)]; msg(p[0],p[1],"#C870A0"); });
+  $("reset").addEventListener("click",()=>{ G.forEach(g=>delete cut[g.k]); mixed=0; draw(); tone(600,900,0.2,0.08); hint(); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw(); hint();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

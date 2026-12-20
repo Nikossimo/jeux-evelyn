@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Squishy Pinki</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(#FFEEF6,#F3EEFF);color:#4A3A60;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:64px;margin:6px 0}.now small{display:block;font-size:14px;opacity:.75}
+#sq{width:min(78vw,300px);margin:0 auto;touch-action:none;cursor:pointer;transform-origin:50% 95%;transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}#sq.held{transition:transform .25s ease-out}#sq svg{display:block;width:100%}
+.opts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0}.btn{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:18px;padding:10px 14px;background:#fff;color:#4A3A60;box-shadow:0 4px 0 #E2D6EA;cursor:pointer}.btn.on{background:#FFE0EE}
+.cnt{font-weight:800;margin-top:4px}footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){#sq,#sq.held{transition:none}}</style></head><body>
+<div class="wrap"><h1>Squishy tout doux de Pinki ☁️🩷</h1>
+<div class="now" id="now">Appuie longtemps sur Pinki pour l'écraser tout doux !<small>Press and hold to squish Pinki!</small></div>
+<div id="sq" role="button" aria-label="Squishy Pinki"></div><div class="cnt" id="cnt">Squish : 0</div>
+<div class="opts" id="opts"></div>
+<div><button class="btn" id="sound">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);let soundOn=true,ctx=null,n=0,held=false,t0=0,look=0,tm=null;
+const L=[{k:"fufu",e:"☁️",fr:"tout doux",en:"fluffy",c:"#F8A8CC"},{k:"glitter",e:"✨",fr:"paillettes",en:"glitter",c:"#F58FBE"},{k:"cream",e:"🍦",fr:"crème",en:"cream",c:"#FFC4DC"},{k:"jelly",e:"💧",fr:"gelée",en:"jelly",c:"#FF9AC8"}];
+function tone(f0,f1,d,g,dl,ty){if(!soundOn)return;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();const t=ctx.currentTime+(dl||0),o=ctx.createOscillator(),G=ctx.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);G.gain.setValueAtTime(.0001,t);G.gain.linearRampToValueAtTime(g,t+.04);G.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(G);G.connect(ctx.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+let fv=null,ev=null;function lv(){const v=speechSynthesis.getVoices();fv=v.find(x=>/^fr/i.test(x.lang))||null;ev=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}if("speechSynthesis"in window){lv();speechSynthesis.onvoiceschanged=lv}
+function say(fr,en){if(!soundOn||!("speechSynthesis"in window))return;try{speechSynthesis.cancel();const a=new SpeechSynthesisUtterance(fr);a.lang="fr-FR";a.rate=.9;a.pitch=1.2;if(fv)a.voice=fv;const b=new SpeechSynthesisUtterance(en);b.lang="en-GB";b.rate=.9;b.pitch=1.2;if(ev)b.voice=ev;speechSynthesis.speak(a);speechSynthesis.speak(b)}catch(e){}}
+function msg(fr,en,sp){$("now").innerHTML=fr+"<small>"+en+"</small>";if(sp!==false)say(fr.replace(/[^\p{L}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\s!?,.'’-]/gu,""))}
+function pinki(sq){const k=L[look],C=k.c,D="#D0407E";let tex="";
+ if(k.k==="fufu")for(let i=0;i<46;i++){const a=i*2.4,r=8+(i*7%44);tex+='<circle cx="'+(100+Math.cos(a)*r*1.3).toFixed(1)+'" cy="'+(112+Math.sin(a)*r).toFixed(1)+'" r="'+(3+i%3)+'" fill="#fff" opacity=".22"/>'}
+ if(k.k==="glitter")for(let i=0;i<30;i++){tex+='<circle cx="'+(48+(i*53%104))+'" cy="'+(64+(i*37%96))+'" r="'+(1.2+i%3*.6)+'" fill="'+["#fff","#FFE070","#C8A8F0"][i%3]+'"/>'}
+ if(k.k==="cream")tex='<path d="M38 74 Q52 60 66 72 Q80 58 100 70 Q120 56 136 72 Q150 60 162 76 L162 84 Q100 92 38 84Z" fill="#FFF8F0"/><circle cx="70" cy="66" r="4" fill="#FF5A7A"/><circle cx="132" cy="66" r="4" fill="#8AC8F8"/>';
+ if(k.k==="jelly")tex='<ellipse cx="72" cy="76" rx="18" ry="10" fill="#fff" opacity=".5"/><ellipse cx="140" cy="140" rx="10" ry="6" fill="#fff" opacity=".3"/>';
+ const eyes=sq?'<path d="M64 108 Q74 100 84 108" stroke="#2A1A2A" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M116 108 Q126 100 136 108" stroke="#2A1A2A" stroke-width="4" fill="none" stroke-linecap="round"/>':'<ellipse cx="74" cy="104" rx="13" ry="15" fill="#fff"/><ellipse cx="126" cy="104" rx="13" ry="15" fill="#fff"/><circle cx="74" cy="108" r="8" fill="#2A1A2A"/><circle cx="126" cy="108" r="8" fill="#2A1A2A"/><circle cx="70" cy="103" r="3" fill="#fff"/><circle cx="122" cy="103" r="3" fill="#fff"/>';
+ return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="190" rx="70" ry="7" fill="rgba(0,0,0,.08)"/><path d="M100 52 Q168 52 172 120 Q176 186 100 186 Q24 186 28 120 Q32 52 100 52Z" fill="'+C+'" stroke="'+D+'" stroke-width="2" opacity="'+(k.k==="jelly"?.9:1)+'"/>'+tex
+ +'<path d="M100 54 L74 34 L74 72 Z M100 54 L126 34 L126 72 Z" fill="'+D+'"/><circle cx="100" cy="54" r="8" fill="#B02A66"/>'+eyes
+ +'<ellipse cx="54" cy="130" rx="11" ry="7" fill="#FF6A9A" opacity=".45"/><ellipse cx="146" cy="130" rx="11" ry="7" fill="#FF6A9A" opacity=".45"/>'+(sq?'<ellipse cx="100" cy="134" rx="8" ry="6" fill="#7A2A3A"/>':'<path d="M88 130 Q100 142 112 130" stroke="#5A2A3A" stroke-width="4" fill="none" stroke-linecap="round"/>')+'</svg>'}
+function draw(sq){$("sq").innerHTML=pinki(sq);$("opts").innerHTML=L.map((x,i)=>'<button class="btn'+(i===look?' on':'')+'" data-i="'+i+'">'+x.e+' '+x.fr+'</button>').join("")}
+const sq=$("sq");function down(e){e.preventDefault();held=true;t0=Date.now();sq.classList.add("held");sq.style.transform="scale(1.22,0.62)";draw(true);tone(220,120,.4,.12,0,"sine");tone(900,500,.15,.03,0,"triangle")}
+function up(){if(!held)return;held=false;sq.classList.remove("held");sq.style.transform="";draw(false);n++;$("cnt").textContent="Squish : "+n;const long=Date.now()-t0>600;tone(140,320,1.2,.06,0,"sine");clearTimeout(tm);
+ if(n%5===0){[659,784,988].forEach((f,i)=>tone(f,f,.25,.06,.3+i*.1,"triangle"));msg(n+" squish ! Pinki remonte tout doucement… Elle adore ça !",n+" squishes! Pinki rises up slowly… She loves it!")}
+ else msg(long?"Squiiish… Pinki remonte tout doucement !":"Squish ! Encore !",long?"Squiiish… Pinki rises slowly!":"Squish! Again!")}
+sq.addEventListener("pointerdown",down);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".btn");if(!b)return;look=+b.dataset.i;draw(false);tone(700,1100,.2,.06,0,"triangle");const x=L[look];msg("Pinki "+x.fr+" "+x.e+" ! Écrase-la !",x.en[0].toUpperCase()+x.en.slice(1)+" Pinki! Squish her!")});
+$("sound").onclick=function(){soundOn=!soundOn;this.textContent=soundOn?"🔊 Son":"🔇 Silence";if(!soundOn&&"speechSynthesis"in window)speechSynthesis.cancel()};draw(false);})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Devine la couleur des bonbons · Guess the Candy Color</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#5a3a4a;
+    background:linear-gradient(170deg,#fff0f6,#f4ecff);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffe0;font-size:23px;box-shadow:0 4px 0 #f0c8d8;flex:none}
+  #count{margin-left:auto;background:#ffffffe0;border-radius:24px;padding:6px 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #f0c8d8;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:62px;box-shadow:0 3px 0 #f0c8d8}
+  #fr{font-size:clamp(16px,4.2vw,24px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,17px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  #jar{position:absolute;left:50%;top:2%;width:min(80%,330px);height:44%;transform:translateX(-50%)}
+  .cd{position:absolute;width:30%;top:28%}
+  .cd svg{width:100%;display:block;overflow:visible}
+  #cA{left:0}#cB{right:0}
+  #plus,#eq{position:absolute;top:36%;font-size:38px;font-weight:900}
+  #plus{left:50%;transform:translateX(-50%)}
+  #mix{position:absolute;left:50%;top:22%;width:40%;transform:translateX(-50%) scale(0);opacity:0}
+  #mix svg{width:100%;display:block;overflow:visible}
+  #q{position:absolute;left:50%;top:26%;transform:translateX(-50%);font-size:84px;font-weight:900;color:#c89ab8;opacity:0}
+  #choices{position:absolute;left:4%;right:4%;bottom:4%;height:38%;display:flex;justify-content:space-around;align-items:center}
+  .ch{width:30%;cursor:pointer;text-align:center;background:#ffffffcc;border-radius:22px;padding:6px 2px;box-shadow:0 5px 0 #f0d6e2}
+  .ch svg{width:80%;display:block;margin:0 auto;overflow:visible}
+  .ch .lbl{font-weight:800;font-size:14px}.ch .lbl small{display:block;font-size:11.5px;font-weight:600;opacity:.6}
+  .ch.no{opacity:.35}
+  .lab{position:absolute;bottom:-28px;left:0;right:0;text-align:center;font-weight:800;font-size:13px}
+  .lab small{display:block;font-weight:600;opacity:.6;font-size:11px}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:48%;transform:translateX(-50%);background:#ff7fa6;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #d9507a;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🍬 0 / 6</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="jar">
+      <div class="cd" id="cA"></div><div id="plus">+</div><div class="cd" id="cB"></div>
+      <div id="q">?</div><div id="mix"></div>
+    </div>
+    <div id="choices"></div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL={red:['#ef3b3b','rouge','red'],white:['#ffffff','blanc','white'],pink:['#ff9cc8','rose','pink'],blue:['#3d8bfd','bleu','blue'],yellow:['#ffd84a','jaune','yellow'],
+ green:['#5ac85a','vert','green'],orange:['#ff8c1a','orange','orange'],purple:['#9b5de5','violet','purple'],lightblue:['#a6dcff','bleu clair','light blue'],black:['#2a2730','noir','black'],gray:['#9aa3ad','gris','gray'],brown:['#8a5a3c','marron','brown']};
+const R=[['red','white','pink',['orange','pink','green']],['blue','yellow','green',['green','purple','pink']],['red','yellow','orange',['blue','gray','orange']],
+ ['red','blue','purple',['purple','yellow','lightblue']],['blue','white','lightblue',['brown','lightblue','pink']],['black','white','gray',['gray','orange','green']]];
+let soundOn=true,line=['',''],ac=null,k=0,state='guess',idleT=null,tries=0;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=50+Math.random()*80;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1100}).onfinish=()=>s.remove();}}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;}
+function candy(key,face=true){const c=COL[key][0],d=key==='white'?'#e3d8e2':shade(c,.8),ink=['black','purple','blue','brown'].includes(key)?'#fff':'#3a2418';
+  return `<svg viewBox="0 0 120 80"><path d="M28 40 L4 22 L8 40 L4 58Z" fill="${c}" stroke="${d}" stroke-width="3" stroke-linejoin="round"/><path d="M92 40 L116 22 L112 40 L116 58Z" fill="${c}" stroke="${d}" stroke-width="3" stroke-linejoin="round"/>
+   <ellipse cx="60" cy="40" rx="34" ry="28" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M36 30 q24 -14 48 0" stroke="#fff" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round"/>
+   ${face?`<circle cx="50" cy="40" r="3.5" fill="${ink}"/><circle cx="70" cy="40" r="3.5" fill="${ink}"/><path d="M54 48 q6 5 12 0" stroke="${ink}" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="42" cy="47" r="4" fill="#ff7fa6" opacity=".4"/><circle cx="78" cy="47" r="4" fill="#ff7fa6" opacity=".4"/>`:''}</svg>`;}
+function round(){const [a,b,res,opts]=R[k];state='guess';tries=0;
+  $('cA').innerHTML=candy(a)+`<div class="lab">${COL[a][1]}<small>${COL[a][2]}</small></div>`;$('cB').innerHTML=candy(b)+`<div class="lab">${COL[b][1]}<small>${COL[b][2]}</small></div>`;
+  ['cA','cB'].forEach(id=>{const e=$(id);e.getAnimations().forEach(x=>x.cancel());e.style.opacity=1;});$('plus').style.opacity=1;
+  $('mix').getAnimations().forEach(x=>x.cancel());$('mix').style.opacity=0;$('mix').style.transform='translateX(-50%) scale(0)';$('q').style.opacity=1;
+  if(!RM)$('q').animate([{transform:'translateX(-50%) scale(1)'},{transform:'translateX(-50%) scale(1.15)'}],{duration:600,iterations:Infinity,direction:'alternate'});
+  const ch=$('choices');ch.innerHTML='';opts.forEach(o=>{const d=document.createElement('div');d.className='ch';d.dataset.k=o;d.innerHTML=candy(o,false)+`<div class="lbl">${COL[o][1]}<small>${COL[o][2]}</small></div>`;
+    d.onclick=()=>{unlock();clearHint();idle();guess(o,d);};ch.appendChild(d);});
+  talk(`${cap(COL[a][1])} et ${COL[b][1]}, ça fait quelle couleur ? Devine !`,`${cap(COL[a][2])} and ${COL[b][2]} make what color? Guess!`);setTimeout(hint,5000);}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function guess(o,d){if(state!=='guess')return;const [a,b,res]=R[k];
+  if(o!==res){tries++;d.classList.add('no');tone(330,.15,'sine',.08,0,280);talk(`Hmm, pas ${COL[o][1]}… Essaie encore !`,`Hmm, not ${COL[o][2]}… Try again!`);if(tries>=2)hint();return;}
+  state='mix';clearHint();$('q').getAnimations().forEach(x=>x.cancel());$('q').style.opacity=0;$('plus').style.opacity=0;
+  const A=$('cA'),B=$('cB'),jr=rel($('jar')),ar=rel(A),br=rel(B);
+  A.animate([{transform:'translateX(0)'},{transform:`translateX(${jr.x-ar.x}px) scale(.6)`,opacity:0}],{duration:RM?80:700,fill:'forwards',easing:'ease-in'});
+  B.animate([{transform:'translateX(0)'},{transform:`translateX(${jr.x-br.x}px) scale(.6)`,opacity:0}],{duration:RM?80:700,fill:'forwards',easing:'ease-in'});
+  tone(400,.5,'sine',.1,0,900);
+  setTimeout(()=>{const m=$('mix');m.innerHTML=candy(res);m.style.opacity=1;m.animate([{transform:'translateX(-50%) scale(0) rotate(-30deg)'},{transform:'translateX(-50%) scale(1.25) rotate(10deg)',offset:.6},{transform:'translateX(-50%) scale(1) rotate(0)'}],{duration:RM?100:700,fill:'forwards'});
+    for(let i=0;i<4;i++)tone([523,659,784,1047][i],.18,'sine',.12,i*.09);burst(jr.x,jr.y,['🍬','✨','💖'],14);
+    k++;$('count').textContent=`🍬 ${k} / 6`;
+    talk(`Bravo ! ${cap(COL[a][1])} et ${COL[b][1]}, ça fait ${COL[res][1]} ! Un bonbon ${COL[res][1]} !`,`Yes! ${cap(COL[a][2])} and ${COL[b][2]} make ${COL[res][2]}! A ${COL[res][2]} candy!`);
+    setTimeout(()=>{if(k<R.length)round();else finish();},RM?1500:5200);},RM?100:750);}
+function finish(){state='end';const jr=rel($('jar'));$('mix').innerHTML='<div style="font-size:80px;text-align:center">🍭</div>';
+  for(let q=0;q<3;q++)setTimeout(()=>burst(jr.x,jr.y,['🍬','🍭','🩷','💚','🧡','💜','🩵','🩶'],14),q*350);for(let i=0;i<6;i++)tone([523,659,784,1047,784,1047][i],.2,'sine',.12,i*.15);
+  talk('Bravo Evelyn ! Rose, vert, orange, violet, bleu clair et gris : tu as deviné toutes les couleurs des bonbons !','Well done, Evelyn! Pink, green, orange, purple, light blue and gray: you guessed all the candy colors!');
+  $('choices').innerHTML='';
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();g.style.display='none';k=0;$('count').textContent='🍬 0 / 6';round();};},4000);}
+/* ---------- main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,8000);}
+function hint(){clearHint();if(state!=='guess')return;const d=$('choices').querySelector(`.ch[data-k="${R[k][2]}"]`);if(!d)return;const r=rel(d),h=$('hand');
+  h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:900,iterations:RM?1:3});idle();}
+talk('Devine la couleur des bonbons ! On mélange deux bonbons… quelle couleur ça fait ?','Guess the candy color! We mix two candies… what color will it make?');
+setTimeout(round,RM?500:4200);
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

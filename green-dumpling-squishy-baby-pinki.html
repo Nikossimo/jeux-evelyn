@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le gros ravioli squishy</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#F0FFF0,#FFF0F7);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:58px;margin:6px 0;color:#3A8A3A}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.stage{display:flex;align-items:flex-end;justify-content:center;gap:4px}#pk{width:min(28vw,120px)}#dp{width:min(62vw,280px);cursor:pointer;transform-origin:50% 90%;transition:transform .12s}
+#dp.sq{transform:scale(1.18,.72)}#pk.hug svg{animation:hop .5s ease}@keyframes hop{50%{transform:translateY(-8px)}}
+.count{font-size:22px;min-height:30px;margin:6px 0}.btn{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:18px;padding:11px 16px;margin:8px 5px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #D8E8D0;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){#dp{transition:none}#dp.sq{transform:none}#pk.hug svg{animation:none}}</style></head><body>
+<div class="wrap"><h1>Le plus gros ravioli vert squishy avec Baby Pinki 💚🩷</h1>
+<div class="now" id="now">Touche le gros ravioli pour l'écraser tout doucement !<small>Tap the big dumpling to squish it!</small></div>
+<div class="stage"><div id="pk"></div><div id="dp"></div></div><div class="count" id="count"></div>
+<div><button class="btn" id="hold">🤲 Baby Pinki serre</button><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const $=id=>document.getElementById(id); let n=0, soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en){ $("now").innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function pony(open,munch){ return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="124" rx="30" ry="4" fill="rgba(0,0,0,.1)"/>'
+    +'<ellipse cx="46" cy="116" rx="12" ry="7" fill="#F58FBE"/><ellipse cx="74" cy="116" rx="12" ry="7" fill="#F58FBE"/><rect x="28" y="40" width="64" height="76" rx="30" fill="#F58FBE"/>'
+    +'<path d="M60 40 L48 32 L48 48 Z M60 40 L72 32 L72 48 Z" fill="#E0408A"/><circle cx="60" cy="40" r="4" fill="#C02A70"/>'
+    +'<ellipse cx="48" cy="70" rx="11" ry="13" fill="#fff"/><ellipse cx="72" cy="70" rx="11" ry="13" fill="#fff"/><circle cx="48" cy="73" r="5" fill="#5a2440"/><circle cx="72" cy="73" r="5" fill="#5a2440"/><circle cx="46" cy="70" r="1.8" fill="#fff"/><circle cx="70" cy="70" r="1.8" fill="#fff"/>'
+    +'<circle cx="36" cy="88" r="6" fill="#fff" opacity=".35"/><circle cx="84" cy="88" r="6" fill="#fff" opacity=".35"/>'
+    +(open?'<ellipse cx="60" cy="98" rx="8" ry="'+(munch?4:7)+'" fill="#6a2a3a"/>':'<path d="M52 96 Q60 104 68 96" stroke="#6a2a3a" stroke-width="3" fill="none" stroke-linecap="round"/>')
+    +'<text x="60" y="112" font-size="9" text-anchor="middle" font-weight="900" fill="#fff">Baby Pinki</text></svg>'; }
+function dp(sq){ return '<svg viewBox="0 0 240 190" xmlns="http://www.w3.org/2000/svg"><ellipse cx="120" cy="184" rx="90" ry="6" fill="rgba(0,0,0,.08)"/><path d="M25.0 178.9 Q25.0 13.980000000000004 120 13.980000000000004 Q215.0 13.980000000000004 215.0 178.9 Z" fill="#92DC7A" stroke="#4AA84A" stroke-width="2.5"/><path d="M72.5 31.650000000000006 Q65.71428571428572 120 44.0 178.9" stroke="#4AA84A" stroke-width="2" fill="none"/><path d="M96.25 31.650000000000006 Q92.85714285714286 120 82.0 178.9" stroke="#4AA84A" stroke-width="2" fill="none"/><path d="M120.0 31.650000000000006 Q120.0 120 120.0 178.9" stroke="#4AA84A" stroke-width="2" fill="none"/><path d="M143.75 31.650000000000006 Q147.14285714285714 120 158.0 178.9" stroke="#4AA84A" stroke-width="2" fill="none"/><path d="M167.5 31.650000000000006 Q174.28571428571428 120 196.0 178.9" stroke="#4AA84A" stroke-width="2" fill="none"/><ellipse cx="120" cy="178.9" rx="95.0" ry="14.136" fill="#4AA84A"/><ellipse cx="78.2" cy="55.209999999999994" rx="19.0" ry="9.424" fill="#fff" opacity=".35"/>'
+ +(sq?'<path d="M96 120 l8 4 l-8 4 M144 120 l-8 4 l8 4" stroke="#2A3A20" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="120" cy="146" rx="10" ry="7" fill="#6a2a3a"/>'
+     :'<circle cx="100" cy="124" r="7" fill="#2A3A20"/><circle cx="140" cy="124" r="7" fill="#2A3A20"/><circle cx="97" cy="121" r="2.4" fill="#fff"/><circle cx="137" cy="121" r="2.4" fill="#fff"/><path d="M108 142 Q120 154 132 142" stroke="#2A3A20" stroke-width="4" fill="none" stroke-linecap="round"/>')
+ +'<circle cx="80" cy="138" r="9" fill="#F8A0B8" opacity=".55"/><circle cx="160" cy="138" r="9" fill="#F8A0B8" opacity=".55"/></svg>'; }
+const W=[["Squish !","Squish!"],["Tout mou !","So soft!"],["Pouf pouf !","Poof poof!"],["Hi hi, ça chatouille !","Hee hee, it tickles!"],["Squishy squishy !","Squishy squishy!"]];
+function squish(byPinki){ n++; const el=$("dp"); el.classList.add("sq"); $("dp").innerHTML=dp(true); tone(420,200,0.18,0.1,0,"sine"); tone(200,380,0.25,0.07,0.18,"sine");
+ setTimeout(()=>{ el.classList.remove("sq"); $("dp").innerHTML=dp(false); },320);
+ $("count").textContent="💚".repeat(Math.min(n,10))+(n>10?" +"+(n-10):"");
+ if(byPinki){ const p=$("pk"); p.classList.remove("hug"); void p.offsetWidth; p.classList.add("hug"); $("pk").innerHTML=pony(true,false); setTimeout(()=>{ $("pk").innerHTML=pony(false,false); },500);
+  msg("Baby Pinki serre le gros ravioli vert ! Squish ! Hi hi !","Baby Pinki squeezes the big green dumpling! Squish!"); }
+ else { const w=W[(n-1)%W.length]; msg(w[0]+" Le ravioli revient tout rond !",w[1]+" It bounces back!"); }
+ if(n%10===0) [523,659,784,1047].forEach((f,k)=>tone(f,f,0.22,0.09,0.4+k*0.1,"triangle")); }
+$("dp").addEventListener("click",()=>squish(false)); $("hold").addEventListener("click",()=>squish(true));
+$("reset").addEventListener("click",()=>{ n=0; $("count").textContent=""; tone(600,900,0.2,0.08); msg("Touche le gros ravioli pour l'écraser tout doucement !","Tap the big dumpling to squish it!"); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+$("pk").innerHTML=pony(false,false); $("dp").innerHTML=dp(false);
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

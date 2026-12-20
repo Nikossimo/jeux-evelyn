@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les couleurs des cake pops — bébé Pinki et bébé Bloo</title>
+<style>
+  :root{ --bg1:#3A2A4A; --bg2:#563C5E; --ink:#FFF3F8; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--bg1),var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:16px 14px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.6vw,28px);margin:6px 0 2px;text-shadow:0 0 18px rgba(255,180,220,.5);}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.9;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(26px,7.4vw,40px);font-weight:900;min-height:1.15em;margin:4px 0 4px;transition:color .3s ease;
+    text-shadow:0 2px 10px rgba(0,0,0,.25);}
+  .now small{display:block;font-size:clamp(13px,3.4vw,16px);font-weight:800;opacity:.7;color:var(--ink);text-shadow:none;}
+
+  .popArea{position:relative;display:flex;justify-content:center;min-height:150px;align-items:flex-end;margin:2px 0;}
+  .pop{width:clamp(90px,26vw,120px);cursor:pointer;}
+  .pop svg{width:100%;height:auto;display:block;overflow:visible;}
+  .hint{font-size:13px;opacity:.7;font-weight:800;}
+  .falling{position:fixed;pointer-events:none;z-index:20;font-size:30px;}
+
+  .colors{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:10px 0 8px;}
+  .col{border:none;cursor:pointer;border-radius:14px;padding:8px 4px 6px;background:rgba(255,255,255,.1);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);
+    transition:transform .1s ease;}
+  .col:active{transform:scale(.92);}
+  .col:focus-visible,.btn:focus-visible,.friend:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+  .col .sw{width:clamp(24px,6.5vw,32px);height:clamp(24px,6.5vw,32px);border-radius:50%;box-shadow:inset -3px -4px 0 rgba(0,0,0,.12);}
+  .col .cn{font-weight:800;font-size:clamp(10px,2.5vw,12px);line-height:1.05;}
+
+  .friends{display:flex;justify-content:center;align-items:flex-end;gap:26px;margin:6px 0 2px;}
+  .friend{position:relative;cursor:pointer;border:none;background:none;padding:6px;border-radius:16px;transition:transform .1s ease;}
+  .friend:active{transform:scale(.96);}
+  .friend.ready{box-shadow:inset 0 0 0 2px #FBD46A;background:rgba(255,255,255,.08);}
+  .fw{width:clamp(66px,18vw,86px);}
+  .char{width:100%;}
+  .char svg{width:100%;height:auto;display:block;overflow:visible;}
+  .cname{font-weight:800;font-size:12px;margin-top:2px;}
+  .ccount{font-size:12px;opacity:.8;}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .char.chomp .mouth{transform:scaleY(2.1);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#5a2f4e;background:rgba(255,255,255,.92);box-shadow:0 5px 0 rgba(0,0,0,.24);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.24);}
+
+  footer{margin-top:16px;font-size:14px;opacity:.66;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .char.chomp .mouth{transform:none;} .falling{display:none;} .pop{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les couleurs des cake pops 🍭🎨</h1>
+    <p class="subtitle">Touche une couleur, puis donne le cake pop à un bébé !</p>
+
+    <div class="now" id="now">Touche une couleur 👇</div>
+
+    <div class="popArea"><div class="pop" id="pop"></div></div>
+    <div class="hint" id="hint">Choisis une couleur pour faire un cake pop 🍭</div>
+
+    <div class="colors" id="colors"></div>
+
+    <div class="friends" id="friends"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {fr:"Rouge",en:"Red",css:"#E8484A"},
+    {fr:"Orange",en:"Orange",css:"#F39A3E"},
+    {fr:"Jaune",en:"Yellow",css:"#F4CE2E"},
+    {fr:"Vert",en:"Green",css:"#6DBE5A"},
+    {fr:"Bleu",en:"Blue",css:"#3B82D6"},
+    {fr:"Violet",en:"Purple",css:"#7B4FD0"},
+    {fr:"Rose",en:"Pink",css:"#F58FBE"},
+    {fr:"Marron",en:"Brown",css:"#8A5A2B"},
+    {fr:"Blanc",en:"White",css:"#F3EFE6"},
+    {fr:"Noir",en:"Black",css:"#3A3A42"}
+  ];
+  const FRIENDS=[
+    {id:"pinki", name:"bébé Pinki", color:"#F58FBE", eye:"#5a2440", cheek:"#F27DAF"},
+    {id:"bloo",  name:"bébé Bloo",  color:"#4F9AE0", eye:"#12294a", cheek:"#3A83CC"}
+  ];
+  FRIENDS.forEach(f=>f.count=0);
+  const F={}; FRIENDS.forEach(f=>F[f.id]=f);
+  const SPR=["#E8484A","#F4CE2E","#3B82D6","#6DBE5A","#F58FBE","#FFFFFF"];
+
+  let current=null, soundOn=true;
+  const now=document.getElementById("now");
+  const pop=document.getElementById("pop");
+  const popArea=document.querySelector(".popArea");
+  const hint=document.getElementById("hint");
+  const friendsBox=document.getElementById("friends");
+
+  function popSVG(coat){
+    let sprinkles="";
+    const pts=[[60,44,20],[74,52,-40],[48,54,15],[66,64,60],[52,66,-25],[76,60,10]];
+    pts.forEach((p,i)=>{ const col=SPR[i%SPR.length]; const st=col==="#FFFFFF"?' stroke="#e6e6ee" stroke-width="0.5"':'';
+      sprinkles+='<rect x="'+(p[0]-3)+'" y="'+(p[1]-1.2)+'" width="6" height="2.6" rx="1.3" fill="'+col+'"'+st+' transform="rotate('+p[2]+' '+p[0]+' '+p[1]+')"/>'; });
+    return '<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="57" y="56" width="6" height="86" rx="3" fill="#F3E7D0"/>'
+      + '<circle cx="60" cy="52" r="34" fill="'+coat+'"/>'
+      + '<ellipse cx="49" cy="41" rx="11" ry="7" fill="#fff" opacity=".28"/>'
+      + sprinkles + '</svg>';
+  }
+  function blobSVG(c){
+    const h=128;
+    return '<svg viewBox="0 0 120 '+h+'" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="'+(h-12)+'" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="'+(h-12)+'" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="28" width="72" height="84" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="94" rx="9" ry="5" fill="#3a2030"/></svg>';
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4800;
+    master=ctx.createGain(); master.gain.value=0.65; lp.connect(master); master.connect(ctx.destination); }
+  function plop(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime((freq||500)*1.4,t); o.frequency.exponentialRampToValueAtTime((freq||500)*0.8,t+0.15);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.2,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.25); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.28); }
+  function chompSound(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(90,t+0.16);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.22,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.2); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function setReady(on){ document.querySelectorAll(".friend").forEach(el=>el.classList.toggle("ready",on)); }
+  function textColor(c){ return (c.fr==="Noir")?"#8a8a96":(c.fr==="Blanc"?"#e6e0d6":c.css); }
+
+  function makePop(c){
+    current=c; pop.innerHTML=popSVG(c.css); plop(500);
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      pop.animate([{transform:"translateY(-20px)",opacity:0},{transform:"translateY(0)",opacity:1}],{duration:300,easing:"ease-out"});
+    }
+    now.innerHTML=c.fr+" · "+c.en+"<small style=\"font-size:15px\">un cake pop "+c.fr.toLowerCase()+" — donne-le à un bébé 👇</small>";
+    now.style.color=textColor(c); hint.textContent="Touche bébé Pinki ou bébé Bloo pour lui donner 😋"; setReady(true);
+    say(c.fr, c.en);
+  }
+  function feed(id){
+    if(!current){ now.innerHTML="Choisis d'abord une couleur 👆<small style=\"font-size:15px\">puis donne le cake pop</small>"; return; }
+    const f=F[id]; const char=document.getElementById("char-"+id);
+    const r1=pop.getBoundingClientRect(); const r2=char.getBoundingClientRect();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="falling"; el.textContent="🍭";
+      el.style.left=(r1.left+r1.width/2-15)+"px"; el.style.top=(r1.top+r1.height*0.3)+"px"; document.body.appendChild(el);
+      const dx=(r2.left+r2.width/2)-(r1.left+r1.width/2); const dy=(r2.top+r2.height*0.68)-(r1.top+r1.height*0.3);
+      el.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale(.4)",opacity:0}],
+        {duration:520,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove();
+    }
+    const c=current; setReady(false); current=null; pop.innerHTML="";
+    setTimeout(()=>{
+      char.classList.remove("chomp"); void char.offsetWidth; char.classList.add("chomp");
+      chompSound(); f.count++; document.getElementById("cc-"+id).textContent=f.count+" 😋";
+      now.innerHTML=f.name+" mange le cake pop "+c.fr+" ! 😋<small style=\"font-size:15px\">"+c.en+" · miam !</small>"; now.style.color=f.color;
+      hint.textContent="Choisis une autre couleur 🍭";
+      say("Miam ! Cake pop "+c.fr, f.name+" eats the "+c.en+" one!");
+      setTimeout(()=>char.classList.remove("chomp"),200);
+    },460);
+  }
+
+  const colors=document.getElementById("colors");
+  COLORS.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="col"; b.setAttribute("aria-label","Couleur "+c.fr);
+    const border=(c.fr==="Blanc")?"border:1px solid #D6D9E0;":"";
+    b.innerHTML='<span class="sw" style="background:'+c.css+';'+border+'"></span><span class="cn">'+c.fr+'</span>';
+    b.addEventListener("click",()=>makePop(c));
+    colors.appendChild(b);
+  });
+  function renderFriends(){
+    friendsBox.innerHTML="";
+    FRIENDS.forEach(f=>{
+      const btn=document.createElement("button");
+      btn.className="friend"; btn.id="friend-"+f.id; btn.setAttribute("aria-label","Donner à "+f.name);
+      btn.innerHTML='<div class="fw"><div class="char" id="char-'+f.id+'">'+blobSVG(f)+'</div></div>'
+        +'<div class="cname">'+f.name+'</div><div class="ccount" id="cc-'+f.id+'">'+f.count+' 😋</div>';
+      btn.addEventListener("click",()=>feed(f.id));
+      friendsBox.appendChild(btn);
+    });
+  }
+  document.getElementById("reset").addEventListener("click",()=>{ current=null; pop.innerHTML=""; setReady(false);
+    FRIENDS.forEach(f=>f.count=0); renderFriends();
+    now.innerHTML="Touche une couleur 👇"; now.style.color="var(--ink)"; hint.textContent="Choisis une couleur pour faire un cake pop 🍭";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderFriends();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

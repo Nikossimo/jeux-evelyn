@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le salon des ongles</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(#FFF0F6,#F6F0FF);color:#4A3A60;min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:64px;margin:6px 0}.now small{display:block;font-size:14px;opacity:.75}
+#hand{width:min(80vw,320px);margin:0 auto}#hand svg{display:block;width:100%}.nail{cursor:pointer}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}.p{font:inherit;border:none;border-radius:14px;background:#fff;box-shadow:0 4px 0 #E2D6EA;padding:6px 2px;cursor:pointer;font-weight:800;font-size:12px;color:#4A3A60}.p svg{display:block;width:60%;margin:0 auto}.p.on{outline:4px solid #FFD24A}
+.tools{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.btn{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:18px;padding:10px 12px;margin:4px 2px 0;background:#fff;color:#4A3A60;box-shadow:0 4px 0 #E2D6EA;cursor:pointer}.btn.on{background:#FFE07A}
+.tw circle{animation:tw 1.2s ease-in-out infinite}@keyframes tw{50%{opacity:.25}}footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.tw circle{animation:none}}</style></head><body>
+<div class="wrap"><h1>Le salon des ongles 💅 Nail art</h1>
+<div class="now" id="now">Choisis un vernis, puis touche un ongle !<small>Pick a polish, then touch a nail!</small></div>
+<div id="hand"></div>
+<div class="pal" id="pal"></div>
+<div class="tools"><button class="btn" data-t="polish" id="t0">💅 Vernis</button><button class="btn" data-t="glitter">✨ Paillettes</button><button class="btn" data-t="heart">💖 Cœur</button><button class="btn" data-t="dots">⚪ Pois</button></div>
+<div><button class="btn" id="clean">🧴 Démaquillant</button><button class="btn" id="sound">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);let soundOn=true,ctx=null,col=0,tool="polish";
+const C=[{c:"#5AC85A",l:"#B8F0A8",fr:"vert",en:"green"},{c:"#F0405A",l:"#FFB0B8",fr:"rouge",en:"red"},{c:"#FFD030",l:"#FFF0A0",fr:"jaune",en:"yellow"},{c:"#FF9030",l:"#FFD0A0",fr:"orange",en:"orange"},{c:"#FF7AB8",l:"#FFD0E6",fr:"rose",en:"pink"}];
+const NAMES=[["le pouce","the thumb"],["l'index","the pointer finger"],["le majeur","the middle finger"],["l'annulaire","the ring finger"],["l'auriculaire","the little finger"]];
+let N=[0,1,2,3,4].map(()=>({c:-1,g:0,h:0,d:0}));
+function tone(f0,f1,d,g,dl,ty){if(!soundOn)return;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();const t=ctx.currentTime+(dl||0),o=ctx.createOscillator(),G=ctx.createGain();o.type=ty||"triangle";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);G.gain.setValueAtTime(.0001,t);G.gain.linearRampToValueAtTime(g,t+.03);G.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(G);G.connect(ctx.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+let fv=null,ev=null;function lv(){const v=speechSynthesis.getVoices();fv=v.find(x=>/^fr/i.test(x.lang))||null;ev=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}if("speechSynthesis"in window){lv();speechSynthesis.onvoiceschanged=lv}
+function say(fr,en){if(!soundOn||!("speechSynthesis"in window))return;try{speechSynthesis.cancel();const a=new SpeechSynthesisUtterance(fr);a.lang="fr-FR";a.rate=.9;a.pitch=1.15;if(fv)a.voice=fv;const b=new SpeechSynthesisUtterance(en);b.lang="en-GB";b.rate=.9;b.pitch=1.15;if(ev)b.voice=ev;speechSynthesis.speak(a);speechSynthesis.speak(b)}catch(e){}}
+function msg(fr,en){$("now").innerHTML=fr+"<small>"+en+"</small>";say(fr.replace(/[^\p{L}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\s!?,.'’-]/gu,""))}
+const SK="#F8D4B8",SD="#E0B090";const FG=[{x:58,y:150,w:30,h:70,r:-38},{x:100,y:62,w:28,h:96,r:-10},{x:142,y:48,w:28,h:106,r:0},{x:182,y:62,w:27,h:96,r:9},{x:218,y:94,w:24,h:76,r:20}];
+function hand(){let s='<svg viewBox="0 0 280 300" xmlns="http://www.w3.org/2000/svg"><path d="M70 300 L70 200 Q70 150 110 150 L230 150 Q250 150 250 180 L250 300Z" fill="'+SK+'" stroke="'+SD+'" stroke-width="2"/>';
+ FG.forEach((f,i)=>{const n=N[i],cx=f.x,top=f.y;s+='<g transform="rotate('+f.r+' '+cx+' '+(top+f.h)+')"><rect x="'+(cx-f.w/2)+'" y="'+top+'" width="'+f.w+'" height="'+(f.h+40)+'" rx="'+(f.w/2)+'" fill="'+SK+'" stroke="'+SD+'" stroke-width="2"/>';
+  const nw=f.w-10,nh=nw*1.25,nx=cx-nw/2,ny=top+6;const fill=n.c<0?"#FFF4F0":C[n.c].c;
+  s+='<g class="nail" data-i="'+i+'"><rect x="'+(nx-6)+'" y="'+(ny-6)+'" width="'+(nw+12)+'" height="'+(nh+12)+'" fill="transparent"/><rect x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh+'" rx="'+(nw/2.2)+'" fill="'+fill+'" stroke="'+(n.c<0?"#E8C8C0":"#fff")+'" stroke-width="1.5"/>'+(n.c>=0?'<rect x="'+(nx+3)+'" y="'+(ny+3)+'" width="3" height="'+(nh*.5)+'" rx="1.5" fill="#fff" opacity=".6"/>':'');
+  if(n.g){s+='<g class="tw">';for(let k=0;k<8;k++)s+='<circle cx="'+(nx+2+(k*37%100)/100*(nw-4)).toFixed(1)+'" cy="'+(ny+2+(k*61%100)/100*(nh-4)).toFixed(1)+'" r="'+(0.9+k%3*.5)+'" fill="'+(k%2?"#fff":"#FFE88A")+'" style="animation-delay:'+(k*.12)+'s"/>';s+='</g>'}
+  if(n.d)for(let k=0;k<4;k++)s+='<circle cx="'+(nx+nw*(k%2?.7:.3))+'" cy="'+(ny+nh*(k<2?.3:.7))+'" r="'+(nw*.1)+'" fill="#fff"/>';
+  if(n.h)s+='<path transform="translate('+cx+','+(ny+nh*.5)+') scale('+(nw/26)+')" d="M0 6 l-7 -7 a4 4 0 0 1 7 -5 a4 4 0 0 1 7 5 Z" fill="#fff" stroke="#F0407A" stroke-width="1.2"/>';
+  s+='</g></g>'});
+ return s+'</svg>'}
+function bottle(c){return'<svg viewBox="0 0 40 56"><rect x="14" y="0" width="12" height="18" rx="3" fill="#4A3A60"/><path d="M8 22 Q8 18 12 18 L28 18 Q32 18 32 22 L34 50 Q34 54 30 54 L10 54 Q6 54 6 50Z" fill="'+c.c+'"/><rect x="11" y="24" width="4" height="22" rx="2" fill="#fff" opacity=".5"/></svg>'}
+function draw(){$("hand").innerHTML=hand();$("pal").innerHTML=C.map((c,i)=>'<button class="p'+(i===col?' on':'')+'" data-i="'+i+'">'+bottle(c)+c.fr+'<br><small>'+c.en+'</small></button>').join("");document.querySelectorAll(".tools .btn").forEach(b=>b.classList.toggle("on",b.dataset.t===tool))}
+$("pal").addEventListener("click",e=>{const b=e.target.closest(".p");if(!b)return;col=+b.dataset.i;tool="polish";draw();tone(700,900,.12,.06);msg("Vernis "+C[col].fr+" !",C[col].en[0].toUpperCase()+C[col].en.slice(1)+" polish!")});
+document.querySelector(".tools").addEventListener("click",e=>{const b=e.target.closest(".btn");if(!b)return;tool=b.dataset.t;draw();tone(800,1000,.1,.05);
+ const T={polish:["Le vernis !","Polish!"],glitter:["Les paillettes !","Glitter!"],heart:["Un petit cœur !","A little heart!"],dots:["Des petits pois !","Polka dots!"]}[tool];msg(T[0]+" Touche un ongle.",T[1]+" Touch a nail.")});
+$("hand").addEventListener("click",e=>{const g=e.target.closest(".nail");if(!g)return;const i=+g.dataset.i,n=N[i];
+ if(tool!=="polish"&&n.c<0){tone(330,260,.15,.05);msg("D'abord le vernis sur "+NAMES[i][0]+" !","Polish "+NAMES[i][1]+" first!");return}
+ if(tool==="polish"){n.c=col;[0,1,2].forEach(k=>tone(500+k*80,600+k*80,.08,.05,k*.07,"sine"));msg("Vernis "+C[col].fr+" sur "+NAMES[i][0]+" ! 💅",C[col].en[0].toUpperCase()+C[col].en.slice(1)+" polish on "+NAMES[i][1]+"!")}
+ if(tool==="glitter"){n.g=1;[1200,1500,1800].forEach((f,k)=>tone(f,f,.08,.04,k*.06));msg("Des paillettes qui brillent ! ✨","Sparkly glitter!")}
+ if(tool==="heart"){n.h=1;tone(660,880,.2,.07);msg("Un petit cœur ! 💖","A little heart!")}
+ if(tool==="dots"){n.d=1;[700,800,900,1000].forEach((f,k)=>tone(f,f,.06,.05,k*.06));msg("Des petits pois blancs !","White polka dots!")}
+ draw();if(N.every(x=>x.c>=0)&&tool==="polish"){[523,659,784,1047].forEach((f,k)=>tone(f,f,.25,.08,.3+k*.1));setTimeout(()=>msg("Les cinq ongles sont peints ! Trop jolis ! 💅✨","All five nails are painted! So pretty!"),1600)}});
+$("clean").onclick=()=>{N=[0,1,2,3,4].map(()=>({c:-1,g:0,h:0,d:0}));draw();tone(500,300,.4,.06,0,"sine");msg("Pschit ! Tout propre ! On recommence ?","All clean! Again?")};
+$("sound").onclick=function(){soundOn=!soundOn;this.textContent=soundOn?"🔊 Son":"🔇 Silence";if(!soundOn&&"speechSynthesis"in window)speechSynthesis.cancel()};draw();})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

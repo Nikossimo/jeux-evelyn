@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Le bar à jus · Juice Shop</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#5a3a2a;
+    background:linear-gradient(180deg,#fff3d6 0%,#fff9ec 52%,#ffb38a 52%,#ff9a6a 54%,#fff0e0 54%);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffe0;font-size:23px;box-shadow:0 4px 0 #f0c89a;flex:none}
+  #count{margin-left:auto;background:#ffffffe0;border-radius:24px;padding:6px 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #f0c89a;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:62px;box-shadow:0 3px 0 #f0c89a}
+  #fr{font-size:clamp(16px,4.2vw,24px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,17px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  #awn{position:absolute;left:0;right:0;top:0;height:22px;background:repeating-linear-gradient(90deg,#ff9a3d 0 28px,#fff 28px 56px);border-radius:0 0 50% 50%/0 0 12px 12px}
+  #kit{position:absolute;left:3%;top:6%;width:min(26%,110px)}
+  #kit svg,#seal svg,#bun svg{width:100%;display:block;overflow:visible}
+  .name{text-align:center;font-weight:800;font-size:12px}
+  #blender{position:absolute;left:50%;top:4%;width:min(24%,100px);transform:translateX(-50%);cursor:pointer}
+  #blender svg{width:100%;display:block;overflow:visible}
+  #seal{position:absolute;left:3%;top:40%;width:min(26%,110px);cursor:pointer}
+  #bun{position:absolute;right:3%;top:40%;width:min(26%,110px);cursor:pointer}
+  #glass{position:absolute;left:50%;top:44%;width:min(14%,58px);transform:translateX(-50%);opacity:0;cursor:pointer;z-index:6}
+  #glass svg{width:100%;display:block;overflow:visible}
+  #fruits{position:absolute;left:3%;right:3%;bottom:3%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .fr{background:#fff;border-radius:16px;box-shadow:0 4px 0 #f0c89a;text-align:center;cursor:pointer;padding:4px 2px}
+  .fr .e{font-size:clamp(28px,8vw,38px);line-height:1.1}
+  .fr b{display:block;font-size:11.5px;line-height:1.05}.fr small{display:block;font-size:10px;opacity:.6}
+  .fr.done{opacity:.3}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:30%;transform:translateX(-50%);background:#ff9a3d;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #c25e00;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🧃 0 / 8</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="awn"></div>
+    <div id="kit"><svg viewBox="0 0 140 150">
+        <path d="M28 56 L22 10 L60 36Z" fill="#ff9a3d"/><path d="M112 56 L118 10 L80 36Z" fill="#ff9a3d"/>
+        <path d="M32 46 L28 22 L50 38Z" fill="#ffd2a8"/><path d="M108 46 L112 22 L90 38Z" fill="#ffd2a8"/>
+        <ellipse cx="70" cy="80" rx="56" ry="54" fill="#ffad5c"/>
+        <path d="M54 30 q6 10 0 18 M70 28 q6 10 0 18 M86 30 q6 10 0 18" stroke="#ff8a24" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="70" cy="100" rx="30" ry="24" fill="#ffe0c2"/>
+        <g><ellipse cx="50" cy="78" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="78" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="74" r="2.5" fill="#fff"/><circle cx="92" cy="74" r="2.5" fill="#fff"/></g>
+        <path d="M65 92 L75 92 L70 98Z" fill="#e8667a"/>
+        <path d="M70 98 q-6 8 -12 2 M70 98 q6 8 12 2" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M20 94 L44 98 M20 104 L44 102 M120 94 L96 98 M120 104 L96 102" stroke="#c06a2a" stroke-width="2" stroke-linecap="round"/>
+        <circle class="blush" cx="40" cy="92" r="7" fill="#ff8fb8" opacity=".55"/><circle class="blush" cx="100" cy="92" r="7" fill="#ff8fb8" opacity=".55"/>
+      <g transform="translate(70 18)"><rect x="-22" y="8" width="44" height="12" rx="3" fill="#fff" stroke="#e3dce6" stroke-width="2"/><circle cx="-14" cy="2" r="11" fill="#fff" stroke="#e3dce6" stroke-width="2"/><circle cy="-4" r="13" fill="#fff" stroke="#e3dce6" stroke-width="2"/><circle cx="14" cy="2" r="11" fill="#fff" stroke="#e3dce6" stroke-width="2"/><rect x="-21" y="5" width="42" height="9" fill="#fff"/></g></svg><div class="name">Chaton orange</div></div>
+    <div id="blender"><svg viewBox="0 0 80 140"><path d="M14 10 h52 l-6 70 h-40z" fill="#e8f6ff" stroke="#9ac" stroke-width="3" opacity=".9"/><path id="juiceB" d="M20 80 h40 l0 0 h-40z" fill="#fff"/><g id="inB"></g><rect x="10" y="4" width="60" height="10" rx="4" fill="#6a7a8a"/><path d="M18 84 h44 l6 40 h-56z" fill="#ff9a3d"/><rect x="10" y="124" width="60" height="12" rx="5" fill="#c25e00"/><circle cx="40" cy="104" r="7" fill="#fff"/><g id="blade"><path d="M30 76 L50 76 M40 70 L40 82" stroke="#9ab" stroke-width="3" stroke-linecap="round"/></g></svg></div>
+    <div id="seal"><svg viewBox="0 0 140 150">
+      <ellipse cx="70" cy="90" rx="58" ry="52" fill="#9fd3f2"/>
+      <ellipse cx="14" cy="112" rx="10" ry="22" fill="#7fbfe8" transform="rotate(30 14 112)"/><ellipse cx="126" cy="112" rx="10" ry="22" fill="#7fbfe8" transform="rotate(-30 126 112)"/>
+      <ellipse cx="70" cy="106" rx="30" ry="22" fill="#e6f5fd"/>
+      <g><circle cx="48" cy="80" r="11" fill="#1e2a3a"/><circle cx="92" cy="80" r="11" fill="#1e2a3a"/><circle cx="51" cy="76" r="4" fill="#fff"/><circle cx="95" cy="76" r="4" fill="#fff"/></g>
+      <ellipse cx="70" cy="96" rx="8" ry="6" fill="#2a3a4a"/>
+      <path d="M40 104 h18 M40 112 l18 -4 M100 104 h-18 M100 112 l-18 -4" stroke="#6a8fa8" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="70" cy="110" rx="6" ry="3" fill="#9a3d5a"/>
+      <circle cx="34" cy="94" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="106" cy="94" r="7" fill="#ff8fb8" opacity=".5"/>
+      <path d="M58 38 q12 -12 24 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+    <ellipse class="m" cx="70" cy="104" rx="0" ry="0" fill="#2a3a5a"/></svg><div class="name">Bébé Phoque</div></div>
+    <div id="bun"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M64 106 q6 5 12 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <ellipse class="m" cx="70" cy="112" rx="0" ry="0" fill="#7a3d3d"/></svg><div class="name">Bébé Lapin rose</div></div>
+    <div id="glass"><svg viewBox="0 0 60 100"><path d="M8 20 h44 l-6 74 h-32z" fill="#ffffffcc" stroke="#9ac" stroke-width="3"/><path id="jg" d="M10 40 h40 l-4.5 52 h-31z" fill="#ff4f6a"/><path d="M40 4 L34 60" stroke="#ff7fa6" stroke-width="5" stroke-linecap="round"/><text id="gE" x="30" y="16" font-size="16" text-anchor="middle">🍓</text></svg></div>
+    <div id="fruits"></div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const J=[["🍓", "fraise", "strawberry", "#ff4f6a"], ["🍊", "orange", "orange", "#ff9a1a"], ["🍍", "ananas", "pineapple", "#ffd84a"], ["🥝", "kiwi", "kiwi", "#8cd64a"], ["🫐", "myrtille", "blueberry", "#5a6fe0"], ["🍇", "raisin", "grape", "#9b4fd0"], ["🐉", "fruit du dragon", "dragon fruit", "#ff4fa0"], ["🍏", "pomme", "apple", "#c8e86a"]];
+let soundOn=true,line=['',''],ac=null,state='pick',cur=-1,blend=0,sips=0,done=0,who='seal',idleT=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const sWhirr=()=>{tone(180,.45,'sawtooth',.05,0,420);tone(90,.45,'square',.03,0,140);};
+const sSlurp=()=>{tone(500,.2,'sine',.1,0,250);tone(380,.2,'sine',.08,.18,200);};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height,top:r.top-p.top,left:r.left-p.left};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+function hop(el){if(!RM)el.animate([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:400});}
+J.forEach(([e,fr,en],i)=>{const d=document.createElement('div');d.className='fr';d.dataset.i=i;d.innerHTML=`<div class="e">${e}</div><b>${fr}</b><small>${en}</small>`;d.onclick=()=>{unlock();clearHint();idle();pick(i,d);};$('fruits').appendChild(d);});
+const de=fr=>/^[aeiouy]/i.test(fr)?"d'"+fr:'de '+fr;
+function setBlend(level,c){const y=80-60*level;$('juiceB').setAttribute('d',`M${20-level*4} ${y} h${40+level*8} L60 80 h-40z`);$('juiceB').setAttribute('fill',c);}
+function pick(i,d){if(state!=='pick'||d.classList.contains('done'))return;cur=i;blend=0;state='blend';const [e,fr,en,c]=J[i];
+  const a=rel(d),b=rel($('blender'));const f=document.createElement('div');f.className='fx';f.textContent=e;f.style.fontSize='40px';f.style.left=(a.x-20)+'px';f.style.top=(a.y-20)+'px';stage.appendChild(f);
+  f.animate([{transform:'translate(0,0)'},{transform:`translate(${(b.x-a.x)/2}px,${(b.top-a.y)/2-80}px)`},{transform:`translate(${b.x-a.x}px,${b.top+b.h*.3-a.y}px) scale(.7)`}],{duration:RM?100:650,fill:'forwards'}).onfinish=()=>{f.remove();
+    $('inB').innerHTML=`<text x="40" y="64" font-size="26" text-anchor="middle">${e}</text><text x="28" y="50" font-size="18" text-anchor="middle">${e}</text><text x="54" y="46" font-size="18" text-anchor="middle">${e}</text>`;};
+  hop($('kit'));talk(`Un jus ${de(fr)} ! Touche le mixeur trois fois pour mixer !`,`A ${en} juice! Tap the blender three times to blend!`);setTimeout(hint,2600);}
+$('blender').onclick=()=>{unlock();clearHint();idle();if(state!=='blend')return;blend++;sWhirr();const [e,fr,en,c]=J[cur];
+  if(!RM){$('blender').animate([{transform:'translateX(-50%) rotate(0)'},{transform:'translateX(-50%) rotate(-4deg)'},{transform:'translateX(-50%) rotate(4deg)'},{transform:'translateX(-50%) rotate(0)'}],{duration:300,iterations:2});
+    $('blade').animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:200,iterations:3});$('blade').style.transformOrigin='40px 76px';}
+  $('inB').style.opacity=1-blend/3;setBlend(blend/3,c);
+  if(blend<3){talk(['Vrrr !','Vrrr vrrr !'][blend-1],['Whirr!','Whirr whirr!'][blend-1]);return;}
+  state='pour';$('inB').innerHTML='';$('inB').style.opacity=1;who=done%2?'bun':'seal';
+  setTimeout(()=>{const g=$('glass');$('jg').setAttribute('fill',c);$('gE').textContent=e;$('jg').style.transform='';g.style.opacity=1;setBlend(0,c);tone(600,.4,'sine',.08,0,300);
+    const tgt=rel($(who)),gr=rel(g);g.animate([{transform:'translateX(-50%) translateY(-40px)'},{transform:'translateX(-50%)'}],{duration:RM?50:400,fill:'forwards'}).onfinish=()=>{
+      g.getAnimations().forEach(a=>a.cancel());const dx=(who==='seal'?tgt.x+tgt.w*.35:tgt.x-tgt.w*.35)-gr.x;g.style.transform=`translateX(calc(-50% + ${dx}px))`;
+      state='drink';sips=0;const name=who==='seal'?['bébé Phoque','baby Seal']:['bébé Lapin rose','baby Pink Bunny'];
+      talk(`Voilà le jus ${de(fr)} pour ${name[0]} ! Touche le verre pour boire !`,`Here is the ${en} juice for ${name[1]}! Tap the glass to drink!`);setTimeout(hint,2600);};},RM?100:500);};
+function sip(){if(state!=='drink')return;clearHint();idle();sips++;sSlurp();const m=$(who).querySelector('.m');m.setAttribute('rx',5);m.setAttribute('ry',4);setTimeout(()=>{m.setAttribute('rx',0);m.setAttribute('ry',0);},500);hop($(who));
+  const jg=$('jg');jg.style.transformBox='fill-box';jg.style.transformOrigin='50% 100%';jg.style.transform=`scaleY(${Math.max(0,1-sips/3)})`;
+  const r=rel($('glass'));burst(r.x,r.top,['😋',J[cur][0]],2);
+  if(sips<3){talk(['Slurp !','Glou glou !'][sips-1],['Slurp!','Gulp gulp!'][sips-1]);return;}
+  state='busy';done++;$('count').textContent=`🧃 ${done} / 8`;document.querySelector(`.fr[data-i="${cur}"]`).classList.add('done');
+  setTimeout(()=>{$('glass').style.opacity=0;$('glass').style.transform='translateX(-50%)';
+    if(done<8){state='pick';talk('Miam ! Encore un jus ! Choisis un fruit !','Yum! Another juice! Pick a fruit!');setTimeout(hint,2600);}else finish();},800);}
+$('glass').onclick=()=>{unlock();sip();};$('seal').onclick=()=>{unlock();if(who==='seal')sip();};$('bun').onclick=()=>{unlock();if(who==='bun')sip();};
+function finish(){state='end';for(let k=0;k<6;k++)tone([523,659,784,1047,784,1047][k],.2,'sine',.12,k*.15);['kit','seal','bun'].forEach((w,i)=>setTimeout(()=>hop($(w)),i*250));
+  const r=rel($('blender'));for(let k=0;k<3;k++)setTimeout(()=>burst(r.x,r.y+60,['🍓','🍊','🍍','🥝','🫐','🍇','🐉','🍏'],14),k*350);
+  talk('Huit jus ! Fraise, orange, ananas, kiwi, myrtille, raisin, fruit du dragon et pomme ! Merci chaton orange ! Bravo Evelyn !','Eight juices! Strawberry, orange, pineapple, kiwi, blueberry, grape, dragon fruit and apple! Thank you, orange kitten! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},3500);}
+function start(){state='pick';done=0;$('go').style.display='none';$('count').textContent='🧃 0 / 8';document.querySelectorAll('.fr').forEach(d=>d.classList.remove('done'));setBlend(0,'#fff');
+  talk('Bienvenue au bar à jus du chaton orange ! Bébé Phoque et bébé Lapin rose ont soif ! Choisis un fruit !','Welcome to the orange kitten\'s juice shop! Baby Seal and Baby Pink Bunny are thirsty! Pick a fruit!');setTimeout(hint,3500);}
+/* ---------- main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let r=null;if(state==='pick'){const d=document.querySelector('.fr:not(.done)');if(d)r=rel(d);}else if(state==='blend')r=rel($('blender'));else if(state==='drink')r=rel($('glass'));
+  if(!r)return;const h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:900,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

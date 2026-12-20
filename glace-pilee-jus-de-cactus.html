@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Glace pilée jus de cactus · Cactus Juice Shaved Ice</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#1f4a4a;
+    background:linear-gradient(180deg,#bff3ff 0%,#e8fff4 100%);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#fff;font-size:23px;box-shadow:0 4px 0 #7fd6c8;flex:none}
+  #count{margin-left:auto;background:#fff;border-radius:24px;padding:6px 14px;font-size:18px;font-weight:800;box-shadow:0 4px 0 #7fd6c8;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:104px;box-shadow:0 3px 0 #7fd6c8}
+  #fr{font-size:clamp(16px,4.2vw,23px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,16px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  svg{display:block;overflow:visible;width:100%}
+  #bun{position:absolute;left:2%;top:1%;width:min(27%,108px);cursor:pointer;text-align:center;font-size:12px;font-weight:800}
+  #eq{position:absolute;right:2%;top:3%;display:flex;align-items:center;gap:3px;font-size:20px;font-weight:900}
+  #eq .b{width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:0 3px 0 #7fd6c8;display:flex;align-items:center;justify-content:center;opacity:.35;font-size:28px}
+  #eq .b.on{opacity:1}#eq .b svg{width:38px}
+  #truck{position:absolute;left:50%;top:24%;transform:translateX(-50%);background:#fff;border-radius:12px;padding:2px 10px;font-weight:900;font-size:13px;color:#1f8a8a;box-shadow:0 2px 0 #7fd6c8;white-space:nowrap}
+  #cone{position:absolute;left:50%;top:31%;width:min(46%,190px);transform:translateX(-50%);cursor:pointer}
+  #ings{position:absolute;left:3%;right:3%;bottom:3%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .ing{background:#fff;border-radius:16px;padding:6px 2px;box-shadow:0 4px 0 #7fd6c8;display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:13px;line-height:1.1;text-align:center;opacity:.35;pointer-events:none}
+  .ing.next{opacity:1;pointer-events:auto}.ing.used{opacity:.3}
+  .ing svg{width:44px;height:44px}.ing small{font-weight:600;opacity:.6;font-size:11px}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:#1fb5a8;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #14887e;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🍧 0 / 5</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="bun"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M64 106 q6 5 12 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <ellipse id="bm" cx="70" cy="112" rx="0" ry="0" fill="#7a3d3d"/></svg>Bébé Lapin rose</div>
+    <div id="eq"><div class="b" id="eqL"><svg viewBox="0 0 44 44"><path d="M15 16 h14 v20 q0 5 -5 5 h-4 q-5 0 -5 -5z" fill="#7ed321"/><rect x="18" y="6" width="8" height="10" rx="2" fill="#4f9e1a"/><rect x="16" y="22" width="12" height="8" rx="2" fill="#fff" opacity=".7"/></svg></div>+<div class="b" id="eqB"><svg viewBox="0 0 44 44"><path d="M15 16 h14 v20 q0 5 -5 5 h-4 q-5 0 -5 -5z" fill="#2f7bff"/><rect x="18" y="6" width="8" height="10" rx="2" fill="#1f4fc0"/><rect x="16" y="22" width="12" height="8" rx="2" fill="#fff" opacity=".7"/></svg></div>=<div class="b" id="eqC">🌵</div></div>
+    <div id="truck">🚚 Le camion Glace Givrée ❄️</div>
+    <div id="cone"><svg viewBox="0 0 200 250">
+      <defs><clipPath id="dc"><path id="domeP" d="M30 130 Q30 40 100 40 Q170 40 170 130Z"/></clipPath></defs>
+      <g id="dome" opacity="0"><path d="M30 130 Q30 40 100 40 Q170 40 170 130Z" fill="#f4fbff"/>
+        <g clip-path="url(#dc)"><g id="syrup"></g><rect id="mixed" x="20" y="30" width="160" height="110" fill="#2ec4b6" opacity="0"/><g id="bites"></g></g>
+        <g id="sparkle" fill="#fff" opacity=".9"><circle cx="70" cy="70" r="3"/><circle cx="120" cy="60" r="2.5"/><circle cx="96" cy="96" r="2"/><circle cx="140" cy="100" r="2.5"/><circle cx="58" cy="108" r="2"/></g></g>
+      <path d="M26 128 L174 128 L150 240 L50 240Z" fill="#ff8fc0"/><path d="M26 128 L174 128 L170 146 L30 146Z" fill="#ff6fae"/>
+      <g stroke="#fff" stroke-width="4" opacity=".6"><line x1="70" y1="150" x2="78" y2="236"/><line x1="100" y1="150" x2="100" y2="236"/><line x1="130" y1="150" x2="122" y2="236"/></g>
+      <g id="spoon" opacity="0"><rect x="140" y="20" width="10" height="110" rx="4" fill="#1fb5a8" transform="rotate(20 145 75)"/></g>
+    </svg></div>
+    <div id="ings">
+      <button class="ing" data-i="0"><svg viewBox="0 0 44 44"><rect x="8" y="14" width="28" height="24" rx="5" fill="#cfe9ff"/><rect x="12" y="6" width="20" height="10" rx="3" fill="#7fb8e8"/><g fill="#fff"><circle cx="16" cy="24" r="3"/><circle cx="26" cy="28" r="3"/><circle cx="22" cy="20" r="2"/></g></svg>Glace pilée<small>shaved ice</small></button>
+      <button class="ing" data-i="1"><svg viewBox="0 0 44 44"><path d="M15 16 h14 v20 q0 5 -5 5 h-4 q-5 0 -5 -5z" fill="#7ed321"/><rect x="18" y="6" width="8" height="10" rx="2" fill="#4f9e1a"/><rect x="16" y="22" width="12" height="8" rx="2" fill="#fff" opacity=".7"/></svg>Citron vert<small>lucky lime</small></button>
+      <button class="ing" data-i="2"><svg viewBox="0 0 44 44"><path d="M15 16 h14 v20 q0 5 -5 5 h-4 q-5 0 -5 -5z" fill="#2f7bff"/><rect x="18" y="6" width="8" height="10" rx="2" fill="#1f4fc0"/><rect x="16" y="22" width="12" height="8" rx="2" fill="#fff" opacity=".7"/></svg>Framboise bleue<small>blue raspberry</small></button>
+    </div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let soundOn=true,line=['',''],ac=null,state='ice',taps=0,step=0,mixN=0,bites=0,idleT=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+function shave(){if(!soundOn||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*.35,ac.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*.5;
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=3000;g.gain.value=.25;s.buffer=n;s.connect(f).connect(g).connect(ac.destination);s.start();}
+const sDrip=()=>{tone(900,.1,'sine',.12,0,500);tone(700,.1,'sine',.08,.12,400);};
+const sStir=()=>tone(300,.12,'triangle',.08,0,500);
+const sNom=()=>{tone(330,.08,'square',.06);tone(250,.08,'square',.06,.12);};
+const sYay=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.2,'sine',.12,k*.13));};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+function happy(){const m=$('bm');m.setAttribute('rx',7);m.setAttribute('ry',6);setTimeout(()=>{m.setAttribute('rx',0);m.setAttribute('ry',0);},600);
+  if(!RM)$('bun').animate([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:400});}
+function setNext(i){document.querySelectorAll('.ing').forEach((b,k)=>{b.classList.toggle('next',k===i);b.classList.toggle('used',k<i);});}
+function setCount(n){$('count').textContent=`🍧 ${n} / 5`;}
+function drip(c,k){const x=48+k*36,w=28;$('syrup').insertAdjacentHTML('beforeend',`<path d="M${x} 30 h${w} v${70+k%2*14} q0 12 -7 12 t-7 -10 q0 12 -7 12 t-7 -12z" fill="${c}" opacity=".85"/>`);
+  const p=$('syrup').lastChild;if(!RM)p.animate([{transform:'translateY(-80px)'},{transform:'translateY(0)'}],{duration:500});}
+document.querySelectorAll('.ing').forEach(b=>b.onclick=()=>{unlock();clearHint();idle();const i=+b.dataset.i;if(i!==step||state==='busy')return;const c=rel($('cone'));
+  if(i===0){taps++;shave();const d=$('dome');d.setAttribute('opacity',1);d.setAttribute('transform',`translate(100 130) scale(${.25+taps*.1875}) translate(-100 -130)`);burst(c.x,c.y-40,['❄️','🤍'],4);
+    if(taps<4)talk(['Shhhh ! La glace pilée !','Encore de la glace !','Une grosse montagne de neige !'][taps-1],['Shhhh! The shaved ice!','More ice!','A big snowy mountain!'][taps-1]);
+    else next(1,'La glace est prête ! Verse le sirop citron vert ! Touche trois fois !','The ice is ready! Pour the lucky lime syrup! Tap three times!');}
+  else if(i===1){taps++;sDrip();drip('#7ed321',[0,2,4][taps-1]);burst(c.x,c.y-30,['💚','💧'],3);
+    if(taps<3)talk(['Plic ploc ! Vert citron !','Encore du vert !'][taps-1],['Drip drop! Lime green!','More green!'][taps-1]);
+    else{$('eqL').classList.add('on');next(2,'Tout vert ! Maintenant le sirop framboise bleue ! Touche trois fois !','All green! Now the blue raspberry syrup! Tap three times!');}}
+  else if(i===2){taps++;sDrip();drip('#2f7bff',[1,3,1.9][taps-1]);burst(c.x,c.y-30,['💙','💧'],3);
+    if(taps<3)talk(['Plic ploc ! Bleu framboise !','Encore du bleu !'][taps-1],['Drip drop! Raspberry blue!','More blue!'][taps-1]);
+    else{$('eqB').classList.add('on');step=3;taps=0;setNext(3);setCount(3);happy();state='mix';$('spoon').setAttribute('opacity',1);
+      talk('Vert et bleu ! Touche la glace pour mélanger avec la cuillère !','Green and blue! Tap the ice to mix it with the spoon!');hint();}}});
+function next(s,fr,en){step=s;taps=0;setNext(s);setCount(s);happy();talk(fr,en);hint();}
+$('cone').onclick=()=>{unlock();clearHint();idle();const c=rel($('cone'));
+  if(state==='mix'){mixN++;sStir();if(!RM)$('spoon').animate([{transform:'translate(0,0)'},{transform:'translate(-40px,10px)'},{transform:'translate(10px,-4px)'},{transform:'translate(0,0)'}],{duration:350});
+    $('mixed').setAttribute('opacity',mixN/4);burst(c.x,c.y-40,['💫','🌵'],3);
+    if(mixN<4)talk(['On mélange !','Vert plus bleu…','Ça devient turquoise !'][mixN-1],['Mix it!','Green plus blue…','It\'s turning turquoise!'][mixN-1]);
+    else{state='eat';step=4;setCount(4);$('spoon').setAttribute('opacity',0);$('eqC').classList.add('on');happy();burst(c.x,c.y-40,['🌵','✨','💚','💙'],10);
+      talk('Ta-da ! Citron vert plus framboise bleue égale jus de cactus, tout turquoise ! Touche bébé Lapin rose pour qu\'elle goûte !','Ta-da! Lucky lime plus blue raspberry equals cactus juice, all turquoise! Tap baby Pink Bunny so she can taste it!');hint();}}
+  else if(state==='eat')eat();};
+$('bun').onclick=()=>{unlock();clearHint();idle();if(state==='eat')eat();else{happy();tone(800,.1,'sine',.1);}};
+function eat(){bites++;sNom();happy();const [x,y]=[[60,52],[140,56],[100,40],[100,90]][bites-1];
+  $('bites').insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="${bites===4?60:26}" fill="#e8fff4"/>`);
+  const r=rel($('bun'));burst(r.x,r.y,['😋','🥶','💙'],3);
+  if(bites<4)talk(['Miam ! C\'est tout froid !','Brrr ! Ça pique la langue !','Trop bon le jus de cactus !'][bites-1],['Yum! So cold!','Brrr! It tingles my tongue!','Cactus juice is so yummy!'][bites-1]);
+  else{$('dome').setAttribute('opacity',0);state='end';setCount(5);setTimeout(finish,600);}hint();}
+function finish(){sYay();happy();const c=rel($('cone'));for(let k=0;k<3;k++)setTimeout(()=>burst(c.x,c.y,['🌵','🍧','💚','💙','✨'],12),k*350);
+  talk('Tout mangé ! Citron vert plus framboise bleue égale jus de cactus ! Bébé Lapin rose dit merci ! Bravo Evelyn !','All gone! Lucky lime plus blue raspberry equals cactus juice! Baby Pink Bunny says thank you! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},3800);}
+function start(){state='ice';step=0;taps=0;mixN=0;bites=0;setCount(0);setNext(0);$('go').style.display='none';$('dome').setAttribute('opacity',0);$('syrup').innerHTML='';$('bites').innerHTML='';
+  $('mixed').setAttribute('opacity',0);$('spoon').setAttribute('opacity',0);['eqL','eqB','eqC'].forEach(k=>$(k).classList.remove('on'));
+  talk('Le camion de glace pilée est là ! Bébé Lapin rose veut un jus de cactus ! Touche la glace pilée quatre fois !','The shaved ice truck is here! Baby Pink Bunny wants a cactus juice! Tap the shaved ice four times!');setTimeout(hint,3800);}
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let el=null;if(state==='mix')el=$('cone');else if(state==='eat')el=$('bun');else if(state!=='end')el=document.querySelector('.ing.next');if(!el)return;
+  const r=rel(el),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:800,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

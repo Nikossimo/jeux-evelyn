@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>La maison de bébé Corail · Baby Coral's House</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#5a3b4c;background:#fde9ef;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0;z-index:5}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffd9;font-size:23px;box-shadow:0 4px 0 #e3c6d9;flex:none}
+  .room-btn{margin-left:auto;background:#ffffffd9;border-radius:22px;padding:10px 14px;font-size:17px;font-weight:800;box-shadow:0 4px 0 #e3c6d9}
+  #msg{text-align:center;padding:6px 12px 0;min-height:64px;z-index:5}
+  #fr{font-size:clamp(17px,4.2vw,25px);font-weight:800}
+  #en{font-size:clamp(13px,3.2vw,18px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  .room{position:absolute;inset:0;display:none}.room.on{display:block}
+  #bedroom{background:linear-gradient(#e9e0fb 0 70%,#d9b98f 70%)}
+  #living{background:linear-gradient(#fff1d6 0 70%,#c9a678 70%)}
+  .win{position:absolute;left:6%;top:6%;width:26%;height:22%;background:linear-gradient(#bfe3fa,#e3f1fc);border:6px solid #fff;border-radius:12px}
+  .rug{position:absolute;left:15%;right:15%;bottom:6%;height:10%;border-radius:50%;background:#ffc2dc;opacity:.8}
+  .who{position:absolute;width:clamp(86px,24vw,130px);cursor:pointer;transform-origin:50% 100%}
+  .who svg{width:100%;display:block}
+  #machine{position:absolute;right:4%;bottom:26%;width:clamp(110px,30vw,170px)}
+  #crib{position:absolute;left:4%;bottom:26%;width:clamp(120px,32vw,180px)}
+  #tv{position:absolute;left:50%;top:6%;transform:translateX(-50%);width:clamp(220px,64vw,360px);aspect-ratio:16/11;background:#3a3550;border-radius:18px;padding:12px;box-shadow:0 8px 0 #2a2540;cursor:pointer}
+  #screen{width:100%;height:100%;border-radius:10px;background:#1e1b2e;overflow:hidden;position:relative}
+  #screen.on{background:linear-gradient(160deg,#ff8fb8,#b48ee6,#5fb8e6)}
+  .light{position:absolute;bottom:-20%;width:18%;height:140%;background:linear-gradient(#fff0,#fff9);transform-origin:50% 100%;opacity:0}
+  #screen.on .light{opacity:.6;animation:sweep 1.25s ease-in-out infinite alternate}
+  .dancer{position:absolute;bottom:6%;width:16%;height:46%;border-radius:40% 40% 10% 10%;opacity:0}
+  #screen.on .dancer{opacity:1;animation:dance .5s ease-in-out infinite alternate}
+  .note{position:absolute;font-size:22px;opacity:0}
+  #screen.on .note{animation:float 2s linear infinite}
+  #tvLabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;opacity:.7}
+  #screen.on #tvLabel{display:none}
+  #sofa{position:absolute;left:4%;right:4%;bottom:14%;height:20%;background:#ff9cc4;border-radius:30px 30px 14px 14px;box-shadow:inset 0 -14px 0 #ff7fb0}
+  #go{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);background:#ff8fb8;color:#fff;font-size:20px;font-weight:800;border-radius:24px;padding:12px 24px;box-shadow:0 5px 0 #d1668f;z-index:10;white-space:nowrap;display:none}
+  .fx{position:absolute;font-size:28px;pointer-events:none;z-index:12}
+  #hand{position:absolute;font-size:54px;z-index:20;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.7;padding:4px 0 8px}
+  @keyframes sweep{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
+  @keyframes dance{from{transform:translateY(0) scaleY(1)}to{transform:translateY(-8px) scaleY(1.06)}}
+  @keyframes float{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-120px);opacity:0}}
+  @media (prefers-reduced-motion:reduce){#screen.on .light,#screen.on .dancer,#screen.on .note{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <button class="round" id="repeat" aria-label="Répéter">🗣️</button>
+    <button class="round" id="snd" aria-label="Son">🔊</button>
+    <button class="room-btn" id="toBed">🛏️ Chambre</button>
+    <button class="room-btn" id="toLiving" style="margin-left:0">🛋️ Salon</button>
+  </div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div class="room on" id="bedroom">
+      <div class="win"></div><div class="rug"></div>
+      <svg id="crib" viewBox="0 0 130 96"><rect x="6" y="20" width="10" height="70" rx="4" fill="#d9a066"/><rect x="114" y="20" width="10" height="70" rx="4" fill="#d9a066"/>
+        <rect x="10" y="74" width="110" height="10" rx="4" fill="#c98a50"/><g fill="#e8b67c"><rect x="25" y="30" width="6" height="46" rx="3"/><rect x="41" y="30" width="6" height="46" rx="3"/><rect x="57" y="30" width="6" height="46" rx="3"/><rect x="73" y="30" width="6" height="46" rx="3"/><rect x="89" y="30" width="6" height="46" rx="3"/><rect x="105" y="30" width="6" height="46" rx="3"/></g>
+        <rect x="10" y="26" width="110" height="8" rx="4" fill="#c98a50"/><path d="M14 64 q51 -14 102 0 v12 h-102z" fill="#ffc8dc" opacity=".85"/></svg>
+      <svg id="machine" viewBox="0 0 200 240">
+        <path d="M40 10 L160 10 L132 70 L68 70Z" fill="#ffd6e6" stroke="#fff" stroke-width="5"/>
+        <rect x="30" y="66" width="140" height="160" rx="24" fill="#c9b6f2"/>
+        <rect x="44" y="84" width="112" height="70" rx="16" fill="#f6f1ff"/>
+        <g id="w1" opacity="0"><svg x="48" y="86" width="50" height="62" viewBox="0 0 140 150">
+        <path d="M28 56 L22 10 L60 36Z" fill="#ff9a3d"/><path d="M112 56 L118 10 L80 36Z" fill="#ff9a3d"/>
+        <path d="M32 46 L28 22 L50 38Z" fill="#ffd2a8"/><path d="M108 46 L112 22 L90 38Z" fill="#ffd2a8"/>
+        <ellipse cx="70" cy="80" rx="56" ry="54" fill="#ffad5c"/>
+        <path d="M54 30 q6 10 0 18 M70 28 q6 10 0 18 M86 30 q6 10 0 18" stroke="#ff8a24" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="70" cy="100" rx="30" ry="24" fill="#ffe0c2"/>
+        <g><ellipse cx="50" cy="78" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="78" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="74" r="2.5" fill="#fff"/><circle cx="92" cy="74" r="2.5" fill="#fff"/></g>
+        <path d="M65 92 L75 92 L70 98Z" fill="#e8667a"/>
+        <path d="M70 98 q-6 8 -12 2 M70 98 q6 8 12 2" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M20 94 L44 98 M20 104 L44 102 M120 94 L96 98 M120 104 L96 102" stroke="#c06a2a" stroke-width="2" stroke-linecap="round"/>
+        <circle class="blush" cx="40" cy="92" r="7" fill="#ff8fb8" opacity=".55"/><circle class="blush" cx="100" cy="92" r="7" fill="#ff8fb8" opacity=".55"/>
+      </svg></g>
+        <g id="w2" opacity="0"><svg x="102" y="86" width="50" height="62" viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      </svg></g>
+        <g id="lights"><circle cx="54" cy="174" r="7" fill="#ffd66b"/><circle cx="76" cy="174" r="7" fill="#8fd3f2"/><circle cx="98" cy="174" r="7" fill="#ff8fb8"/></g>
+        <circle cx="140" cy="186" r="18" fill="#ff7f6e" stroke="#fff" stroke-width="4"/><text x="140" y="193" font-size="18" text-anchor="middle">👶</text>
+      </svg>
+    </div>
+    <div class="room" id="living">
+      <div id="tv"><div id="screen">
+        <div class="light" style="left:10%"></div><div class="light" style="left:45%;animation-delay:.4s"></div><div class="light" style="left:78%;animation-delay:.8s"></div>
+        <div class="dancer" style="left:14%;background:#ffd66b"></div><div class="dancer" style="left:42%;background:#fff;animation-delay:.25s"></div><div class="dancer" style="left:70%;background:#8fd3f2;animation-delay:.12s"></div>
+        <div class="note" style="left:20%;bottom:10%">🎵</div><div class="note" style="left:55%;bottom:10%;animation-delay:.7s">⭐</div><div class="note" style="left:80%;bottom:10%;animation-delay:1.3s">🎶</div>
+        <div id="tvLabel">📺 Touche-moi !</div>
+      </div></div>
+      <div id="sofa"></div>
+    </div>
+    <div class="who" id="kit"><svg viewBox="0 0 140 150">
+        <path d="M28 56 L22 10 L60 36Z" fill="#ff9a3d"/><path d="M112 56 L118 10 L80 36Z" fill="#ff9a3d"/>
+        <path d="M32 46 L28 22 L50 38Z" fill="#ffd2a8"/><path d="M108 46 L112 22 L90 38Z" fill="#ffd2a8"/>
+        <ellipse cx="70" cy="80" rx="56" ry="54" fill="#ffad5c"/>
+        <path d="M54 30 q6 10 0 18 M70 28 q6 10 0 18 M86 30 q6 10 0 18" stroke="#ff8a24" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="70" cy="100" rx="30" ry="24" fill="#ffe0c2"/>
+        <g><ellipse cx="50" cy="78" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="78" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="74" r="2.5" fill="#fff"/><circle cx="92" cy="74" r="2.5" fill="#fff"/></g>
+        <path d="M65 92 L75 92 L70 98Z" fill="#e8667a"/>
+        <path d="M70 98 q-6 8 -12 2 M70 98 q6 8 12 2" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M20 94 L44 98 M20 104 L44 102 M120 94 L96 98 M120 104 L96 102" stroke="#c06a2a" stroke-width="2" stroke-linecap="round"/>
+        <circle class="blush" cx="40" cy="92" r="7" fill="#ff8fb8" opacity=".55"/><circle class="blush" cx="100" cy="92" r="7" fill="#ff8fb8" opacity=".55"/>
+      </svg></div>
+    <div class="who" id="bun"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      </svg></div>
+    <div class="who" id="baby" style="display:none;width:clamp(70px,19vw,104px)"><svg viewBox="0 0 140 150">
+      <path d="M34 60 L28 22 L60 44Z" fill="#ff7f6e"/><path d="M36 52 L33 32 L50 44Z" fill="#ffc7bd"/>
+      <ellipse cx="98" cy="34" rx="11" ry="28" fill="#ff7f6e" transform="rotate(14 98 34)"/><ellipse cx="98" cy="36" rx="5" ry="18" fill="#ffc7bd" transform="rotate(14 98 36)"/>
+      <ellipse cx="70" cy="90" rx="50" ry="48" fill="#ff8f7f"/>
+      <ellipse cx="70" cy="108" rx="26" ry="20" fill="#ffd9d2"/>
+      <path d="M70 46 q-10 8 -2 16 q8 4 8 -6" stroke="#ff6a57" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <g><ellipse cx="52" cy="88" rx="8" ry="10" fill="#3a2a2a"/><ellipse cx="88" cy="88" rx="8" ry="10" fill="#3a2a2a"/><circle cx="55" cy="84" r="3" fill="#fff"/><circle cx="91" cy="84" r="3" fill="#fff"/></g>
+      <ellipse cx="70" cy="102" rx="5" ry="4" fill="#e8667a"/>
+      <ellipse cx="70" cy="112" rx="5" ry="3" fill="#7a3d3d"/>
+      <circle cx="42" cy="104" r="7" fill="#ff5f8f" opacity=".5"/><circle cx="98" cy="104" r="7" fill="#ff5f8f" opacity=".5"/>
+      <path d="M62 128 q8 8 16 0" stroke="#fff" stroke-width="0" fill="none"/>
+    </svg></div>
+    <div id="hand">👆</div>
+    <button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let soundOn=true,line=['',''],state='intro',room='bedroom',inM={kit:false,bun:false},tvOn=false,idleT=null,music=null;
+/* ---------- Son et voix ---------- */
+let ac=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2,dest){
+  if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(dest||ac.destination);o.start(t);o.stop(t+d+.05);
+}
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.15,i*.09));
+const sMachine=()=>{for(let i=0;i<10;i++)tone(300+((i*137)%400),.09,'square',.04,i*.12);};
+const sBaby=()=>[880,990,1180].forEach((f,i)=>tone(f,.12,'triangle',.1,i*.1,f*1.1));
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){
+  if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{if(!t)return;const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.92;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});
+}
+function talk(fr,en,speak=true){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;if(speak)say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn){window.speechSynthesis&&speechSynthesis.cancel();stopMusic();}};
+
+/* ---------- Une chanson pop originale (pas de chanson existante) ---------- */
+const BPM=118,E8=60/BPM/2;
+const CH=[[261.6,329.6,392],[196,246.9,293.7],[220,261.6,329.6],[174.6,220,261.6]]; // Do Sol Lam Fa
+const MEL=[[784,0,880,784,659,0,784,0],[740,0,784,880,988,0,784,0],[659,0,784,880,1047,0,880,784],[698,0,659,587,523,0,587,0]];
+function startMusic(){
+  if(!soundOn||!ac||music)return;
+  const out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
+  let step=0,t=ac.currentTime+.08;
+  music={out,timer:setInterval(()=>{
+    while(t<ac.currentTime+.15){
+      const bar=Math.floor(step/8)%4,s=step%8;
+      if(s%2===0){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(50,t+.15);g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(out);o.start(t);o.stop(t+.3);}
+      if(s===2||s===6){const n=ac.createBuffer(1,ac.sampleRate*.12,ac.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);
+        const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=1600;g.gain.value=.35;src.buffer=n;src.connect(f).connect(g).connect(out);src.start(t);}
+      if(s%2===0)tone(CH[bar][0]/2,E8*1.8,'triangle',.35,t-ac.currentTime,null,out);
+      if(s===0)CH[bar].forEach(f=>tone(f,E8*7,'sine',.08,t-ac.currentTime,null,out));
+      tone(CH[bar][s%3]*2,E8*.8,'triangle',.05,t-ac.currentTime,null,out);
+      const m=MEL[bar][s];if(m)tone(m,E8*1.6,'square',.05,t-ac.currentTime,null,out);
+      step++;t+=E8;
+    }},25)};
+}
+function stopMusic(){if(music){clearInterval(music.timer);music.out.disconnect();music=null;}}
+
+/* ---------- Placement des personnages selon la pièce ---------- */
+function put(id,left,bottom,show=true){const e=$(id);e.style.display=show?'block':'none';e.style.left=left;e.style.bottom=bottom;e.style.right='auto';}
+function layout(){
+  if(room==='bedroom'){
+    const after=['made','living','tv','sleep0','dream'].includes(state);put('kit','30%','16%',!inM.kit||after);put('bun','54%','16%',!inM.bun||after);
+    if(state==='dream'){put('baby','10%','34%');}else if(['made','living','tv','sleep0'].includes(state))put('baby','42%','30%');else $('baby').style.display='none';
+  }else{
+    put('kit','8%','24%');put('bun','64%','24%');put('baby','38%','26%');
+  }
+}
+function go(r){room=r;$('bedroom').classList.toggle('on',r==='bedroom');$('living').classList.toggle('on',r==='living');
+  if(r!=='living'){stopMusic();$('screen').classList.remove('on');tvOn=false;}
+  layout();}
+$('toBed').onclick=()=>{unlock();if(state==='intro'||state==='half')return;
+  if(state==='living'||state==='tv'){state='sleep0';go('bedroom');talk("C'est l'heure de dormir. Touche bébé Corail pour la mettre au lit !",'Bedtime! Tap baby Coral to put her to bed!');setTimeout(hint,1800);}else go('bedroom');};
+$('toLiving').onclick=()=>{unlock();if(state==='intro'||state==='half')return;
+  if(state==='made'||state==='sleep0'||state==='dream')state='living';go('living');
+  if(state==='living'){talk('Le salon ! Touche la télé pour regarder le concert !','The living room! Tap the TV to watch the concert!');setTimeout(hint,1800);}};
+
+/* ---------- Effets ---------- */
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-14)+'px';s.style.top=(y-14)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=50+Math.random()*100;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}}
+function hop(el){el.animate([{transform:'translateY(0)'},{transform:'translateY(-26px) rotate(-6deg)'},{transform:'translateY(0)'}],{duration:450});}
+
+/* ---------- Chambre : la machine à bébés ---------- */
+function intoMachine(id){
+  const el=$(id),a=rel(el),m=rel($('machine'));
+  el.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${(m.x-a.x)/2}px,${-140}px) scale(.8)`},{transform:`translate(${m.x-a.x}px,${m.y-a.y-m.h*.35}px) scale(.3)`,opacity:0}],{duration:RM?150:800,easing:'ease-in'})
+    .onfinish=()=>{el.style.display='none';};
+  inM[id]=true;$(id==='kit'?'w1':'w2').setAttribute('opacity',1);tone(300,.2,'sine',.2,0,120);
+  if(inM.kit&&inM.bun){state='busy';setTimeout(makeBaby,900);}
+  else{state='half';talk(id==='kit'?'Le chaton est dans la machine ! Maintenant la lapine !':'La lapine est dans la machine ! Maintenant le chaton !',id==='kit'?'The kitten is in! Now the bunny!':'The bunny is in! Now the kitten!');}
+}
+function makeBaby(){
+  sMachine();$('machine').animate([{transform:'rotate(0)'},{transform:'rotate(-3deg)'},{transform:'rotate(3deg)'},{transform:'rotate(0)'}],{duration:200,iterations:8});
+  $('lights').animate([{opacity:1},{opacity:.2},{opacity:1}],{duration:250,iterations:8});
+  talk('Bip bip ! La machine fabrique un bébé…','Beep beep! The machine is making a baby…');
+  setTimeout(()=>{
+    $('w1').setAttribute('opacity',0);$('w2').setAttribute('opacity',0);state='made';layout();
+    ['kit','bun','baby'].forEach(id=>$(id).animate([{transform:'scale(0)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:600}));
+    const b=rel($('baby'));burst(b.x,b.y,['🧡','🩷','💖','✨'],18);sWin();sBaby();
+    talk('Coucou bébé Corail ! Une oreille de chaton et une oreille de lapin ! Allons au salon !','Hello baby Coral! A kitten ear and a bunny ear! Let\'s go to the living room!');
+    $('toLiving').animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:700,iterations:3});
+  },2000);
+}
+/* ---------- Salon : la télé et le concert ---------- */
+function tv(){
+  tvOn=!tvOn;$('screen').classList.toggle('on',tvOn);
+  if(tvOn){startMusic();state='tv';talk('La télé ! Un concert de pop ! Tout le monde danse ! Touche les amis pour danser !','The TV! A pop concert! Everyone dances! Tap the friends to dance!');danceLoop();}
+  else{stopMusic();state='living';talk('La télé est éteinte.','The TV is off.');}
+}
+function danceLoop(){if(!tvOn)return;['kit','bun','baby'].forEach((id,i)=>{const e=$(id);if(e.style.display!=='none')
+  e.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(-12px) rotate(${i%2?6:-6}deg)`},{transform:'translateY(0) rotate(0)'}],{duration:500,delay:i*120});});
+  setTimeout(danceLoop,1000);}
+/* ---------- Toucher ---------- */
+stage.addEventListener('pointerdown',e=>{
+  unlock();clearHint();idle();const t=e.target;
+  if(room==='bedroom'&&(state==='intro'||state==='half')){
+    if(t.closest('#kit')&&!inM.kit)intoMachine('kit');else if(t.closest('#bun')&&!inM.bun)intoMachine('bun');return;}
+  if(room==='living'&&t.closest('#tv')){tv();return;}
+  if(room==='bedroom'&&state==='sleep0'&&t.closest('#baby')){
+    state='dream';layout();$('baby').animate([{transform:'scale(1.1)'},{transform:'scale(1)'}],{duration:400});
+    tone(523,.3,'sine',.08);tone(392,.4,'sine',.08,.3);zzz();
+    talk('Chut… bébé Corail fait dodo dans son berceau. Bonne nuit ! Bravo Evelyn !','Shh… baby Coral is sleeping in her crib. Good night! Well done, Evelyn!');
+    setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();g.style.display='none';state='intro';inM={kit:false,bun:false};go('bedroom');
+      talk('Touche le chaton orange et la lapine rose pour les mettre dans la machine à bébés !','Tap the orange kitten and the pink bunny to put them in the baby machine!');};},3000);return;}
+  const w=t.closest('.who');if(w){hop(w);const r=rel(w);burst(r.x,r.y-r.h*.4,tvOn?['🎵','⭐','✨']:['💗','✨'],5);tone(660+Math.random()*300,.12,'triangle',.1);}
+});
+function zzz(){if(state!=='dream')return;const b=rel($('baby'));const z=document.createElement('div');z.className='fx';z.textContent='💤';z.style.fontSize='22px';
+  z.style.left=(b.x+b.w*.3)+'px';z.style.top=(b.y-b.h*.6)+'px';stage.appendChild(z);
+  z.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate(16px,-40px)',opacity:0}],{duration:1800}).onfinish=()=>z.remove();setTimeout(zzz,1600);}
+/* ---------- Main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){
+  clearHint();let el=null;
+  if(room==='bedroom'&&(state==='intro'||state==='half'))el=$(!inM.kit?'kit':'bun');
+  else if(state==='made')el=$('toLiving');else if(state==='living')el=$('tv');else if(state==='sleep0')el=$('baby');
+  if(!el)return;const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect(),h=$('hand');
+  h.style.left=(r.left-p.left+r.width/2-18)+'px';h.style.top=Math.max(0,r.top-p.top+r.height/2)+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:900,iterations:RM?1:3});idle();
+}
+go('bedroom');
+talk('Dans la chambre : touche le chaton orange et la lapine rose pour les mettre dans la machine à bébés !','In the bedroom: tap the orange kitten and the pink bunny to put them in the baby machine!',false);
+setTimeout(hint,1500);
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

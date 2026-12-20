@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le tube violet scintillant</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#F4EEFF,#FFF0F8);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0;color:#7A40C0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+#st svg{width:min(76vw,290px);display:block;margin:0 auto;cursor:pointer}#st.pop svg{animation:pop .5s ease}@keyframes pop{50%{transform:scale(1.05)}}
+.sh{animation:sh 1.6s ease-in-out infinite}@keyframes sh{50%{opacity:.2}}
+.dots span{display:inline-block;width:14px;height:14px;border-radius:7px;background:#EEE6F6;margin:0 3px}.dots span.on{background:#B48AE8}
+.btn{font:inherit;font-weight:800;font-size:18px;border:none;border-radius:18px;padding:12px 18px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){#st.pop svg,.sh{animation:none}}</style></head><body>
+<div class="wrap"><h1>Le tube violet scintillant 💜✨</h1>
+<div class="now" id="now">Un tube violet tout brillant ! Touche-le pour l'ouvrir !<small>A shimmery purple tube! Tap it to open!</small></div>
+<div class="dots" id="dots"></div><div id="st"></div>
+<div><button class="btn" id="go">✨ Ouvrir</button><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const S=[["Pop ! On ouvre le bouchon du tube !","Pop! Open the tube cap!"],["On sort une petite poupée… elle est toute blanche !","Out comes a tiny doll… she's all white!"],
+["Plouf ! Dans l'eau ! Les cheveux deviennent violets !","Splash! Into the water! Her hair turns purple!"],["Plouf ! La robe devient violette et brillante !","Splash! Her dress turns shiny purple!"],
+["Plouf ! Les chaussures et le nœud changent de couleur !","Splash! Her shoes and bow change colour!"],["Ta-da ! C'est Lila Mini, la poupée scintillante violette !","Ta-da! It's Lila Mini, the shimmery purple doll!"]];
+const BTN=["✨ Ouvrir","👋 Sortir","💧 Plouf 1","💧 Plouf 2","💧 Plouf 3","🎉 Ta-da !"];
+const $=id=>document.getElementById(id); let step=0, soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en){ $("now").innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function doll(x,y,sc){ const hair=step>=3?"#9A5AD8":"#F4F2F8", dress=step>=4?"#C090F4":"#FFFFFF", shoe=step>=5?"#7A40C0":"#E8E6EE", bow=step>=5?"#FF8AC8":"#F0EEF4";
+ return '<g transform="translate('+x+','+y+') scale('+sc+')"><path d="M-20 -30 Q-26 10 -18 26 L18 26 Q26 10 20 -30 Z" fill="'+hair+'" stroke="#D8D0E4"/><circle cx="0" cy="-30" r="20" fill="#F8D8C0"/><path d="M-21 -30 Q-20 -54 0 -54 Q20 -54 21 -30 Q12 -42 0 -42 Q-12 -42 -21 -30 Z" fill="'+hair+'" stroke="#D8D0E4"/>'
+ +'<path d="M0 -52 l-10 -6 v12 Z M0 -52 l10 -6 v12 Z" fill="'+bow+'"/>'
+ +'<circle cx="-7" cy="-30" r="3" fill="#3A2A40"/><circle cx="7" cy="-30" r="3" fill="#3A2A40"/><circle cx="-8" cy="-31" r="1" fill="#fff"/><circle cx="6" cy="-31" r="1" fill="#fff"/><path d="M-4 -22 Q0 -18 4 -22" stroke="#C04A6A" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="-13" cy="-24" r="3" fill="#F9A0B8" opacity=".6"/><circle cx="13" cy="-24" r="3" fill="#F9A0B8" opacity=".6"/>'
+ +'<path d="M-14 -8 L14 -8 L24 34 L-24 34 Z" fill="'+dress+'" stroke="#D0C8E0" stroke-width="1.5"/>'+(step>=4?'<g class="sh"><circle cx="-8" cy="10" r="2" fill="#fff"/><circle cx="6" cy="20" r="2" fill="#fff"/><circle cx="10" cy="4" r="1.6" fill="#fff"/><circle cx="-12" cy="26" r="1.6" fill="#fff"/></g>':'')
+ +'<rect x="-9" y="34" width="6" height="16" rx="3" fill="#F8D8C0"/><rect x="3" y="34" width="6" height="16" rx="3" fill="#F8D8C0"/><ellipse cx="-6" cy="51" rx="6" ry="3" fill="'+shoe+'"/><ellipse cx="6" cy="51" rx="6" ry="3" fill="'+shoe+'"/></g>'; }
+function draw(){ let s='<svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg"><ellipse cx="150" cy="232" rx="110" ry="7" fill="rgba(0,0,0,.07)"/>';
+ if(step===0){ s+='<rect x="110" y="40" width="80" height="180" rx="30" fill="#B48AE8" stroke="#7A40C0" stroke-width="3"/><rect x="104" y="28" width="92" height="30" rx="10" fill="#9A5AD8" stroke="#7A40C0" stroke-width="3"/>'
+  +'<g class="sh">'+[[130,80],[170,110],[140,150],[166,180],[124,196],[175,70]].map(p=>'<path d="M'+p[0]+' '+(p[1]-6)+' l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -2 Z" fill="#fff"/>').join('')+'</g><text x="150" y="140" font-size="30" text-anchor="middle">💜</text>'; }
+ else { if(step>=2){ s+='<path d="M196 140 Q250 140 250 200 L250 222 L196 222 Z" fill="none"/><rect x="200" y="150" width="76" height="70" rx="14" fill="rgba(200,225,255,.8)" stroke="#9AB8E0" stroke-width="2"/><path d="M204 166 q8 -6 16 0 t16 0 t16 0 t16 0" stroke="#fff" stroke-width="2" fill="none"/>'; }
+  if(step===1){ s+='<rect x="110" y="40" width="80" height="180" rx="30" fill="rgba(180,138,232,.35)" stroke="#7A40C0" stroke-width="3" stroke-dasharray="6 6"/>'+doll(150,150,1.6); }
+  else s+=doll(step>=6?150:120,140,1.7);
+  if(step>=3&&step<6) s+='<text x="238" y="140" font-size="22" text-anchor="middle">💦</text>';
+  if(step>=6) s+='<g class="sh">'+[[60,50],[240,60],[80,120],[226,130],[150,20]].map(p=>'<text x="'+p[0]+'" y="'+p[1]+'" font-size="20" text-anchor="middle">✨</text>').join('')+'</g>'; }
+ $("st").innerHTML=s+'</svg>'; $("dots").innerHTML=S.map((t,i)=>'<span class="'+(i<step?'on':'')+'"></span>').join(''); $("go").textContent=step>=6?"🎉 Fini !":BTN[step]; }
+function next(){ if(step>=6) return; const t=S[step]; step++; draw(); const e=$("st"); e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop");
+ if(step===1) tone(300,900,0.2,0.08,0,"triangle"); else if(step===2) tone(600,800,0.15,0.07,0,"triangle"); else if(step<6){ tone(400,150,0.3,0.1); for(let k=0;k<5;k++) tone(1500+Math.random()*800,1200,0.06,0.03,0.25+k*0.06); }
+ else [523,659,784,1047,1319].forEach((f,k)=>tone(f,f,0.3,0.09,k*0.1,"triangle"));
+ msg(t[0],t[1]); }
+$("st").addEventListener("click",next); $("go").addEventListener("click",next);
+$("reset").addEventListener("click",()=>{ step=0; draw(); tone(600,900,0.2,0.08); msg("Un nouveau tube violet tout brillant ! Touche-le pour l'ouvrir !","A new shimmery purple tube! Tap it to open!"); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

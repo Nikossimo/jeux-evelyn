@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Yaourt orange pétillant · Popping Candy Orange Yogurt</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#5a3010;
+    background:linear-gradient(180deg,#fff4e0 0%,#ffeef6 100%);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#fff;font-size:23px;box-shadow:0 4px 0 #ffc48a;flex:none}
+  #count{margin-left:auto;background:#fff;border-radius:24px;padding:6px 14px;font-size:18px;font-weight:800;box-shadow:0 4px 0 #ffc48a;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:104px;box-shadow:0 3px 0 #ffc48a}
+  #fr{font-size:clamp(16px,4.2vw,23px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,16px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  svg{display:block;overflow:visible;width:100%}
+  #bun{position:absolute;left:2%;top:1%;width:min(27%,108px);cursor:pointer;text-align:center;font-size:12px;font-weight:800}
+  #cup{position:absolute;left:50%;top:14%;width:min(54%,220px);transform:translateX(-50%);cursor:pointer}
+  #ings{position:absolute;left:3%;right:3%;bottom:3%;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .ing{background:#fff;border-radius:16px;padding:6px 2px;box-shadow:0 4px 0 #ffc48a;display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:11px;line-height:1.1;text-align:center;opacity:.35;pointer-events:none}
+  .ing.next{opacity:1;pointer-events:auto}.ing.used{opacity:.3}
+  .ing svg{width:40px;height:44px}.ing small{font-weight:600;opacity:.6;font-size:10px}
+  .fx{position:absolute;font-size:22px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:#ff8c1a;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #d06a00;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🍊 0 / 5</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="bun"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M64 106 q6 5 12 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <ellipse id="bm" cx="70" cy="112" rx="0" ry="0" fill="#7a3d3d"/></svg>Bébé Lapin rose</div>
+    <div id="cup"><svg viewBox="0 0 220 220">
+      <defs><clipPath id="cc"><path d="M30 50 L190 50 L172 206 L48 206Z"/></clipPath></defs>
+      <path d="M30 50 L190 50 L172 206 L48 206Z" fill="#fff"/>
+      <g clip-path="url(#cc)"><rect id="yog" x="20" y="206" width="180" height="0" fill="#ffa947"/><path id="yogTop" d="M20 0 q22 -10 45 0 t45 0 t45 0 t45 0 v12 h-180z" fill="#ffbd6a" opacity="0"/>
+        <g id="crystals"></g><g id="swirl" opacity="0"><path d="M70 120 q40 -24 80 0 q-40 24 -80 0" stroke="#fff" stroke-width="5" fill="none" opacity=".5"/></g><g id="bites"></g></g>
+      <path d="M30 50 L190 50 L172 206 L48 206Z" fill="none" stroke="#ffb36a" stroke-width="5"/>
+      <rect x="24" y="44" width="172" height="12" rx="6" fill="#ff8c1a"/>
+      <g fill="#fff" opacity=".7"><circle cx="60" cy="180" r="10"/><circle cx="160" cy="176" r="8"/></g><text x="110" y="190" font-size="22" text-anchor="middle">🍊</text>
+      <g id="spoon" opacity="0"><rect x="160" y="-10" width="12" height="110" rx="5" fill="#ff6fae" transform="rotate(22 166 45)"/><ellipse cx="146" cy="100" rx="14" ry="18" fill="#ff6fae" transform="rotate(22 146 100)"/></g>
+    </svg></div>
+    <div id="ings"></div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const P=[["goyave bleue", "blue guava", "#3d8bfd"], ["raisin vert", "green grape", "#5ac85a"], ["orange rouge", "red orange", "#ef3b3b"]];
+let soundOn=true,line=['',''],ac=null,state='yog',step=0,taps=0,mixN=0,bites=0,idleT=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+function crackle(n=14){if(!soundOn||!ac)return;for(let k=0;k<n;k++){const t=ac.currentTime+Math.random()*.6,len=ac.sampleRate*.012,b=ac.createBuffer(1,len,ac.sampleRate),c=b.getChannelData(0);
+  for(let i=0;i<len;i++)c[i]=(Math.random()*2-1)*(1-i/len);const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=2500;g.gain.value=.4;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start(t);}}
+const sPour=()=>{for(let k=0;k<4;k++)tone(500-k*50,.1,'sine',.08,k*.08);};
+const sStir=()=>tone(300,.12,'triangle',.08,0,500);
+const sNom=()=>{tone(330,.08,'square',.06);tone(250,.08,'square',.06,.12);};
+const sYay=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.2,'sine',.12,k*.13));};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-11)+'px';s.style.top=(y-11)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:900}).onfinish=()=>s.remove();}}
+function hop(){if(!RM)$('bun').animate([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:400});}
+function sparks(x,y,cols){for(let i=0;i<10;i++){const s=document.createElement('div');s.className='fx';s.style.width='6px';s.style.height='6px';s.style.borderRadius='2px';s.style.background=cols[i%cols.length];
+  s.style.left=x+'px';s.style.top=y+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=20+Math.random()*50;
+  s.animate([{transform:'translate(0,0)'},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L-20}px)`,opacity:0}],{duration:RM?200:600,delay:Math.random()*300}).onfinish=()=>s.remove();}}
+const pack=c=>`<svg viewBox="0 0 40 44"><path d="M8 6 h24 l-2 34 h-20z" fill="${c}"/><path d="M8 6 l3 -4 l3 4 l3 -4 l3 4 l3 -4 l3 4 l3 -4 l3 4" fill="${c}"/><text x="20" y="28" font-size="13" text-anchor="middle">💥</text></svg>`;
+$('ings').innerHTML=`<button class="ing" data-i="0"><svg viewBox="0 0 40 44"><rect x="8" y="10" width="24" height="30" rx="6" fill="#ffa947"/><rect x="6" y="6" width="28" height="7" rx="3" fill="#fff" stroke="#ffb36a"/><text x="20" y="31" font-size="12" text-anchor="middle">🍊</text></svg>Yaourt orange<small>orange yogurt</small></button>`+
+  P.map((p,i)=>`<button class="ing" data-i="${i+1}">${pack(p[2])}${p[0]}<small>${p[1]}</small></button>`).join('');
+function setNext(i){document.querySelectorAll('.ing').forEach((b,k)=>{b.classList.toggle('next',k===i);b.classList.toggle('used',k<i);});}
+function setCount(n){$('count').textContent=`🍊 ${n} / 5`;}
+function setYog(h){$('yog').setAttribute('y',206-h);$('yog').setAttribute('height',h);$('yogTop').setAttribute('transform',`translate(0 ${200-h})`);$('yogTop').setAttribute('opacity',h?1:0);}
+document.querySelectorAll('.ing').forEach(b=>b.onclick=()=>{unlock();clearHint();idle();const i=+b.dataset.i;if(i!==step||state==='busy')return;const c=rel($('cup'));
+  if(i===0){taps++;sPour();setYog(taps*42);burst(c.x,c.y,['🍊','🧡'],3);
+    if(taps<3)talk(['Le yaourt à l\'orange ! Splotch !','Encore du yaourt !'][taps-1],['The orange yogurt! Splotch!','More yogurt!'][taps-1]);
+    else next('Un gros yaourt orange ! Maintenant, les bonbons qui pétillent ! D\'abord, goyave bleue !','A big orange yogurt! Now, the popping candy! First, blue guava!');}
+  else{const p=P[i-1];crackle(20);let h='';for(let n=0;n<26;n++){const x=40+Math.random()*140,y=90+Math.random()*30;h+=`<rect x="${x}" y="${y}" width="${4+Math.random()*4}" height="${3+Math.random()*3}" rx="1.5" fill="${p[2]}" transform="rotate(${Math.random()*90} ${x} ${y})"/>`;}
+    $('crystals').insertAdjacentHTML('beforeend',`<g>${h}</g>`);const g=$('crystals').lastChild;if(!RM)g.animate([{transform:'translateY(-90px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:500});
+    sparks(c.x,c.y-30,[p[2],'#fff']);
+    if(i<3)next(`Pétille, pétille ! Les bonbons ${p[0]} ! Maintenant, ${P[i][0]} !`,`Pop, pop! The ${p[1]} popping candy! Now, ${P[i][1]}!`);
+    else{step=4;setNext(4);setCount(4);hop();state='mix';$('spoon').setAttribute('opacity',1);talk('Pétille ! Orange rouge ! Trois bonbons qui pétillent ! Touche le yaourt pour mélanger !','Pop! Red orange! Triple popping candy! Tap the yogurt to mix!');hint();}}});
+function next(fr,en){step++;taps=0;setNext(step);setCount(step);hop();talk(fr,en);hint();}
+$('cup').onclick=()=>{unlock();clearHint();idle();const c=rel($('cup'));
+  if(state==='mix'){mixN++;sStir();crackle(6);if(!RM)$('spoon').animate([{transform:'translate(0,0)'},{transform:'translate(-40px,10px)'},{transform:'translate(10px,-4px)'},{transform:'translate(0,0)'}],{duration:350});
+    $('swirl').setAttribute('opacity',mixN/3);$('crystals').querySelectorAll('rect').forEach(r=>{r.setAttribute('y',+r.getAttribute('y')+(Math.random()*30-10));});sparks(c.x,c.y,['#3d8bfd','#5ac85a','#ef3b3b']);
+    if(mixN<3)talk(['On mélange !','Ça craque, ça pétille !'][mixN-1],['Mix it!','Crackle, crackle!'][mixN-1]);
+    else{state='eat';$('spoon').setAttribute('opacity',0);hop();talk('Ta-da ! Un yaourt orange aux bonbons qui pétillent ! Touche bébé Lapin rose pour qu\'elle goûte !','Ta-da! An orange yogurt with popping candy! Tap baby Pink Bunny so she can taste it!');hint();}}
+  else if(state==='eat')eat();};
+$('bun').onclick=()=>{unlock();clearHint();idle();if(state==='eat')eat();else{hop();tone(800,.1,'sine',.1);}};
+function eat(){bites++;sNom();crackle(24);hop();const m=$('bm');m.setAttribute('rx',8);m.setAttribute('ry',7);setTimeout(()=>{m.setAttribute('rx',0);m.setAttribute('ry',0);},500);
+  const [x,y]=[[80,70],[150,74],[110,100],[110,150]][bites-1];$('bites').insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="${bites===4?120:34}" fill="#fff"/>`);
+  const r=rel($('bun'));sparks(r.x,r.y,['#3d8bfd','#5ac85a','#ef3b3b','#ffd84a']);burst(r.x,r.y,['😲','💥','😋'],3);
+  if(bites<4)talk(['Pop pop pop ! Ça pétille dans la bouche !','Hihi ! Ça chatouille la langue !','Crac crac ! Trop drôle !'][bites-1],['Pop pop pop! It\'s popping in my mouth!','Hehe! It tickles my tongue!','Crackle crackle! So funny!'][bites-1]);
+  else{state='end';setCount(5);setTimeout(finish,700);}hint();}
+function finish(){sYay();hop();const c=rel($('cup'));for(let k=0;k<3;k++)setTimeout(()=>{sparks(c.x,c.y,['#3d8bfd','#5ac85a','#ef3b3b','#ffa947']);burst(c.x,c.y,['🍊','💥','✨','💖'],8);},k*350);
+  talk('Tout mangé ! Yaourt orange avec goyave bleue, raisin vert et orange rouge qui pétillent ! Bébé Lapin rose rigole ! Bravo Evelyn !','All gone! Orange yogurt with blue guava, green grape and red orange popping candy! Baby Pink Bunny is giggling! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},4000);}
+function start(){state='yog';step=0;taps=0;mixN=0;bites=0;setCount(0);setNext(0);$('go').style.display='none';setYog(0);$('crystals').innerHTML='';$('bites').innerHTML='';$('swirl').setAttribute('opacity',0);$('spoon').setAttribute('opacity',0);
+  talk('On fait un yaourt orange avec trois bonbons qui pétillent pour bébé Lapin rose ! Touche le yaourt trois fois !','Let\'s make an orange yogurt with triple popping candy for baby Pink Bunny! Tap the yogurt three times!');setTimeout(hint,3800);}
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let el=null;if(state==='mix')el=$('cup');else if(state==='eat')el=$('bun');else if(state==='yog')el=document.querySelector('.ing.next');if(!el)return;
+  const r=rel(el),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:800,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

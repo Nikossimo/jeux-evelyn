@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les bonbons à la fraise de Lapinette</title>
+<style>
+  :root{ --ink:#3A3A6A; }
+  *{box-sizing:border-box;} html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(180deg,#E8E0FF,#FFE8F4 60%,#FFF6E0);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;position:relative;}
+  h1{font-size:clamp(19px,4.6vw,27px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,23px);font-weight:900;min-height:2.3em;margin:4px 0 6px;color:#6A4AC0;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .scene{position:relative;width:min(90vw,360px);margin:0 auto;}
+  .scene svg.bg{width:100%;height:auto;display:block;}
+  .cel{position:absolute;left:50%;bottom:4%;width:46%;transform:translateX(-50%);}
+  .cel svg{width:100%;height:auto;display:block;}
+  .cel.yum svg{animation:yum .5s ease;}
+  .bite{position:absolute;left:50%;top:38%;font-size:42px;transform:translate(-50%,-50%);opacity:0;pointer-events:none;}
+  .bite.go{animation:bite .7s ease;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+  .food{border:none;cursor:pointer;border-radius:18px;padding:8px 2px;font-weight:900;font-size:12px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(120,100,180,.25);}
+  .food b{display:block;font-size:30px;line-height:1.2;}
+  .food:active{transform:translateY(3px);}
+  .food.done{background:#F2EEFF;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(120,100,180,.25);}
+  .btn:focus-visible,.food:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes yum{0%,100%{transform:scale(1)}40%{transform:scale(1.06,.95)}}
+  @keyframes bite{0%{opacity:1;transform:translate(-50%,40px) scale(1.2)}70%{opacity:1;transform:translate(-50%,-50%) scale(.8)}100%{opacity:0;transform:translate(-50%,-50%) scale(.2)}}
+  @media (prefers-reduced-motion: reduce){ .cel.yum svg,.bite.go{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les bonbons à la fraise de Lapinette 🍓🍬🐰</h1>
+  <div class="now" id="now">Choisis un bonbon : on ajoute la fraise et Lapinette goûte !<small>Pick a candy: we add strawberry and Lapinette tastes it!</small></div>
+  <div class="scene"><svg class="bg" viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="260" rx="26" fill="#FFE4EE"/><path d="M0 200 Q90 170 180 200 T360 200 L360 260 L0 260 Z" fill="#FFD8EA"/><path d="M40 70 A60 60 0 0 1 160 70" stroke="#FFB0B0" stroke-width="6" fill="none"/><path d="M46 70 A54 54 0 0 1 154 70" stroke="#FFE08A" stroke-width="6" fill="none"/><path d="M52 70 A48 48 0 0 1 148 70" stroke="#A8E4A8" stroke-width="6" fill="none"/><path d="M58 70 A42 42 0 0 1 142 70" stroke="#A8D4FA" stroke-width="6" fill="none"/>
+  <g fill="#fff"><circle cx="270" cy="50" r="16"/><circle cx="290" cy="44" r="20"/><circle cx="312" cy="52" r="15"/></g><g fill="#FFE070"><circle cx="30" cy="140" r="3"/><circle cx="330" cy="120" r="3"/><circle cx="210" cy="30" r="2.5"/><circle cx="110" cy="130" r="2"/><circle cx="250" cy="150" r="2.5"/></g><circle cx="320" cy="200" r="0"/></svg>
+    <div class="cel" id="cel"></div><div class="bite" id="bite"></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="row"><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const F=[{e:"🍼",fr:"sucette biberon",en:"baby bottle pop",lab:"sucette biberon",po:"sa",verb:["lèche","licks"]},
+    {e:"🐍",fr:"bonbon spray serpent",en:"snake candy spray",lab:"spray serpent",po:"son",verb:["pschitte","sprays"],extra:[" + pastèque"," and watermelon"],fin:" à la fraise et à la pastèque"},
+    {e:"🌌",fr:"cailloux galaxie pétillants",en:"popping galaxy rocks",lab:"cailloux galaxie",po:"ses",verb:["croque","crunches"]},
+    {e:"🔮",fr:"bonbon à bille",en:"roller ball candy",lab:"bonbon à bille",po:"son",verb:["roule","rolls"]},
+    {e:"🧊",fr:"sucette glacée à presser",en:"squeeze ice pop",lab:"sucette glacée",po:"sa",verb:["presse","squeezes"]},
+    {e:"💧",fr:"bonbon liquide acidulé",en:"sour liquid candy",lab:"bonbon liquide",po:"son",verb:["goûte","tastes"]}];
+  let soundOn=true; const done=new Set();
+  const $=id=>document.getElementById(id), now=$("now");
+  // ---- audio
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+
+  function pbSVG(open,munch){ return '<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="146" rx="34" ry="4" fill="rgba(0,0,0,.1)"/>'
+    +'<ellipse cx="46" cy="24" rx="9" ry="24" fill="#F7B0CC" transform="rotate(-10 46 24)"/><ellipse cx="74" cy="24" rx="9" ry="24" fill="#F7B0CC" transform="rotate(10 74 24)"/><ellipse cx="46" cy="26" rx="4" ry="16" fill="#FFE0EC" transform="rotate(-10 46 26)"/><ellipse cx="74" cy="26" rx="4" ry="16" fill="#FFE0EC" transform="rotate(10 74 26)"/>'
+    +'<rect x="22" y="40" width="76" height="104" rx="36" fill="#F7B0CC"/>'
+    +'<path d="M26 104 Q60 96 94 104 L96 124 L24 124 Z" fill="#F07AAE"/><path d="M60 121 C52 115 52 108 56.5 108 C59 108 60 110.5 60 111.5 C60 110.5 61 108 63.5 108 C68 108 68 115 60 121 Z" fill="#fff"/><path d="M24 124 L96 124 L106 146 Q60 154 14 146 Z" fill="#FFFFFF" stroke="#F0C8D8" stroke-width="2"/><path d="M20 140 q8 6 16 0 q8 6 16 0 q8 6 16 0 q8 6 16 0 q8 6 16 0" stroke="#F0C8D8" stroke-width="2" fill="none"/>'
+    
+        +'<path d="M80 44 l-10 -7 l0 14 Z M80 44 l10 -7 l0 14 Z" fill="#E85AA0"/><circle cx="80" cy="44" r="4" fill="#D0407E"/>'
+    +'<ellipse cx="46" cy="70" rx="10" ry="12" fill="#fff"/><ellipse cx="74" cy="70" rx="10" ry="12" fill="#fff"/><circle cx="46" cy="73" r="6" fill="#2AC8D8"/><circle cx="74" cy="73" r="6" fill="#2AC8D8"/><circle cx="46" cy="74" r="3" fill="#0A4A58"/><circle cx="74" cy="74" r="3" fill="#0A4A58"/><circle cx="44" cy="70" r="1.6" fill="#fff"/><circle cx="72" cy="70" r="1.6" fill="#fff"/><path d="M37 62 l-5 -5 M41 59 l-3 -6 M83 62 l5 -5 M79 59 l3 -6" stroke="#5a2440" stroke-width="2" stroke-linecap="round"/>'
+    +'<circle cx="34" cy="86" r="5.5" fill="#F9809E" opacity=".5"/><circle cx="86" cy="86" r="5.5" fill="#F9809E" opacity=".5"/><path d="M55 83 L65 83 L60 89 Z" fill="#E86AA6"/>'
+    +(open?'<ellipse cx="60" cy="95" rx="7" ry="'+(munch?2.5:6)+'" fill="#7A2A3A"/><rect x="56" y="'+(munch?92:89)+'" width="8" height="4" rx="1" fill="#fff"/>':'<path d="M53 92 Q60 99 67 92" stroke="#7A2A3A" stroke-width="2.6" fill="none" stroke-linecap="round"/>')
+    +'</svg>'; }
+  function msg(fr,en){ now.innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+  function draw(){ $("cel").innerHTML=pbSVG(false,false); $("grid").innerHTML=F.map((f,i)=>'<button class="food'+(done.has(i)?' done':'')+'" data-i="'+i+'" aria-label="'+f.fr+'"><b>'+f.e+'<span style="font-size:18px">🍓</span></b>'+f.lab+'</button>').join(''); }
+  $("grid").addEventListener("click",e=>{ const b=e.target.closest(".food"); if(!b) return; const i=+b.dataset.i, f=F[i]; done.add(i);
+    const bt=$("bite"); bt.textContent=f.e; bt.classList.remove("go"); void bt.offsetWidth; bt.classList.add("go");
+    const c=$("cel"); c.classList.remove("yum"); void c.offsetWidth; c.classList.add("yum");
+    setTimeout(()=>{ c.innerHTML=pbSVG(true,true); },350); setTimeout(()=>{ c.innerHTML=pbSVG(true,false); },650); setTimeout(()=>{ c.innerHTML=pbSVG(false,false); },1200);
+    [0,.15].forEach(t=>tone(700,500,0.1,0.07,0.3+t,"triangle")); [0,1,2].forEach(k=>tone(1200+k*200,1500+k*200,0.05,0.03,0.6+k*0.05,"triangle"));
+    const ex=f.extra||["",""]; msg(f.fr.charAt(0).toUpperCase()+f.fr.slice(1)+" + fraise"+ex[0]+" ! Lapinette "+f.verb[0]+" "+f.po+" "+f.lab+(f.fin||" à la fraise")+" ! 🍓"+f.e, f.en.charAt(0).toUpperCase()+f.en.slice(1)+" plus strawberry"+ex[1]+"! Lapinette "+f.verb[1]+" the strawberry "+(f.fin?"watermelon ":"")+f.en+"!");
+    draw(); $("cel").innerHTML=pbSVG(false,false);
+    if(done.size===F.length) setTimeout(()=>{ [523,659,784,1047,1319].forEach((n,k)=>tone(n,n,0.3,0.1,k*0.1,"triangle")); msg("Lapinette a goûté tous les bonbons à la fraise ! Merci ! 🍓🐰","Lapinette tasted all the strawberry candies! Thank you!"); },1700); });
+  $("reset").addEventListener("click",()=>{ done.clear(); draw(); tone(600,900,0.2,0.08); msg("On recommence le goûter !","Snack time again!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

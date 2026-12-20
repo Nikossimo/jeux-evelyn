@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les ice candy</title>
+<style>
+  :root{ --ink:#3A4A6A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#E2F4FC,#F4FBFF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px;margin:0 auto;}
+  .ic{cursor:pointer;border:none;background:rgba(255,255,255,.6);border-radius:16px;padding:4px 2px;font-weight:800;font-size:12px;color:var(--ink);}
+  .ic svg{width:60%;height:auto;display:block;margin:0 auto;}
+  .stage{display:none;} .big{width:110px;margin:0 auto;} .big svg{width:100%;height:auto;display:block;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,110,150,.3);}
+  .btn:active{transform:translateY(3px);} .btn:disabled{opacity:.4;}
+  .btn:focus-visible,.ic:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les ice candy 🧊🍭</h1>
+  <div class="now" id="now">Choisis un ice candy !<small>Pick an ice candy!</small></div>
+  <div class="grid" id="grid"></div>
+  <div class="stage" id="stage">
+    <div class="big" id="big"></div>
+    <div class="row"><button class="btn" id="open">✂️ Ouvrir</button><button class="btn" id="bite" disabled>😋 Croquer</button></div>
+  </div>
+  <div class="row"><button class="btn" id="back">🔙 Tous les ice candy</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const C=[
+    {fr:"rouge",en:"red",f:"fraise",fe:"strawberry",e:"🍓",c:"#E8484A"},
+    {fr:"orange",en:"orange",f:"mangue",fe:"mango",e:"🥭",c:"#F39A3E"},
+    {fr:"jaune",en:"yellow",f:"banane",fe:"banana",e:"🍌",c:"#F4CE2E"},
+    {fr:"vert",en:"green",f:"melon",fe:"melon",e:"🍈",c:"#8FD07A"},
+    {fr:"bleu",en:"blue",f:"framboise bleue",fe:"blue raspberry",e:"🫐",c:"#3B82D6"},
+    {fr:"violet",en:"purple",f:"ube",fe:"ube",e:"🍠",c:"#9A6AD0"},
+    {fr:"marron",en:"brown",f:"chocolat",fe:"chocolate",e:"🍫",c:"#8A5A2B"},
+    {fr:"blanc",en:"white",f:"noix de coco",fe:"coconut",e:"🥥",c:"#F4F0E8"}];
+  const $=id=>document.getElementById(id), now=$("now");
+  let cur=null, open=false, left=4, soundOn=true;
+  function candy(d,n,opened){ const h=150*(n/4);
+    return '<svg viewBox="0 0 60 200" xmlns="http://www.w3.org/2000/svg">'
+     +'<rect x="12" y="'+(186-h)+'" width="36" height="'+h+'" rx="16" fill="'+d.c+'" stroke="rgba(0,0,0,.08)"/>'
+     +(n>0?'<rect x="18" y="'+(192-h)+'" width="6" height="'+Math.max(0,h-24)+'" rx="3" fill="#fff" opacity=".45"/>':'')
+     +'<rect x="8" y="'+(opened?40:20)+'" width="44" height="'+(opened?150:170)+'" rx="18" fill="rgba(255,255,255,.35)" stroke="#B8C8DC" stroke-width="2.5"/>'
+     +(opened?'':'<path d="M22 20 Q30 4 38 20" stroke="#B8C8DC" stroke-width="3" fill="none"/><circle cx="30" cy="12" r="5" fill="none" stroke="#B8C8DC" stroke-width="3"/>')
+     +'</svg>'; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  const txt=c=>c==="#F4CE2E"?"#B89A10":c==="#F4F0E8"?"#A89A80":c;
+  function menu(){ $("grid").style.display=""; $("stage").style.display="none"; const g=$("grid"); g.innerHTML="";
+    C.forEach(d=>{ const b=document.createElement("button"); b.className="ic"; b.setAttribute("aria-label",d.f);
+      b.innerHTML=candy(d,4,false)+d.e+" "+d.f; b.addEventListener("click",()=>pick(d)); g.appendChild(b); });
+    now.innerHTML="Choisis un ice candy !<small>Pick an ice candy!</small>"; now.style.color="var(--ink)"; }
+  function pick(d){ cur=d; open=false; left=4; $("grid").style.display="none"; $("stage").style.display=""; $("big").innerHTML=candy(d,4,false);
+    $("open").disabled=false; $("bite").disabled=true; tone(600,800,0.15,0.1);
+    now.innerHTML="Ice candy "+d.fr+" · "+d.f+" "+d.e+"<small>"+d.en+" · "+d.fe+" ice candy</small>"; now.style.color=txt(d.c);
+    say("Ice candy "+d.fr+". Goût "+d.f+" !", d.en+" ice candy. "+d.fe+" flavour!"); }
+  $("open").addEventListener("click",()=>{ if(!cur||open) return; open=true; $("big").innerHTML=candy(cur,left,true); $("open").disabled=true; $("bite").disabled=false;
+    tone(2000,800,0.12,0.06,0,"square"); now.innerHTML="C'est ouvert ! Brrr, c'est froid ! 🧊<small>It's open! So cold!</small>"; say("C'est ouvert ! Brrr, c'est froid !","It's open! Brrr, so cold!"); });
+  $("bite").addEventListener("click",()=>{ if(!open||left<=0) return; left--; $("big").innerHTML=candy(cur,left,true); [0,.12].forEach(t=>tone(900,500,0.07,0.12,t,"triangle"));
+    if(left>0){ now.innerHTML="Crunch ! Miam, "+cur.f+" ! "+cur.e+"<small>Crunch! Yummy "+cur.fe+"!</small>"; say("Crunch ! Miam, "+cur.f+" !","Crunch! Yummy "+cur.fe+"!"); }
+    else { $("bite").disabled=true; [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.12,0.3+k*0.1,"triangle")); now.innerHTML="Tout mangé ! Bravo ! 🎉<small>All gone!</small>"; say("Tout mangé ! Bravo !","All gone! Well done!"); } });
+  $("back").addEventListener("click",menu);
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  menu();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

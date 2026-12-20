@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Halloween avec OJ et Boba</title>
+<style>
+  :root{ --ink:#FDF0E2; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#3A2E5A 0%,#4E3E70 100%);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 8px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(16px,4.4vw,24px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .babies{display:flex;justify-content:space-around;align-items:flex-end;}
+  .bb{width:clamp(120px,36vw,160px);}
+  .bb svg{width:100%;height:auto;display:block;overflow:visible;}
+  .bb .nm{font-weight:900;font-size:14px;color:#fff!important;} .bb .ct{font-size:13px;font-weight:800;min-height:1.2em;}
+  .mouth{transition:transform .12s;transform-origin:center;transform-box:fill-box;} .bb.munch .mouth{transform:scaleY(2);}
+  .flyer{position:fixed;z-index:30;font-size:34px;pointer-events:none;}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-width:440px;margin:12px auto;}
+  .fd{cursor:pointer;border:none;border-radius:16px;padding:7px 2px;box-shadow:0 4px 0 rgba(0,0,0,.1);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:10.5px;color:#4A3A5E;}
+  .fd .e{font-size:28px;line-height:1;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+  .fd:active{transform:translateY(3px);}
+  .fd:focus-visible,.btn:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .row{display:flex;justify-content:center;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#3A2E5A;background:#fff;box-shadow:0 5px 0 rgba(120,100,150,.3);}
+  footer{margin-top:14px;font-size:14px;opacity:.75;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .flyer{display:none;} .bb.munch .mouth{transform:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Halloween avec OJ et Boba 🎃🦇</h1>
+  <div class="now" id="now">Joyeux Halloween ! 🎃 Orange pour OJ, noir pour Boba 👇</div>
+  <div style="font-size:20px;letter-spacing:10px">🌙🎃⭐🦇⭐🎃🌙</div>
+  <div class="babies">
+    <div class="bb" id="bPink"></div>
+    <div class="bb" id="bBlue"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="row"><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const B={pink:{id:"bPink",name:"OJ",c:"#F39A3E",bow:"#D8701E",eye:"#5a2a0a",n:0,col:"orange",colEn:"orange",hat:"oj"},
+           blue:{id:"bBlue",name:"Boba",c:"#3A3A42",bow:"#1a1a20",eye:"#0a0a0e",n:0,col:"noir",colEn:"black",hat:"boba"}};
+  const FOOD=[
+    {to:"pink",e:"🎃",fr:"la tarte à la citrouille",en:"pumpkin pie",bg:"#FBDCC0"},{to:"blue",e:"🦇",fr:"le biscuit chauve-souris",en:"bat cookie",bg:"#D0D0DA"},
+    {to:"pink",e:"🧁",fr:"le cupcake citrouille",en:"pumpkin cupcake",bg:"#F8CCA4"},{to:"blue",e:"🐈‍⬛",fr:"le gâteau chat noir",en:"black cat cake",bg:"#C8C8D4"},
+    {to:"pink",e:"🍬",fr:"le bonbon orange",en:"orange candy",bg:"#FBDCC0"},{to:"blue",e:"🎩",fr:"le biscuit chapeau de sorcière",en:"witch hat cookie",bg:"#D0D0DA"},
+    {to:"pink",e:"🍭",fr:"la sucette citrouille",en:"pumpkin lollipop",bg:"#F8CCA4"},{to:"blue",e:"🍫",fr:"le chocolat noir",en:"dark chocolate",bg:"#C8C8D4"},
+    {to:"pink",e:"🥕",fr:"les bâtonnets de carotte",en:"carrot sticks",bg:"#FBDCC0"},{to:"blue",e:"🫐",fr:"les mûres",en:"blackberries",bg:"#D0D0DA"},
+    {to:"pink",e:"🧃",fr:"le jus d'orange",en:"orange juice",bg:"#F8CCA4",drink:true},{to:"blue",e:"🧋",fr:"le thé aux perles noires",en:"black boba tea",bg:"#C8C8D4",drink:true}
+  ];
+  let soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function babySVG(b){ return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">'
+    +(b.hat==="oj"?'<ellipse cx="60" cy="20" rx="20" ry="13" fill="#F07A1E" stroke="#C85A0E" stroke-width="2"/><path d="M50 9 Q48 20 50 31 M70 9 Q72 20 70 31" stroke="#C85A0E" stroke-width="2" fill="none"/><rect x="57" y="2" width="6" height="8" rx="2" fill="#4A8A2A"/>'
+       :'<ellipse cx="60" cy="30" rx="30" ry="6" fill="#7B4FD0"/><path d="M44 30 L58 -6 Q62 -10 64 -4 L76 30 Z" fill="#7B4FD0"/><rect x="46" y="22" width="28" height="5" fill="#F39A3E"/><text x="60" y="16" font-size="9" text-anchor="middle">⭐</text>')
+    +'<rect x="24" y="28" width="72" height="86" rx="34" fill="'+b.c+'"'+(b.c==="#3A3A42"?' stroke="#B8A8E8" stroke-width="3"':'')+'/>'
+    +'<ellipse cx="47" cy="62" rx="11" ry="13" fill="#fff"/><ellipse cx="73" cy="62" rx="11" ry="13" fill="#fff"/><circle cx="47" cy="65" r="5.5" fill="'+b.eye+'"/><circle cx="73" cy="65" r="5.5" fill="'+b.eye+'"/><circle cx="45" cy="62" r="2" fill="#fff"/><circle cx="71" cy="62" r="2" fill="#fff"/>'
+    +'<circle cx="36" cy="82" r="6" fill="#fff" opacity=".35"/><circle cx="84" cy="82" r="6" fill="#fff" opacity=".35"/>'
+    +'<ellipse class="mouth" cx="60" cy="92" rx="8" ry="5" fill="'+(b.c==="#3A3A42"?"#F07890":"#6a2a3a")+'"/></svg>'; }
+  function render(){ Object.values(B).forEach(b=>{ $(b.id).innerHTML=babySVG(b)+'<div class="nm" style="color:'+b.bow+'">'+b.name+'</div><div class="ct">'+(b.n?"😋 "+b.n:"")+'</div>'; }); }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.15; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.15; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function eat(f,btn){ const b=B[f.to], el=$(b.id);
+    const done=()=>{ b.n++; render(); const e2=$(b.id); e2.classList.add("munch");
+      if(f.drink) tone(300,170,0.5,0.14); else [0,0.22,0.44].forEach(d=>tone(220,95,0.16,0.18,d));
+      setTimeout(()=>{ e2.classList.remove("munch"); [659,784,988].forEach((q,i)=>tone(q,q,0.2,0.08,i*0.08,"triangle")); },650); };
+    now.innerHTML="C'est "+b.col+" ! "+b.name+(f.drink?" boit ":" mange ")+f.fr+" "+f.e+"<small>It's "+b.colEn+"! "+b.name+(f.drink?" drinks ":" eats ")+"the "+f.en+"</small>"; now.style.color=b.bow;
+    say("C'est "+b.col+", c'est pour "+b.name+" ! "+(f.drink?"Glou glou !":"Miam miam ! Joyeux Halloween !"), "It's "+b.colEn+", it's for "+b.name+"!");
+    if(RM()){ done(); return; }
+    const r1=btn.getBoundingClientRect(), r2=el.getBoundingClientRect(); const fl=document.createElement("div"); fl.className="flyer"; fl.textContent=f.e;
+    fl.style.left=(r1.left+r1.width/2-17)+"px"; fl.style.top=(r1.top+4)+"px"; document.body.appendChild(fl);
+    const dx=(r2.left+r2.width/2)-(r1.left+r1.width/2), dy=(r2.top+r2.height*0.55)-(r1.top+4);
+    tone(500,900,0.4,0.07);
+    fl.animate([{transform:"translate(0,0) scale(1)"},{transform:"translate("+dx/2+"px,"+(dy/2-60)+"px) scale(1.2)",offset:.5},{transform:"translate("+dx+"px,"+dy+"px) scale(.4)",opacity:.3}],{duration:650,easing:"ease-in-out"}).onfinish=()=>{ fl.remove(); done(); }; }
+  FOOD.forEach(f=>{ const b=document.createElement("button"); b.className="fd"; b.setAttribute("aria-label",f.fr);
+    b.innerHTML='<span class="e" style="background:'+f.bg+'">'+f.e+'</span>'+f.fr.replace(/^(la |le |les |l')/,"");
+    b.addEventListener("click",()=>eat(f,b)); $("grid").appendChild(b); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

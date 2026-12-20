@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le mélangeur de couleurs</title>
+<style>
+  :root{ --ink:#2E3550; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#F8FBFF,#EBF0FA 50%,#DEE6F4);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:16px 12px 40px;text-align:center;}
+  h1{font-size:clamp(20px,5vw,32px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.8;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(19px,5vw,27px);font-weight:900;min-height:1.15em;margin:6px 0;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.6;}
+
+  .mixRow{display:flex;justify-content:center;align-items:center;gap:8px;margin:6px 0;}
+  .slot{width:clamp(48px,13vw,62px);height:clamp(48px,13vw,62px);border-radius:50%;background:#fff;box-shadow:inset 0 0 0 4px #E0E4F0, inset -5px -5px 0 rgba(0,0,0,.05);}
+  .plus,.eq{font-size:24px;font-weight:900;opacity:.5;}
+  .res{width:clamp(72px,20vw,94px);height:clamp(72px,20vw,94px);border-radius:50%;background:#EEE;box-shadow:inset -6px -6px 0 rgba(0,0,0,.08);transition:background .4s;}
+  .res.pop{animation:pop .5s ease;}
+
+  .palette{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:14px auto 6px;}
+  .col{cursor:pointer;border:none;border-radius:16px;padding:12px 4px 8px;box-shadow:0 5px 0 rgba(0,0,0,.14), inset -4px -4px 0 rgba(0,0,0,.08);transition:transform .1s ease;
+    display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .col:active{transform:scale(.93);}
+  .col .dot{width:26px;height:26px;border-radius:50%;box-shadow:inset -3px -3px 0 rgba(0,0,0,.12);}
+  .col .cn{font-weight:800;font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);line-height:1.05;}
+  .col:focus-visible,.btn:focus-visible{outline:3px solid #7B93D0;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#2E3550;background:#fff;box-shadow:0 5px 0 rgba(100,120,170,.28);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(100,120,170,.28);}
+  .spark{position:fixed;pointer-events:none;z-index:20;font-size:18px;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(.7);}55%{transform:scale(1.15);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .res.pop{animation:none;} .res{transition:none;} .spark{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Le mélangeur de couleurs 🎨✨</h1>
+    <p class="subtitle">Touche 2 couleurs pour créer une nouvelle teinte !</p>
+
+    <div class="now" id="now">Choisis 2 couleurs 👇</div>
+
+    <div class="mixRow">
+      <div class="slot" id="slot1"></div><span class="plus">+</span><div class="slot" id="slot2"></div>
+      <span class="eq">=</span><div class="res" id="res"></div>
+    </div>
+
+    <div class="palette" id="palette"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {key:"greenfoil",fr:"Feuille verte",en:"Green foil",css:"#3FB98A"},
+    {key:"strongblue",fr:"Bleu intense",en:"Strong blue",css:"#1E5AD0"},
+    {key:"coral",fr:"Corail chaud",en:"Warm coral",css:"#F0705A"},
+    {key:"gold",fr:"Or doux",en:"Soft gold",css:"#F0C24A"},
+    {key:"plum",fr:"Prune profond",en:"Deep plum",css:"#6A2E7A"},
+    {key:"blush",fr:"Rose tendre",en:"Rose blush",css:"#F0A8C8"}
+  ];
+  const NAMED={
+    "greenfoil|strongblue":{fr:"Aqua glaciale",en:"Glacial aqua",css:"#6FD8D0"},
+    "gold|strongblue":{fr:"Vert lagon",en:"Lagoon green",css:"#4FB0A0"},
+    "coral|gold":{fr:"Pêche couchant",en:"Sunset peach",css:"#F5A25A"},
+    "blush|plum":{fr:"Brume orchidée",en:"Orchid mist",css:"#C878C8"},
+    "greenfoil|gold":{fr:"Vert printemps",en:"Spring green",css:"#9AD16A"},
+    "blush|strongblue":{fr:"Lavande",en:"Lavender",css:"#A88AD8"},
+    "blush|coral":{fr:"Corail rosé",en:"Coral pink",css:"#F28FA0"},
+    "coral|plum":{fr:"Vieux rose",en:"Mauve",css:"#B05A78"},
+    "gold|plum":{fr:"Bronze",en:"Bronze",css:"#B08A44"},
+    "coral|strongblue":{fr:"Prune douce",en:"Soft plum",css:"#8A5AA0"},
+    "greenfoil|coral":{fr:"Kaki chaud",en:"Warm khaki",css:"#A89A5A"},
+    "greenfoil|plum":{fr:"Vert forêt",en:"Forest",css:"#4A7A60"},
+    "greenfoil|blush":{fr:"Menthe rosée",en:"Rosy mint",css:"#A8CCA0"},
+    "gold|coral":{fr:"Pêche couchant",en:"Sunset peach",css:"#F5A25A"}
+  };
+  function blend(a,b){ const p=x=>parseInt(x.slice(1),16); const A=p(a),B=p(b);
+    const r=Math.round((((A>>16)&255)+((B>>16)&255))/2), g=Math.round((((A>>8)&255)+((B>>8)&255))/2), bl=Math.round(((A&255)+(B&255))/2);
+    return '#'+((1<<24)+(r<<16)+(g<<8)+bl).toString(16).slice(1); }
+
+  let s1=null,s2=null,soundOn=true,busy=false;
+  const slot1=document.getElementById("slot1"),slot2=document.getElementById("slot2"),res=document.getElementById("res");
+  const now=document.getElementById("now"),pal=document.getElementById("palette");
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function magic(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[523,659,784,988]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); t+=0.08; }); }
+  function plip(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(600,t); o.frequency.exponentialRampToValueAtTime(360,t+0.12);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.14,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.93; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.93; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+  function sparkle(){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r=res.getBoundingClientRect();
+    for(let i=0;i<10;i++){ const s=document.createElement("div"); s.className="spark"; s.textContent="✨";
+      s.style.left=(r.left+r.width/2)+"px"; s.style.top=(r.top+r.height/2)+"px"; document.body.appendChild(s);
+      const a=Math.random()*Math.PI*2,d=30+Math.random()*55; s.animate([{transform:"translate(0,0) scale(0)",opacity:1},{transform:"translate("+(Math.cos(a)*d)+"px,"+(Math.sin(a)*d)+"px) scale(1)",opacity:0}],{duration:750,delay:i*40,easing:"ease-out"}).onfinish=()=>s.remove(); } }
+
+  function pick(c){
+    if(busy) return;
+    if(!s1){ s1=c; slot1.style.background=c.css; plip(); now.innerHTML="Couleur 1 : "+c.fr+"<small>choisis-en une 2ᵉ 👇</small>"; now.style.color=c.css; return; }
+    if(!s2){ s2=c; slot2.style.background=c.css; plip(); busy=true;
+      const key=[s1.key,s2.key].sort().join("|");
+      const named=NAMED[key]; const rc = named ? named : {fr:"Nouveau mélange",en:"New blend",css:blend(s1.css,s2.css)};
+      setTimeout(()=>{
+        res.style.background=rc.css; res.classList.remove("pop"); void res.offsetWidth; res.classList.add("pop"); magic(); sparkle();
+        now.innerHTML=s1.fr+" + "+s2.fr+" = <b>"+rc.fr+"</b> ! ✨<small>"+s1.en+" + "+s2.en+" = "+rc.en+"</small>"; now.style.color=rc.css;
+        say(s1.fr+" et "+s2.fr+" font "+rc.fr+" !", s1.en+" and "+s2.en+" make "+rc.en+"!");
+        setTimeout(()=>{ s1=null;s2=null; slot1.style.background="#fff"; slot2.style.background="#fff"; res.style.background="#EEE"; busy=false; }, 1400);
+      }, 450);
+    }
+  }
+
+  COLORS.forEach(c=>{ const b=document.createElement("button"); b.className="col"; b.style.background=c.css; b.setAttribute("aria-label",c.fr);
+    b.innerHTML='<span class="dot" style="background:'+c.css+';filter:brightness(1.15)"></span><span class="cn">'+c.fr+'</span>';
+    b.addEventListener("click",()=>pick(c)); pal.appendChild(b); });
+
+  document.getElementById("reset").addEventListener("click",()=>{ s1=null;s2=null;busy=false;
+    slot1.style.background="#fff"; slot2.style.background="#fff"; res.style.background="#EEE"; now.innerHTML="Choisis 2 couleurs 👇"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

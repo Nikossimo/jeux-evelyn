@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Chansons pour enfants</title>
+<style>
+  :root{
+    --bg1:#FFF7EC; --bg2:#EFF6FB; --ink:#4A4660; --cream:#FFFFFF;
+    --shadow:0 10px 24px rgba(90,90,130,.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 500px at 50% -8%,#FFFFFF,var(--bg1) 45%,var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:620px;margin:0 auto;padding:18px 16px 40px;text-align:center;}
+  h1{font-size:clamp(23px,6vw,40px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 12px;}
+
+  /* menu */
+  .menu{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  @media(min-width:520px){ .menu{grid-template-columns:repeat(3,1fr);} }
+  .card{border:none;cursor:pointer;border-radius:22px;padding:16px 8px 12px;
+    background:var(--cream);box-shadow:var(--shadow);color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .1s ease;}
+  .card:active{transform:scale(.94);}
+  .card:focus-visible,.btn:focus-visible{outline:3px solid #9CC0E6;outline-offset:2px;}
+  .card .emo{font-size:clamp(38px,10vw,50px);line-height:1;}
+  .card .t{font-weight:800;font-size:clamp(13px,3.3vw,15px);line-height:1.15;}
+
+  /* lecteur */
+  .player{display:none;}
+  .player.show{display:block;}
+  .menu.hide{display:none;}
+  .bigemo{font-size:clamp(70px,22vw,110px);line-height:1;margin:4px 0;animation:bob 3s ease-in-out infinite;}
+  .ptitle{font-size:clamp(22px,6vw,32px);font-weight:900;margin:2px 0;}
+  .ptitle small{display:block;font-size:clamp(13px,3.4vw,16px);font-weight:800;opacity:.6;}
+  .lyrics{background:rgba(255,255,255,.72);border-radius:20px;padding:14px 16px;max-width:480px;margin:12px auto;
+    box-shadow:var(--shadow);}
+  .lyrics .en{font-weight:800;font-size:clamp(15px,4vw,18px);line-height:1.5;}
+  .lyrics .fr{font-style:italic;opacity:.7;font-weight:700;font-size:clamp(13px,3.3vw,15px);line-height:1.45;margin-top:8px;}
+
+  .controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:13px 20px;font-weight:800;font-size:16px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,90,130,.16);
+    transition:transform .1s ease, box-shadow .1s ease;}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(90,90,130,.16);}
+  .btn.play{background:#B7E39A;color:#3f5030;}
+  .btn.back{background:#FCEFC7;color:#5a4a2b;}
+
+  footer{margin-top:24px;font-size:14px;opacity:.62;font-weight:700;}
+
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-7px) rotate(2deg);}}
+  @media (prefers-reduced-motion: reduce){ .bigemo{animation:none !important;} .card{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Chansons pour enfants 🎵</h1>
+    <p class="subtitle" id="subtitle">Choisis une chanson à écouter</p>
+
+    <div class="menu" id="menu"></div>
+
+    <div class="player" id="player">
+      <div class="bigemo" id="bigemo"></div>
+      <div class="ptitle" id="ptitle"></div>
+      <div class="lyrics">
+        <div class="en" id="lyricsEn"></div>
+        <div class="fr" id="lyricsFr"></div>
+      </div>
+      <div class="controls">
+        <button class="btn play" id="play">🎵 Jouer</button>
+        <button class="btn" id="speak">🗣️ Paroles</button>
+        <button class="btn" id="stop">⏹️ Stop</button>
+        <button class="btn back" id="back">⬅️ Retour</button>
+      </div>
+    </div>
+
+    <div class="controls" style="margin-top:14px">
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  // notes
+  const N={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,C5:523.25};
+  // chansons traditionnelles (domaine public) — [freq, temps]
+  const twinkle=[["C4",1],["C4",1],["G4",1],["G4",1],["A4",1],["A4",1],["G4",2],
+                 ["F4",1],["F4",1],["E4",1],["E4",1],["D4",1],["D4",1],["C4",2]];
+  const SONGS=[
+    {id:"twinkle", emo:"⭐", fr:"Brille brille petite étoile", en:"Twinkle Twinkle Little Star",
+      en1:"Twinkle, twinkle, little star, how I wonder what you are!",
+      fr1:"Brille, brille, petite étoile, comme je me demande ce que tu es !", mel:twinkle},
+    {id:"baa", emo:"🐑", fr:"Bêê bêê mouton noir", en:"Baa Baa Black Sheep",
+      en1:"Baa, baa, black sheep, have you any wool? Yes sir, yes sir, three bags full.",
+      fr1:"Bêê, bêê, mouton noir, as-tu de la laine ? Oui monsieur, oui monsieur, trois grands sacs.", mel:twinkle},
+    {id:"mary", emo:"🐑", fr:"Marie avait un petit agneau", en:"Mary Had a Little Lamb",
+      en1:"Mary had a little lamb, its fleece was white as snow.",
+      fr1:"Marie avait un petit agneau, sa laine était blanche comme neige.",
+      mel:[["E4",1],["D4",1],["C4",1],["D4",1],["E4",1],["E4",1],["E4",2],["D4",1],["D4",1],["D4",2],["E4",1],["G4",1],["G4",2]]},
+    {id:"row", emo:"🚣", fr:"Rame rame ton bateau", en:"Row Row Row Your Boat",
+      en1:"Row, row, row your boat, gently down the stream.",
+      fr1:"Rame, rame, rame ton bateau, doucement sur l'eau.",
+      mel:[["C4",1],["C4",1],["C4",1],["D4",1],["E4",2],["E4",1],["D4",1],["E4",1],["F4",1],["G4",2]]},
+    {id:"macdo", emo:"🚜", fr:"Le vieux MacDonald a une ferme", en:"Old MacDonald Had a Farm",
+      en1:"Old MacDonald had a farm, E-I-E-I-O!",
+      fr1:"Le vieux MacDonald a une ferme, I-A-I-A-O !",
+      mel:[["G4",1],["G4",1],["G4",1],["D4",1],["E4",1],["E4",1],["D4",2],["B4",1],["B4",1],["A4",1],["A4",1],["G4",2]]},
+    {id:"itsy", emo:"🕷️", fr:"La petite araignée", en:"The Itsy Bitsy Spider",
+      en1:"The itsy bitsy spider climbed up the water spout.",
+      fr1:"La petite araignée grimpe le long du mur.",
+      mel:[["G4",1],["C4",1],["C4",1],["C4",1],["D4",1],["E4",1],["E4",2],["E4",1],["D4",1],["C4",1],["D4",1],["E4",1],["C4",2]]},
+    {id:"happy", emo:"😊", fr:"Si tu aimes le soleil", en:"If You're Happy and You Know It",
+      en1:"If you're happy and you know it, clap your hands! (clap clap)",
+      fr1:"Si tu aimes le soleil, tape des mains ! (clap clap)", mel:null},
+    {id:"head", emo:"🧍", fr:"Tête, épaules, genoux, pieds", en:"Head, Shoulders, Knees and Toes",
+      en1:"Head, shoulders, knees and toes, knees and toes!",
+      fr1:"Tête, épaules, genoux et pieds, genoux et pieds !", mel:null},
+  ];
+
+  let soundOn=true, current=null;
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5000;
+    master=ctx.createGain(); master.gain.value=0.8; lp.connect(master); master.connect(ctx.destination); }
+  function playNote(freq,t,dur){
+    [["sine",0.2],["triangle",0.08]].forEach(([type,gv])=>{
+      const o=ctx.createOscillator(); o.type=type; o.frequency.value=freq;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
+      g.gain.linearRampToValueAtTime(gv,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05);
+    });
+  }
+  let melTimers=[];
+  function stopAll(){
+    melTimers.forEach(id=>clearTimeout(id)); melTimers=[];
+    if("speechSynthesis" in window) speechSynthesis.cancel();
+  }
+  function playMelody(mel){
+    stopAll();
+    if(!soundOn || !mel) { if(!mel) speak(current); return; }
+    if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const beat=0.44; let t=ctx.currentTime+0.05; let delay=0;
+    mel.forEach(([nn,b])=>{
+      const freq=N[nn]; const dur=beat*b*0.92;
+      playNote(freq,t,dur);
+      t+=beat*b;
+    });
+  }
+
+  /* voix */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function speak(song){
+    if(!soundOn || !song || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(song.en1); u.lang="en-GB"; u.rate=0.85; u.pitch=1.1;
+      if(enVoice)u.voice=enVoice; speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* navigation */
+  const menu=document.getElementById("menu");
+  const player=document.getElementById("player");
+  const subtitle=document.getElementById("subtitle");
+  const bigemo=document.getElementById("bigemo");
+  const ptitle=document.getElementById("ptitle");
+  const lyricsEn=document.getElementById("lyricsEn");
+  const lyricsFr=document.getElementById("lyricsFr");
+
+  function openSong(song){
+    current=song;
+    stopAll();
+    bigemo.textContent=song.emo;
+    ptitle.innerHTML=song.fr+"<small>"+song.en+"</small>";
+    lyricsEn.textContent=song.en1;
+    lyricsFr.textContent=song.fr1;
+    menu.classList.add("hide"); player.classList.add("show");
+    subtitle.textContent="Touche 🎵 pour écouter";
+  }
+  function backToMenu(){
+    stopAll(); current=null;
+    menu.classList.remove("hide"); player.classList.remove("show");
+    subtitle.textContent="Choisis une chanson à écouter";
+  }
+
+  SONGS.forEach(song=>{
+    const b=document.createElement("button");
+    b.className="card"; b.setAttribute("aria-label",song.fr);
+    b.innerHTML='<span class="emo">'+song.emo+'</span><span class="t">'+song.fr+'</span>';
+    b.addEventListener("click",()=>openSong(song));
+    menu.appendChild(b);
+  });
+
+  document.getElementById("play").addEventListener("click",()=>{ if(current) playMelody(current.mel); });
+  document.getElementById("speak").addEventListener("click",()=>{ if(current) speak(current); });
+  document.getElementById("stop").addEventListener("click",stopAll);
+  document.getElementById("back").addEventListener("click",backToMenu);
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn) stopAll();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

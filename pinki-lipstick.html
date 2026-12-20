@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le rouge à lèvres de Pinki</title>
+<style>
+  :root{ --ink:#5A2E4A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFF6FB,#FCE3F0 50%,#F7D3E8);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(21px,5.6vw,32px);font-weight:900;min-height:1.15em;margin:6px 0 6px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .pinkiWrap{position:relative;display:flex;justify-content:center;margin:4px 0 2px;}
+  .pinki{width:clamp(150px,42vw,210px);}
+  .pinki svg{width:100%;height:auto;display:block;overflow:visible;}
+  .pinki.happy{animation:hop .4s ease;}
+  .kiss{position:absolute;font-size:30px;pointer-events:none;z-index:5;}
+
+  .lipsticks{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0 6px;}
+  .lip{cursor:pointer;border:none;background:rgba(255,255,255,.6);border-radius:16px;padding:8px 6px 4px;
+    display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s ease;box-shadow:0 4px 10px rgba(180,120,160,.15);}
+  .lip:active{transform:scale(.92);}
+  .lip .ls{width:34px;}
+  .lip .ls svg{width:100%;height:auto;display:block;}
+  .lip .ln{font-weight:800;font-size:11px;color:#5A2E4A;}
+  .lip:focus-visible,.btn:focus-visible{outline:3px solid #E88AB8;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#5A2E4A;background:#fff;box-shadow:0 5px 0 rgba(180,120,160,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(180,120,160,.3);}
+  .btn.wipe{background:#F7CFE4;}
+
+  footer{margin-top:16px;font-size:14px;opacity:.62;font-weight:700;}
+  @keyframes hop{0%,100%{transform:translateY(0);}40%{transform:translateY(-8px);}}
+  @media (prefers-reduced-motion: reduce){ .pinki.happy{animation:none;} .kiss{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Le rouge à lèvres de Pinki 💄💋</h1>
+    <p class="subtitle">Choisis une couleur et maquille les lèvres de Pinki !</p>
+
+    <div class="now" id="now">Choisis une couleur 👇</div>
+
+    <div class="pinkiWrap"><div class="pinki" id="pinki"></div></div>
+
+    <div class="lipsticks" id="lipsticks"></div>
+
+    <div class="actions">
+      <button class="btn wipe" id="wipe">🧻 Enlever</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const PINKI={color:"#F58FBE",eye:"#5a2440",cheek:"#F27DAF"};
+  const COLORS=[
+    {fr:"Rouge",en:"Red",css:"#E8484A"},
+    {fr:"Vert",en:"Green",css:"#6DBE5A"},
+    {fr:"Bleu",en:"Blue",css:"#3B82D6"},
+    {fr:"Violet",en:"Purple",css:"#7B4FD0"},
+    {fr:"Orange",en:"Orange",css:"#F39A3E"},
+    {fr:"Jaune",en:"Yellow",css:"#F4CE2E"}
+  ];
+  const NATURAL="#E0889E";
+  let lip=NATURAL, soundOn=true;
+  const pinki=document.getElementById("pinki");
+  const pinkiWrap=document.getElementById("pinkiWrap");
+  const now=document.getElementById("now");
+
+  function pinkiSVG(c, lipColor){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="58" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="58" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="62" r="5.4" fill="'+c.eye+'"/><circle cx="74" cy="62" r="5.4" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="60" r="1.7" fill="#fff"/><circle cx="72" cy="60" r="1.7" fill="#fff"/>'
+      // cils
+      + '<path d="M38 50 l-5 -3 M48 46 l0 -4 M58 47 l3 -4" stroke="#5a2440" stroke-width="1.6" stroke-linecap="round"/>'
+      + '<path d="M82 50 l5 -3 M74 46 l0 -4 M64 47 l-3 -4" stroke="#5a2440" stroke-width="1.6" stroke-linecap="round"/>'
+      + '<circle cx="34" cy="80" r="7" fill="'+c.cheek+'" opacity=".55"/><circle cx="86" cy="80" r="7" fill="'+c.cheek+'" opacity=".55"/>'
+      // lèvres
+      + '<path d="M48 92 Q54 87 60 90 Q66 87 72 92 Q66 101 60 99 Q54 101 48 92 Z" fill="'+lipColor+'"/>'
+      + '<path d="M52 92 Q60 95 68 92 Q64 97 60 96 Q56 97 52 92 Z" fill="#fff" opacity=".18"/>'
+      + '<path d="M48 92 Q60 88 72 92" stroke="#00000022" stroke-width="1" fill="none"/>'
+      + '</svg>';
+  }
+  function render(){ pinki.innerHTML=pinkiSVG(PINKI, lip); }
+  render();
+
+  function lipstickSVG(css){
+    return '<svg viewBox="0 0 40 62" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="12" y="34" width="16" height="24" rx="3" fill="#C7C7D2"/>'
+      + '<rect x="12" y="30" width="16" height="6" fill="#9AA0AA"/>'
+      + '<path d="M13 30 L27 30 L26 12 L21 5 L15 12 Z" fill="'+css+'"/>'
+      + '<path d="M15 14 L20 7 L20 28 L15 28 Z" fill="#fff" opacity=".25"/>'
+      + '</svg>';
+  }
+
+  /* audio */
+  let ctx=null,lp2=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp2=ctx.createBiquadFilter(); lp2.type="lowpass"; lp2.frequency.value=4200;
+    const m=ctx.createGain(); m.gain.value=0.55; lp2.connect(m); m.connect(ctx.destination); }
+  function pop(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(520,t); o.frequency.exponentialRampToValueAtTime(880,t+0.08); o.frequency.exponentialRampToValueAtTime(600,t+0.16);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.2); o.connect(g); g.connect(lp2); o.start(t); o.stop(t+0.22); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.1; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.12; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function kiss(){
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const k=document.createElement("div"); k.className="kiss"; k.textContent="💋";
+    k.style.left="58%"; k.style.top="52%"; pinkiWrap.appendChild(k);
+    k.animate([{transform:"translate(0,0) scale(.5)",opacity:0},{transform:"translate(10px,-16px) scale(1.1)",opacity:1,offset:.5},
+               {transform:"translate(22px,-36px) scale(.9)",opacity:0}],{duration:900,easing:"ease-out"}).onfinish=()=>k.remove();
+  }
+
+  function apply(c){
+    lip=c.css; render(); pop(); kiss();
+    pinki.classList.remove("happy"); void pinki.offsetWidth; pinki.classList.add("happy");
+    now.innerHTML="Lèvres "+c.fr+" ! 💋<small>"+c.en+" · trop jolie !</small>"; now.style.color=c.css;
+    say("Rouge à lèvres "+c.fr+".", c.en+" lipstick!");
+  }
+
+  const box=document.getElementById("lipsticks");
+  COLORS.forEach(c=>{
+    const b=document.createElement("button"); b.className="lip"; b.setAttribute("aria-label","Rouge à lèvres "+c.fr);
+    b.innerHTML='<span class="ls">'+lipstickSVG(c.css)+'</span><span class="ln">'+c.fr+'</span>';
+    b.addEventListener("click",()=>apply(c)); box.appendChild(b);
+  });
+
+  document.getElementById("wipe").addEventListener("click",()=>{ lip=NATURAL; render();
+    now.innerHTML="Lèvres nettoyées ✨<small>choisis une nouvelle couleur 👇</small>"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La touche de clavier rose</title>
+<style>
+:root{--ink:#4A3A60}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF0F8,#F6F0FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}
+h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:58px;margin:6px 0;color:#C8407A}
+.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+#art{width:min(70vw,280px);margin:0 auto;cursor:pointer}
+#art svg{width:100%;display:block}
+#art.squish svg{animation:sq .5s ease}
+@keyframes sq{40%{transform:translateY(6px) scale(1,.96)}}
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.t{font:inherit;font-weight:800;font-size:12px;border:none;border-radius:16px;padding:8px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #E2D6EA;cursor:pointer}
+.t .e{font-size:26px;display:block}
+.t.next{outline:4px solid #C8A8F0}
+.t:disabled{opacity:.35}
+.btn{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:18px;padding:11px 16px;margin:10px 5px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}
+@media (prefers-reduced-motion: reduce){#art.squish svg{animation:none}}
+</style></head><body>
+<div class="wrap">
+<h1>La touche de clavier rose 💗⌨️</h1>
+<div class="now" id="now">On décore une touche de clavier ! Touche la peinture rose.<small>Let's decorate a keycap! Tap the pink paint.</small></div>
+<div id="art"></div>
+<div class="tools" id="tools"></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){"use strict";
+const S=[{e:"🎨",fr:"peinture rose",en:"pink paint",s:"On peint la touche en rose !",se:"Paint the keycap pink!"},
+{e:"1️⃣",fr:"chiffre 1",en:"number one",s:"On dessine un grand chiffre un, style rétro !",se:"Draw a big retro number one!"},
+{e:"💗",fr:"cœur rose foncé",en:"deep pink heart",s:"Un joli cœur rose foncé !",se:"A pretty deep pink heart!"},
+{e:"✨",fr:"vernis brillant",en:"shiny gloss",s:"Un peu de vernis pour que ça brille !",se:"A little gloss to make it shine!"},
+{e:"⌨️",fr:"sur le clavier",en:"on the keyboard",s:"Clic ! On met la touche sur le clavier. Elle est trop belle !",se:"Click! Put the keycap on the keyboard. So pretty!"}];
+const $=id=>document.getElementById(id); let step=0, soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.1; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.1; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en){ $("now").innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+const BEADS=[[-30,-10,"#F8C0E8"],[22,-26,"#C8F0FF"],[8,18,"#FFF0A0"],[-14,30,"#C8F0FF"],[34,10,"#F8C0E8"],[-36,18,"#FFF0A0"],[0,-34,"#F8C0E8"]];
+function art(){ let s='<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><ellipse cx="120" cy="226" rx="80" ry="7" fill="rgba(0,0,0,.08)"/>';
+ if(step>=5) s+='<rect x="14" y="150" width="212" height="66" rx="12" fill="#E8E4F0" stroke="#C8C0D8" stroke-width="3"/>'+[0,1,2,3,4].map(i=>'<rect x="'+(24+i*40)+'" y="164" width="32" height="38" rx="6" fill="#FFFFFF" stroke="#D8D0E0" stroke-width="2"/>').join('');
+ const y=step>=5?40:60, top=step>=1?"#FF9AC8":"#F4F2F6", side=step>=1?"#E070A8":"#D8D4DE";
+ s+='<g transform="translate(0,'+(step>=5?-6:0)+')"><path d="M58 '+(y+20)+' L182 '+(y+20)+' L196 '+(y+120)+' L44 '+(y+120)+' Z" fill="'+side+'"/><rect x="62" y="'+y+'" width="116" height="104" rx="18" fill="'+top+'" stroke="'+side+'" stroke-width="3"/>';
+ if(step>=2) s+='<text x="98" y="'+(y+76)+'" font-size="64" font-weight="900" text-anchor="middle" fill="#FFF4FA" stroke="#C8407A" stroke-width="3" font-family="Courier New,monospace">1</text>';
+ if(step>=3) s+='<path d="M148 '+(y+62)+' a10 10 0 0 1 16 -12 a10 10 0 0 1 16 12 l-16 18 Z" fill="#D81B70" stroke="#A01050" stroke-width="2" transform="translate(-14,0)"/>';
+ if(step>=4) s+='<path d="M76 '+(y+14)+' Q100 '+(y+6)+' 130 '+(y+12)+'" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/><text x="166" y="'+(y+20)+'" font-size="16">✨</text>';
+ s+='</g>';
+ if(step>=5) s+='<text x="20" y="40" font-size="20">✨</text><text x="200" y="40" font-size="20">💗</text>';
+ $("art").innerHTML=s+'</svg>'; }
+function tools(){ $("tools").innerHTML=S.map((t,i)=>'<button class="t'+(i===step?' next':'')+'" data-i="'+i+'"'+(i!==step?' disabled':'')+'><span class="e">'+t.e+'</span>'+t.fr+'</button>').join(''); }
+const SND=[()=>tone(500,400,0.3,0.05),()=>tone(700,500,0.25,0.06,0,"triangle"),()=>[0,.12].forEach(t=>tone(900,1100,0.12,0.06,t,"triangle")),()=>[0,.08,.16,.24].forEach(t=>tone(1500+Math.random()*500,1500,0.06,0.05,t,"triangle")),()=>{tone(1800,900,0.04,0.12,0,"square");tone(900,600,0.05,0.08,0.05,"square");}];
+$("tools").addEventListener("click",e=>{ const b=e.target.closest(".t"); if(!b||+b.dataset.i!==step) return; const t=S[step]; SND[step](); step++; art(); tools();
+ if(step<S.length) msg(t.s+" Maintenant : "+S[step].fr+" !",t.se+" Next: "+S[step].en+"!");
+ else { [523,659,784,1047].forEach((f,n)=>tone(f,f,0.25,0.1,0.9+n*0.1,"triangle")); msg(t.s+" Touche-la pour faire clic !",t.se+" Tap it to click!"); } });
+$("art").addEventListener("click",()=>{ if(step<S.length) return; const el=$("art"); el.classList.remove("squish"); void el.offsetWidth; el.classList.add("squish"); tone(1800,900,0.04,0.12,0,"square"); tone(900,600,0.05,0.08,0.05,"square");
+ msg("Clic clac ! La touche rose numéro un avec son cœur rose foncé !","Click clack! The pink number one keycap with a deep pink heart!"); });
+$("reset").addEventListener("click",()=>{ step=0; art(); tools(); tone(600,900,0.2,0.08); msg("On décore une touche de clavier ! Touche la peinture rose.","Let's decorate a keycap! Tap the pink paint."); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+art(); tools();
+})();
+</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

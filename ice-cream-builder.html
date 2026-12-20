@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La glace à empiler</title>
+<style>
+  :root{ --ink:#5A3A2A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFBF4,#FBEEDC 50%,#F6E2CC);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 4px;}
+
+  .now{font-size:clamp(19px,5.2vw,28px);font-weight:900;min-height:1.15em;margin:2px 0 4px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .coneWrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:220px;margin:2px 0;}
+  .scoops{display:flex;flex-direction:column-reverse;align-items:center;gap:-6px;}
+  .scoop{width:clamp(84px,24vw,110px);height:clamp(56px,16vw,72px);border-radius:50%;margin-bottom:-22px;
+    box-shadow:inset -6px -8px 0 rgba(0,0,0,.1), 0 2px 4px rgba(0,0,0,.12);}
+  .scoop.pop{animation:plop .4s cubic-bezier(.34,1.6,.6,1);}
+  .cone{width:clamp(70px,20vw,92px);margin-top:-6px;z-index:2;}
+  .cone svg{width:100%;height:auto;display:block;}
+  .flyer{position:fixed;pointer-events:none;z-index:20;border-radius:50%;}
+
+  .palette{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:400px;margin:10px auto 6px;}
+  .fl{cursor:pointer;border:none;border-radius:14px;padding:8px 2px 6px;background:#fff;box-shadow:0 4px 0 rgba(150,120,90,.2);
+    display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .1s ease;}
+  .fl:active{transform:translateY(3px) scale(.94);box-shadow:0 1px 0 rgba(150,120,90,.2);}
+  .fl .sw{width:24px;height:24px;border-radius:50%;box-shadow:inset -3px -3px 0 rgba(0,0,0,.1);}
+  .fl .nm{font-weight:800;font-size:8.5px;line-height:1.05;color:#5A3A2A;}
+  .fl:focus-visible,.btn:focus-visible{outline:3px solid #E0A050;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#5A3A2A;background:#fff;box-shadow:0 5px 0 rgba(160,120,70,.28);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(160,120,70,.28);}
+  .btn.eat{background:#F6D6A6;}
+
+  footer{margin-top:12px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes plop{0%{transform:translateY(-40px) scale(.4);opacity:0;}60%{transform:translateY(0) scale(1.1);opacity:1;}100%{transform:translateY(0) scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .scoop.pop{animation:none;} .flyer{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La glace à empiler 🍦🌈</h1>
+    <p class="subtitle">Touche un parfum pour ajouter une boule !</p>
+
+    <div class="now" id="now">Touche un parfum 👇</div>
+
+    <div class="coneWrap">
+      <div class="scoops" id="scoops"></div>
+      <div class="cone" id="cone"></div>
+    </div>
+
+    <div class="palette" id="palette"></div>
+
+    <div class="actions">
+      <button class="btn eat" id="eat">🍽️ Manger</button>
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FLAVOURS=[
+    {fr:"Fraise",en:"Strawberry",css:"#E8484A",colFr:"rouge",colEn:"red"},
+    {fr:"Orange",en:"Orange",css:"#F39A3E",colFr:"orange",colEn:"orange"},
+    {fr:"Citron",en:"Lemon",css:"#F4CE2E",colFr:"jaune",colEn:"yellow"},
+    {fr:"Menthe",en:"Mint",css:"#7FD6A0",colFr:"vert",colEn:"green"},
+    {fr:"Myrtille",en:"Blueberry",css:"#5A78D0",colFr:"bleu",colEn:"blue"},
+    {fr:"Raisin",en:"Grape",css:"#7B4FD0",colFr:"violet",colEn:"purple"},
+    {fr:"Barbe à papa",en:"Cotton candy",css:"#F58FBE",colFr:"rose",colEn:"pink"},
+    {fr:"Chocolat",en:"Chocolate",css:"#7A4A28",colFr:"marron",colEn:"brown"},
+    {fr:"Vanille",en:"Vanilla",css:"#F3E4C4",colFr:"crème",colEn:"cream"}
+  ];
+  let stack=[], soundOn=true;
+  const scoopsEl=document.getElementById("scoops");
+  const cone=document.getElementById("cone");
+  const now=document.getElementById("now");
+  const pal=document.getElementById("palette");
+
+  cone.innerHTML='<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 L82 6 L50 104 Z" fill="#E3A857"/><path d="M28 20 L72 20 M24 40 L76 40 M34 62 L66 62 M42 82 L58 82" stroke="#C68A3E" stroke-width="2.5" opacity=".6"/></svg>';
+
+  function render(popTop){
+    scoopsEl.innerHTML="";
+    stack.forEach((fl,i)=>{ const d=document.createElement("div"); d.className="scoop"+((popTop && i===stack.length-1)?" pop":"");
+      d.style.background=fl.css; if(fl.css==="#F3E4C4") d.style.boxShadow="inset -6px -8px 0 rgba(0,0,0,.06), inset 0 0 0 1px #E4D2A8, 0 2px 4px rgba(0,0,0,.1)";
+      scoopsEl.appendChild(d); });
+  }
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function plop(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(600,t); o.frequency.exponentialRampToValueAtTime(300,t+0.12);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+  function gulp(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(260,t); o.frequency.exponentialRampToValueAtTime(110,t+0.16);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.2,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function add(fl){
+    if(stack.length>=8){ now.innerHTML="La glace est bien haute ! 🍦<small>mange-la ou recommence 👇</small>"; now.style.color="#E0A050"; return; }
+    stack.push(fl); render(true); plop();
+    now.innerHTML="Boule "+fl.fr+" ! 🍦<small>couleur "+fl.colFr+" · "+fl.en+"</small>"; now.style.color=(fl.css==="#F3E4C4")?"#C0A870":fl.css;
+    say("Boule "+fl.fr+", "+fl.colFr, fl.en+", "+fl.colEn);
+  }
+  function eat(){
+    if(stack.length===0){ now.innerHTML="Empile d'abord des boules ! 🍦<small>touche un parfum 👇</small>"; now.style.color="#E0A050"; return; }
+    gulp();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const scoops=scoopsEl.querySelectorAll(".scoop");
+      scoops.forEach((sc,i)=>{ const r=sc.getBoundingClientRect(); const el=document.createElement("div"); el.className="flyer";
+        el.style.width=r.width+"px"; el.style.height=r.height+"px"; el.style.background=sc.style.background; el.style.left=r.left+"px"; el.style.top=r.top+"px"; document.body.appendChild(el);
+        el.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+(Math.random()*80-40)+"px,-120px) scale(.3)",opacity:0}],{duration:600,delay:i*60,easing:"ease-out"}).onfinish=()=>el.remove(); });
+    }
+    const nb=stack.length; now.innerHTML="Miam ! Une glace à "+nb+" boules ! 😋🎉<small>Yum! "+nb+" scoops!</small>"; now.style.color="#6DBE5A";
+    say("Miam ! Une glace à "+nb+" boules !","Yum! A "+nb+"-scoop ice cream!");
+    stack=[]; setTimeout(()=>render(false),300);
+  }
+
+  FLAVOURS.forEach(fl=>{ const b=document.createElement("button"); b.className="fl"; b.setAttribute("aria-label",fl.fr);
+    const border=(fl.css==="#F3E4C4")?"border:1px solid #E4D2A8;":"";
+    b.innerHTML='<span class="sw" style="background:'+fl.css+';'+border+'"></span><span class="nm">'+fl.fr+'</span>';
+    b.addEventListener("click",()=>add(fl)); pal.appendChild(b); });
+
+  document.getElementById("eat").addEventListener("click",eat);
+  document.getElementById("reset").addEventListener("click",()=>{ stack=[]; render(false); now.innerHTML="Touche un parfum 👇"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render(false);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

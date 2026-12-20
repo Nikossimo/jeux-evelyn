@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pinki — les parfums de glace</title>
+<style>
+  :root{
+    --bg1:#4A2450; --bg2:#7A2A64; --bg3:#9A3A7A;
+    --cream:#FFF6E9; --ink:#FFF6E9; --card:rgba(255,255,255,.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--bg1),var(--bg2) 60%,var(--bg3));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:18px 16px 40px;text-align:center;}
+  h1{font-size:clamp(21px,5.4vw,36px);margin:6px 0 2px;text-shadow:0 0 16px rgba(245,143,190,.6);}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.9;font-weight:700;margin:0 0 8px;}
+
+  .scene{display:flex;align-items:flex-end;justify-content:center;gap:6px;min-height:250px;margin:4px 0;}
+  .pinki{width:clamp(110px,30vw,150px);}
+  .pinki .body{animation:idle 2.6s ease-in-out infinite;}
+  .pinki.chomp .body{animation:chompb .45s ease;}
+  .pinki svg{width:100%;height:auto;display:block;}
+  .mouth{transform-box:fill-box;transform-origin:center;transition:transform .16s ease;}
+  .pinki.chomp .mouth{transform:scale(1.5,3);}
+  .cone{width:clamp(120px,34vw,160px);}
+  .cone svg{width:100%;height:auto;display:block;}
+  .scoop-anim{animation:plop .4s ease;}
+
+  .now{font-size:clamp(20px,5.4vw,27px);font-weight:900;min-height:1.3em;margin:6px 0 2px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(13px,3.4vw,16px);font-weight:800;opacity:.7;}
+
+  .flavs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 14px;}
+  @media(min-width:480px){ .flavs{grid-template-columns:repeat(4,1fr);} }
+  .flav{border:none;cursor:pointer;border-radius:18px;padding:10px 6px 8px;background:var(--card);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink);
+    transition:transform .1s ease;}
+  .flav:active{transform:scale(.93);}
+  .flav:focus-visible,.btn:focus-visible{outline:3px solid #F5B8D4;outline-offset:2px;}
+  .flav .ball{width:clamp(32px,8.5vw,42px);height:clamp(32px,8.5vw,42px);border-radius:50%;
+    box-shadow:inset -4px -5px 0 rgba(0,0,0,.10),0 4px 8px rgba(0,0,0,.2);}
+  .flav .lbl{font-weight:800;font-size:clamp(11px,2.9vw,13px);line-height:1.05;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 16px;font-weight:800;font-size:15px;
+    color:#5a2a45;background:rgba(255,255,255,.85);box-shadow:0 5px 0 rgba(0,0,0,.2);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2);}
+  .btn.eat{background:#F5C6DC;color:#5a2a45;}
+
+  footer{margin-top:22px;font-size:14px;opacity:.65;font-weight:700;}
+
+  @keyframes idle{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  @keyframes chompb{0%{transform:translateY(0) scale(1);}30%{transform:translateY(-6px) scale(1.05);}100%{transform:translateY(0) scale(1);}}
+  @keyframes plop{0%{transform:translateY(-14px) scale(.7);opacity:.5;}60%{transform:translateY(0) scale(1.08);}100%{transform:translateY(0) scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .pinki .body,.pinki.chomp .body{animation:none !important;} .flav{transition:none;} .scoop-anim{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Pinki — les parfums de glace 🍦🩷</h1>
+    <p class="subtitle">Empile des boules… puis régale Pinki !</p>
+
+    <div class="scene">
+      <div class="pinki" id="pinki" aria-hidden="true"></div>
+      <div class="cone" id="cone" aria-hidden="true"></div>
+    </div>
+
+    <div class="now" id="now">Choisis un parfum 👇</div>
+
+    <div class="flavs" id="flavs"></div>
+
+    <div class="actions">
+      <button class="btn eat" id="eat">😋 Manger !</button>
+      <button class="btn" id="undo">↩︎ Enlever</button>
+      <button class="btn" id="empty">🔁 Nouveau</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FLAVOURS=[
+    {fr:"Vanille",   en:"Vanilla",     color:"#F5E7C4", freq:262},
+    {fr:"Chocolat",  en:"Chocolate",   color:"#7A4A28", freq:294},
+    {fr:"Fraise",    en:"Strawberry",  color:"#F4A0C0", freq:330},
+    {fr:"Menthe",    en:"Mint",        color:"#A6E6C4", freq:349},
+    {fr:"Citron",    en:"Lemon",       color:"#F4E04A", freq:392},
+    {fr:"Myrtille",  en:"Blueberry",   color:"#8A78D8", freq:440},
+    {fr:"Pistache",  en:"Pistachio",   color:"#BBD37E", freq:494},
+    {fr:"Caramel",   en:"Caramel",     color:"#D9A159", freq:523},
+    {fr:"Framboise", en:"Raspberry",   color:"#E86A8E", freq:587},
+    {fr:"Orange",    en:"Orange",      color:"#F3A44A", freq:659},
+    {fr:"Bubblegum", en:"Bubblegum",   color:"#F2A6D8", freq:698},
+    {fr:"Chocolat blanc", en:"White chocolate", color:"#F3E8DA", freq:784},
+  ];
+  const MAX=5;
+  let stack=[], soundOn=true, justAdded=false;
+
+  const cone=document.getElementById("cone");
+  const pinki=document.getElementById("pinki");
+  const now=document.getElementById("now");
+
+  function pinkiSVG(){
+    return '<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" style="color:#F58FBE">'
+      + '<g class="body">'
+      + '<ellipse cx="45" cy="138" rx="14" ry="8" fill="currentColor"/>'
+      + '<ellipse cx="75" cy="138" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="34" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="70" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="70" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="74" r="5.2" fill="#5a2440"/><circle cx="74" cy="74" r="5.2" fill="#5a2440"/>'
+      + '<circle cx="46" cy="72" r="1.6" fill="#fff"/><circle cx="72" cy="72" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="92" r="6" fill="#F27DAF" opacity=".6"/><circle cx="86" cy="92" r="6" fill="#F27DAF" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="106" rx="9" ry="5" fill="#7a2b4e"/>'
+      + '</g></svg>';
+  }
+  pinki.innerHTML=pinkiSVG();
+
+  function renderCone(){
+    const R=22, spacing=27, cx=60, coneTopY=205, h=235;
+    let svg='<svg viewBox="0 0 120 '+h+'" xmlns="http://www.w3.org/2000/svg">';
+    svg+='<path d="M42 '+coneTopY+' L78 '+coneTopY+' L60 '+(h-4)+' Z" fill="#E3A857"/>';
+    svg+='<path d="M46 '+(coneTopY+6)+' L74 '+(coneTopY+6)+' M50 '+(coneTopY+22)+' L70 '+(coneTopY+22)+'" stroke="#C68A3E" stroke-width="2" opacity=".6"/>';
+    stack.forEach((f,i)=>{
+      const cy=coneTopY - i*spacing - 4;
+      const isTop=(i===stack.length-1);
+      svg+='<g class="'+(isTop&&justAdded?'scoop-anim':'')+'" style="transform-box:fill-box;transform-origin:'+cx+'px '+cy+'px;">';
+      svg+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="'+f.color+'"/>';
+      svg+='<ellipse cx="'+(cx-6)+'" cy="'+(cy-7)+'" rx="6" ry="4" fill="#fff" opacity=".35"/>';
+      svg+='</g>';
+    });
+    svg+='</svg>';
+    cone.innerHTML=svg; justAdded=false;
+  }
+
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5000;
+    master=ctx.createGain(); master.gain.value=0.7; lp.connect(master); master.connect(ctx.destination); }
+  function ding(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=freq;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.18,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.4); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.45); }
+  function nom(){ if(!soundOn) return; if(!ctx) initAudio(); const t=ctx.currentTime; const o=ctx.createOscillator();
+    o.type="triangle"; o.frequency.setValueAtTime(300,t); o.frequency.exponentialRampToValueAtTime(180,t+0.3);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.2,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.4); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.45); }
+
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.9; u1.pitch=1.1; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.9; u2.pitch=1.12; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function addScoop(f){
+    if(stack.length>=MAX){ now.innerHTML="Quelle grande glace ! 🍦<small>fais-la manger \u00e0 Pinki 😋</small>"; now.style.color="#F5B8D4"; return; }
+    stack.push(f); justAdded=true; renderCone();
+    now.innerHTML=f.fr+" \u00b7 "+f.en+"<small>une boule "+f.fr.toLowerCase()+" 🍨</small>"; now.style.color=f.color==="#F5E7C4"?"#F0D98A":f.color;
+    ding(f.freq); say(f.fr, f.en);
+  }
+  function eat(){
+    if(stack.length===0){ now.innerHTML="Ajoute d'abord des boules 🍨<small>puis « Manger ! »</small>"; return; }
+    pinki.classList.remove("chomp"); void pinki.offsetWidth; pinki.classList.add("chomp");
+    stack.pop(); renderCone(); nom();
+    if(stack.length>0){ now.innerHTML="Miam ! 😋<small>encore "+stack.length+" boule"+(stack.length>1?"s":"")+"…</small>"; now.style.color="#F5B8D4"; setTimeout(()=>{ pinki.classList.remove("chomp"); },500); }
+    else { now.innerHTML="Tout mang\u00e9 ! 😋🍦<small>Pinki s'est r\u00e9gal\u00e9e ! Bravo Neavah</small>"; now.style.color="#F5B8D4"; say("Miam, tout mang\u00e9 !","Yummy, all gone!"); }
+  }
+
+  const flavsBox=document.getElementById("flavs");
+  FLAVOURS.forEach(f=>{
+    const b=document.createElement("button");
+    b.className="flav"; b.setAttribute("aria-label",f.fr);
+    const border = (f.color==="#F5E7C4"||f.color==="#F3E8DA") ? "border:2px solid #EbE0D0;" : "";
+    b.innerHTML='<span class="ball" style="background:'+f.color+';'+border+'"></span><span class="lbl">'+f.fr+'</span>';
+    b.addEventListener("click",()=>addScoop(f));
+    flavsBox.appendChild(b);
+  });
+  document.getElementById("eat").addEventListener("click",eat);
+  document.getElementById("undo").addEventListener("click",()=>{ if(stack.length){ stack.pop(); renderCone();
+    now.textContent=stack.length?"Encore un parfum ? 👇":"Choisis un parfum 👇"; now.style.color="var(--ink)"; } });
+  document.getElementById("empty").addEventListener("click",()=>{ stack=[]; renderCone();
+    now.textContent="Choisis un parfum 👇"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderCone();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

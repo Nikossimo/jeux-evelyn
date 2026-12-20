@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Lapinette fait trembloter son ventre</title>
+<style>
+  :root{ --ink:#5A3A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFF0F6,#F4F0FF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .basket{width:min(70vw,280px);margin:8px auto 0;}.basket svg{width:100%;height:auto;display:block;}
+  .pk svg{width:100%;height:auto;display:block;}
+  .pk.sour svg{animation:sour .5s ease 2;}
+  .tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:440px;margin:10px auto 0;}
+  .c{cursor:pointer;border:none;background:rgba(255,255,255,.7);border-radius:16px;padding:4px 2px;font-weight:800;font-size:11px;color:var(--ink);}
+  .c svg{width:100%;height:auto;display:block;}
+  .c:disabled{opacity:.3;}
+  .count{font-weight:900;margin-top:6px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,150,.3);}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible,.c:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes sq{0%,100%{transform:scale(1)}35%{transform:scale(1.25,.7)}65%{transform:scale(.9,1.1)}}
+  .c.sq svg{animation:sq .45s ease;}
+  @keyframes sour{0%,100%{transform:scale(1)}30%{transform:scale(.92,1.08) rotate(-4deg)}60%{transform:scale(1.06,.94) rotate(4deg)}}
+  @media (prefers-reduced-motion: reduce){ .pk.sour svg,.c.sq svg{animation:none;} }
+  .px{width:min(36vw,150px);margin:0 auto;} .px svg{width:100%;height:auto;display:block;}
+  .px.bop svg{animation:bop .35s ease;} @keyframes bop{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-14px) rotate(-5deg)}70%{transform:translateY(0) rotate(4deg)}}
+  .xylo{display:flex;justify-content:center;align-items:flex-end;gap:5px;margin:10px auto 0;max-width:460px;}
+  .key{border:none;cursor:pointer;border-radius:12px;color:#fff;font-weight:900;font-size:13px;flex:1;padding:0 0 10px;display:flex;align-items:flex-end;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.15);text-shadow:0 1px 2px rgba(0,0,0,.25);}
+  .key:active,.key.hit{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.15);}
+  .key:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .notes{height:34px;font-size:26px;}
+  .px.wig svg{animation:wig .9s ease-in-out; transform-origin:50% 90%;} @keyframes wig{0%,100%{transform:rotate(0)}15%{transform:rotate(7deg) translateX(4px)}30%{transform:rotate(-7deg) translateX(-4px)}45%{transform:rotate(7deg) translateX(4px)}60%{transform:rotate(-7deg) translateX(-4px)}75%{transform:rotate(5deg)}}
+  .px .belly{transform-box:fill-box;transform-origin:50% 50%;} .px.wig .belly,.px.bop .belly{animation:jig .3s ease-in-out 3;} @keyframes jig{0%,100%{transform:scale(1)}25%{transform:scale(1.12,.9) translateX(-3px)}75%{transform:scale(.92,1.08) translateX(3px)}}
+  @media (prefers-reduced-motion: reduce){ .px.bop svg,.px.wig svg,.px .belly{animation:none!important;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lapinette fait trembloter son petit ventre tout rond 🐰🩷🎶</h1>
+  <div class="now" id="now">Joue de la musique pour faire danser Lapinette !<small>Play music to make Lapinette dance!</small></div>
+  <div class="notes" id="notes"></div>
+  <div class="px" id="px"></div>
+  <div class="xylo" id="xylo"></div>
+  <div class="row"><button class="btn" id="song">🎵 Chanson</button><button class="btn" id="wig">🫨 Le ventre !</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  let soundOn=true; const $=id=>document.getElementById(id), now=$("now");
+  const K=[{fr:"do",en:"C",f:523,c:"#E8303A"},{fr:"ré",en:"D",f:587,c:"#F39A3E"},{fr:"mi",en:"E",f:659,c:"#F4CE2E"},{fr:"fa",en:"F",f:698,c:"#6DBE5A"},{fr:"sol",en:"G",f:784,c:"#4FC8E0"},{fr:"la",en:"A",f:880,c:"#3A7AE0"},{fr:"si",en:"B",f:988,c:"#9A5AD8"},{fr:"do",en:"C",f:1047,c:"#F58FBE"}];
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.2; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.2; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function pony(open,munch){ return '<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="146" rx="34" ry="4" fill="rgba(0,0,0,.1)"/>'
+    +'<ellipse cx="46" cy="24" rx="9" ry="24" fill="#F7B0CC" transform="rotate(-10 46 24)"/><ellipse cx="74" cy="24" rx="9" ry="24" fill="#F7B0CC" transform="rotate(10 74 24)"/><ellipse cx="46" cy="26" rx="4" ry="16" fill="#FFE0EC" transform="rotate(-10 46 26)"/><ellipse cx="74" cy="26" rx="4" ry="16" fill="#FFE0EC" transform="rotate(10 74 26)"/>'
+    +'<rect x="22" y="40" width="76" height="104" rx="36" fill="#F7B0CC"/>'
+    +'<g class="belly"><ellipse cx="60" cy="112" rx="34" ry="16" fill="#F07AAE"/><path d="M60 121 C52 115 52 108 56.5 108 C59 108 60 110.5 60 111.5 C60 110.5 61 108 63.5 108 C68 108 68 115 60 121 Z" fill="#fff"/></g><path d="M24 124 L96 124 L106 146 Q60 154 14 146 Z" fill="#FFFFFF" stroke="#F0C8D8" stroke-width="2"/><path d="M20 140 q8 6 16 0 q8 6 16 0 q8 6 16 0 q8 6 16 0 q8 6 16 0" stroke="#F0C8D8" stroke-width="2" fill="none"/>'
+    
+        +'<path d="M80 44 l-10 -7 l0 14 Z M80 44 l10 -7 l0 14 Z" fill="#E85AA0"/><circle cx="80" cy="44" r="4" fill="#D0407E"/>'
+    +'<ellipse cx="46" cy="70" rx="10" ry="12" fill="#fff"/><ellipse cx="74" cy="70" rx="10" ry="12" fill="#fff"/><circle cx="46" cy="73" r="6" fill="#2AC8D8"/><circle cx="74" cy="73" r="6" fill="#2AC8D8"/><circle cx="46" cy="74" r="3" fill="#0A4A58"/><circle cx="74" cy="74" r="3" fill="#0A4A58"/><circle cx="44" cy="70" r="1.6" fill="#fff"/><circle cx="72" cy="70" r="1.6" fill="#fff"/><path d="M37 62 l-5 -5 M41 59 l-3 -6 M83 62 l5 -5 M79 59 l3 -6" stroke="#5a2440" stroke-width="2" stroke-linecap="round"/>'
+    +'<circle cx="34" cy="86" r="5.5" fill="#F9809E" opacity=".5"/><circle cx="86" cy="86" r="5.5" fill="#F9809E" opacity=".5"/><path d="M55 83 L65 83 L60 89 Z" fill="#E86AA6"/>'
+    +(open?'<ellipse cx="60" cy="95" rx="7" ry="'+(munch?2.5:6)+'" fill="#7A2A3A"/><rect x="56" y="'+(munch?92:89)+'" width="8" height="4" rx="1" fill="#fff"/>':'<path d="M53 92 Q60 99 67 92" stroke="#7A2A3A" stroke-width="2.6" fill="none" stroke-linecap="round"/>')
+    +'</svg>'; }
+  let playing=false, hits=0;
+  function bell(f,d){ if(!soundOn) return; tone(f,f,0.45,0.13,d||0,"sine"); tone(f*2,f*2,0.2,0.04,d||0,"triangle"); }
+  function bop(){ const el=$("px"); el.classList.remove("bop"); void el.offsetWidth; el.classList.add("bop"); $("px").innerHTML=pony(true,false); clearTimeout(bop.t); bop.t=setTimeout(()=>{ $("px").innerHTML=pony(false,false); },500); }
+  function note(c){ const n=$("notes"); n.innerHTML='<span style="color:'+c+'">♪</span>'; clearTimeout(note.t); note.t=setTimeout(()=>{ n.innerHTML=""; },500); }
+  function play(i,silent){ const k=K[i]; bell(k.f); bop(); note(k.c); const el=$("k"+i); if(el){ el.classList.add("hit"); setTimeout(()=>el.classList.remove("hit"),180); }
+    if(!silent){ hits++; now.innerHTML=k.fr[0].toUpperCase()+k.fr.slice(1)+" ! 🎵<small>"+k.en+" · Lapinette dances!</small>"; now.style.color=k.c==="#F4CE2E"?"#B89A10":k.c;
+      if(hits%8===0) setTimeout(()=>say("Bravo ! Lapinette adore ta musique !","Lapinette loves your music!"),400); } }
+  const X=$("xylo"); K.forEach((k,i)=>{ const b=document.createElement("button"); b.className="key"; b.id="k"+i; b.style.background=k.c; b.style.height=(150-i*10)+"px"; b.textContent=k.fr; b.setAttribute("aria-label","note "+k.fr); b.addEventListener("click",()=>play(i)); X.appendChild(b); });
+  // Au clair de la lune (traditionnelle, domaine public)
+  const SONG=[0,0,0,1,2,1,0,2,1,1,0];
+  $("song").addEventListener("click",()=>{ if(playing) return; playing=true; now.innerHTML="Au clair de la lune… 🌙🎵<small>A French nursery song</small>"; now.style.color="#9A5AD8";
+    SONG.forEach((n,j)=>setTimeout(()=>{ play(n,true); if(j===SONG.length-1){ playing=false; setTimeout(()=>{ now.innerHTML="Hi hi ! Encore ! 🩷<small>Again!</small>"; },500); } },j*480)); });
+  $("wig").addEventListener("click",()=>{ const el=$("px"); el.classList.remove("wig","bop"); void el.offsetWidth; el.classList.add("wig"); $("px").innerHTML=pony(true,false);
+    [0,2,4,2,0,4].forEach((n,j)=>setTimeout(()=>{ bell(K[n].f); note(K[n].c); },j*150)); tone(300,600,0.15,0.06,0,"square"); tone(600,300,0.15,0.06,0.45,"square");
+    now.innerHTML="Lapinette fait trembloter son petit ventre tout rond ! Bloub bloub ! Hi hi ! 🩷<small>Lapinette wobbles her round tummy! Jiggle jiggle!</small>"; now.style.color="#D0407E"; say("Lapinette fait trembloter son petit ventre tout rond ! Bloub bloub bloub ! Hi hi, c'est rigolo !","Lapinette wobbles her round little tummy! Jiggle jiggle! So funny!");
+    setTimeout(()=>{ $("px").innerHTML=pony(false,false); },1000); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  $("px").innerHTML=pony(false,false);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les 5 bonbons de couleur</title>
+<style>
+  :root{ --ink:#3A3A50; }
+  *{box-sizing:border-box;} html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(180deg,#F2F6FF,#FFF0F6);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,27px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,23px);font-weight:900;min-height:2.3em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px;}
+  .dr{border:none;background:#fff;border-radius:18px;padding:6px 2px 8px;cursor:pointer;box-shadow:0 5px 0 rgba(90,110,150,.2);font-weight:900;font-size:12px;color:var(--ink);}
+  .dr svg{width:100%;height:auto;display:block;}
+  .dr .cap{transform-box:fill-box;transform-origin:50% 50%;}
+  .dr.tw .cap{animation:tw .6s ease forwards;}
+  .dr:focus-visible,.btn:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,110,150,.2);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes tw{0%{transform:rotate(0) translateY(0)}60%{transform:rotate(-200deg) translateY(-4px)}100%{transform:rotate(-360deg) translateY(-14px);opacity:.0}}
+  @media (prefers-reduced-motion: reduce){ .dr.tw .cap{animation:none;opacity:0;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les 5 bonbons de couleur ! 🍬</h1>
+  <div class="now" id="now">Touche un bonbon : on le déballe et on le mange !<small>Tap a candy: unwrap it and eat it!</small></div>
+  <div class="grid" id="grid"></div>
+  <div class="row"><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const D=[{fr:"rouge",en:"red",ffr:"fraise",fen:"strawberry",c:"#F86A7A",d:"#C83A4A"},{fr:"vert",en:"green",ffr:"pomme verte",fen:"green apple",c:"#8ADC6A",d:"#3AA04A"},
+    {fr:"rose",en:"pink",ffr:"barbe à papa",fen:"cotton candy",c:"#FF9AC8",d:"#E0609A"},{fr:"bleu",en:"blue",ffr:"framboise bleue",fen:"blue raspberry",c:"#6AB0F8",d:"#2A78C8"},
+    {fr:"orange",en:"orange",ffr:"orange",fen:"orange",c:"#FFAA50",d:"#E07A20"}];
+  const lvl=D.map(()=>1); let soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  // ---- audio
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+
+
+  function bottle(i){ const d=D[i], n=Math.round(lvl[i]*3); let s='<svg viewBox="0 0 60 120" xmlns="http://www.w3.org/2000/svg">';
+    const P=[[30,92],[30,64],[30,36]];
+    for(let k=0;k<3;k++){ const p=P[k];
+      if(k<n) s+='<path d="M'+(p[0]-14)+' '+p[1]+' L'+(p[0]-25)+' '+(p[1]-8)+' L'+(p[0]-25)+' '+(p[1]+8)+' Z M'+(p[0]+14)+' '+p[1]+' L'+(p[0]+25)+' '+(p[1]-8)+' L'+(p[0]+25)+' '+(p[1]+8)+' Z" fill="'+d.d+'"/><ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="16" ry="12" fill="'+d.c+'" stroke="'+d.d+'" stroke-width="1.5"/><ellipse cx="'+(p[0]-5)+'" cy="'+(p[1]-5)+'" rx="5" ry="2.5" fill="#fff" opacity=".55"/>'
+        +(k===0?'<circle cx="25" cy="94" r="1.8" fill="#3A3A50"/><circle cx="35" cy="94" r="1.8" fill="#3A3A50"/><path d="M27 98 Q30 101 33 98" stroke="#3A3A50" stroke-width="1.5" fill="none" stroke-linecap="round"/>':'');
+      else s+='<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="16" ry="12" fill="none" stroke="#D8DEE8" stroke-width="1.5" stroke-dasharray="3 3"/>'; }
+    return s+'</svg>'; }
+  function draw(){ $("grid").innerHTML=D.map((d,i)=>'<button class="dr" data-i="'+i+'" aria-label="'+d.fr+', '+d.ffr+'">'+bottle(i)+d.fr+'<br><span style="font-weight:700;opacity:.7">'+d.ffr+'</span></button>').join(''); }
+  function msg(fr,en,c){ now.innerHTML=fr+"<small>"+en+"</small>"; now.style.color=c; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+  $("grid").addEventListener("click",e=>{ const b=e.target.closest(".dr"); if(!b) return; const i=+b.dataset.i, d=D[i];
+    if(lvl[i]<=0){ msg("Plus de bonbons "+(d.mp||(d.fr.endsWith("e")&&d.fr!=="orange"?d.fr+"s":d.fr==="orange"?"orange":d.fr+"s"))+" ! Touche 🔁 pour en remettre.","No more "+d.en+" candies!",d.d); return; }
+    b.classList.add("tw"); [0,.08,.16].forEach(t=>tone(1500,1100,0.05,0.05,t,"square")); tone(900,1300,0.15,0.05,0.25,"triangle");
+    setTimeout(()=>{ lvl[i]=Math.max(0,lvl[i]-0.34); if(lvl[i]<0.05) lvl[i]=0; [0,.15,.3].forEach(t=>tone(420,260,0.12,0.08,t)); const keep=b.classList.contains("tw"); draw(); },650);
+    msg("Crac crac, on déballe… miam ! "+d.fr.charAt(0).toUpperCase()+d.fr.slice(1)+" : "+d.ffr+" ! 🍬","Unwrap… yum yum! "+d.en.charAt(0).toUpperCase()+d.en.slice(1)+": "+d.fen+"!",d.d); });
+  $("reset").addEventListener("click",()=>{ lvl.fill(1); draw(); tone(600,900,0.2,0.08); msg("Tous les bonbons sont revenus !","All the candies are back!","#6A4AC0"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

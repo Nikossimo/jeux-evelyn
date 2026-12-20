@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La famille des slimes</title>
+<style>
+  :root{
+    --bg1:#20233A; --bg2:#333A58; --bg3:#3E4A66;
+    --ink:#F3F6FF;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:620px;margin:0 auto;padding:18px 16px 40px;text-align:center;}
+  h1{font-size:clamp(21px,5.2vw,34px);margin:6px 0 2px;text-shadow:0 0 18px rgba(150,220,180,.35);}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.9;font-weight:700;margin:0 0 8px;}
+
+  .now{font-size:clamp(22px,6vw,34px);font-weight:900;min-height:1.2em;margin:6px 0 2px;transition:color .3s ease;
+    text-shadow:0 2px 12px rgba(0,0,0,.25);}
+  .now small{display:block;font-size:clamp(13px,3.4vw,16px);font-weight:800;opacity:.72;color:var(--ink);text-shadow:none;}
+
+  .row{display:flex;justify-content:center;align-items:flex-end;gap:6px;flex-wrap:wrap;min-height:170px;margin:10px 0 6px;}
+  .slime{border:none;background:none;padding:0;cursor:pointer;flex:1;min-width:76px;max-width:120px;}
+  .slime svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25));}
+  .blob{transform-box:fill-box;transform-origin:bottom center;}
+  .slime.squish .blob{animation:squish .6s ease;}
+  .slime:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:3px;border-radius:20px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:#2f3560;background:rgba(255,255,255,.9);box-shadow:0 5px 0 rgba(0,0,0,.22);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22);}
+
+  footer{margin-top:20px;font-size:14px;opacity:.66;font-weight:700;}
+
+  @keyframes squish{
+    0%{transform:scale(1,1);}
+    25%{transform:scale(1.18,.78);}
+    50%{transform:scale(.9,1.12);}
+    72%{transform:scale(1.06,.95);}
+    100%{transform:scale(1,1);}
+  }
+  @media (prefers-reduced-motion: reduce){ .slime.squish .blob{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La famille des slimes 🫧</h1>
+    <p class="subtitle">Touche un slime pour le faire trembloter !</p>
+
+    <div class="now" id="now">Touche un slime 👇</div>
+
+    <div class="row" id="row"></div>
+
+    <div class="actions">
+      <button class="btn" id="all">🫧 Tous trembloter</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const SLIMES=[
+    {id:"rouge",fr:"Rouge",en:"Red",   css:"#E8484A", hi:"#FF8082", eye:"#5a1a1c", size:1.00, freq:196},
+    {id:"bleu", fr:"Bleu", en:"Blue",  css:"#3B82D6", hi:"#7FB4F0", eye:"#12294a", size:1.12, freq:220},
+    {id:"vert", fr:"Vert", en:"Green", css:"#5CC24E", hi:"#9BE68A", eye:"#22441c", size:1.20, freq:247},
+    {id:"rose", fr:"Rose", en:"Pink",  css:"#F58FBE", hi:"#FFC0DE", eye:"#5a2440", size:1.06, freq:262},
+    {id:"noir", fr:"Noir", en:"Black", css:"#3A3A42", hi:"#6A6A76", eye:"#c9c9d2", size:0.86, freq:175},
+  ];
+  let soundOn=true;
+
+  const now=document.getElementById("now");
+  const row=document.getElementById("row");
+
+  function slimeSVG(s){
+    return '<svg viewBox="0 0 130 110" xmlns="http://www.w3.org/2000/svg">'
+      + '<g class="blob">'
+      // corps de slime bien mou avec gouttes
+      + '<path d="M18 66 Q10 40 34 30 Q40 12 62 20 Q78 10 92 26 Q120 32 116 62 '
+      + 'Q118 84 96 88 Q98 100 88 100 Q80 100 80 90 Q65 94 50 90 '
+      + 'Q50 102 40 102 Q31 102 33 90 Q20 86 18 66 Z" fill="'+s.css+'"/>'
+      // brillance
+      + '<ellipse cx="46" cy="42" rx="16" ry="9" fill="'+s.hi+'" opacity=".55" transform="rotate(-20 46 42)"/>'
+      + '<circle cx="92" cy="40" r="4" fill="'+s.hi+'" opacity=".5"/>'
+      // yeux
+      + '<ellipse cx="52" cy="60" rx="8" ry="10" fill="#fff"/><ellipse cx="80" cy="60" rx="8" ry="10" fill="#fff"/>'
+      + '<circle cx="52" cy="63" r="3.6" fill="'+s.eye+'"/><circle cx="80" cy="63" r="3.6" fill="'+s.eye+'"/>'
+      + '<circle cx="50.5" cy="61" r="1.2" fill="#fff"/><circle cx="78.5" cy="61" r="1.2" fill="#fff"/>'
+      // sourire
+      + '<path d="M56 74 Q66 82 76 74" stroke="'+s.eye+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+      + '</g></svg>';
+  }
+
+  /* audio — blorp doux */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=1600;
+    master=ctx.createGain(); master.gain.value=0.6; lp.connect(master); master.connect(ctx.destination); }
+  function blorp(freq,when){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=(when||ctx.currentTime);
+    const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(freq*1.6,t); o.frequency.exponentialRampToValueAtTime(freq*0.7,t+0.18);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.26,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.3);
+  }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function poke(s,el,silentVoice){
+    el.classList.remove("squish"); void el.offsetWidth; el.classList.add("squish");
+    blorp(s.freq);
+    now.innerHTML=s.fr+" · "+s.en+"<small>slime "+s.fr.toLowerCase()+" 🫧</small>";
+    now.style.color=s.css==="#3A3A42"?"#8a8a96":s.css;
+    if(!silentVoice) say(s.fr, s.en);
+  }
+
+  SLIMES.forEach(s=>{
+    const b=document.createElement("button");
+    b.className="slime"; b.id="sl-"+s.id; b.setAttribute("aria-label","Slime "+s.fr);
+    b.style.maxWidth=(120*s.size)+"px";
+    b.innerHTML=slimeSVG(s);
+    b.addEventListener("click",()=>poke(s,b));
+    row.appendChild(b);
+  });
+
+  document.getElementById("all").addEventListener("click",()=>{
+    if(!ctx) initAudio(); if(ctx && ctx.state==="suspended") ctx.resume();
+    SLIMES.forEach((s,i)=>{
+      setTimeout(()=>{ const el=document.getElementById("sl-"+s.id); poke(s,el,true); }, i*220);
+    });
+    setTimeout(()=>{ now.innerHTML="Toute la famille tremblote ! 🫧<small>Bravo Neavah !</small>"; now.style.color="#9BE68A"; }, SLIMES.length*220+200);
+  });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sprunki — Mélange des couleurs</title>
+<style>
+  :root{
+    --bg1:#2B2450; --bg2:#3D3470; --bg3:#544a95;
+    --cream:#FFF6E9; --ink:#FFF6E9; --card:rgba(255,255,255,.10);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--bg1),var(--bg2) 60%,var(--bg3));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:18px 16px 40px;text-align:center;}
+  h1{font-size:clamp(22px,5.6vw,38px);margin:6px 0 2px;text-shadow:0 0 16px rgba(150,130,220,.5);}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.9;font-weight:700;margin:0 0 8px;}
+
+  /* scène du Sprunki */
+  .stage{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0 4px;}
+  .floor{width:min(260px,70vw);height:14px;border-radius:50%;
+    background:rgba(0,0,0,.25);filter:blur(2px);margin-top:-6px;}
+  .sprunki{width:clamp(140px,40vw,180px);color:#C9C9D6;animation:idle 2.6s ease-in-out infinite;}
+  .sprunki.sing{animation:singbob .5s ease;}
+  .sprunki svg{width:100%;height:auto;display:block;transition:color .5s ease;}
+  .mouth{transform-box:fill-box;transform-origin:center;transition:transform .2s ease;}
+  .sprunki.sing .mouth{transform:scaleY(2.6);}
+
+  .now{font-size:clamp(20px,5.4vw,28px);font-weight:900;min-height:1.3em;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;margin-top:2px;}
+
+  .recipe{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px 0 14px;}
+  .chip{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:14px;
+    padding:5px 11px;font-weight:800;font-size:14px;}
+  .chip .dot{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2);}
+  .chip.zero{opacity:.4;}
+
+  .paints{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 18px;}
+  @media(max-width:460px){ .paints{grid-template-columns:repeat(2,1fr);} }
+  .paint{border:none;cursor:pointer;border-radius:20px;padding:12px 6px 10px;
+    background:var(--card);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;gap:7px;transition:transform .1s ease;}
+  .paint:active{transform:scale(.93);}
+  .paint:focus-visible{outline:3px solid #B7A6F0;outline-offset:2px;}
+  .paint .blob{width:clamp(42px,11vw,54px);height:clamp(42px,11vw,54px);border-radius:50%;
+    box-shadow:inset -5px -6px 0 rgba(0,0,0,.12),0 5px 8px rgba(0,0,0,.2);}
+  .paint .lbl{font-weight:800;font-size:clamp(13px,3.4vw,16px);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:#3a2f5e;background:#FCEFC7;box-shadow:0 5px 0 rgba(0,0,0,.2);
+    transition:transform .1s ease, box-shadow .1s ease;}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2);}
+  .btn.ghost{background:rgba(255,255,255,.85);}
+  .btn:focus-visible{outline:3px solid #B7A6F0;outline-offset:3px;}
+
+  footer{margin-top:22px;font-size:14px;opacity:.65;font-weight:700;}
+
+  @keyframes idle{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+  @keyframes singbob{0%{transform:translateY(0) scale(1);}35%{transform:translateY(-14px) scale(1.06);}
+    70%{transform:translateY(-4px) scale(1.02);}100%{transform:translateY(0) scale(1);}}
+  @media (prefers-reduced-motion: reduce){
+    .sprunki,.sprunki.sing{animation:none !important;}
+    .paint{transition:none;}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Sprunki — Mélange des couleurs 🎨</h1>
+    <p class="subtitle">Touche les gouttes : le Sprunki prend la couleur et chante !</p>
+
+    <div class="stage">
+      <div class="sprunki" id="sprunki" aria-hidden="true"></div>
+      <div class="floor"></div>
+      <div class="now" id="now">Touche une goutte 🎨</div>
+    </div>
+
+    <div class="recipe" id="recipe"></div>
+
+    <div class="paints" id="paints"></div>
+
+    <div class="actions">
+      <button class="btn ghost" id="undo">↩︎ Annuler</button>
+      <button class="btn" id="empty">🫗 Vider</button>
+      <button class="btn ghost" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const PAINTS=[
+    {id:"rouge",name:"Rouge",css:"#E23B3B",prim:"r",freq:261.63},
+    {id:"jaune",name:"Jaune",css:"#F4CE2E",prim:"y",freq:329.63},
+    {id:"bleu", name:"Bleu", css:"#3B6FD6",prim:"b",freq:392.00},
+    {id:"blanc",name:"Blanc",css:"#FFFFFF",prim:"w",freq:523.25},
+  ];
+  const counts={r:0,y:0,b:0,w:0};
+  const history=[];
+  let soundOn=true;
+
+  /* ---- Sprunki (personnage original, style blob) ---- */
+  function sprunkiSVG(){
+    return `<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/>
+      <ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>
+      <rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>
+      <ellipse cx="48" cy="66" rx="13" ry="16" fill="#fff"/>
+      <ellipse cx="74" cy="66" rx="13" ry="16" fill="#fff"/>
+      <circle cx="48" cy="70" r="5.2" fill="#2b2440"/>
+      <circle cx="74" cy="70" r="5.2" fill="#2b2440"/>
+      <circle cx="46" cy="68" r="1.6" fill="#fff"/>
+      <circle cx="72" cy="68" r="1.6" fill="#fff"/>
+      <ellipse class="mouth" cx="61" cy="96" rx="9" ry="4" fill="#2b2440"/>
+      <ellipse cx="40" cy="44" rx="8" ry="6" fill="#fff" opacity=".25"/>
+    </svg>`;
+  }
+  const sprunki=document.getElementById("sprunki");
+  sprunki.innerHTML=sprunkiSVG();
+
+  /* ---- mélange peinture RYB ---- */
+  const C={
+    "000":[1,1,1],"100":[0.89,0.23,0.23],"010":[0.96,0.81,0.18],"001":[0.16,0.37,0.72],
+    "110":[0.95,0.55,0.15],"101":[0.55,0.20,0.60],"011":[0.16,0.66,0.35],"111":[0.22,0.16,0.12]
+  };
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  function ryb2rgb(r,y,b){
+    const o=[0,0,0];
+    for(let i=0;i<3;i++){
+      const x0=lerp(lerp(C["000"][i],C["001"][i],b),lerp(C["010"][i],C["011"][i],b),y);
+      const x1=lerp(lerp(C["100"][i],C["101"][i],b),lerp(C["110"][i],C["111"][i],b),y);
+      o[i]=lerp(x0,x1,r);
+    }
+    return o.map(v=>Math.round(Math.max(0,Math.min(1,v))*255));
+  }
+  function currentColor(){
+    const m=Math.max(counts.r,counts.y,counts.b);
+    let rgb = m===0 ? [230,230,235] : ryb2rgb(counts.r/m,counts.y/m,counts.b/m);
+    const total=counts.r+counts.y+counts.b;
+    if(counts.w>0){ const w=counts.w/(counts.w+Math.max(total,1))*0.9; rgb=rgb.map(v=>Math.round(lerp(v,255,w))); }
+    return rgb;
+  }
+
+  const NAMES=[
+    ["Rouge","Red",[220,50,50]],["Orange","Orange",[240,140,40]],["Jaune","Yellow",[245,215,60]],
+    ["Vert","Green",[60,170,90]],["Vert clair","Light green",[150,210,130]],["Bleu","Blue",[55,100,205]],
+    ["Bleu clair","Light blue",[130,175,230]],["Turquoise","Turquoise",[60,190,185]],["Violet","Purple",[140,75,175]],
+    ["Rose","Pink",[240,150,190]],["Marron","Brown",[130,85,45]],["Gris","Grey",[155,150,160]],
+    ["Blanc","White",[248,248,248]],["Noir","Black",[45,40,45]]
+  ];
+  function nameOf(rgb){
+    let best=NAMES[0],bd=Infinity;
+    for(const n of NAMES){ const d=(rgb[0]-n[2][0])**2+(rgb[1]-n[2][1])**2+(rgb[2]-n[2][2])**2; if(d<bd){bd=d;best=n;} }
+    return best;
+  }
+
+  /* ---- audio doux ---- */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4800;
+    master=ctx.createGain(); master.gain.value=0.7;
+    lp.connect(master); master.connect(ctx.destination);
+  }
+  function boop(freq){
+    if(!soundOn) return;
+    if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime;
+    // petit "boop" doux facon Sprunki
+    const o=ctx.createOscillator(); o.type="triangle";
+    o.frequency.setValueAtTime(freq*0.7,t);
+    o.frequency.exponentialRampToValueAtTime(freq,t+0.08);
+    const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(0.22,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.45);
+  }
+
+  /* ---- rendu ---- */
+  const now=document.getElementById("now");
+  const recipe=document.getElementById("recipe");
+  function render(){
+    const total=counts.r+counts.y+counts.b+counts.w;
+    const rgb=currentColor();
+    sprunki.style.color=`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+    if(total===0){
+      now.textContent="Touche une goutte 🎨"; now.style.color="var(--ink)";
+    }else{
+      const nm=nameOf(rgb);
+      now.innerHTML=`${nm[0]} · ${nm[1]}<small>le Sprunki est ${nm[0].toLowerCase()} !</small>`;
+      now.style.color=`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+    }
+    recipe.innerHTML=PAINTS.map(p=>{
+      const c=counts[p.prim];
+      return `<span class="chip${c===0?' zero':''}"><span class="dot" style="background:${p.css}"></span>${p.name} ${c}</span>`;
+    }).join("");
+  }
+
+  function sing(){
+    sprunki.classList.remove("sing"); void sprunki.offsetWidth; sprunki.classList.add("sing");
+  }
+
+  function addPaint(p){
+    counts[p.prim]++; history.push(p.prim);
+    render(); sing(); boop(p.freq);
+  }
+
+  /* ---- boutons ---- */
+  const paintsBox=document.getElementById("paints");
+  PAINTS.forEach(p=>{
+    const b=document.createElement("button");
+    b.className="paint"; b.setAttribute("aria-label","Ajouter "+p.name);
+    const border = p.id==="blanc" ? "border:2px solid #E6E0F0;" : "";
+    b.innerHTML=`<span class="blob" style="background:${p.css};${border}"></span><span class="lbl">${p.name}</span>`;
+    b.addEventListener("click",()=>addPaint(p));
+    paintsBox.appendChild(b);
+  });
+
+  document.getElementById("undo").addEventListener("click",()=>{
+    const last=history.pop(); if(last){ counts[last]=Math.max(0,counts[last]-1); render(); }
+  });
+  document.getElementById("empty").addEventListener("click",()=>{
+    counts.r=counts.y=counts.b=counts.w=0; history.length=0; render();
+  });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn;
+    this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent = soundOn ? "🔊 Son" : "🔇 Silence";
+  });
+
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

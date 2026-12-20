@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sucette citron vert · Lime Lollipop</title>
+<style>
+  :root{--bg1:#f1f9e4;--bg2:#eaf3ee;--ink:#5a3b5c;--card:#ffffffd9;--pink:#f48fb1;--lav:#c9b6f2;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(170deg,var(--bg1),var(--bg2));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:10px;padding:10px 12px 0}
+  .round{width:52px;height:52px;border-radius:50%;background:var(--card);font-size:24px;box-shadow:0 4px 0 #e3c6d9;flex:none}
+  .round:active{transform:translateY(3px);box-shadow:0 1px 0 #e3c6d9}
+  #eq{margin-left:auto;background:var(--card);border-radius:24px;padding:6px 12px;display:flex;align-items:center;gap:4px;font-size:22px;font-weight:800;box-shadow:0 4px 0 #e3c6d9}
+  #eq svg{width:34px;height:34px}
+  #eq .ok{opacity:.25;transition:opacity .4s}
+  #eq .ok.on{opacity:1}
+  #talk{display:flex;align-items:center;gap:8px;padding:8px 12px 0}
+  #chef{width:clamp(90px,22vmin,130px);flex:none;transition:transform .3s}
+  #chef.jump{animation:jump .5s ease 2}
+  #bubble{background:#fff;border-radius:22px;padding:10px 16px;position:relative;box-shadow:0 3px 0 #ead3e2;flex:1;max-width:620px}
+  #bubble:before{content:"";position:absolute;left:-10px;top:26px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+  #fr{font-size:clamp(18px,4.2vw,26px);font-weight:800}
+  #en{font-size:clamp(14px,3.3vw,19px);opacity:.6}
+  #stage{position:relative;flex:1;touch-action:none;overflow:hidden}
+  .ing{position:absolute;width:clamp(100px,24vmin,160px);transform:translate(-50%,-50%);z-index:5;filter:drop-shadow(0 8px 6px #a0608033);cursor:grab}
+  .ing.breathe{animation:breathe 2.2s ease-in-out infinite}
+  .ing .lbl{display:block;text-align:center;font-weight:800;font-size:15px;margin-top:2px}
+  .ing .lbl small{display:block;font-weight:600;opacity:.6;font-size:12px}
+  #bowl{position:absolute;left:50%;top:70%;width:clamp(200px,50vmin,330px);transform:translate(-50%,-50%);z-index:3;transition:transform .2s}
+  #bowl.over{transform:translate(-50%,-50%) scale(1.08)}
+  #spoon{position:absolute;width:70px;z-index:6;pointer-events:none;opacity:0;transform:translate(-30%,-85%) rotate(20deg)}
+  #bar{position:absolute;left:50%;top:calc(70% + clamp(100px,25vmin,165px));transform:translateX(-50%);width:min(60vw,300px);height:16px;border-radius:10px;background:#ffffffaa;overflow:hidden;opacity:0;transition:opacity .3s}
+  #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9b6f2,#f48fb1);border-radius:10px}
+  #pop{position:absolute;left:50%;top:50%;width:clamp(150px,36vmin,230px);transform:translate(-50%,-50%) scale(0);z-index:7;cursor:pointer}
+  #hand{position:absolute;font-size:60px;z-index:9;pointer-events:none;opacity:0;left:0;top:0}
+  #again{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:none;background:#7cc95a;color:#fff;font-size:22px;font-weight:800;border-radius:24px;padding:14px 26px;box-shadow:0 5px 0 #4f9a32;z-index:10}
+  .fx{position:absolute;font-size:40px;pointer-events:none;z-index:8}
+  .crumb{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:8}
+  footer{text-align:center;font-size:14px;opacity:.7;padding:4px 0 8px}
+  @keyframes breathe{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
+  @keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
+  @media (prefers-reduced-motion:reduce){.ing.breathe,#chef.jump{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <button class="round" id="repeat" aria-label="Répéter">🗣️</button>
+    <button class="round" id="snd" aria-label="Son">🔊</button>
+    <div id="eq">
+      <svg viewBox="0 0 100 100" class="ok" id="eqR"><use href="#gRasp"/></svg>+
+      <svg viewBox="0 0 100 120" class="ok" id="eqC"><use href="#gPop"/></svg>=
+      <svg viewBox="0 0 100 120" class="ok" id="eqP"><use href="#gPopR"/></svg>
+    </div>
+  </div>
+
+  <div id="talk">
+    <svg id="chef" viewBox="0 0 140 150" aria-label="Grenouille vert clair">
+      <circle cx="42" cy="46" r="24" fill="#b5e36a"/><circle cx="98" cy="46" r="24" fill="#b5e36a"/>
+      <ellipse cx="70" cy="92" rx="60" ry="46" fill="#b5e36a"/>
+      <ellipse cx="70" cy="110" rx="38" ry="22" fill="#e3f6c2"/>
+      <g id="eyes"><circle cx="42" cy="44" r="15" fill="#fff"/><circle cx="98" cy="44" r="15" fill="#fff"/>
+        <circle cx="44" cy="46" r="8" fill="#2e3a24"/><circle cx="96" cy="46" r="8" fill="#2e3a24"/><circle cx="47" cy="42" r="3" fill="#fff"/><circle cx="99" cy="42" r="3" fill="#fff"/></g>
+      <circle cx="62" cy="78" r="2.5" fill="#6a9a32"/><circle cx="78" cy="78" r="2.5" fill="#6a9a32"/>
+      <path d="M36 92 Q70 114 104 92" stroke="#4f7a24" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <ellipse id="mouth" cx="70" cy="102" rx="7" ry="3" fill="#c0466a"/>
+      <circle cx="26" cy="96" r="8" fill="#ff8fb8" opacity=".5"/><circle cx="114" cy="96" r="8" fill="#ff8fb8" opacity=".5"/>
+    </svg>
+    <div id="bubble"><div id="fr"></div><div id="en"></div></div>
+  </div>
+
+  <div id="stage">
+    <svg id="bowl" viewBox="0 0 200 140">
+      <ellipse cx="100" cy="40" rx="92" ry="22" fill="#a68bd8"/>
+      <ellipse cx="100" cy="42" rx="84" ry="17" id="batter" fill="#f3e3d0"/>
+      <g id="pieces"></g>
+      <g id="swirl" opacity="0"><path d="M60 42 q20 -12 40 0 t40 0" stroke="#e46a99" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M70 48 q15 -8 30 0 t30 0" stroke="#8a5a3c" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+      <path d="M8 40 Q20 132 100 132 Q180 132 192 40 Q180 62 100 62 Q20 62 8 40Z" fill="#c9b6f2"/>
+      <path d="M30 80 Q60 110 100 112" stroke="#ffffff88" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="140" cy="95" r="5" fill="#fff" opacity=".8"/><circle cx="158" cy="82" r="4" fill="#fff" opacity=".8"/>
+    </svg>
+    <div id="bar"><i id="barFill"></i></div>
+
+    <div class="ing" id="ingR" data-k="R">
+      <svg viewBox="0 0 100 100"><use href="#gRasp"/></svg>
+      <span class="lbl">Citron vert<small>Lime</small></span>
+    </div>
+    <div class="ing" id="ingC" data-k="C">
+      <svg viewBox="0 0 100 120"><use href="#gPop"/></svg>
+      <span class="lbl">Sucette<small>Lollipop</small></span>
+    </div>
+
+    <svg id="spoon" viewBox="0 0 40 120"><rect x="16" y="30" width="8" height="88" rx="4" fill="#d9a066"/><ellipse cx="20" cy="18" rx="15" ry="18" fill="#e8b67c"/></svg>
+
+    <svg id="pop" viewBox="0 0 100 120">
+      <defs><mask id="biteMask"><rect width="100" height="120" fill="#fff"/><g id="bites"></g></mask></defs>
+      <rect x="46" y="58" width="8" height="60" rx="4" fill="#fff" stroke="#eadbe6" stroke-width="2"/>
+      <g mask="url(#biteMask)"><use href="#gPopRball"/></g>
+    </svg>
+
+    <div id="hand">👆</div>
+    <button id="again">Encore ! · Again! 🔁</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+
+<!-- Dessins réutilisables -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="gRasp">
+      <circle cx="50" cy="54" r="38" fill="#5aa832"/>
+      <circle cx="50" cy="54" r="32" fill="#d8f29a"/>
+      <circle cx="50" cy="54" r="28" fill="#a8dc5a"/>
+      <g stroke="#e8f8c8" stroke-width="3">
+        <path d="M50 54 L50 26"/><path d="M50 54 L74 40"/><path d="M50 54 L74 68"/><path d="M50 54 L50 82"/><path d="M50 54 L26 68"/><path d="M50 54 L26 40"/></g>
+      <circle cx="50" cy="54" r="4" fill="#e8f8c8"/>
+    </g>
+    <g id="gPopBall">
+      <circle cx="50" cy="40" r="32" fill="#fff6e8"/>
+      <path d="M50 40 m-4 0 a4 4 0 1 1 8 0 a10 10 0 1 1 -18 0 a16 16 0 1 1 30 0 a22 22 0 1 1 -42 0" stroke="#ffb3d0" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g fill="#fff" opacity=".8"><circle cx="30" cy="22" r="6"/></g>
+    </g>
+    <g id="gPop"><rect x="46" y="58" width="8" height="60" rx="4" fill="#fff" stroke="#eadbe6" stroke-width="2"/><use href="#gPopBall"/></g>
+    <g id="gPopRball">
+      <circle cx="50" cy="40" r="32" fill="#a8dc5a"/>
+      <path d="M50 40 m-4 0 a4 4 0 1 1 8 0 a10 10 0 1 1 -18 0 a16 16 0 1 1 30 0 a22 22 0 1 1 -42 0" stroke="#f0fad8" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g fill="#fff" opacity=".7"><circle cx="30" cy="22" r="7"/><circle cx="40" cy="16" r="4"/></g>
+      <g transform="translate(60 -8) scale(.28)"><use href="#gRasp"/></g>
+    </g>
+    <g id="gPopR"><rect x="46" y="58" width="8" height="60" rx="4" fill="#fff" stroke="#eadbe6" stroke-width="2"/><use href="#gPopRball"/></g>
+  </defs>
+</svg>
+
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage'),bowl=$('bowl'),hand=$('hand'),pop=$('pop');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let soundOn=true,state='add',added={R:false,C:false},mixAmt=0,bites=0,line=['',''],idleT=null;
+const MIX_GOAL=1800,BITES=4;
+
+/* ---------- Son ---------- */
+let ac=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.16,when=0,f2){
+  if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);
+}
+function noise(d=.12,v=.12,hp=1500){
+  if(!soundOn||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),c=n.getChannelData(0);
+  for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=hp;g.gain.value=v;
+  s.buffer=n;s.connect(f).connect(g).connect(ac.destination);s.start();
+}
+const sPlop=()=>{tone(300,.18,'sine',.2,0,120);};
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.15,i*.09));
+const sCrunch=()=>{noise(.14,.18,1200);setTimeout(()=>noise(.08,.12,2500),70);};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){
+  if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{if(!t)return;const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.9;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});
+}
+function talk(fr,en,speak=true){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;if(speak)say(fr,en);}
+function chefHappy(){const c=$('chef');c.classList.remove('jump');void c.offsetWidth;c.classList.add('jump');}
+function mouth(open){const m=$('mouth');m.setAttribute('ry',open?12:4);m.setAttribute('rx',open?11:7);}
+
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+$('again').onclick=()=>{unlock();start();};
+
+/* ---------- Mise en place ---------- */
+function setPos(el,l,t){el.style.left=l+'%';el.style.top=t+'%';el.style.transform='';}
+function start(){
+  state='add';added={R:false,C:false};mixAmt=0;bites=0;
+  $('again').style.display='none';
+  ['eqR','eqC','eqP'].forEach(i=>$(i).classList.remove('on'));
+  $('pieces').innerHTML='';$('bites').innerHTML='';
+  $('batter').setAttribute('fill','#f3e3d0');$('swirl').setAttribute('opacity',0);
+  $('barFill').style.width='0';$('bar').style.opacity=0;
+  pop.getAnimations().forEach(a=>a.cancel());pop.style.transform='translate(-50%,-50%) scale(0)';
+  bowl.style.display='';
+  ['ingR','ingC'].forEach(id=>{const e=$(id);e.getAnimations().forEach(a=>a.cancel());e.style.display='';e.style.opacity=1;e.classList.add('breathe');});
+  setPos($('ingR'),22,24);setPos($('ingC'),78,24);
+  mouth(false);
+  talk('Coâ coâ ! Je suis la petite grenouille. Mets le citron vert et la sucette dans le bol !',"Ribbit! I'm the little frog. Put the lime and the lollipop in the bowl!");
+  setTimeout(hint,1500);
+}
+
+/* ---------- Main d'aide ---------- */
+function ctr(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};}
+function clearHint(){hand.getAnimations().forEach(a=>a.cancel());hand.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,6000);}
+function hint(){
+  clearHint();const T=(x,y,s=1)=>`translate(${x}px,${y}px) scale(${s})`;let from,k,o={duration:2000,iterations:RM?1:2,easing:'ease-in-out'};
+  if(state==='add'){
+    const id=!added.R?'ingR':(!added.C?'ingC':null);if(!id)return;
+    from=ctr($(id));const b=ctr(bowl);
+    k=[{opacity:0,transform:T(0,0)},{opacity:1,transform:T(0,0,.9),offset:.15},{opacity:1,transform:T(b.x-from.x,b.y-from.y-20,.9),offset:.8},{opacity:0,transform:T(b.x-from.x,b.y-from.y-20)}];
+  }else if(state==='mix'){
+    from=ctr(bowl);from.y-=40;
+    k=[{opacity:1,transform:T(-50,0)},{transform:T(0,-18)},{transform:T(50,0)},{transform:T(0,18)},{opacity:1,transform:T(-50,0)}];o.duration=1400;o.iterations=RM?1:3;
+  }else if(state==='eat'){
+    from=ctr(pop);from.y-=30;
+    k=[{opacity:1,transform:T(0,30)},{opacity:1,transform:T(0,0,.85)},{opacity:1,transform:T(0,30)}];o.duration=900;o.iterations=RM?1:3;
+  }else return;
+  hand.style.left=(from.x-18)+'px';hand.style.top=(from.y+8)+'px';hand.animate(k,o);idle();
+}
+
+/* ---------- Gestes ---------- */
+let drag=null,mixing=null;
+function inBowl(x,y,pad=10){const r=bowl.getBoundingClientRect();return x>r.left-pad&&x<r.right+pad&&y>r.top-pad&&y<r.bottom+pad;}
+stage.addEventListener('contextmenu',e=>e.preventDefault());
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;
+  unlock();clearHint();idle();
+  try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  if(state==='add'){
+    const el=e.target.closest('.ing');if(!el||added[el.dataset.k])return;
+    el.classList.remove('breathe');
+    drag={el,id:e.pointerId,x0:e.clientX,y0:e.clientY};tone(600,.08,'sine',.12,0,800);
+  }else if(state==='mix'&&inBowl(e.clientX,e.clientY,40)){
+    mixing={id:e.pointerId,px:e.clientX,py:e.clientY};$('spoon').style.opacity=1;moveSpoon(e);
+  }else if(state==='eat'&&e.target.closest('#pop')){bite(e);}
+});
+stage.addEventListener('pointermove',e=>{
+  if(drag&&e.pointerId===drag.id){
+    const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+    drag.el.style.transform=`translate(-50%,-50%) translate(${dx}px,${dy}px) scale(1.1)`;drag.el.dataset.dx=dx;drag.el.dataset.dy=dy;
+    bowl.classList.toggle('over',inBowl(e.clientX,e.clientY));
+  }
+  if(mixing&&e.pointerId===mixing.id){
+    moveSpoon(e);
+    if(inBowl(e.clientX,e.clientY,40)){
+      const step=Math.hypot(e.clientX-mixing.px,e.clientY-mixing.py);mixAmt+=step;
+      if(Math.random()<.18)noise(.06,.05,800);
+      updMix();
+    }
+    if(mixing){mixing.px=e.clientX;mixing.py=e.clientY;}
+  }
+});
+function endP(e){
+  if(drag&&e.pointerId===drag.id){
+    const el=drag.el;drag=null;bowl.classList.remove('over');
+    if(inBowl(e.clientX,e.clientY))drop(el);
+    else{el.style.transition='transform .35s cubic-bezier(.3,1.6,.5,1)';el.style.transform='translate(-50%,-50%)';
+      setTimeout(()=>{el.style.transition='';el.classList.add('breathe');},380);}
+  }
+  if(mixing&&e.pointerId===mixing.id){mixing=null;$('spoon').style.opacity=0;}
+}
+stage.addEventListener('pointerup',endP);stage.addEventListener('pointercancel',endP);
+
+/* ---------- Étape 1 : dans le bol ---------- */
+function drop(el){
+  const k=el.dataset.k;added[k]=true;
+  const b=ctr(bowl),c=ctr(el);
+  const ox=+el.dataset.dx||0,oy=+el.dataset.dy||0;
+  el.animate([{transform:el.style.transform},{transform:`translate(-50%,-50%) translate(${b.x-c.x+ox}px,${b.y-c.y-30+oy}px) scale(.3)`,opacity:0}],{duration:RM?100:420,fill:'forwards'})
+    .onfinish=()=>{el.style.display='none';};
+  setTimeout(()=>{
+    sPlop();splash();
+    // petits morceaux dans le bol
+    const col=k==='R'?['#a8dc5a','#5aa832']:['#fff6e8','#ffb3d0'];
+    for(let i=0;i<6;i++){const ci=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      ci.setAttribute('cx',45+Math.random()*110);ci.setAttribute('cy',36+Math.random()*12);ci.setAttribute('r',5+Math.random()*4);ci.setAttribute('fill',col[i%2]);$('pieces').appendChild(ci);}
+    $(k==='R'?'eqR':'eqC').classList.add('on');
+    chefHappy();
+    if(added.R&&added.C){
+      state='mix';$('bar').style.opacity=1;
+      talk('Mélange, mélange ! Tourne la cuillère dans le bol !','Mix, mix! Stir the spoon in the bowl!');
+      setTimeout(hint,1600);
+    }else{
+      const next=added.R?['Maintenant la sucette !','Now the lollipop!']:['Maintenant le citron vert !','Now the lime!'];
+      talk(next[0],next[1]);setTimeout(hint,1600);
+    }
+  },RM?100:400);
+}
+function splash(){
+  const b=ctr(bowl);
+  for(let i=0;i<8;i++){const s=document.createElement('div');s.className='crumb';
+    s.style.background=['#f48fb1','#c9b6f2','#ffd66b','#fff'][i%4];s.style.left=b.x+'px';s.style.top=(b.y-40)+'px';stage.appendChild(s);
+    const a=-Math.PI*Math.random(),L=40+Math.random()*60;
+    s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px)`,opacity:0}],{duration:600}).onfinish=()=>s.remove();}
+}
+
+/* ---------- Étape 2 : mélanger ---------- */
+function moveSpoon(e){const p=stage.getBoundingClientRect(),s=$('spoon');s.style.left=(e.clientX-p.left)+'px';s.style.top=(e.clientY-p.top)+'px';}
+function mixColor(p){ // de beige vers orange
+  const a=[243,227,208],b=[168,220,90];return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*p)).join(',')})`;}
+let lastMixSay=0;
+function updMix(){
+  const p=Math.min(mixAmt/MIX_GOAL,1);
+  $('barFill').style.width=(p*100)+'%';
+  $('batter').setAttribute('fill',mixColor(p));
+  $('swirl').setAttribute('opacity',(Math.sin(p*Math.PI)*.9).toFixed(2));
+  $('pieces').setAttribute('opacity',(1-p).toFixed(2));
+  const pieces=$('pieces');pieces.setAttribute('transform',`rotate(${mixAmt/6} 100 42)`);
+  if(p>.5&&lastMixSay===0){lastMixSay=1;talk('Encore un peu… mix mix !','A little more… mix mix!');}
+  if(p>=1){state='done';finishMix();}
+}
+
+/* ---------- Étape 3 : le sucette citron vert ---------- */
+function finishMix(){
+  lastMixSay=0;mixing=null;$('spoon').style.opacity=0;$('bar').style.opacity=0;
+  sWin();chefHappy();$('eqP').classList.add('on');
+  const b=ctr(bowl),p=stage.getBoundingClientRect();
+  pop.style.left='50%';pop.style.top='42%';
+  const dy=b.y-p.height*.42;
+  pop.animate([{transform:`translate(-50%,-50%) translate(0,${dy}px) scale(.1)`},{transform:'translate(-50%,-50%) translate(0,-30px) scale(1.15)',offset:.7},{transform:'translate(-50%,-50%) scale(1)'}],{duration:RM?200:900,easing:'ease-out',fill:'forwards'});
+  setTimeout(()=>{confetti(ctr(pop),14);
+    talk('Ta-da ! Une sucette au citron vert ! Croque dedans !','Ta-da! A lime lollipop! Take a bite!');
+    state='eat';setTimeout(hint,2500);},RM?200:900);
+}
+function confetti(c,n){
+  const E=['💚','🍋‍🟩','✨','🍭','🐸','⭐'];
+  for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+    s.style.left=(c.x-20)+'px';s.style.top=(c.y-20)+'px';stage.appendChild(s);
+    const a=Math.random()*Math.PI*2,L=100+Math.random()*150;
+    s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1.1)`,opacity:0}],{duration:RM?400:1200+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}
+}
+
+/* ---------- Étape 4 : croquer ---------- */
+const BITE_POS=[[78,28],[24,30],[60,66],[40,10]];
+function bite(e){
+  if(bites>=BITES)return;
+  const [bx,by]=BITE_POS[bites];bites++;
+  for(let i=-1;i<=1;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',bx+i*9);c.setAttribute('cy',by+Math.abs(i)*4);c.setAttribute('r',11);c.setAttribute('fill','#000');$('bites').appendChild(c);}
+  sCrunch();mouth(true);setTimeout(()=>mouth(false),350);chefHappy();
+  const pr=stage.getBoundingClientRect();
+  for(let i=0;i<7;i++){const s=document.createElement('div');s.className='crumb';s.style.background=i%2?'#a8dc5a':'#5aa832';
+    s.style.left=(e.clientX-pr.left)+'px';s.style.top=(e.clientY-pr.top)+'px';stage.appendChild(s);
+    s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${(Math.random()-.5)*120}px,${60+Math.random()*80}px)`,opacity:0}],{duration:700}).onfinish=()=>s.remove();}
+  pop.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(.93)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:200});
+  const lines=[['Miam ! Coâ coâ !','Yum! Ribbit!'],['Crunch crunch !','Crunch crunch!'],['Trop bon !','So yummy!']];
+  if(bites<BITES){const l=lines[(bites-1)%lines.length];talk(l[0],l[1]);}
+  else{
+    setTimeout(()=>{
+      pop.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(0)'}],{duration:400,fill:'forwards'});
+      confetti(ctr(pop),18);sWin();
+      talk('Tout mangé ! Bravo Evelyn !','All gone! Well done, Evelyn!');
+      state='end';$('again').style.display='block';
+    },400);
+  }
+}
+
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les 8 bonshommes de neige</title>
+<style>
+  :root{ --ink:#3A4A6A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#CFE4F6,#E8F2FA 70%,#FFFFFF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .paints{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;max-width:420px;margin:6px auto 10px;}
+  .pt{cursor:pointer;border:none;aspect-ratio:1;border-radius:50%;box-shadow:0 4px 0 rgba(0,0,0,.18),inset -3px -3px 0 rgba(0,0,0,.12);}
+  .pt.on{outline:3px solid #3A4A6A;outline-offset:2px;}
+  .snow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:440px;margin:0 auto;}
+  .sm{cursor:pointer;border:none;background:rgba(255,255,255,.5);border-radius:16px;padding:4px;}
+  .sm svg{width:100%;height:auto;display:block;}
+  .sm.pop{animation:pop .45s ease;}
+  .pt:focus-visible,.sm:focus-visible,.btn:focus-visible{outline:3px solid #3A4A6A;outline-offset:2px;}
+  .flake{position:fixed;pointer-events:none;z-index:20;font-size:18px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:10px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:900;font-size:15px;color:#3A4A6A;background:#fff;box-shadow:0 5px 0 rgba(90,110,150,.3);}
+  .btn:active{transform:translateY(3px);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.08);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .sm.pop{animation:none;} .flake{display:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les 8 bonshommes de neige ⛄🎨</h1>
+  <div class="now" id="now">Choisis une peinture 🎨<small>Pick a paint</small></div>
+  <div class="paints" id="paints"></div>
+  <div class="snow" id="snow"></div>
+  <div class="row"><button class="btn" id="wash">🧽 Tout laver</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const P=[{fr:"rouge",en:"red",c:"#E8484A"},{fr:"jaune",en:"yellow",c:"#F4CE2E"},{fr:"bleu",en:"blue",c:"#3B82D6"},{fr:"vert",en:"green",c:"#6DBE5A"},
+    {fr:"orange",en:"orange",c:"#F39A3E"},{fr:"violet",en:"violet",c:"#7B4FD0"},{fr:"rose",en:"pink",c:"#F58FBE"},{fr:"cyan",en:"cyan",c:"#4FD6E0"}];
+  const faces=Array(8).fill(null);
+  let paint=null, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function snowSVG(i){ const f=faces[i]; const face=f?f.c:"#FFFFFF";
+    const scarf=["#E8484A","#3B82D6","#6DBE5A","#F58FBE","#F39A3E","#7B4FD0","#F4CE2E","#4FD6E0"][i];
+    return '<svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">'
+      +'<circle cx="50" cy="112" r="32" fill="#fff" stroke="#D8E4F0" stroke-width="2"/><circle cx="50" cy="104" r="3" fill="#5A6A80"/><circle cx="50" cy="116" r="3" fill="#5A6A80"/>'
+      +'<path d="M22 96 L6 82 M78 96 L94 82" stroke="#8A5A2B" stroke-width="3" stroke-linecap="round"/>'
+      +'<circle cx="50" cy="52" r="26" fill="'+face+'" stroke="#D8E4F0" stroke-width="2"/>'
+      +'<rect x="26" y="74" width="48" height="9" rx="4" fill="'+scarf+'"/><rect x="58" y="78" width="9" height="18" rx="3" fill="'+scarf+'"/>'
+      +'<circle cx="41" cy="46" r="3.5" fill="#2a2a3a"/><circle cx="59" cy="46" r="3.5" fill="#2a2a3a"/><circle cx="40" cy="45" r="1.2" fill="#fff"/><circle cx="58" cy="45" r="1.2" fill="#fff"/>'
+      +'<path d="M50 52 L66 56 L50 58 Z" fill="#F39A3E" stroke="#fff" stroke-width=".8"/>'
+      +'<path d="M40 63 Q50 70 60 63" stroke="#2a2a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+      +'<path d="M30 30 Q50 14 70 30 L66 34 Q50 24 34 34 Z" fill="'+scarf+'"/><circle cx="50" cy="16" r="5" fill="#fff" stroke="#D8E4F0"/>'
+      +'</svg>'; }
+  function renderSnow(){ const box=$("snow"); box.innerHTML="";
+    faces.forEach((f,i)=>{ const b=document.createElement("button"); b.className="sm"; b.id="sm"+i; b.setAttribute("aria-label","Bonhomme de neige "+(i+1));
+      b.innerHTML=snowSVG(i); b.addEventListener("click",()=>paintIt(i)); box.appendChild(b); }); }
+  function renderPaints(){ const box=$("paints"); box.innerHTML="";
+    P.forEach(p=>{ const b=document.createElement("button"); b.className="pt"+(p===paint?" on":""); b.style.background=p.c; b.setAttribute("aria-label",p.fr);
+      b.addEventListener("click",()=>{ paint=p; renderPaints(); tone(600,800,0.15,0.1); now.innerHTML="Peinture "+p.fr+" ! 🎨<small>touche un bonhomme · "+p.en+" paint</small>"; now.style.color=p.c==="#F4CE2E"?"#B89A10":p.c; say("Peinture "+p.fr+" !", p.en+" paint!"); }); box.appendChild(b); }); }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function paintIt(i){
+    if(!paint){ now.innerHTML="Choisis d'abord une peinture ! 🎨<small>pick a paint first</small>"; return; }
+    faces[i]=paint; const el=$("sm"+i); el.innerHTML=snowSVG(i); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+    tone(300,500,0.12,0.12); tone(500,380,0.15,0.08,0.1);
+    now.innerHTML="Visage "+paint.fr+" ! ⛄<small>a "+paint.en+" face</small>"; now.style.color=paint.c==="#F4CE2E"?"#B89A10":paint.c; say("Visage "+paint.fr+" !", paint.en+" face!");
+    const used=new Set(faces.filter(Boolean).map(p=>p.fr));
+    if(used.size===8){ setTimeout(()=>{ [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.12,k*0.1,"triangle"));
+      now.innerHTML="8 couleurs différentes ! Bravo ! 🌈<small>All 8 colours!</small>"; now.style.color="#7B4FD0"; say("Huit couleurs ! Bravo !","All eight colours!");
+      if(!RM()) for(let k=0;k<16;k++){ const fl=document.createElement("div"); fl.className="flake"; fl.textContent=k%2?"❄️":"✨"; fl.style.left=(Math.random()*innerWidth)+"px"; fl.style.top="-20px"; document.body.appendChild(fl);
+        fl.animate([{transform:"translateY(0)"},{transform:"translateY("+(innerHeight*0.7)+"px) rotate(180deg)",opacity:0}],{duration:2200,delay:k*90}).onfinish=()=>fl.remove(); } },500); }
+  }
+  $("wash").addEventListener("click",()=>{ faces.fill(null); renderSnow(); [0,0.12,0.24].forEach(d=>tone(700,1000,0.12,0.08,d)); now.innerHTML="Tout propre ! Tout blanc ! 🧽<small>All clean!</small>"; now.style.color="#3A4A6A"; say("Tout propre !","All clean!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  renderPaints(); renderSnow();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

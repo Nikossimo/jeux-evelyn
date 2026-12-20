@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Riz rose avec Pinki</title>
+<style>
+  :root{ --ink:#3A4A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFEEF2,#FFF8F4);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .eggs{display:flex;justify-content:center;gap:40px;}
+  .egg{cursor:pointer;border:none;background:none;padding:0;width:96px;}
+  .egg svg{width:100%;height:auto;display:block;}
+  .egg:disabled{cursor:default;}
+  .egg.shake svg{animation:shake .4s ease;}
+  .bowl{width:min(76vw,280px);margin:6px auto 0;cursor:pointer;border:none;background:none;padding:0;}
+  .bowl svg{width:100%;height:auto;display:block;}
+  .bowl.squish svg{animation:squish .5s ease;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,110,150,.3);}
+  .btn:active{transform:translateY(3px);} .btn:disabled{opacity:.4;}
+  .btn:focus-visible,.egg:focus-visible,.bowl:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+  @keyframes squish{0%,100%{transform:scale(1)}40%{transform:scale(1.12,.86)}70%{transform:scale(.95,1.06)}}
+  @media (prefers-reduced-motion: reduce){ .egg.shake svg,.bowl.squish svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Œuf rouge + riz blanc = riz rose avec Pinki 🔴🥚🍚🩷</h1>
+  <div class="now" id="now">Casse l'œuf rouge !<small>Crack the red egg!</small></div>
+  <div class="eggs"><button class="egg" id="eb" aria-label="Œuf rouge"></button><button class="egg" id="ey" aria-label="Riz blanc"></button></div>
+  <div style="display:flex;align-items:flex-end;justify-content:center;gap:4px"><div id="pb" style="width:min(28vw,110px)"></div><button class="bowl" id="bowl" aria-label="Riz rose" style="width:min(56vw,230px);margin:6px 0 0"></button></div>
+  <div class="row"><button class="btn" id="mix" disabled>🥄 Mélanger</button><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const BL="#F05A5A", YE="#FFFFFF", GR="#FFB8CC";
+  let b=false, y=false, mixed=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  function berries(empty){ return egg(empty?"#F05A5A":"#F05A5A",empty); }
+  function tub(empty){ return '<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><path d="M12 64 Q16 106 50 106 Q84 106 88 64 Z" fill="#fff" stroke="#C8D0E8" stroke-width="3"/>'+(empty?'':[[30,58],[40,52],[50,50],[60,52],[70,58],[36,62],[48,60],[58,61],[66,63],[44,56],[56,55]].map(p=>'<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="4" ry="2.4" fill="#FFFFFF" stroke="#D8DCE8" stroke-width="1" transform="rotate('+(p[0]*7%60-30)+' '+p[0]+' '+p[1]+')"/>').join(''))+'<text x="50" y="118" font-size="12" text-anchor="middle" font-weight="900" fill="#7A8AA0">riz blanc</text></svg>'; }
+  function egg(c,broken){ return '<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">'
+    +(broken?'<path d="M14 70 Q14 112 50 112 Q86 112 86 70 L76 62 L66 72 L56 60 L46 72 L36 60 L26 72 Z" fill="'+c+'" stroke="#fff" stroke-width="3"/>'
+            :'<ellipse cx="50" cy="64" rx="36" ry="48" fill="'+c+'" stroke="#fff" stroke-width="3"/><ellipse cx="36" cy="40" rx="8" ry="12" fill="#fff" opacity=".45"/><circle cx="40" cy="66" r="4" fill="#2a2a3a"/><circle cx="60" cy="66" r="4" fill="#2a2a3a"/><path d="M43 78 Q50 85 57 78" stroke="#2a2a3a" stroke-width="3" fill="none" stroke-linecap="round"/>')
+    +'</svg>'; }
+  function mixC(t){ const a=[0xF0,0x5A,0x5A], c=[0xFF,0xB8,0xCC]; return "rgb("+a.map((v,i)=>Math.round(v+(c[i]-v)*t)).join(",")+")"; }
+  function bowl(){ let s='<svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg">';
+    if(mixed>=3){ s+='<path d="M50 64 Q52 18 100 16 Q148 18 150 64 Z" fill="#FFC8D8"/>'; for(let i=0;i<60;i++){ const y=24+((i*29)%38), w=(y-16)*1.05, x=100-w+((i*53)%Math.max(1,Math.round(2*w))); s+='<ellipse cx="'+x+'" cy="'+y+'" rx="5" ry="3" fill="'+(i%3?GR:'#FFD0DE')+'" stroke="#E890A8" stroke-width=".8" transform="rotate('+((i*41)%80-40)+' '+x+' '+y+')"/>'; } s+='<circle cx="88" cy="42" r="3.4" fill="#2a2a3a"/><circle cx="112" cy="42" r="3.4" fill="#2a2a3a"/><path d="M93 51 Q100 57 107 51" stroke="#2a2a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="80" cy="52" r="4" fill="#FF8AB0" opacity=".5"/><circle cx="120" cy="52" r="4" fill="#FF8AB0" opacity=".5"/>'; }
+    else if(mixed>0){ s+='<ellipse cx="100" cy="62" rx="70" ry="16" fill="'+mixC(mixed/3)+'"/><path d="M60 60 Q80 50 100 62 T140 60" stroke="#F8F6F2" stroke-width="'+(8-mixed*2.5)+'" fill="none" opacity=".8"/>'; }
+    else { if(b) [0,1,2,3,4,5,6].forEach(i=>{ const x=(y?54:66)+i*(y?7:11), yy=58+(i%2)*6; s+='<circle cx="'+x+'" cy="'+yy+'" r="8" fill="'+BL+'"/>'; }); if(y) s+='<ellipse cx="'+(b?122:100)+'" cy="62" rx="'+(b?40:60)+'" ry="14" fill="'+YE+'"/>'; }
+    s+='<path d="M14 60 Q20 124 100 124 Q180 124 186 60 Z" fill="#fff" stroke="#D8E0EA" stroke-width="3"/><path d="M30 80 Q100 92 170 80" stroke="#E0E8F2" stroke-width="4" fill="none"/>';
+    return s+'</svg>'; }
+  function pbSVG(open,munch){ return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="134" rx="34" ry="5" fill="rgba(0,0,0,.1)"/>'
+    +'<path d="M60 22 L46 12 L46 30 Z" fill="#E85AA0"/><path d="M60 22 L74 12 L74 30 Z" fill="#E85AA0"/><circle cx="60" cy="22" r="5" fill="#D0407E"/>'
+    +'<rect x="24" y="26" width="72" height="102" rx="34" fill="#F58FBE"/>'
+    +'<ellipse cx="47" cy="62" rx="11" ry="13" fill="#fff"/><ellipse cx="73" cy="62" rx="11" ry="13" fill="#fff"/><circle cx="47" cy="65" r="5.5" fill="#5a2440"/><circle cx="73" cy="65" r="5.5" fill="#5a2440"/><circle cx="45" cy="62" r="2" fill="#fff"/><circle cx="71" cy="62" r="2" fill="#fff"/>'
+    +'<circle cx="36" cy="82" r="6" fill="#fff" opacity=".35"/><circle cx="84" cy="82" r="6" fill="#fff" opacity=".35"/>'
+    +(open?'<ellipse cx="60" cy="94" rx="9" ry="'+(munch?4:8)+'" fill="#5a2440"/>':'<path d="M51 92 Q60 101 69 92" stroke="#5a2440" stroke-width="3.5" fill="none" stroke-linecap="round"/>')
+    +'<text x="60" y="118" font-size="11" text-anchor="middle" font-weight="900" fill="#fff">Pinki</text></svg>'; }
+  function draw(){ $("pb").innerHTML=pbSVG(mixed>=3,false); $("eb").innerHTML=berries(b); $("ey").innerHTML=tub(y); $("eb").disabled=b; $("ey").disabled=y; $("bowl").innerHTML=bowl(); $("mix").disabled=!(b&&y)||mixed>=3; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+  function crack(which){ const el=$(which==="b"?"eb":"ey"); el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    if(which==="b"){ for(let i=0;i<6;i++) tone(500+i*60,300,0.08,0.1,i*0.07); } else { tone(300,180,0.3,0.1); }
+    setTimeout(()=>{ if(which==="b") b=true; else y=true; draw();
+      if(which==="b"){ now.innerHTML="Crac ! L'œuf rouge, c'est de la couleur rouge ! 🔴<small>Crack! The red egg is full of red colour!</small>"; now.style.color=BL; say("Crac ! L'œuf rouge ! Du rouge !","Crack! The red egg! Red!"); }
+      else { now.innerHTML="Hop ! Le riz tout blanc ! 🍚<small>The white rice!</small>"; now.style.color="#7A8AA0"; say("Hop ! Le riz blanc !","White rice!"); }
+      if(b&&y){ setTimeout(()=>{ now.innerHTML="Maintenant, mélange ! 🥄<small>Now mix it!</small>"; now.style.color="var(--ink)"; },1600); }
+      else setTimeout(()=>{ now.innerHTML=(b?"Ajoute le riz blanc !":"Casse l'œuf rouge !")+"<small>"+(b?"Add the white rice!":"Crack the red egg!")+"</small>"; },1600); },350); }
+  $("eb").addEventListener("click",()=>{ if(!b) crack("b"); });
+  $("ey").addEventListener("click",()=>{ if(!y) crack("y"); });
+  $("mix").addEventListener("click",()=>{ if(!(b&&y)||mixed>=3) return; mixed++; draw(); [0,.15,.3].forEach(t=>tone(260,200,0.13,0.1,t,"triangle"));
+    if(mixed<3){ now.innerHTML="Je mélange… "+mixed+" / 3 🥄<small>Mixing…</small>"; now.style.color=mixC(mixed/3); say("Je mélange !","Mix, mix!"); }
+    else { [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.12,0.2+k*0.1,"triangle")); now.innerHTML="Rouge + blanc = rose ! Riz rose ! 🩷🍚<small>Red and white make pink! Pink rice! · touche le riz pour Pinki</small>"; now.style.color="#E0406A";
+      say("Rouge et blanc, ça fait du rose ! Le riz est tout rose ! Pinki a faim !","Red and white make pink! Pink rice! Pinki is hungry!"); } });
+  $("bowl").addEventListener("click",()=>{ if(mixed<3) return; const el=$("bowl"); el.classList.remove("squish"); void el.offsetWidth; el.classList.add("squish");
+    [0,.2].forEach(t=>tone(220,160,0.14,0.13,t,"triangle")); $("pb").innerHTML=pbSVG(true,true); setTimeout(()=>{ $("pb").innerHTML=pbSVG(true,false); },400); now.innerHTML="Miam ! Pinki mange le riz rose ! 🩷<small>Yum! Pinki eats the pink rice!</small>"; say("Miam miam ! Pinki mange le riz tout rose !","Yum yum! Pinki eats the pink rice!"); });
+  $("reset").addEventListener("click",()=>{ b=false; y=false; mixed=0; draw(); now.innerHTML="Casse l'œuf rouge !<small>Crack the red egg!</small>"; now.style.color="var(--ink)"; tone(600,900,0.2,0.08); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le grand imagier des couleurs</title>
+<style>
+  :root{ --ink:#33355A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF6,#EEF2F8 50%,#E2E6F2);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,27px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .card{position:sticky;top:6px;z-index:5;background:#fff;border-radius:20px;box-shadow:0 8px 20px rgba(90,110,140,.18);padding:10px 12px;margin:2px auto 8px;max-width:380px;
+    display:flex;align-items:center;justify-content:center;gap:12px;min-height:86px;}
+  .card .obj{font-size:clamp(42px,12vw,62px);line-height:1;}
+  .card .obj.pop{animation:pop .4s ease;}
+  .card .phrase{font-size:clamp(17px,4.6vw,24px);font-weight:900;transition:color .3s;text-align:left;}
+  .card .en{font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.55;text-align:left;}
+
+  .section{margin:6px auto;max-width:480px;}
+  .colorbar{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;padding:5px 10px;border-radius:12px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3);margin:4px 0;}
+  .colorbar .dot{width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.6);}
+  .row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+  .item{cursor:pointer;border:none;background:#fff;border-radius:14px;padding:9px 3px;box-shadow:0 3px 8px rgba(90,110,140,.12);
+    display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s ease;}
+  .item:active{transform:scale(.94);}
+  .item .ie{font-size:28px;line-height:1;}
+  .item .il{font-weight:800;font-size:10px;color:#33355A;line-height:1.05;}
+  .item:focus-visible,.btn:focus-visible{outline:3px solid #8FB0D8;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#33355A;background:#fff;box-shadow:0 5px 0 rgba(100,120,160,.25);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(100,120,160,.25);}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(1);}45%{transform:scale(1.15) rotate(-4deg);}75%{transform:rotate(4deg);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .card .obj.pop{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Le grand imagier des couleurs 🎨📖</h1>
+    <p class="subtitle">Touche une image pour entendre sa couleur !</p>
+
+    <div class="card">
+      <div class="obj" id="obj">🍎</div>
+      <div><div class="phrase" id="phrase">Touche une image 👇</div><div class="en" id="en">Tap a picture</div></div>
+    </div>
+
+    <div id="sections"></div>
+
+    <div class="actions">
+      <button class="btn" id="repeat">🔁 Répète</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {key:"rouge",fr:"Rouge",css:"#E8484A"},
+    {key:"vert",fr:"Vert",css:"#6DBE5A"},
+    {key:"bleu",fr:"Bleu",css:"#3B82D6"},
+    {key:"jaune",fr:"Jaune",css:"#F4CE2E"},
+    {key:"rose",fr:"Rose",css:"#F58FBE"},
+    {key:"orange",fr:"Orange",css:"#F39A3E"},
+    {key:"marron",fr:"Marron",css:"#8A5A2B"},
+    {key:"violet",fr:"Violet",css:"#7B4FD0"},
+    {key:"blanc",fr:"Blanc",css:"#F2F2F5"},
+    {key:"noir",fr:"Noir",css:"#3A3A42"}
+  ];
+  const CBY={}; COLORS.forEach(c=>CBY[c.key]=c);
+  const OBJ={
+    rouge:[{emo:"🍎",l:"Pomme",pfr:"La pomme est rouge",pen:"The apple is red"},
+           {emo:"🚒",l:"Camion de pompiers",pfr:"Le camion de pompiers est rouge",pen:"The firetruck is red"},
+           {emo:"🌹",l:"Rose",pfr:"La rose est rouge",pen:"The rose is red"}],
+    vert:[{emo:"🌿",l:"Herbe",pfr:"L'herbe est verte",pen:"The grass is green"},
+          {emo:"🌳",l:"Arbres",pfr:"Les arbres sont verts",pen:"The trees are green"},
+          {emo:"🐸",l:"Grenouille",pfr:"La grenouille est verte",pen:"The frog is green"}],
+    bleu:[{emo:"🌤️",l:"Ciel",pfr:"Le ciel est bleu",pen:"The sky is blue"},
+          {emo:"🌊",l:"Mer",pfr:"La mer est bleue",pen:"The sea is blue"},
+          {emo:"🐳",l:"Baleine",pfr:"La baleine est bleue",pen:"The whale is blue"}],
+    jaune:[{emo:"🍋",l:"Citron",pfr:"Le citron est jaune",pen:"The lemon is yellow"},
+           {emo:"🍌",l:"Banane",pfr:"La banane est jaune",pen:"The banana is yellow"},
+           {emo:"🚲",l:"Vélo",pfr:"Le vélo est jaune",pen:"The bicycle is yellow"}],
+    rose:[{emo:"👅",l:"Langue",pfr:"La langue est rose",pen:"The tongue is pink"},
+          {emo:"🫧",l:"Chewing-gum",pfr:"Le chewing-gum est rose",pen:"The bubblegum is pink"},
+          {emo:"👗",l:"Robe",pfr:"La robe est rose",pen:"The dress is pink"}],
+    orange:[{emo:"🥕",l:"Carotte",pfr:"La carotte est orange",pen:"The carrot is orange"},
+            {emo:"🍊",l:"Orange",pfr:"L'orange est orange",pen:"The orange is orange"},
+            {emo:"🎃",l:"Citrouille",pfr:"La citrouille est orange",pen:"The pumpkin is orange"}],
+    marron:[{emo:"🍫",l:"Chocolat",pfr:"Le chocolat est marron",pen:"The chocolate is brown"},
+            {emo:"🟤",l:"Boue",pfr:"La boue est marron",pen:"The mud is brown"},
+            {emo:"🧸",l:"Nounours",pfr:"Le nounours est marron",pen:"The teddy bear is brown"}],
+    violet:[{emo:"🟣",l:"Prune",pfr:"La prune est violette",pen:"The plum is purple"},
+            {emo:"🍆",l:"Aubergine",pfr:"L'aubergine est violette",pen:"The eggplant is purple"},
+            {emo:"🎩",l:"Chapeau",pfr:"Le chapeau est violet",pen:"The hat is purple"}],
+    blanc:[{emo:"❄️",l:"Neige",pfr:"La neige est blanche",pen:"The snow is white"},
+           {emo:"🐻‍❄️",l:"Ours polaire",pfr:"L'ours polaire est blanc",pen:"The polar bear is white"},
+           {emo:"🦊",l:"Renard",pfr:"Le renard est blanc",pen:"The fox is white"}],
+    noir:[{emo:"🐦‍⬛",l:"Corbeau",pfr:"Le corbeau est noir",pen:"The crow is black"},
+          {emo:"⚫",l:"Pneu",pfr:"Le pneu est noir",pen:"The tire is black"},
+          {emo:"🚗",l:"Voiture",pfr:"La voiture est noire",pen:"The car is black"}]
+  };
+  let last=null, soundOn=true;
+  const objEl=document.getElementById("obj");
+  const phrase=document.getElementById("phrase");
+  const enEl=document.getElementById("en");
+  const sections=document.getElementById("sections");
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function chime(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; [587,880].forEach((f,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t+i*0.06); g.gain.linearRampToValueAtTime(0.12,t+i*0.06+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.06+0.28);
+      o.connect(g); g.connect(lp); o.start(t+i*0.06); o.stop(t+i*0.06+0.3); }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function show(it, col){
+    last={it,col};
+    objEl.textContent=it.emo; objEl.classList.remove("pop"); void objEl.offsetWidth; objEl.classList.add("pop");
+    const nameColor=(col.key==="blanc")?"#9AB0C4":col.css;
+    phrase.textContent=it.pfr+" !"; phrase.style.color=nameColor; enEl.textContent=it.pen+".";
+    chime(); say(it.pfr, it.pen);
+  }
+
+  COLORS.forEach(col=>{ const sec=document.createElement("div"); sec.className="section";
+    const bar=document.createElement("div"); bar.className="colorbar"; bar.style.background=col.css; if(col.key==="jaune"||col.key==="blanc")bar.style.color="#5a4a20";
+    bar.innerHTML='<span class="dot"></span> '+col.fr;
+    const row=document.createElement("div"); row.className="row";
+    OBJ[col.key].forEach(it=>{ const b=document.createElement("button"); b.className="item"; b.setAttribute("aria-label",it.l);
+      b.innerHTML='<span class="ie">'+it.emo+'</span><span class="il">'+it.l+'</span>'; b.addEventListener("click",()=>show(it,col)); row.appendChild(b); });
+    sec.appendChild(bar); sec.appendChild(row); sections.appendChild(sec); });
+
+  document.getElementById("repeat").addEventListener("click",()=>{ if(last) show(last.it,last.col); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

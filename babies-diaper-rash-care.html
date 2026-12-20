@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les bébés couleurs pleurent</title>
+<style>
+:root{--ink:#4A3A60}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF0F6,#EEF6FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}
+h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:58px;margin:6px 0}
+.now small{display:block;font-size:13px;font-weight:700;opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bb{font:inherit;font-weight:800;font-size:13px;border:none;border-radius:16px;padding:6px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #E2D6EA;cursor:pointer}
+.bb svg{width:100%;display:block}
+.bb.ok{outline:3px solid #A8E0B8}
+#big{width:min(56vw,220px);margin:0 auto}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.t{font:inherit;font-weight:800;font-size:14px;border:none;border-radius:16px;padding:8px 4px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #E2D6EA;cursor:pointer}
+.t .e{font-size:28px;display:block}
+.t.next{outline:4px solid #F8A8C8}
+.t:disabled{opacity:.35}
+.btn{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:18px;padding:11px 16px;margin:10px 5px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+.hide{display:none}
+.wob svg{animation:wob .5s ease 2}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+footer{margin-top:18px;font-weight:700;opacity:.7}
+@media (prefers-reduced-motion: reduce){.wob svg{animation:none}}
+</style></head><body>
+<div class="wrap">
+<h1>Les bébés couleurs ont les fesses qui piquent 👶🩷</h1>
+<div class="now" id="now">Touche un bébé qui pleure !<small>Tap a crying baby!</small></div>
+<div id="pick" class="grid"></div>
+<div id="care" class="hide"><div id="big"></div><div class="tools" id="tools"></div><button class="btn" id="back">👶 Les bébés</button></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){"use strict";
+const B=[{fr:"rouge",en:"red",c:"#F87A86",d:"#C84A5A"},{fr:"bleu",en:"blue",c:"#78A8F4",d:"#3A6AC8"},{fr:"vert",en:"green",c:"#92DC7A",d:"#4AA84A"},{fr:"orange",en:"orange",c:"#FFB066",d:"#D8802A"},
+{fr:"violet",en:"purple",c:"#B890F0",d:"#7A50C0"},{fr:"jaune",en:"yellow",c:"#FFE070",d:"#C8A020"},{fr:"noir",en:"black",c:"#4A4458",d:"#26202E"},{fr:"marron",en:"brown",c:"#B8865E",d:"#7A4A28"},
+{fr:"rose",en:"pink",c:"#FFA8CC",d:"#E0609A"},{fr:"blanc",en:"white",c:"#FFFFFF",d:"#B8B8C8"},{fr:"gris",en:"grey",c:"#B8BCC8",d:"#7A7E8E"}];
+const S=[{e:"🧷",fr:"Enlève la couche sale",en:"Take off the dirty nappy",s:"On enlève la couche.",se:"Off comes the nappy."},
+{e:"🧻",fr:"Lingette douce",en:"Soft wipe",s:"On nettoie tout doucement.",se:"Gently clean."},
+{e:"🌬️",fr:"Sécher",en:"Dry",s:"On sèche bien, fff fff.",se:"Dry it well."},
+{e:"🧴",fr:"Crème",en:"Cream",s:"Un peu de crème qui soulage.",se:"Some soothing cream."},
+{e:"🩲",fr:"Couche propre",en:"Clean nappy",s:"Une couche toute propre !",se:"A nice clean nappy!"},
+{e:"🤗",fr:"Câlin",en:"Cuddle",s:"Un gros câlin. Le bébé ne pleure plus !",se:"A big cuddle. No more crying!"}];
+const $=id=>document.getElementById(id); let cur=-1, step=0, done=B.map(()=>false), soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+function cry(){ [0,.35].forEach(t=>tone(620,480,0.3,0.04,t,"triangle")); }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.9; a.pitch=1.1; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.9; b.pitch=1.1; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function baby(k,happy,nappy){ return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="126" rx="34" ry="4" fill="rgba(0,0,0,.08)"/>'
+ +'<ellipse cx="42" cy="112" rx="11" ry="9" fill="#F8D8C0"/><ellipse cx="78" cy="112" rx="11" ry="9" fill="#F8D8C0"/>'
+ +'<path d="M30 74 Q60 64 90 74 L92 98 Q60 108 28 98 Z" fill="'+k.c+'" stroke="'+k.d+'" stroke-width="2.5"/>'
+ +'<path d="M30 96 Q60 108 90 96 L86 112 Q60 122 34 112 Z" fill="'+(nappy==="dirty"?"#F4F0E0":"#FFFFFF")+'" stroke="#D8D8E4" stroke-width="2"/>'+(nappy==="dirty"?'<circle cx="46" cy="106" r="2" fill="#F87A86"/><circle cx="74" cy="106" r="2" fill="#F87A86"/><circle cx="60" cy="112" r="2" fill="#F87A86"/>':'')
+ +'<path d="M30 80 Q16 86 20 98" stroke="#F8D8C0" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M90 80 Q104 86 100 98" stroke="#F8D8C0" stroke-width="9" stroke-linecap="round" fill="none"/>'
+ +'<circle cx="60" cy="42" r="30" fill="#F8D8C0"/><path d="M32 36 Q34 10 60 10 Q86 10 88 36 Q76 24 60 24 Q44 24 32 36 Z" fill="'+k.c+'" stroke="'+k.d+'" stroke-width="2"/><circle cx="60" cy="9" r="6" fill="'+k.c+'" stroke="'+k.d+'" stroke-width="2"/>'
+ +(happy?'<path d="M44 42 Q49 37 54 42 M66 42 Q71 37 76 42" stroke="#3A2A40" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 54 Q60 64 70 54" stroke="#B04A5A" stroke-width="3" fill="#F08AA0" stroke-linecap="round"/><circle cx="40" cy="52" r="5" fill="#F9A0B8" opacity=".6"/><circle cx="80" cy="52" r="5" fill="#F9A0B8" opacity=".6"/>'
+  :'<path d="M43 40 L54 44 M77 40 L66 44" stroke="#3A2A40" stroke-width="3" stroke-linecap="round"/><path d="M47 48 Q46 58 44 62 M73 48 Q74 58 76 62" stroke="#7ACCF0" stroke-width="3.5" stroke-linecap="round" fill="none"/><ellipse cx="60" cy="58" rx="7" ry="6" fill="#B04A5A"/>')
+ +'</svg>'; }
+function pick(){ $("pick").innerHTML=B.map((k,i)=>'<button class="bb'+(done[i]?' ok':'')+'" data-i="'+i+'" aria-label="Bébé '+k.fr+'">'+baby(k,done[i],done[i]?"clean":"dirty")+k.fr+(done[i]?" ✓":"")+'</button>').join(''); }
+function tools(){ $("tools").innerHTML=S.map((t,i)=>'<button class="t'+(i===step?' next':'')+'" data-i="'+i+'"'+(i!==step?' disabled':'')+'><span class="e">'+t.e+'</span>'+t.fr+'</button>').join(''); }
+function big(){ $("big").innerHTML=baby(B[cur],step>=S.length,step===0?"dirty":step>=5?"clean":"none"); }
+$("pick").addEventListener("click",e=>{ const b=e.target.closest(".bb"); if(!b) return; cur=+b.dataset.i; const k=B[cur];
+ if(done[cur]){ msg("Le bébé "+k.fr+" est tout content ! 😊","The "+k.en+" baby is happy!",k.d); tone(660,880,0.2,0.08,0,"triangle"); return; }
+ step=0; $("pick").classList.add("hide"); $("care").classList.remove("hide"); big(); tools(); cry();
+ msg("Ouin ouin ! Le bébé "+k.fr+" pleure : ses fesses sont rouges et ça pique. On va le soigner !","Waah! The "+k.en+" baby is crying: nappy rash. Let's help!",k.d); });
+$("tools").addEventListener("click",e=>{ const b=e.target.closest(".t"); if(!b||+b.dataset.i!==step) return; const t=S[step]; step++; big(); tools();
+ const el=$("big"); el.classList.remove("wob"); void el.offsetWidth; el.classList.add("wob");
+ if(step<S.length){ tone(500,700,0.15,0.07,0,"triangle"); msg(t.s+" "+S[step].e,t.se); }
+ else { done[cur]=true; [523,659,784,1047].forEach((f,n)=>tone(f,f,0.25,0.1,n*0.1,"triangle")); msg(t.s+" 💗",t.se,"#E0609A"); } });
+$("back").addEventListener("click",()=>{ $("care").classList.add("hide"); $("pick").classList.remove("hide"); pick();
+ const left=done.filter(x=>!x).length; if(left===0) msg("Bravo ! Tous les bébés sont soignés ! 🎉","Well done! All the babies feel better!","#6A4AC0"); else msg("Touche un bébé qui pleure !","Tap a crying baby!"); });
+$("reset").addEventListener("click",()=>{ done.fill(false); $("care").classList.add("hide"); $("pick").classList.remove("hide"); pick(); tone(600,900,0.2,0.08); msg("Touche un bébé qui pleure !","Tap a crying baby!"); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+pick();
+})();
+</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

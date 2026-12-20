@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Le tourniquet · The Merry-Go-Round</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#2a4a2a;background:#bfe8ff;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#fff;font-size:23px;box-shadow:0 4px 0 #8cc85a;flex:none}
+  #count{margin-left:auto;background:#fff;border-radius:24px;padding:6px 14px;font-size:18px;font-weight:800;box-shadow:0 4px 0 #8cc85a;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:96px;box-shadow:0 3px 0 #8cc85a}
+  #fr{font-size:clamp(16px,4.2vw,23px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,16px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden;background:linear-gradient(180deg,#bfe8ff 50%,#8fd46a 50%)}
+  #play{position:absolute;inset:0;width:100%;height:100%}
+  .bb,#carousel{cursor:pointer}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:8%;transform:translateX(-50%);background:#ff8c1a;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #d06a00;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🎠 0 / 5</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <svg id="play" viewBox="0 0 360 440" preserveAspectRatio="xMidYMid meet">
+      <rect width="360" height="440" fill="#bfe8ff"/>
+      <circle cx="310" cy="40" r="24" fill="#ffd84a"/>
+      <g fill="#fff"><ellipse cx="70" cy="40" rx="30" ry="12"/><ellipse cx="92" cy="32" rx="20" ry="12"/><ellipse cx="210" cy="64" rx="26" ry="10"/></g>
+      <rect y="150" width="360" height="290" fill="#8fd46a"/>
+      <path d="M0 150 Q90 130 180 150 Q270 170 360 146 V170 H0Z" fill="#7cc45a"/>
+      <g><rect x="22" y="100" width="10" height="60" fill="#8a5a3c"/><circle cx="27" cy="92" r="26" fill="#4cae4c"/><circle cx="14" cy="104" r="16" fill="#5cc35c"/></g>
+      <g><rect x="326" y="110" width="10" height="52" fill="#8a5a3c"/><circle cx="331" cy="102" r="24" fill="#4cae4c"/></g>
+      <g opacity=".9"><path d="M60 160 l0 -34 M108 160 l0 -34 M56 126 h56" stroke="#e8483c" stroke-width="5"/><path d="M74 126 v18 M94 126 v18" stroke="#888" stroke-width="2"/><rect x="68" y="144" width="14" height="4" fill="#3d8bfd"/><rect x="88" y="144" width="14" height="4" fill="#ffd84a"/></g>
+      <g fill="#ff6fae"><circle cx="40" cy="420" r="4"/><circle cx="320" cy="400" r="4"/><circle cx="300" cy="430" r="3"/></g><g fill="#fff"><circle cx="60" cy="400" r="3"/><circle cx="20" cy="380" r="3"/><circle cx="340" cy="420" r="3"/></g>
+      <g id="carousel">
+        <ellipse cx="180" cy="300" rx="132" ry="44" fill="#0002"/>
+        <ellipse cx="180" cy="296" rx="128" ry="42" fill="#c62828"/>
+        <ellipse cx="180" cy="288" rx="128" ry="42" fill="#ffd84a"/>
+        <g id="spokes"></g>
+        <rect x="174" y="200" width="12" height="90" rx="5" fill="#9aa3ad"/>
+        <circle cx="180" cy="200" r="10" fill="#e8483c"/>
+      </g>
+      <g id="babies"><g class="bb" data-b="0"><g class="rot"><svg x="-30" y="-64" width="60" height="64" viewBox="0 0 140 150" overflow="visible">
+        <path d="M66 32 q-10 -18 2 -26 q2 12 10 14 q-4 6 -12 12z" fill="#3d8bfd"/>
+        <ellipse cx="70" cy="86" rx="54" ry="54" fill="#5aa2ff"/>
+        <ellipse cx="18" cy="96" rx="12" ry="26" fill="#3d8bfd" transform="rotate(20 18 96)"/><ellipse cx="122" cy="96" rx="12" ry="26" fill="#3d8bfd" transform="rotate(-20 122 96)"/>
+        <ellipse cx="70" cy="110" rx="30" ry="24" fill="#d6e9ff"/>
+        <g class="eyes"><ellipse cx="50" cy="78" rx="7" ry="9" fill="#1e2a3a"/><ellipse cx="90" cy="78" rx="7" ry="9" fill="#1e2a3a"/><circle cx="52" cy="74" r="2.5" fill="#fff"/><circle cx="92" cy="74" r="2.5" fill="#fff"/></g>
+        <path d="M60 90 L80 90 L70 102Z" fill="#ffc93c"/>
+        <circle cx="36" cy="94" r="8" fill="#ff8fb8" opacity=".5"/><circle cx="104" cy="94" r="8" fill="#ff8fb8" opacity=".5"/>
+      </svg></g></g><g class="bb" data-b="1"><g class="rot"><svg x="-30" y="-64" width="60" height="64" viewBox="0 0 140 150" overflow="visible">
+      <ellipse cx="70" cy="122" rx="46" ry="22" fill="#4f9e5a"/>
+      <path d="M38 120 l16 -10 16 10 16 -10 16 10" stroke="#7cc47f" stroke-width="4" fill="none" stroke-linejoin="round"/>
+      <circle cx="46" cy="56" r="20" fill="#7cc95a"/><circle cx="94" cy="56" r="20" fill="#7cc95a"/>
+      <ellipse cx="70" cy="90" rx="48" ry="38" fill="#7cc95a"/>
+      <ellipse cx="70" cy="104" rx="26" ry="16" fill="#d2efb8"/>
+      <g><circle cx="46" cy="54" r="12" fill="#fff"/><circle cx="94" cy="54" r="12" fill="#fff"/>
+        <circle cx="48" cy="56" r="7" fill="#2e3a24"/><circle cx="92" cy="56" r="7" fill="#2e3a24"/><circle cx="50" cy="52" r="2.5" fill="#fff"/><circle cx="94" cy="52" r="2.5" fill="#fff"/></g>
+      <path d="M70 38 q-3 -12 7 -16 q3 10 -7 16z" fill="#b5e36a"/>
+      <ellipse cx="70" cy="100" rx="5" ry="3" fill="#3f5a2a"/>
+      <circle cx="36" cy="94" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="104" cy="94" r="7" fill="#ff8fb8" opacity=".5"/>
+    </svg></g></g><g class="bb" data-b="2"><g class="rot"><svg x="-30" y="-64" width="60" height="64" viewBox="0 0 140 150" overflow="visible">
+        <path d="M28 56 L22 10 L60 36Z" fill="#ff9a3d"/><path d="M112 56 L118 10 L80 36Z" fill="#ff9a3d"/>
+        <path d="M32 46 L28 22 L50 38Z" fill="#ffd2a8"/><path d="M108 46 L112 22 L90 38Z" fill="#ffd2a8"/>
+        <ellipse cx="70" cy="80" rx="56" ry="54" fill="#ffad5c"/>
+        <path d="M54 30 q6 10 0 18 M70 28 q6 10 0 18 M86 30 q6 10 0 18" stroke="#ff8a24" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="70" cy="100" rx="30" ry="24" fill="#ffe0c2"/>
+        <g class="eyes"><ellipse cx="50" cy="78" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="78" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="74" r="2.5" fill="#fff"/><circle cx="92" cy="74" r="2.5" fill="#fff"/></g>
+        <path d="M65 92 L75 92 L70 98Z" fill="#e8667a"/>
+        <path d="M70 98 q-6 8 -12 2 M70 98 q6 8 12 2" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M20 94 L44 98 M20 104 L44 102 M120 94 L96 98 M120 104 L96 102" stroke="#c06a2a" stroke-width="2" stroke-linecap="round"/>
+        <circle class="blush" cx="40" cy="92" r="7" fill="#ff8fb8" opacity=".55"/><circle class="blush" cx="100" cy="92" r="7" fill="#ff8fb8" opacity=".55"/>
+      </svg></g></g><g class="bb" data-b="3"><g class="rot"><svg x="-30" y="-64" width="60" height="64" viewBox="0 0 140 150" overflow="visible">
+      <path d="M26 40 L34 8 L52 34Z" fill="#7a4fc4"/><path d="M114 40 L106 8 L88 34Z" fill="#7a4fc4"/>
+      <ellipse cx="70" cy="86" rx="56" ry="58" fill="#9b6fe0"/>
+      <ellipse cx="70" cy="108" rx="34" ry="30" fill="#d9c8f6"/>
+      <g fill="#b99be9"><path d="M56 102 q4 5 8 0"/><path d="M70 110 q4 5 8 0"/><path d="M62 118 q4 5 8 0"/></g>
+      <ellipse cx="14" cy="96" rx="12" ry="28" fill="#7a4fc4" transform="rotate(14 14 96)"/><ellipse cx="126" cy="96" rx="12" ry="28" fill="#7a4fc4" transform="rotate(-14 126 96)"/>
+      <circle cx="48" cy="66" r="20" fill="#fff"/><circle cx="92" cy="66" r="20" fill="#fff"/>
+      <g><circle cx="50" cy="68" r="10" fill="#2a1f3a"/><circle cx="90" cy="68" r="10" fill="#2a1f3a"/><circle cx="53" cy="64" r="3.5" fill="#fff"/><circle cx="93" cy="64" r="3.5" fill="#fff"/></g>
+      <path d="M62 82 L78 82 L70 94Z" fill="#ffb84d"/>
+      <ellipse cx="70" cy="96" rx="5" ry="2.5" fill="#d98a1f"/>
+      <circle cx="30" cy="86" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="110" cy="86" r="7" fill="#ff8fb8" opacity=".5"/>
+    </svg></g></g><g class="bb" data-b="4"><g class="rot"><svg x="-30" y="-64" width="60" height="64" viewBox="0 0 140 150" overflow="visible">
+      <path d="M22 66 L18 8 L62 40Z" fill="#e8552a"/><path d="M118 66 L122 8 L78 40Z" fill="#e8552a"/>
+      <path d="M28 52 L26 22 L50 40Z" fill="#3a2a2a"/><path d="M112 52 L114 22 L90 40Z" fill="#3a2a2a"/>
+      <path d="M14 70 Q20 36 70 34 Q120 36 126 70 Q128 104 100 120 L70 138 L40 120 Q12 104 14 70Z" fill="#f2682e"/>
+      <path d="M14 76 Q40 92 58 110 L70 138 L40 120 Q16 104 14 76Z" fill="#fff4ea"/>
+      <path d="M126 76 Q100 92 82 110 L70 138 L100 120 Q124 104 126 76Z" fill="#fff4ea"/>
+      <g><ellipse cx="50" cy="74" rx="7" ry="9" fill="#2a1f1a"/><ellipse cx="90" cy="74" rx="7" ry="9" fill="#2a1f1a"/><circle cx="52" cy="70" r="2.5" fill="#fff"/><circle cx="92" cy="70" r="2.5" fill="#fff"/></g>
+      <ellipse cx="70" cy="114" rx="8" ry="6" fill="#2a1f1a"/>
+      <ellipse cx="70" cy="127" rx="5" ry="2.5" fill="#9a3d3d"/>
+      <circle cx="38" cy="92" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="102" cy="92" r="7" fill="#ff8fb8" opacity=".5"/>
+    </svg></g></g></g>
+    </svg>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const B=[["blue", "bébé Oiseau bleu", "baby Bluebird"], ["spr", "bébé Sprout", "baby Sprout"], ["kit", "bébé Chaton orange", "baby Orange Kitten"], ["owl", "bébé Hibou violet", "baby Purple Owl"], ["fox", "bébé Renard roux", "baby Red Fox"]];
+const CX=180,CY=288,RX=100,RY=30;
+const HOME=[[44,214],[110,206],[180,202],[250,206],[316,214]];
+const GRASS=[[62,396],[121,428],[180,396],[239,428],[298,396]];
+let soundOn=true,line=['',''],ac=null,state='board',on=[],ang=0,speed=0,pushes=0,up=0,raf=null,idleT=null,pos=[];
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const sHop=k=>tone(500+k*90,.15,'sine',.12,0,900+k*90);
+const sPush=n=>{tone(200+n*40,.3,'triangle',.1,0,400+n*60);};
+const sWhee=()=>tone(1300,1.2,'sine',.1,0,400);
+const sBoing=()=>{tone(220,.25,'sine',.14,0,520);tone(520,.2,'sine',.08,.2,260);};
+const sUp=k=>{tone(660+k*60,.1,'sine',.12);tone(990+k*60,.15,'sine',.1,.1);};
+const sYay=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.2,'sine',.12,k*.13));};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function svgPt(x,y){const m=$('play').getScreenCTM(),p=stage.getBoundingClientRect();return{x:m.a*x+m.e-p.left,y:m.d*y+m.f-p.top};}
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+const BB=[...document.querySelectorAll('.bb')];
+function setPos(k,x,y,r=0){pos[k]={x,y,r};BB[k].setAttribute('transform',`translate(${x} ${y})`);BB[k].querySelector('.rot').setAttribute('transform',`rotate(${r})`);}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function seat(i,a){return{x:CX+RX*Math.cos(a+i*2*Math.PI/5),y:CY+RY*Math.sin(a+i*2*Math.PI/5)};}
+function drawSpokes(){let h='';for(let i=0;i<5;i++){const a=ang+i*2*Math.PI/5+Math.PI/5;h+=`<line x1="${CX}" y1="${CY}" x2="${CX+124*Math.cos(a)}" y2="${CY+40*Math.sin(a)}" stroke="#e8483c" stroke-width="5"/>`;}
+  for(let i=0;i<5;i++){const s=seat(i,ang);h+=`<ellipse cx="${s.x}" cy="${s.y}" rx="14" ry="5" fill="${['#5aa2ff','#5ac85a','#ff9a3d','#a77be8','#ef4a3b'][i]}" opacity=".8"/>`;}$('spokes').innerHTML=h;}
+function layout(){on.forEach((k,i)=>{const s=seat(i,ang);setPos(k,s.x,s.y-4,pos[k]?pos[k].r:0);});
+  const order=[...BB.keys()].sort((a,b)=>pos[a].y-pos[b].y);order.forEach(k=>$('babies').appendChild(BB[k]));drawSpokes();}
+function loop(){ang+=speed;layout();
+  if(state==='spin'||state==='slow'){if(state==='slow'){speed*=.985;if(speed<.004){speed=0;cancelAnimationFrame(raf);raf=null;tumble();return;}}raf=requestAnimationFrame(loop);}}
+function tween(k,x,y,r,ms,cb){const a={...pos[k]},t0=performance.now();ms=RM?60:ms;
+  (function f(now){const p=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-p,2),hy=Math.sin(Math.PI*p)*-40;setPos(k,a.x+(x-a.x)*e,a.y+(y-a.y)*e+hy,a.r+(r-a.r)*e);if(p<1)requestAnimationFrame(f);else cb&&cb();})(t0);}
+/* 1. monter sur le tourniquet */
+BB.forEach((g,k)=>g.addEventListener('click',e=>{e.stopPropagation();unlock();clearHint();idle();
+  if(state==='board'&&!on.includes(k)){on.push(k);const i=on.length-1,s=seat(i,ang);sHop(k);state='busy';
+    tween(k,s.x,s.y-4,0,600,()=>{layout();$('count').textContent=`🎠 ${on.length} / 5`;
+      if(on.length<5){state='board';talk(`${cap(B[k][1])} monte sur le tourniquet !`,`${cap(B[k][2])} hops on the merry-go-round!`);hint();}
+      else{state='push';talk('Tout le monde est monté ! Touche le tourniquet pour le pousser et le faire tourner !','Everyone is on! Tap the merry-go-round to push it and make it spin!');hint();}});}
+  else if(state==='help'&&pos[k].r!==0){up++;sUp(k);tween(k,pos[k].x,pos[k].y,0,400,()=>{const p=svgPt(pos[k].x,pos[k].y-40);burst(p.x,p.y,['💖','✨'],5);});
+    $('count').textContent=`🌼 ${up} / 5`;
+    if(up<5)talk(`Hop ! ${cap(B[k][1])} est debout ! Pas de bobo !`,`Up! ${cap(B[k][2])} is standing! No owie!`);else{state='end';setTimeout(finish,900);}hint();}
+  else{tone(700+k*60,.1,'sine',.1);}}));
+/* 2. pousser */
+$('carousel').addEventListener('click',()=>{unlock();clearHint();idle();if(state!=='push'&&state!=='spin')return;pushes++;sPush(pushes);speed=Math.min(.16,speed+.026);
+  if(!raf){state='spin';raf=requestAnimationFrame(loop);}
+  const p=svgPt(CX,CY);burst(p.x,p.y,['💨','💫'],3);
+  if(pushes<6)talk(['On pousse !','Plus vite !','Ça tourne, ça tourne !','Encore plus vite !','Wouhou !'][pushes-1],['Push!','Faster!','Round and round!','Even faster!','Woohoo!'][pushes-1]);
+  else{state='slow';sWhee();talk('Wiiiiiii ! Ça tourne très vite ! Oh là là, la tête qui tourne…','Wheeeee! It\'s spinning so fast! Oh my, so dizzy…');}});
+/* 3. on tombe doucement */
+function tumble(){talk('Oups ! Ils tombent tout doucement dans l\'herbe… Pas de bobo, ils rigolent ! Touche chaque bébé pour l\'aider à se relever !','Oops! They tumble softly onto the grass… No owies, they\'re giggling! Tap each baby to help them get up!');
+  state='busy';on.forEach((k,i)=>setTimeout(()=>{sBoing();const [x,y]=GRASS[i];tween(k,x,y,i%2?80:-80,700,()=>{const p=svgPt(x,y-20);burst(p.x,p.y,['🌼','😆','💫'],4);});},i*250));
+  setTimeout(()=>{up=0;$('count').textContent='🌼 0 / 5';state='help';hint();},RM?400:2200);}
+function finish(){sYay();BB.forEach((g,k)=>setTimeout(()=>{tween(k,pos[k].x,pos[k].y-0.01,0,450);const p=svgPt(pos[k].x,pos[k].y-40);burst(p.x,p.y,['⭐','💖','✨'],6);},k*200));
+  talk('Tout le monde est debout ! Bébé Oiseau bleu, bébé Sprout, bébé Chaton orange, bébé Hibou violet et bébé Renard roux veulent encore tourner ! Bravo Evelyn !','Everyone is up! Baby Bluebird, baby Sprout, baby Orange Kitten, baby Purple Owl and baby Red Fox want to spin again! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},4000);}
+function start(){if(raf)cancelAnimationFrame(raf);raf=null;state='board';on=[];ang=0;speed=0;pushes=0;up=0;$('go').style.display='none';$('count').textContent='🎠 0 / 5';
+  HOME.forEach(([x,y],k)=>setPos(k,x,y,0));drawSpokes();
+  talk('L\'aire de jeux ! Touche chaque bébé pour qu\'il monte sur le tourniquet !','The playground! Tap each baby so they hop on the merry-go-round!');setTimeout(hint,3500);}
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let p=null;
+  if(state==='board'){const k=[0,1,2,3,4].find(k=>!on.includes(k));if(k!=null)p=svgPt(pos[k].x,pos[k].y-30);}
+  else if(state==='push'||state==='spin')p=svgPt(CX,CY+30);
+  else if(state==='help'){const k=[0,1,2,3,4].find(k=>pos[k].r!==0);if(k!=null)p=svgPt(pos[k].x,pos[k].y-20);}
+  if(!p)return;const h=$('hand');h.style.left=(p.x-18)+'px';h.style.top=p.y+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:800,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

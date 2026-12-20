@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Warna dan buah — couleurs et fruits</title>
+<style>
+  :root{ --ink:#33405A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF6,#EAF2F6 50%,#DEEAF2);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,27px);margin:6px 0 0;}
+  .subtitle{font-size:clamp(12px,3.2vw,15px);opacity:.75;font-weight:700;margin:0 0 6px;}
+
+  .card{background:#fff;border-radius:22px;box-shadow:0 8px 20px rgba(90,110,140,.16);padding:14px;margin:6px auto;max-width:360px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .card .obj{font-size:clamp(56px,16vw,86px);line-height:1;}
+  .card .obj.pop{animation:pop .45s ease;}
+  .card .swatch{width:clamp(40px,11vw,56px);height:clamp(40px,11vw,56px);border-radius:50%;box-shadow:inset -6px -6px 0 rgba(0,0,0,.1);transition:background .3s;}
+  .card .warna{font-size:clamp(24px,7vw,40px);font-weight:900;transition:color .3s;min-height:1.1em;}
+  .card .fr{font-size:clamp(14px,3.8vw,18px);font-weight:800;opacity:.55;}
+  .card .buah{font-size:clamp(13px,3.4vw,16px);font-weight:800;opacity:.7;}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;}
+  .item{cursor:pointer;border:none;background:#fff;border-radius:16px;padding:10px 4px;box-shadow:0 4px 10px rgba(90,110,140,.12);
+    display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s ease;}
+  .item:active{transform:scale(.95);}
+  .item .ie{font-size:28px;line-height:1;}
+  .item .il{font-weight:800;font-size:10px;color:#33405A;}
+  .item:focus-visible,.btn:focus-visible{outline:3px solid #8FB0D8;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#33405A;background:#fff;box-shadow:0 5px 0 rgba(100,120,160,.25);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(100,120,160,.25);}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(1);}45%{transform:scale(1.15) rotate(-4deg);}75%{transform:rotate(4deg);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .card .obj.pop{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Warna dan buah 🇮🇩🍓</h1>
+    <p class="subtitle">Couleurs et fruits en indonésien</p>
+
+    <div class="card">
+      <div class="obj" id="obj">🍓</div>
+      <div class="swatch" id="swatch" style="background:#E8484A"></div>
+      <div class="warna" id="warna">Sentuh buah 👇</div>
+      <div class="fr" id="fr">Touche un fruit</div>
+      <div class="buah" id="buah"></div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="actions">
+      <button class="btn" id="repeat">🔁 Ulangi</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const ITEMS=[
+    {emo:"🍓",buah:"Stroberi",warna:"Merah",fr:"Rouge",css:"#E8484A"},
+    {emo:"🍊",buah:"Jeruk",warna:"Oranye",fr:"Orange",css:"#F39A3E"},
+    {emo:"🍌",buah:"Pisang",warna:"Kuning",fr:"Jaune",css:"#F4CE2E"},
+    {emo:"🍉",buah:"Semangka",warna:"Hijau",fr:"Vert",css:"#6DBE5A"},
+    {emo:"🫐",buah:"Blueberi",warna:"Biru",fr:"Bleu",css:"#3B82D6"},
+    {emo:"🍇",buah:"Anggur",warna:"Ungu",fr:"Violet",css:"#7B4FD0"},
+    {emo:"🌸",buah:"Raspberi",warna:"Merah muda",fr:"Rose",css:"#F58FBE"}
+  ];
+  let last=null, soundOn=true;
+  const objEl=document.getElementById("obj");
+  const swatch=document.getElementById("swatch");
+  const warnaEl=document.getElementById("warna");
+  const frEl=document.getElementById("fr");
+  const buahEl=document.getElementById("buah");
+  const grid=document.getElementById("grid");
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function chime(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; [587,880].forEach((f,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t+i*0.06); g.gain.linearRampToValueAtTime(0.13,t+i*0.06+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.06+0.28);
+      o.connect(g); g.connect(lp); o.start(t+i*0.06); o.stop(t+i*0.06+0.3); }); }
+
+  /* voix : indonésien + français */
+  let idVoice=null,frVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    idVoice=vs.find(v=>/id[-_]/i.test(v.lang))||vs.find(v=>/^id/i.test(v.lang))||null;
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(id,fr){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(id); u1.lang="id-ID"; u1.rate=0.9; u1.pitch=1.05; if(idVoice)u1.voice=idVoice;
+      const u2=new SpeechSynthesisUtterance(fr); u2.lang="fr-FR"; u2.rate=0.92; u2.pitch=1.08; if(frVoice)u2.voice=frVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function show(it){
+    last=it; objEl.textContent=it.emo; swatch.style.background=it.css;
+    objEl.classList.remove("pop"); void objEl.offsetWidth; objEl.classList.add("pop");
+    warnaEl.textContent=it.warna; warnaEl.style.color=(it.css==="#F4CE2E")?"#B89A10":it.css;
+    frEl.textContent=it.fr; buahEl.textContent=it.buah;
+    chime(); say(it.buah+", "+it.warna, it.fr);
+  }
+
+  ITEMS.forEach(it=>{ const b=document.createElement("button"); b.className="item"; b.setAttribute("aria-label",it.buah);
+    b.innerHTML='<span class="ie">'+it.emo+'</span><span class="il">'+it.buah+'</span>'; b.addEventListener("click",()=>show(it)); grid.appendChild(b); });
+
+  document.getElementById("repeat").addEventListener("click",()=>{ if(last) show(last); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

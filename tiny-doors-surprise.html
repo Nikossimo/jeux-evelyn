@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Les petites portes surprise</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#F2F0FF,#FFF4EC);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:12px}.d{border:none;background:none;padding:0;cursor:pointer}.d svg{width:100%;display:block}.d.pop svg{animation:pop .5s ease}@keyframes pop{50%{transform:scale(1.06)}}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.d.pop svg{animation:none}}</style></head><body>
+<div class="wrap"><h1>Les petites portes surprise 🚪✨</h1>
+<div class="now" id="now">Deux petites portes ! Qui se cache derrière ? Toque !<small>Two tiny doors! Who is hiding? Knock knock!</small></div>
+<div class="doors" id="doors"></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const D=[{col:"#FFB8D0",dk:"#E0709A",knob:"#F4D860",name:"Sadie",fr:"C'est Sadie ! Elle a des couettes roses et une robe à étoiles !",en:"It's Sadie! She has pink pigtails and a star dress!"},
+{col:"#C8D0E0",dk:"#8A94A8",knob:"#7AD0F0",name:"l'astronaute argenté",fr:"C'est l'astronaute argenté ! En route pour les étoiles !",en:"It's the silver astronaut! Off to the stars!"}];
+const $=id=>document.getElementById(id); let st=[0,0], soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en){ $("now").innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function eyes(y){ return '<ellipse cx="-9" cy="'+y+'" rx="6" ry="8" fill="#3A2A40"/><ellipse cx="9" cy="'+y+'" rx="6" ry="8" fill="#3A2A40"/><circle cx="-11" cy="'+(y-3)+'" r="2.4" fill="#fff"/><circle cx="7" cy="'+(y-3)+'" r="2.4" fill="#fff"/><circle cx="-7" cy="'+(y+3)+'" r="1.2" fill="#fff"/><circle cx="11" cy="'+(y+3)+'" r="1.2" fill="#fff"/>'; }
+function sadie(){ return '<g transform="translate(80,118)"><circle cx="-30" cy="-36" r="12" fill="#FF8AB8"/><circle cx="30" cy="-36" r="12" fill="#FF8AB8"/><path d="M-14 10 L14 10 L22 46 L-22 46 Z" fill="#B8A8F8"/><text x="0" y="36" font-size="12" text-anchor="middle">⭐</text>'
+ +'<circle cx="0" cy="-22" r="30" fill="#F8D8C0"/><path d="M-30 -24 Q-30 -54 0 -54 Q30 -54 30 -24 Q20 -40 0 -40 Q-20 -40 -30 -24 Z" fill="#FF8AB8"/>'+eyes(-20)+'<circle cx="-18" cy="-8" r="4" fill="#FF9AB8" opacity=".6"/><circle cx="18" cy="-8" r="4" fill="#FF9AB8" opacity=".6"/><path d="M-5 -6 Q0 -2 5 -6" stroke="#8A3A4A" stroke-width="2" fill="none" stroke-linecap="round"/>'
+ +'<rect x="-12" y="46" width="8" height="10" rx="3" fill="#F8D8C0"/><rect x="4" y="46" width="8" height="10" rx="3" fill="#F8D8C0"/></g>'; }
+function astro(){ return '<g transform="translate(80,118)"><rect x="-22" y="8" width="44" height="40" rx="12" fill="#E4E8F0" stroke="#9AA4B8" stroke-width="2"/><rect x="-10" y="16" width="20" height="14" rx="3" fill="#7AD0F0"/><circle cx="-4" cy="23" r="2" fill="#F4D860"/><circle cx="4" cy="23" r="2" fill="#FF8AB8"/>'
+ +'<rect x="-30" y="12" width="10" height="26" rx="5" fill="#D0D6E2"/><rect x="20" y="12" width="10" height="26" rx="5" fill="#D0D6E2"/><rect x="-16" y="48" width="12" height="10" rx="3" fill="#B8C0D0"/><rect x="4" y="48" width="12" height="10" rx="3" fill="#B8C0D0"/>'
+ +'<circle cx="0" cy="-20" r="34" fill="#F0F4FA" stroke="#9AA4B8" stroke-width="3"/><circle cx="0" cy="-20" r="26" fill="#F8D8C0"/><path d="M-26 -26 Q0 -50 26 -26" fill="#8A6A4A"/>'+eyes(-18)+'<path d="M-5 -4 Q0 0 5 -4" stroke="#8A3A4A" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-22 -44 Q-10 -52 4 -50" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="0" cy="-58" r="4" fill="#7AD0F0"/></g>'; }
+function door(i){ const d=D[i], s0=st[i]; let s='<svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg"><ellipse cx="80" cy="194" rx="60" ry="5" fill="rgba(0,0,0,.07)"/><path d="M20 190 L20 60 Q20 14 80 14 Q140 14 140 60 L140 190 Z" fill="#F8F0E4" stroke="#D8C8B0" stroke-width="3"/>';
+ if(s0>=2) s+=(i===0?sadie():astro())+'<text x="22" y="40" font-size="16">✨</text><text x="124" y="36" font-size="16">✨</text>';
+ if(s0<2) s+='<path d="M30 186 L30 62 Q30 24 80 24 Q130 24 130 62 L130 186 Z" fill="'+d.col+'" stroke="'+d.dk+'" stroke-width="3"/><path d="M44 80 h72 v40 h-72 Z M44 130 h72 v44 h-72 Z" fill="none" stroke="'+d.dk+'" stroke-width="2" opacity=".5"/><circle cx="114" cy="126" r="6" fill="'+d.knob+'"/><text x="80" y="62" font-size="20" text-anchor="middle">'+(s0===1?"👀":"?")+'</text>';
+ else s+='<path d="M30 186 L30 62 Q30 24 46 24 L46 186 Z" fill="'+d.col+'" stroke="'+d.dk+'" stroke-width="3" opacity=".9"/>';
+ return s+'</svg>'; }
+function draw(){ $("doors").innerHTML=[0,1].map(i=>'<button class="d" id="d'+i+'" data-i="'+i+'">'+door(i)+'</button>').join(''); }
+$("doors").addEventListener("click",e=>{ const b=e.target.closest(".d"); if(!b) return; const i=+b.dataset.i, d=D[i];
+ if(st[i]===0){ st[i]=1; draw(); [0,.18,.36].forEach(t=>tone(220,180,0.08,0.12,t,"square")); msg("Toc toc toc ! Il y a quelqu'un ? Touche encore pour ouvrir !","Knock knock! Is anyone there? Tap again to open!"); }
+ else if(st[i]===1){ st[i]=2; draw(); tone(300,700,0.3,0.06); [523,659,784,1047].forEach((f,k)=>tone(f,f,0.25,0.09,0.3+k*0.1)); const all=st.every(x=>x>=2); msg(d.fr+(all?" Tu as ouvert toutes les portes ! 🎉":""),d.en+(all?" You opened every door!":"")); }
+ else { tone(700,900,0.15,0.08); msg(i===0?"Coucou ! Sadie te fait un câlin !":"Bip bip ! L'astronaute te dit bonjour !",i===0?"Hi! Sadie gives you a hug!":"Beep beep! The astronaut says hello!"); }
+ const el=$("d"+i); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); });
+$("reset").addEventListener("click",()=>{ st=[0,0]; draw(); tone(600,900,0.2,0.08); msg("Deux petites portes ! Qui se cache derrière ? Toque !","Two tiny doors! Who is hiding? Knock knock!"); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

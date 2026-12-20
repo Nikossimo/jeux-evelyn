@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>L'épicerie des Sprunki</title>
+<style>
+  :root{ --ink:#4a4030; --shadow:0 10px 22px rgba(120,100,60,.18); }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 500px at 50% -8%,#FFFDF5,#FBF0DC 45%,#F3E8CE);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:16px 16px 40px;text-align:center;}
+  h1{font-size:clamp(20px,5vw,32px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.82;font-weight:700;margin:0 0 6px;}
+  .coins{font-weight:800;opacity:.85;font-size:15px;margin-bottom:6px;}
+
+  .counter{position:relative;background:linear-gradient(180deg,#F6D9A6,#E8B978);border-radius:22px 22px 14px 14px;
+    padding:14px 12px 12px;box-shadow:var(--shadow);margin:4px 0 12px;}
+  .customer{display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:120px;}
+  .cwrap{width:clamp(78px,22vw,104px);}
+  .char{width:100%;}
+  .char.happy{animation:hop .5s ease;}
+  .char svg{width:100%;height:auto;display:block;}
+  .bubble{position:relative;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 4px 10px rgba(0,0,0,.12);
+    font-weight:900;font-size:clamp(15px,4vw,19px);max-width:60%;}
+  .bubble small{display:block;font-size:clamp(11px,3vw,13px);font-weight:800;opacity:.6;}
+  .bubble::after{content:"";position:absolute;left:-10px;bottom:16px;border:8px solid transparent;border-right-color:#fff;}
+  .bubble .want{font-size:clamp(26px,7vw,34px);}
+
+  .now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:1.2em;margin:2px 0 8px;transition:color .3s ease;}
+
+  .shelf{background:#C89B6A;border-radius:16px;padding:12px 10px;box-shadow:inset 0 3px 8px rgba(0,0,0,.15);}
+  .shelfLabel{font-weight:800;font-size:13px;opacity:.8;margin-bottom:6px;color:#fff;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .food{border:none;cursor:pointer;border-radius:16px;padding:11px 5px 9px;background:#fff;
+    box-shadow:0 5px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);
+    transition:transform .1s ease;}
+  .food:active{transform:scale(.93);}
+  .food.shake{animation:shake .4s ease;}
+  .food:focus-visible,.btn:focus-visible{outline:3px solid #EAC26A;outline-offset:2px;}
+  .food .emo{font-size:clamp(28px,7.5vw,38px);line-height:1;}
+  .food .lbl{font-weight:800;font-size:clamp(11px,2.8vw,13px);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(120,100,60,.2);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(120,100,60,.2);}
+
+  footer{margin-top:18px;font-size:14px;opacity:.6;font-weight:700;}
+
+  @keyframes hop{0%{transform:translateY(0) scale(1);}35%{transform:translateY(-14px) scale(1.08);}100%{transform:translateY(0) scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+  @media (prefers-reduced-motion: reduce){ .char.happy,.food.shake{animation:none;} .food{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>L'épicerie des Sprunki 🛒🍎</h1>
+    <p class="subtitle">Donne à chaque copain ce qu'il veut !</p>
+    <div class="coins" id="coins">Pièces : 0 🪙</div>
+
+    <div class="counter">
+      <div class="customer">
+        <div class="cwrap"><div class="char" id="customer"></div></div>
+        <div class="bubble" id="bubble"></div>
+      </div>
+    </div>
+
+    <div class="now" id="now">Un client arrive… 👋</div>
+
+    <div class="shelf">
+      <div class="shelfLabel">🥫 Le rayon</div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FRIENDS=[
+    {id:"pinki",  name:"Pinki",  color:"#F58FBE", eye:"#5a2440", cheek:"#F27DAF", emo:"🍩", fr:"Donut",       en:"Donut"},
+    {id:"bloo",   name:"Bloo",   color:"#3B82D6", eye:"#12294a", cheek:"#2A6DC0", emo:"🫐", fr:"Myrtilles",   en:"Blueberries"},
+    {id:"vineria",name:"Vineria",color:"#6DBE5A", eye:"#2a4a24", cheek:"#57A346", emo:"🥦", fr:"Brocoli",     en:"Broccoli"},
+    {id:"lime",   name:"Lime",   color:"#A9D93A", eye:"#3a4a10", cheek:"#8FBF2A", emo:"🍏", fr:"Pomme verte", en:"Green apple"},
+    {id:"oren",   name:"Oren",   color:"#F39A3E", eye:"#6a3d16", cheek:"#E07C2A", emo:"🥕", fr:"Carotte",     en:"Carrot"},
+    {id:"sky",    name:"Sky",    color:"#4FD6E0", eye:"#0e4a52", cheek:"#38C0CA", emo:"🍬", fr:"Bonbon cyan", en:"Cyan candy"},
+  ];
+
+  let soundOn=true, coins=0, current=null, queue=[], busy=false;
+
+  const customerEl=document.getElementById("customer");
+  const bubble=document.getElementById("bubble");
+  const now=document.getElementById("now");
+  const grid=document.getElementById("grid");
+  const coinsEl=document.getElementById("coins");
+
+  function blobSVG(c){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<path d="M50 92 Q60 100 70 92" stroke="#2b2430" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4800;
+    master=ctx.createGain(); master.gain.value=0.6; lp.connect(master); master.connect(ctx.destination); }
+  function coin(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; [880,1320].forEach((f,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); const tt=t+i*0.08; g.gain.setValueAtTime(0.0001,tt); g.gain.linearRampToValueAtTime(0.16,tt+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,tt+0.3); o.connect(g); g.connect(lp); o.start(tt); o.stop(tt+0.32); }); }
+  function buzz(){ if(!soundOn) return; if(!ctx) initAudio(); const t=ctx.currentTime; const o=ctx.createOscillator();
+    o.type="sine"; o.frequency.setValueAtTime(240,t); o.frequency.linearRampToValueAtTime(200,t+0.15);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.25); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.28); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+  function renderShelf(){
+    grid.innerHTML="";
+    shuffle(FRIENDS).forEach(f=>{
+      const b=document.createElement("button");
+      b.className="food"; b.id="food-"+f.id; b.setAttribute("aria-label",f.fr);
+      b.innerHTML='<span class="emo">'+f.emo+'</span><span class="lbl">'+f.fr+'</span>';
+      b.addEventListener("click",()=>serve(f));
+      grid.appendChild(b);
+    });
+  }
+  function nextCustomer(){
+    if(queue.length===0) queue=shuffle(FRIENDS);
+    current=queue.shift();
+    customerEl.innerHTML=blobSVG(current);
+    bubble.innerHTML='<span class="want">'+current.emo+'</span> Je voudrais…<small>'+current.fr+' · '+current.en+'</small>';
+    now.innerHTML=current.name+" fait ses courses 🛒<small style=\"display:block;font-weight:800;opacity:.65;font-size:13px\">trouve "+current.fr+" dans le rayon</small>";
+    now.style.color=current.color;
+    renderShelf();
+    say(current.name+" voudrait "+current.fr, current.name+" wants "+current.en);
+    busy=false;
+  }
+  function serve(f){
+    if(busy) return;
+    if(f.id===current.id){
+      busy=true;
+      const ch=customerEl.querySelector(".char"); ch.classList.remove("happy"); void ch.offsetWidth; ch.classList.add("happy");
+      coins++; coinsEl.textContent="Pièces : "+coins+" 🪙"; coin();
+      now.innerHTML="Merci ! 😊 Voici "+f.fr+" "+f.emo+"<small style=\"display:block;font-weight:800;opacity:.65;font-size:13px\">"+f.en+" · +1 pièce 🪙</small>";
+      now.style.color=current.color;
+      say("Merci pour "+f.fr+" !", "Thanks for "+f.en+"!");
+      setTimeout(nextCustomer, 1500);
+    } else {
+      const el=document.getElementById("food-"+f.id);
+      el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); buzz();
+      now.innerHTML="Hmm, ce n'est pas ça 🙂<small style=\"display:block;font-weight:800;opacity:.65;font-size:13px\">"+current.name+" veut "+current.fr+"</small>";
+      now.style.color="#9a7a4a";
+    }
+  }
+
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  nextCustomer();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

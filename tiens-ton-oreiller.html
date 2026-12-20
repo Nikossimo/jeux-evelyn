@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tiens ton oreiller · Hold your pillow</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#3a3060;
+    background:linear-gradient(180deg,#dfe8ff 0%,#f3e8ff 100%);user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:background 1.2s}
+  body.night{background:linear-gradient(180deg,#1e2350 0%,#3a2e6a 100%);color:#fff}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#fff;font-size:23px;box-shadow:0 4px 0 #b8b0e8;flex:none;color:#3a3060}
+  #count{margin-left:auto;background:#fff;border-radius:24px;padding:6px 14px;font-size:18px;font-weight:800;box-shadow:0 4px 0 #b8b0e8;white-space:nowrap;color:#3a3060}
+  #msg{margin:8px 12px 0;background:#fff;color:#3a3060;border-radius:20px;padding:8px 14px;text-align:center;min-height:84px;box-shadow:0 3px 0 #b8b0e8}
+  #fr{font-size:clamp(16px,4.2vw,23px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,16px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  #babies{position:absolute;left:2%;right:2%;top:2%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 2%}
+  .bb{position:relative;width:30%;text-align:center;font-size:11px;font-weight:800;cursor:pointer}
+  .bb svg{width:100%;display:block;overflow:visible}
+  .pil{position:absolute;left:12%;width:76%;top:52%;pointer-events:none}
+  .pil svg{width:100%;display:block}
+  .zz{position:absolute;right:0;top:0;font-size:24px;opacity:0;pointer-events:none}
+  #lamp{position:absolute;right:4%;bottom:26%;font-size:46px;cursor:pointer;opacity:.35;pointer-events:none}
+  #lamp.on{opacity:1;pointer-events:auto}
+  #pillows{position:absolute;left:3%;right:3%;bottom:3%;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .pw{background:#ffffffcc;border-radius:14px;padding:6px 2px;box-shadow:0 4px 0 #b8b0e8;font-size:11px;font-weight:800;color:#3a3060}
+  .pw svg{width:100%;display:block}.pw.used{opacity:.2;pointer-events:none}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);background:#7a6ae8;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #5a4ac4;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🛏️ 0 / 5</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="babies"><div class="bb" data-b="0"><svg viewBox="0 0 140 150">
+        <path d="M66 32 q-10 -18 2 -26 q2 12 10 14 q-4 6 -12 12z" fill="#3d8bfd"/>
+        <ellipse cx="70" cy="86" rx="54" ry="54" fill="#5aa2ff"/>
+        <ellipse cx="18" cy="96" rx="12" ry="26" fill="#3d8bfd" transform="rotate(20 18 96)"/><ellipse cx="122" cy="96" rx="12" ry="26" fill="#3d8bfd" transform="rotate(-20 122 96)"/>
+        <ellipse cx="70" cy="110" rx="30" ry="24" fill="#d6e9ff"/>
+        <g class="eyes"><ellipse cx="50" cy="78" rx="7" ry="9" fill="#1e2a3a"/><ellipse cx="90" cy="78" rx="7" ry="9" fill="#1e2a3a"/><circle cx="52" cy="74" r="2.5" fill="#fff"/><circle cx="92" cy="74" r="2.5" fill="#fff"/></g>
+        <path d="M60 90 L80 90 L70 102Z" fill="#ffc93c"/>
+        <circle cx="36" cy="94" r="8" fill="#ff8fb8" opacity=".5"/><circle cx="104" cy="94" r="8" fill="#ff8fb8" opacity=".5"/>
+      </svg><div class="pil" id="p0"></div><div class="zz" id="z0">💤</div><b>Bébé Oiseau bleu</b></div><div class="bb" data-b="1"><svg viewBox="0 0 140 150">
+      <ellipse cx="70" cy="122" rx="46" ry="22" fill="#4f9e5a"/>
+      <path d="M38 120 l16 -10 16 10 16 -10 16 10" stroke="#7cc47f" stroke-width="4" fill="none" stroke-linejoin="round"/>
+      <circle cx="46" cy="56" r="20" fill="#7cc95a"/><circle cx="94" cy="56" r="20" fill="#7cc95a"/>
+      <ellipse cx="70" cy="90" rx="48" ry="38" fill="#7cc95a"/>
+      <ellipse cx="70" cy="104" rx="26" ry="16" fill="#d2efb8"/>
+      <g><circle cx="46" cy="54" r="12" fill="#fff"/><circle cx="94" cy="54" r="12" fill="#fff"/>
+        <circle cx="48" cy="56" r="7" fill="#2e3a24"/><circle cx="92" cy="56" r="7" fill="#2e3a24"/><circle cx="50" cy="52" r="2.5" fill="#fff"/><circle cx="94" cy="52" r="2.5" fill="#fff"/></g>
+      <path d="M70 38 q-3 -12 7 -16 q3 10 -7 16z" fill="#b5e36a"/>
+      <ellipse cx="70" cy="100" rx="5" ry="3" fill="#3f5a2a"/>
+      <circle cx="36" cy="94" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="104" cy="94" r="7" fill="#ff8fb8" opacity=".5"/>
+    </svg><div class="pil" id="p1"></div><div class="zz" id="z1">💤</div><b>Bébé Sprout</b></div><div class="bb" data-b="2"><svg viewBox="0 0 140 150">
+        <path d="M28 56 L22 10 L60 36Z" fill="#ff9a3d"/><path d="M112 56 L118 10 L80 36Z" fill="#ff9a3d"/>
+        <path d="M32 46 L28 22 L50 38Z" fill="#ffd2a8"/><path d="M108 46 L112 22 L90 38Z" fill="#ffd2a8"/>
+        <ellipse cx="70" cy="80" rx="56" ry="54" fill="#ffad5c"/>
+        <path d="M54 30 q6 10 0 18 M70 28 q6 10 0 18 M86 30 q6 10 0 18" stroke="#ff8a24" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="70" cy="100" rx="30" ry="24" fill="#ffe0c2"/>
+        <g class="eyes"><ellipse cx="50" cy="78" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="78" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="74" r="2.5" fill="#fff"/><circle cx="92" cy="74" r="2.5" fill="#fff"/></g>
+        <path d="M65 92 L75 92 L70 98Z" fill="#e8667a"/>
+        <path d="M70 98 q-6 8 -12 2 M70 98 q6 8 12 2" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M20 94 L44 98 M20 104 L44 102 M120 94 L96 98 M120 104 L96 102" stroke="#c06a2a" stroke-width="2" stroke-linecap="round"/>
+        <circle class="blush" cx="40" cy="92" r="7" fill="#ff8fb8" opacity=".55"/><circle class="blush" cx="100" cy="92" r="7" fill="#ff8fb8" opacity=".55"/>
+      </svg><div class="pil" id="p2"></div><div class="zz" id="z2">💤</div><b>Bébé Chaton orange</b></div><div class="bb" data-b="3"><svg viewBox="0 0 140 150">
+      <path d="M26 40 L34 8 L52 34Z" fill="#7a4fc4"/><path d="M114 40 L106 8 L88 34Z" fill="#7a4fc4"/>
+      <ellipse cx="70" cy="86" rx="56" ry="58" fill="#9b6fe0"/>
+      <ellipse cx="70" cy="108" rx="34" ry="30" fill="#d9c8f6"/>
+      <g fill="#b99be9"><path d="M56 102 q4 5 8 0"/><path d="M70 110 q4 5 8 0"/><path d="M62 118 q4 5 8 0"/></g>
+      <ellipse cx="14" cy="96" rx="12" ry="28" fill="#7a4fc4" transform="rotate(14 14 96)"/><ellipse cx="126" cy="96" rx="12" ry="28" fill="#7a4fc4" transform="rotate(-14 126 96)"/>
+      <circle cx="48" cy="66" r="20" fill="#fff"/><circle cx="92" cy="66" r="20" fill="#fff"/>
+      <g><circle cx="50" cy="68" r="10" fill="#2a1f3a"/><circle cx="90" cy="68" r="10" fill="#2a1f3a"/><circle cx="53" cy="64" r="3.5" fill="#fff"/><circle cx="93" cy="64" r="3.5" fill="#fff"/></g>
+      <path d="M62 82 L78 82 L70 94Z" fill="#ffb84d"/>
+      <ellipse cx="70" cy="96" rx="5" ry="2.5" fill="#d98a1f"/>
+      <circle cx="30" cy="86" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="110" cy="86" r="7" fill="#ff8fb8" opacity=".5"/>
+    </svg><div class="pil" id="p3"></div><div class="zz" id="z3">💤</div><b>Bébé Hibou violet</b></div><div class="bb" data-b="4"><svg viewBox="0 0 140 150">
+      <path d="M22 66 L18 8 L62 40Z" fill="#e8552a"/><path d="M118 66 L122 8 L78 40Z" fill="#e8552a"/>
+      <path d="M28 52 L26 22 L50 40Z" fill="#3a2a2a"/><path d="M112 52 L114 22 L90 40Z" fill="#3a2a2a"/>
+      <path d="M14 70 Q20 36 70 34 Q120 36 126 70 Q128 104 100 120 L70 138 L40 120 Q12 104 14 70Z" fill="#f2682e"/>
+      <path d="M14 76 Q40 92 58 110 L70 138 L40 120 Q16 104 14 76Z" fill="#fff4ea"/>
+      <path d="M126 76 Q100 92 82 110 L70 138 L100 120 Q124 104 126 76Z" fill="#fff4ea"/>
+      <g><ellipse cx="50" cy="74" rx="7" ry="9" fill="#2a1f1a"/><ellipse cx="90" cy="74" rx="7" ry="9" fill="#2a1f1a"/><circle cx="52" cy="70" r="2.5" fill="#fff"/><circle cx="92" cy="70" r="2.5" fill="#fff"/></g>
+      <ellipse cx="70" cy="114" rx="8" ry="6" fill="#2a1f1a"/>
+      <ellipse cx="70" cy="127" rx="5" ry="2.5" fill="#9a3d3d"/>
+      <circle cx="38" cy="92" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="102" cy="92" r="7" fill="#ff8fb8" opacity=".5"/>
+    </svg><div class="pil" id="p4"></div><div class="zz" id="z4">💤</div><b>Bébé Renard roux</b></div></div>
+    <div id="lamp">💡</div>
+    <div id="pillows"></div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const B=[["blue", "bébé Oiseau bleu", "baby Bluebird", "bleu", "blue", "#5aa2ff", "#3d7fe0"], ["spr", "bébé Sprout", "baby Sprout", "vert", "green", "#5ac85a", "#3f9e3f"], ["kit", "bébé Chaton orange", "baby Orange Kitten", "orange", "orange", "#ff9a3d", "#e07a1a"], ["owl", "bébé Hibou violet", "baby Purple Owl", "violet", "purple", "#a77be8", "#7a4fc4"], ["fox", "bébé Renard roux", "baby Red Fox", "rouge", "red", "#ef4a3b", "#c62828"]];
+let soundOn=true,line=['',''],ac=null,state='give',held=0,order=[],idleT=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const sFluff=()=>{tone(260,.25,'sine',.1,0,180);tone(520,.15,'sine',.05,.05,400);};
+const sNo=()=>tone(330,.2,'sine',.08,0,280);
+const sHug=k=>{tone([523,587,659,698,784][k],.25,'sine',.12);tone([523,587,659,698,784][k]*1.25,.25,'sine',.07,.12);};
+function lullaby(){const N=[392,330,392,330,392,440,392,330,294,330,262];N.forEach((f,k)=>tone(f,.5,'sine',.08,k*.45));}
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.92;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+function pillow(c,d){return `<svg viewBox="0 0 100 64"><path d="M10 12 Q50 2 90 12 Q98 32 90 52 Q50 62 10 52 Q2 32 10 12Z" fill="${c}" stroke="${d}" stroke-width="3"/>
+  <path d="M18 18 Q50 10 82 18 Q88 32 82 46 Q50 54 18 46 Q12 32 18 18Z" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/>
+  <circle cx="50" cy="32" r="5" fill="#fff" opacity=".8"/></svg>`;}
+function hug(el){if(!RM)el.animate([{transform:'scale(1)'},{transform:'scale(1.08,.94)'},{transform:'scale(.97,1.03)'},{transform:'scale(1)'}],{duration:450});}
+function give(k,btn){if(state!=='give')return;const card=document.querySelector(`.bb[data-b="${k}"]`);if(card.dataset.has)return;
+  btn.classList.add('used');sFluff();const a=rel(btn),t=rel($('p'+k)),f=document.createElement('div');f.className='fx';f.style.width='60px';f.innerHTML=pillow(B[k][5],B[k][6]);
+  f.style.left=(a.x-30)+'px';f.style.top=(a.y-20)+'px';stage.appendChild(f);
+  f.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${(t.x-a.x)/2}px,${(t.y-a.y)/2-50}px) rotate(-20deg)`},{transform:`translate(${t.x-a.x}px,${t.y-a.y}px) rotate(0)`}],{duration:RM?100:700}).onfinish=()=>{f.remove();
+    $('p'+k).innerHTML=pillow(B[k][5],B[k][6]);card.dataset.has=1;hug(card);sHug(k);burst(t.x,t.y,['💖','✨'],5);};
+  held++;$('count').textContent=`🛏️ ${held} / 5`;
+  talk(`L'oreiller ${B[k][3]} pour ${B[k][1]} ! Câlin ! Il tient son oreiller !`,`The ${B[k][4]} pillow for ${B[k][2]}! Hug! Holding the pillow!`);
+  if(held===5){state='lamp';setTimeout(()=>{$('lamp').classList.add('on');talk('Tout le monde tient son oreiller ! C\'est l\'heure de dormir. Touche la lampe pour éteindre la lumière !','Everyone is holding their pillow! It\'s bedtime. Tap the lamp to turn off the light!');hint();},RM?300:2600);}
+  else hint();}
+$('lamp').onclick=()=>{unlock();clearHint();if(state!=='lamp')return;state='end';$('lamp').textContent='🌙';document.body.classList.add('night');tone(800,.08,'square',.05);
+  setTimeout(lullaby,500);document.querySelectorAll('.bb').forEach((c,k)=>{setTimeout(()=>{$('z'+k).animate([{opacity:0,transform:'translateY(0)'},{opacity:1,transform:'translateY(-10px)'}],{duration:RM?100:800,fill:'forwards'});
+    if(!RM)c.animate([{transform:'rotate(0)'},{transform:'rotate(-4deg)'},{transform:'rotate(0)'}],{duration:2400,iterations:2});},k*500);});
+  for(let i=0;i<14;i++){const s=document.createElement('div');s.className='fx';s.textContent=i%3?'✨':'⭐';s.style.fontSize='16px';s.style.left=(Math.random()*90+3)+'%';s.style.top=(Math.random()*40+30)+'%';stage.appendChild(s);
+    s.animate([{opacity:0},{opacity:1},{opacity:.3},{opacity:1}],{duration:3000,delay:i*150,fill:'forwards'});setTimeout(()=>s.remove(),12000);}
+  talk('Chut… Bonne nuit bébé Oiseau bleu, bébé Sprout, bébé Chaton orange, bébé Hibou violet et bébé Renard roux ! Fais de beaux rêves ! Bravo Evelyn !','Shh… Good night baby Bluebird, baby Sprout, baby Orange Kitten, baby Purple Owl and baby Red Fox! Sweet dreams! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},RM?1500:7000);};
+document.querySelectorAll('.bb').forEach(c=>c.onclick=()=>{unlock();const k=+c.dataset.b;hug(c);tone(600+k*80,.12,'sine',.1);
+  if(state==='give'&&!c.dataset.has)talk(`${B[k][1][0].toUpperCase()+B[k][1].slice(1)} veut l'oreiller ${B[k][3]} !`,`${B[k][2][0].toUpperCase()+B[k][2].slice(1)} wants the ${B[k][4]} pillow!`);});
+function buildPillows(){order=[0,1,2,3,4].sort(()=>Math.random()-.5);$('pillows').innerHTML=order.map(k=>`<button class="pw" data-k="${k}">${pillow(B[k][5],B[k][6])}${B[k][3]}</button>`).join('');
+  document.querySelectorAll('.pw').forEach(b=>b.onclick=()=>{unlock();clearHint();idle();give(+b.dataset.k,b);});}
+function start(){state='give';held=0;$('count').textContent='🛏️ 0 / 5';$('go').style.display='none';document.body.classList.remove('night');$('lamp').classList.remove('on');$('lamp').textContent='💡';
+  document.querySelectorAll('.bb').forEach((c,k)=>{delete c.dataset.has;$('p'+k).innerHTML='';$('z'+k).getAnimations().forEach(a=>a.cancel());});buildPillows();
+  talk('Tiens ton oreiller ! Donne à chaque bébé l\'oreiller de sa couleur !','Hold your pillow! Give each baby the pillow of its color!');setTimeout(hint,3500);}
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let el=null;if(state==='give')el=document.querySelector('.pw:not(.used)');else if(state==='lamp')el=$('lamp');if(!el)return;
+  const r=rel(el),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:800,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

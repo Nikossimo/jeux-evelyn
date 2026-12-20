@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>L'hôpital des animaux</title>
+<style>
+  :root{
+    --bg1:#EFF8FB; --bg2:#F6F0FB; --ink:#42506A; --cream:#FFFFFF;
+    --shadow:0 10px 24px rgba(80,100,130,.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 500px at 50% -8%,#FFFFFF,var(--bg1) 45%,var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:16px 16px 40px;text-align:center;}
+  h1{font-size:clamp(20px,5vw,32px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 8px;}
+
+  .scene{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;min-height:190px;}
+  .nurse{width:clamp(54px,15vw,72px);}
+  .nurse svg{width:100%;height:auto;display:block;animation:bob 2.8s ease-in-out infinite;}
+  .nurse.head svg{animation-delay:.3s;}
+  .patient{display:flex;flex-direction:column;align-items:center;}
+  .bed{width:clamp(120px,34vw,160px);}
+  .bed svg{width:100%;height:auto;display:block;}
+  .animal{font-size:clamp(46px,13vw,64px);line-height:1;margin-bottom:-6px;position:relative;z-index:2;}
+  .animal.react{animation:hop .5s ease;}
+  .reactEmo{font-size:clamp(24px,6.5vw,34px);min-height:1em;}
+  .spark{position:absolute;font-size:18px;pointer-events:none;}
+
+  .hearts{font-size:clamp(22px,6vw,28px);letter-spacing:3px;margin:6px 0 2px;}
+  .now{font-size:clamp(18px,4.8vw,24px);font-weight:900;min-height:1.2em;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .cares{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 14px;}
+  .care{border:none;cursor:pointer;border-radius:18px;padding:12px 6px 10px;background:var(--cream);
+    box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);
+    transition:transform .1s ease;}
+  .care:active{transform:scale(.93);}
+  .care:focus-visible,.btn:focus-visible{outline:3px solid #8FB6EC;outline-offset:2px;}
+  .care .cemo{font-size:clamp(26px,7vw,34px);line-height:1;}
+  .care .clbl{font-weight:800;font-size:clamp(11px,3vw,13px);}
+  .care:disabled{opacity:.45;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(80,100,130,.16);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(80,100,130,.16);}
+  .btn.big{background:#B7E39A;color:#3f5030;}
+  .btn.hidden{display:none;}
+
+  footer{margin-top:20px;font-size:14px;opacity:.62;font-weight:700;}
+
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+  @keyframes hop{0%{transform:translateY(0) scale(1);}35%{transform:translateY(-14px) scale(1.08);}100%{transform:translateY(0) scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .nurse svg,.animal.react{animation:none !important;} .care{transition:none;} .spark{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>L'hôpital des animaux 🏥🐾</h1>
+    <p class="subtitle" id="subtitle">Aide l'animal à se sentir mieux !</p>
+
+    <div class="scene" id="scene">
+      <div class="nurse" id="nurse1"></div>
+      <div class="patient">
+        <div class="reactEmo" id="reactEmo"></div>
+        <div class="animal" id="animal">🐶</div>
+        <div class="bed" id="bed"></div>
+      </div>
+      <div class="nurse head" id="nurse2"></div>
+    </div>
+
+    <div class="hearts" id="hearts"></div>
+    <div class="now" id="now">Touche un soin 💕</div>
+
+    <div class="cares" id="cares"></div>
+
+    <div class="actions">
+      <button class="btn big hidden" id="next">🐾 Patient suivant</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const ANIMALS=[
+    {emo:"🐶", fr:"le chien",   en:"the dog"},
+    {emo:"🐱", fr:"le chat",    en:"the cat"},
+    {emo:"🐰", fr:"le lapin",   en:"the bunny"},
+    {emo:"🐥", fr:"le poussin", en:"the chick"},
+    {emo:"🐻", fr:"l'ourson",   en:"the bear"},
+    {emo:"🦊", fr:"le renard",  en:"the fox"},
+    {emo:"🐼", fr:"le panda",   en:"the panda"},
+    {emo:"🐨", fr:"le koala",   en:"the koala"},
+  ];
+  const CARES=[
+    {emo:"🩺", fr:"Examiner",  en:"Check-up", react:"🩺", sayFr:"On regarde…",     sayEn:"Let's see…",    freq:330},
+    {emo:"🩹", fr:"Pansement", en:"Bandage",  react:"🩹", sayFr:"Un petit pansement",sayEn:"A little bandage",freq:392},
+    {emo:"🥤", fr:"Sirop",     en:"Medicine", react:"😋", sayFr:"Un sirop sucré",  sayEn:"Sweet syrup",   freq:440},
+    {emo:"🤗", fr:"Câlin",     en:"Cuddle",   react:"❤️", sayFr:"Un gros câlin",   sayEn:"A big cuddle",  freq:494},
+    {emo:"😴", fr:"Repos",     en:"Rest",     react:"😌", sayFr:"Un peu de repos", sayEn:"A little rest", freq:262},
+  ];
+  const NUR={ n1:{color:"#F58FBE",eye:"#5a2440",label:"Infirmière"}, n2:{color:"#4FC0C8",eye:"#0e4a52",label:"Infirmière-chef"} };
+
+  let patient=ANIMALS[0], happy=0, soundOn=true, healed=false;
+  const MAXH=5;
+
+  const scene=document.getElementById("scene");
+  const animal=document.getElementById("animal");
+  const reactEmo=document.getElementById("reactEmo");
+  const heartsEl=document.getElementById("hearts");
+  const now=document.getElementById("now");
+  const nextBtn=document.getElementById("next");
+  const caresBox=document.getElementById("cares");
+
+  function nurseSVG(c, head){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<rect x="24" y="30" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<path d="M34 34 Q34 16 60 16 Q86 16 86 34 Z" fill="#fff"/>'  // cap
+      + '<rect x="55" y="20" width="10" height="4" fill="#E24B4B"/><rect x="58" y="17" width="4" height="10" fill="#E24B4B"/>' // cross
+      + (head?'<text x="60" y="12" font-size="12" text-anchor="middle">⭐</text>':'')
+      + '<ellipse cx="48" cy="66" rx="12" ry="15" fill="#fff"/><ellipse cx="74" cy="66" rx="12" ry="15" fill="#fff"/>'
+      + '<circle cx="48" cy="70" r="4.8" fill="'+c.eye+'"/><circle cx="74" cy="70" r="4.8" fill="'+c.eye+'"/>'
+      + '<ellipse cx="60" cy="92" rx="7" ry="4" fill="#7a3b52"/></svg>';
+  }
+  document.getElementById("nurse1").innerHTML=nurseSVG(NUR.n1,false);
+  document.getElementById("nurse2").innerHTML=nurseSVG(NUR.n2,true);
+
+  function bedSVG(){
+    return '<svg viewBox="0 0 160 60" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="10" y="24" width="140" height="26" rx="8" fill="#CFE3F5"/>'
+      + '<rect x="10" y="20" width="46" height="14" rx="6" fill="#fff"/>'  // pillow
+      + '<rect x="6" y="18" width="8" height="34" rx="4" fill="#A9C6E6"/>'
+      + '<rect x="146" y="18" width="8" height="34" rx="4" fill="#A9C6E6"/>'
+      + '</svg>';
+  }
+  document.getElementById("bed").innerHTML=bedSVG();
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4800;
+    master=ctx.createGain(); master.gain.value=0.7; lp.connect(master); master.connect(ctx.destination); }
+  function blip(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=freq;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.18,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.4); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.45); }
+  function chime(){ if(!soundOn) return; if(!ctx) initAudio(); const seq=[523,659,784]; const t0=ctx.currentTime;
+    seq.forEach((f,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f; const g=ctx.createGain();
+      const t=t0+i*0.12; g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.18,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.5); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.55); }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function renderHearts(){ let s=""; for(let i=0;i<MAXH;i++) s+= i<happy ? "❤️" : "🤍"; heartsEl.textContent=s; }
+
+  function sparkle(txt){
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for(let i=0;i<6;i++){ const s=document.createElement("div"); s.className="spark"; s.textContent=txt||"✨";
+      s.style.left=(38+Math.random()*24)+"%"; s.style.top=(20+Math.random()*40)+"%"; scene.appendChild(s);
+      s.animate([{transform:"translateY(0) scale(.6)",opacity:0},{opacity:1,offset:.3},{transform:"translateY(-46px) scale(1)",opacity:0}],
+        {duration:1000,delay:i*70,easing:"ease-out"}).onfinish=()=>s.remove(); }
+  }
+
+  function newPatient(){
+    patient=ANIMALS[Math.floor(Math.random()*ANIMALS.length)];
+    happy=0; healed=false;
+    animal.textContent=patient.emo; reactEmo.textContent="🥺";
+    renderHearts();
+    caresBox.querySelectorAll(".care").forEach(b=>b.disabled=false);
+    nextBtn.classList.add("hidden");
+    now.innerHTML="Voici "+patient.fr+" ! · "+patient.en+"<small>aide-le à se sentir mieux 💕</small>"; now.style.color="#4C8FD0";
+    say("Voici "+patient.fr+". Aide-le à se sentir mieux.", "Here's "+patient.en+". Help it feel better.");
+  }
+
+  function doCare(c){
+    if(healed) return;
+    reactEmo.textContent=c.react;
+    animal.classList.remove("react"); void animal.offsetWidth; animal.classList.add("react");
+    happy=Math.min(MAXH,happy+1); renderHearts(); blip(c.freq);
+    now.innerHTML=c.fr+" "+c.react+"<small>"+c.sayFr+" · "+c.sayEn+"</small>"; now.style.color="#6f8ac0";
+    say(c.sayFr, c.sayEn);
+    if(happy>=MAXH){ heal(); }
+  }
+
+  function heal(){
+    healed=true;
+    caresBox.querySelectorAll(".care").forEach(b=>b.disabled=true);
+    setTimeout(()=>{
+      reactEmo.textContent="😊"; chime(); sparkle("💖");
+      now.innerHTML=patient.fr.charAt(0).toUpperCase()+patient.fr.slice(1)+" est guéri ! 🎉<small>Bravo infirmière Neavah !</small>"; now.style.color="#E05a8a";
+      say(patient.fr+" est guéri ! Bravo !", patient.en+" is all better! Well done!");
+      // récompense barbe à papa
+      setTimeout(()=>{
+        reactEmo.textContent="🍭"; sparkle("🍭");
+        now.innerHTML="Un petit cadeau : une barbe à papa ! 🍭<small>Au revoir et à bientôt 👋</small>"; now.style.color="#E58AB0";
+        say("Un cadeau, une barbe à papa !", "A treat, some cotton candy!");
+        nextBtn.classList.remove("hidden");
+      }, 1400);
+    }, 400);
+  }
+
+  CARES.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="care"; b.setAttribute("aria-label",c.fr);
+    b.innerHTML='<span class="cemo">'+c.emo+'</span><span class="clbl">'+c.fr+'</span>';
+    b.addEventListener("click",()=>doCare(c));
+    caresBox.appendChild(b);
+  });
+  nextBtn.addEventListener("click",newPatient);
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  newPatient();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

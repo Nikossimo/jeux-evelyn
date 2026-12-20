@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Peins les étoiles smileys</title>
+<style>
+  :root{ --ink:#3A4A5A; }
+  *{box-sizing:border-box;} html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(180deg,#FFF6EE,#F2F0FF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .pal{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px 0;}
+  .pc{width:50px;height:50px;border-radius:50%;border:4px solid #fff;cursor:pointer;box-shadow:0 4px 0 rgba(90,110,150,.25);}
+  .pc.on{outline:4px solid #3A4A5A;transform:scale(1.1);}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:10px auto;}
+  .sm{border:none;background:none;padding:0;cursor:pointer;}
+  .sm svg{width:100%;height:auto;display:block;}
+  .sm.pop svg{animation:pop .45s ease;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,110,150,.25);}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible,.pc:focus-visible,.sm:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%,100%{transform:scale(1)}40%{transform:scale(1.15) rotate(-5deg)}70%{transform:scale(.95) rotate(4deg)}}
+  @media (prefers-reduced-motion: reduce){ .sm.pop svg{animation:none;} .pc.on{transform:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Peins les étoiles smileys ! 🎨⭐</h1>
+  <div class="now" id="now">Choisis une couleur, puis touche une étoile !<small>Pick a colour, then tap a star!</small></div>
+  <div class="pal" id="pal"></div>
+  <div class="grid" id="grid"></div>
+  <div class="row"><button class="btn" id="reset">🔁 Effacer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const P=[{fr:"rouge",en:"red",c:"#F87A7A",d:"#D03A3A",n:523},{fr:"jaune",en:"yellow",c:"#FFE070",d:"#D8A820",n:587},{fr:"bleu",en:"blue",c:"#7AB8F8",d:"#3A78C8",n:659},
+           {fr:"vert",en:"green",c:"#8ADC8A",d:"#3AA04A",n:698},{fr:"rose",en:"pink",c:"#FFA8CC",d:"#E0609A",n:784},{fr:"violet",en:"violet",c:"#B890F0",d:"#7A50C0",n:880}];
+  let cur=0, soundOn=true; const paint=[null,null,null,null,null,null];
+  const $=id=>document.getElementById(id), now=$("now");
+  // ---- audio
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+
+  function smSVG(i){ const p=paint[i]!==null?P[paint[i]]:null, f=p?p.c:"#FFFFFF", st=p?p.d:"#C8C8D8";
+    return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 6 L62 36 L94 38 L69 58 L78 90 L50 72 L22 90 L31 58 L6 38 L38 36 Z" stroke-linejoin="round" fill="'+f+'" stroke="'+st+'" stroke-width="4"'+(p?'':' stroke-dasharray="6 5"')+'/>'
+      +(p?'<ellipse cx="44" cy="28" rx="6" ry="3" fill="#fff" opacity=".5"/>':'')
+      +'<ellipse cx="41" cy="48" rx="4.5" ry="6" fill="#3A3A50"/><ellipse cx="59" cy="48" rx="4.5" ry="6" fill="#3A3A50"/><circle cx="40" cy="46" r="1.6" fill="#fff"/><circle cx="58" cy="46" r="1.6" fill="#fff"/>'
+      +'<path d="M40 60 Q50 70 60 60" stroke="#3A3A50" stroke-width="4" fill="none" stroke-linecap="round"/>'
+      +(p?'<circle cx="33" cy="58" r="4.5" fill="#FF8AB0" opacity=".5"/><circle cx="67" cy="58" r="4.5" fill="#FF8AB0" opacity=".5"/>':'')+'</svg>'; }
+  function draw(){ $("pal").innerHTML=P.map((p,i)=>'<button class="pc'+(i===cur?' on':'')+'" data-i="'+i+'" style="background:'+p.c+'" aria-label="'+p.fr+'"></button>').join('');
+    $("grid").innerHTML=paint.map((_,i)=>'<button class="sm" data-s="'+i+'" aria-label="étoile '+(i+1)+'">'+smSVG(i)+'</button>').join(''); }
+  function msg(fr,en,c){ now.innerHTML=fr+"<small>"+en+"</small>"; now.style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+  $("pal").addEventListener("click",e=>{ const b=e.target.closest(".pc"); if(!b) return; cur=+b.dataset.i; const p=P[cur]; draw(); tone(p.n,p.n,0.2,0.08,0,"triangle"); msg(p.fr.charAt(0).toUpperCase()+p.fr.slice(1)+" !",p.en.charAt(0).toUpperCase()+p.en.slice(1)+"!",p.d); });
+  $("grid").addEventListener("click",e=>{ const b=e.target.closest(".sm"); if(!b) return; const i=+b.dataset.s; paint[i]=cur; const p=P[cur]; draw();
+    const el=$("grid").children[i]; el.classList.add("pop"); tone(p.n,p.n*1.5,0.18,0.09,0,"triangle"); tone(300,200,0.12,0.06,0.05);
+    if(paint.every(x=>x!==null)){ const n=new Set(paint).size; setTimeout(()=>{ [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.1,k*0.1,"triangle")); msg("Bravo ! Toutes les étoiles sont peintes ! 🎉",n===6?"Well done! Six colours, six happy stars!":"Well done! All the stars are painted!","#A04AC0"); },700); }
+    msg("Une étoile "+(p.fr==="rouge"||p.fr==="jaune"||p.fr==="rose"||p.fr==="violet"?p.fr+(p.fr.endsWith("e")?"":"te"):p.fr+"e")+" ! ⭐","A "+p.en+" star!",p.d); });
+  $("reset").addEventListener("click",()=>{ paint.fill(null); draw(); tone(600,900,0.2,0.08); msg("On efface tout ! On recommence.","All clean! Let's paint again."); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

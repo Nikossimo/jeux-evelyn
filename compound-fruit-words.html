@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les mots-fruits</title>
+<style>
+  :root{ --ink:#4A4A74; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#F2FBEA,#FFF3E6);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:2.3em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;}
+  .tabs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:6px 0 10px;}
+  .tab{border:none;cursor:pointer;border-radius:14px;padding:8px 10px;font-weight:900;font-size:14px;background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(100,110,160,.25);}
+  .tab.on{background:#FFE08A;}
+  .eq{display:flex;align-items:center;justify-content:center;gap:6px;}
+  .card{width:110px;min-height:130px;border-radius:20px;background:#fff;box-shadow:0 5px 0 rgba(100,110,160,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;transition:transform .5s,opacity .5s;}
+  .card .pic{font-size:52px;line-height:1.1;}
+  .card .w{font-weight:900;font-size:22px;}
+  .sym{font-size:30px;font-weight:900;}
+  .res{margin:14px auto 0;width:220px;min-height:200px;border-radius:24px;background:#fff;box-shadow:0 6px 0 rgba(100,110,160,.2);padding:10px;opacity:.25;transition:opacity .5s,transform .5s;}
+  .res.show{opacity:1;transform:scale(1.04);}
+  .res svg{width:130px;height:auto;}
+  .res .w{font-weight:900;font-size:26px;}
+  .res .w span{color:#E8484A;} .res .w i{font-style:normal;color:#3E9E3A;}
+  .res .fr{font-weight:800;font-size:15px;opacity:.75;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(100,110,160,.3);}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible,.tab:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .card,.res{transition:none;} .res.show{transform:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les mots-fruits ➕🍉</h1>
+  <div class="now" id="now">Deux mots font un nouveau mot !<small>Two words make a new word!</small></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="eq">
+    <div class="card"><div class="pic" id="p1"></div><div class="w" id="w1" style="color:#E8484A"></div></div>
+    <div class="sym">+</div>
+    <div class="card"><div class="pic">🍎</div><div class="w" style="color:#3E9E3A">fruit</div></div>
+  </div>
+  <div class="res" id="res"><div id="pic"></div><div class="w" id="rw"></div><div class="fr" id="rfr"></div></div>
+  <div class="row"><button class="btn" id="go">✨ Assembler</button><button class="btn" id="next">➡️ Suivant</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const W=[
+    {a:"dragon",e:"🐉",afr:"dragon",fr:"le fruit du dragon",svg:'<ellipse cx="60" cy="62" rx="38" ry="44" fill="#E8408A"/><path d="M30 40 l-14 -10 l18 2 M90 40 l14 -10 l-18 2 M40 90 l-14 8 l16 -2 M80 90 l14 8 l-16 -2 M60 18 l0 -14 l6 14" stroke="#6DBE5A" stroke-width="6" fill="#6DBE5A" stroke-linecap="round"/><ellipse cx="60" cy="62" rx="24" ry="30" fill="#F6F2EA"/><g fill="#2a2a2a"><circle cx="52" cy="50" r="1.8"/><circle cx="66" cy="54" r="1.8"/><circle cx="58" cy="66" r="1.8"/><circle cx="68" cy="74" r="1.8"/><circle cx="50" cy="76" r="1.8"/></g>'},
+    {a:"star",e:"⭐",afr:"étoile",fr:"la carambole",svg:'<path d="M60 8 L74 46 L114 46 L82 70 L94 110 L60 86 L26 110 L38 70 L6 46 L46 46 Z" fill="#F4CE2E" stroke="#C8A010" stroke-width="3" stroke-linejoin="round"/><path d="M60 26 L60 80 M30 52 L60 62 L90 52" stroke="#E8B820" stroke-width="2" fill="none"/>'},
+    {a:"passion",e:"❤️",afr:"passion",fr:"le fruit de la passion",svg:'<circle cx="60" cy="60" r="46" fill="#6A3A7A"/><path d="M60 14 l0 -10" stroke="#6DBE5A" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="60" r="32" fill="#F4C02E"/><g fill="#2a2a2a"><circle cx="50" cy="50" r="3"/><circle cx="68" cy="52" r="3"/><circle cx="58" cy="66" r="3"/><circle cx="72" cy="70" r="3"/><circle cx="46" cy="70" r="3"/></g>'},
+    {a:"jack",e:"👦",afr:"Jack",fr:"le jacquier",svg:'<ellipse cx="60" cy="62" rx="40" ry="52" fill="#A8C83A"/><g fill="#8AA82A">'+Array.from({length:18},(_,i)=>'<circle cx="'+(32+(i%6)*11)+'" cy="'+(28+Math.floor(i/6)*24+((i%2)*10))+'" r="3"/>').join("")+'</g><path d="M60 10 l0 -8" stroke="#6A4A2A" stroke-width="5" stroke-linecap="round"/>'},
+    {a:"grape",e:"🍇",afr:"raisin",fr:"le pamplemousse",svg:'<circle cx="60" cy="60" r="48" fill="#F6A848"/><circle cx="60" cy="60" r="40" fill="#F4E8D8"/><circle cx="60" cy="60" r="36" fill="#F2707A"/><g stroke="#F4E8D8" stroke-width="3">'+Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return '<line x1="60" y1="60" x2="'+(60+36*Math.cos(a)).toFixed(1)+'" y2="'+(60+36*Math.sin(a)).toFixed(1)+'"/>';}).join("")+'</g><circle cx="60" cy="60" r="5" fill="#F4E8D8"/>'}];
+  let k=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.9; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.85; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function tabs(){ const t=$("tabs"); t.innerHTML=""; W.forEach((w,i)=>{ const b=document.createElement("button"); b.className="tab"+(i===k?" on":""); b.textContent=w.e+" "+w.a;
+    b.addEventListener("click",()=>{ k=i; show(); }); t.appendChild(b); }); }
+  function show(){ const w=W[k]; tabs(); $("p1").textContent=w.e; $("w1").textContent=w.a; $("res").classList.remove("show");
+    $("pic").innerHTML='<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><text x="60" y="80" font-size="60" text-anchor="middle" fill="#ccc">?</text></svg>'; $("rw").innerHTML="?"; $("rfr").textContent="";
+    now.innerHTML=w.a+" + fruit = ?<small>"+w.afr+" + fruit</small>"; tone(500,700,0.15,0.1);
+    say(w.afr+" plus fruit… ?", w.a+"… plus… fruit…"); }
+  $("go").addEventListener("click",()=>{ const w=W[k];
+    $("pic").innerHTML='<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">'+w.svg+'</svg>'; $("rw").innerHTML="<span>"+w.a+"</span><i>fruit</i>"; $("rfr").textContent="🇫🇷 "+w.fr;
+    $("res").classList.add("show"); [523,659,784].forEach((f,i)=>tone(f,f,0.25,0.12,i*0.1,"triangle"));
+    now.innerHTML=w.a+" + fruit = "+w.a+"fruit ! 🎉<small>en français : "+w.fr+"</small>";
+    say("En anglais, on dit :", w.a+"… fruit… "+w.a+"fruit!"); setTimeout(()=>{ if(soundOn&&"speechSynthesis" in window){ const z=new SpeechSynthesisUtterance("En français : "+w.fr+" !"); z.lang="fr-FR"; z.rate=.9; if(frV)z.voice=frV; speechSynthesis.speak(z);} },10); });
+  $("next").addEventListener("click",()=>{ k=(k+1)%W.length; show(); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  show();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

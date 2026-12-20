@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Les mains propres · Clean Hands</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#3a4a5a;
+    background:linear-gradient(170deg,#fff0f6,#e8f7ff);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffe0;font-size:23px;box-shadow:0 4px 0 #b8d8e8;flex:none}
+  #count{margin-left:auto;background:#ffffffe0;border-radius:24px;padding:6px 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #b8d8e8;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:62px;box-shadow:0 3px 0 #b8d8e8}
+  #fr{font-size:clamp(16px,4.2vw,24px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,17px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden;touch-action:none}
+  #kit{position:absolute;left:50%;top:0;width:min(40%,160px);transform:translateX(-50%);z-index:3}
+  #kit svg{width:100%;display:block;overflow:visible}
+  #item{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#fff;border-radius:24px;padding:8px 18px;text-align:center;box-shadow:0 6px 0 #b8d8e8;z-index:5;min-width:130px;cursor:grab;touch-action:none}
+  #item .e{font-size:64px;line-height:1.1}
+  #item .n{font-weight:900;font-size:20px}#item .n small{display:block;font-weight:600;font-size:14px;opacity:.6}
+  .zone{position:absolute;bottom:3%;width:44%;height:30%;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;text-align:center;font-weight:900;font-size:17px;cursor:pointer;line-height:1.1}
+  .zone small{display:block;font-weight:600;font-size:13px;opacity:.7}
+  .zone .big{font-size:40px}
+  .zone .pile{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;font-size:24px;margin-top:4px}
+  #yes{left:4%;background:#d8f5d0;box-shadow:inset 0 0 0 4px #7cd35a,0 5px 0 #5aa83f}
+  #no{right:4%;background:#ffe3e3;box-shadow:inset 0 0 0 4px #ff9a9a,0 5px 0 #d96a6a}
+  .zone.glow{animation:gl .9s ease-in-out 3}@keyframes gl{50%{transform:scale(1.06)}}
+  #brush{position:absolute;width:120px;left:0;top:0;z-index:9;pointer-events:none;opacity:0}
+  #bar{position:absolute;left:20%;right:20%;top:44%;height:14px;background:#ffffff99;border-radius:8px;overflow:hidden;opacity:0;box-shadow:0 0 0 2px #b8d8e8}
+  #barFill{height:100%;width:0;background:linear-gradient(90deg,#8fd3ff,#7cd35a)}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:52%;transform:translateX(-50%);background:#3d8bfd;color:#fff;font-size:20px;font-weight:800;border-radius:24px;padding:12px 22px;box-shadow:0 5px 0 #2a6fd6;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🧼 0 / 8</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="kit"><svg viewBox="0 0 140 182"><g transform="translate(0 -10)">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M64 106 q6 5 12 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      </g><ellipse id="bm2" cx="70" cy="104" rx="0" ry="0" fill="#7a3d3d"/>
+<g id="closed"></g><g id="open" opacity="0"></g>
+<g transform="translate(30 150)"><ellipse cx="0" cy="0" rx="22" ry="26" fill="#ffd6e6" stroke="#ffb3d0" stroke-width="3"/><g fill="#ffb3cc"><ellipse cx="-11" cy="-18" rx="6" ry="7"/><ellipse cx="0" cy="-22" rx="6" ry="7"/><ellipse cx="11" cy="-18" rx="6" ry="7"/><ellipse cx="0" cy="2" rx="11" ry="9"/></g></g><g transform="translate(110 150) scale(-1 1)"><ellipse cx="0" cy="0" rx="22" ry="26" fill="#ffd6e6" stroke="#ffb3d0" stroke-width="3"/><g fill="#ffb3cc"><ellipse cx="-11" cy="-18" rx="6" ry="7"/><ellipse cx="0" cy="-22" rx="6" ry="7"/><ellipse cx="11" cy="-18" rx="6" ry="7"/><ellipse cx="0" cy="2" rx="11" ry="9"/></g></g><g class="dirt" data-k="0" opacity="0"><ellipse cx="34" cy="146" rx="9" ry="6" fill="#8a5a3c"/><ellipse cx="24" cy="160" rx="5" ry="4" fill="#8a5a3c"/></g><g class="dirt" data-k="1" opacity="0"><circle cx="104" cy="140" r="5" fill="#9bd36a"/><circle cx="103" cy="139" r="1" fill="#222"/><circle cx="106" cy="139" r="1" fill="#222"/><circle cx="116" cy="156" r="4" fill="#c49bf0"/><circle cx="115" cy="155" r=".9" fill="#222"/><circle cx="117.5" cy="155" r=".9" fill="#222"/></g><g class="dirt" data-k="2" opacity="0"><path d="M40 136 q8 4 4 12 q-6 6 -10 -2z" fill="#2a3a8a"/><circle cx="30" cy="150" r="3" fill="#2a3a8a"/></g><g class="dirt" data-k="3" opacity="0"><ellipse cx="96" cy="158" rx="8" ry="5" fill="#ef3b3b"/><ellipse cx="112" cy="146" rx="5" ry="4" fill="#ffd84a"/><ellipse cx="102" cy="168" rx="4" ry="3" fill="#3d8bfd"/></g>
+<g id="suds" opacity="0" fill="#fff" stroke="#d8e8f8" stroke-width="1.5"><circle cx="22" cy="132" r="8"/><circle cx="36" cy="128" r="6"/><circle cx="44" cy="140" r="7"/><circle cx="96" cy="130" r="7"/><circle cx="110" cy="126" r="8"/><circle cx="120" cy="138" r="6"/><circle cx="30" cy="168" r="6"/><circle cx="108" cy="170" r="7"/></g>
+<g id="bugs" opacity="0"></g><g id="teeth"></g></svg></div>
+    <div id="item"><div class="e"></div><div class="n"></div></div>
+    <div id="bar"><div id="barFill"></div></div>
+    <div class="zone" id="yes"><span class="big">🧼✨</span>Oui ! Mains propres<small>Yes! Clean hands</small><div class="pile"></div></div>
+    <div class="zone" id="no"><span class="big">🟤🦠</span>Non ! Mains sales<small>No! Dirty hands</small><div class="pile"></div></div>
+    <svg id="brush" viewBox="0 0 120 40"><rect x="10" y="6" width="56" height="30" rx="12" fill="#ffb3d0" stroke="#ff8fb8" stroke-width="3"/><ellipse cx="30" cy="14" rx="10" ry="4" fill="#fff" opacity=".6"/><g fill="#fff" stroke="#d8e8f8"><circle cx="14" cy="6" r="5"/><circle cx="26" cy="2" r="4"/><circle cx="62" cy="6" r="5"/></g></svg>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FOOD=[['🧼','Le savon','Soap',1,'Le savon lave les mains !','Soap washes your hands!'],['🟤','La terre','Dirt',0,'La terre, ça salit les mains !','Dirt makes your hands dirty!'],
+ ['🫧','La mousse','Foam',1,'La mousse fait des mains toutes propres !','Foam makes hands nice and clean!'],['🦠','Les microbes','Germs',0,'Les microbes, ça rend les mains sales ! On les lave !','Germs make hands dirty! We wash them away!'],
+ ['🧴','La crème pour les mains','Hand cream',1,'La crème rend les mains toutes douces !','Hand cream makes hands soft!'],['🖋️','L\'encre','Ink',0,'L\'encre, ça tache les mains !','Ink stains your hands!'],
+ ['🧻','Les lingettes','Wet wipes',1,'Les lingettes nettoient les mains !','Wet wipes clean your hands!'],['🎨','La peinture','Paint',0,'La peinture, ça tache les mains ! C\'est rigolo, mais après on se lave !','Paint stains your hands! It\'s fun, but then we wash!']];
+let dirtN=0,soundOn=true,line=['',''],ac=null,k=0,state='sort',busy=false,clean=0,last=null,idleT=null,drag=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+function scrub(){if(!soundOn||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*.12,ac.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*.6;
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=2500;g.gain.value=.08;s.buffer=n;s.connect(f).connect(g).connect(ac.destination);s.start();}
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height,top:r.top-p.top,left:r.left-p.left};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=40+Math.random()*70;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+function mouthOpen(o){$('open').setAttribute('opacity',o?1:0);$('closed').setAttribute('opacity',o?0:1);}
+function hop(){if(!RM)$('kit').animate([{transform:'translateX(-50%) translateY(0)'},{transform:'translateX(-50%) translateY(-14px)'},{transform:'translateX(-50%) translateY(0)'}],{duration:420});}
+function showItem(){const it=$('item'),[e,fr,en]=FOOD[k];it.style.display='';it.style.left='50%';it.style.top='40%';it.style.transform='translate(-50%,-50%)';
+  it.querySelector('.e').textContent=e;it.querySelector('.n').innerHTML=`${fr}<small>${en}</small>`;
+  if(!RM)it.animate([{transform:'translate(-50%,-50%) scale(0)'},{transform:'translate(-50%,-50%) scale(1.1)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:400});
+  talk(`${fr} : des mains propres ? Oui ou non ?`,`${en}: clean hands? Yes or no?`);setTimeout(hint,3200);}
+function choose(z){if(state!=='sort'||busy)return;busy=true;clearHint();const [e,fr,en,ok,why,whyen]=FOOD[k],right=(z==='yes')===!!ok,zone=$(ok?'yes':'no');
+  const it=$('item'),a=rel(it),b=rel(zone);
+  if(!right){talk(`Hmm, pas tout à fait ! ${why}`,`Hmm, not quite! ${whyen}`);tone(330,.2,'sine',.08,0,280);}
+  else{talk((ok?'Oui ! ':'Bien vu ! ')+why,(ok?'Yes! ':'Good thinking! ')+whyen);for(let i=0;i<3;i++)tone([659,784,1047][i],.15,'sine',.12,i*.08);}
+  const go=()=>{it.animate([{transform:it.style.transform},{transform:`translate(-50%,-50%) translate(${b.x-a.x}px,${b.y-a.y}px) scale(.3)`,opacity:0}],{duration:RM?80:500,fill:'forwards'}).onfinish=()=>{
+      it.getAnimations().forEach(x=>x.cancel());it.style.display='none';const s=document.createElement('span');s.textContent=e;zone.querySelector('.pile').appendChild(s);
+      if(ok){hop();const kr=rel($('kit'));burst(kr.x,kr.y+kr.h*.35,['✨','🫧'],6);}else{const d=document.querySelectorAll('.dirt')[dirtN++%4];if(d)d.setAttribute('opacity',1);}
+      k++;$('count').textContent=`🧼 ${k} / 8`;busy=false;
+      if(k<FOOD.length)setTimeout(showItem,RM?400:2600);else setTimeout(brushTime,2400);};};
+  setTimeout(go,right?200:1400);}
+$('yes').onclick=()=>{unlock();choose('yes');};$('no').onclick=()=>{unlock();choose('no');};
+/* glisser l'aliment */
+$('item').addEventListener('pointerdown',e=>{unlock();if(state!=='sort'||busy)return;clearHint();const r=rel($('item')),s=stage.getBoundingClientRect();drag={dx:e.clientX-s.left-r.x,dy:e.clientY-s.top-r.y};try{$('item').setPointerCapture(e.pointerId)}catch(_){}});
+$('item').addEventListener('pointermove',e=>{if(!drag)return;const s=stage.getBoundingClientRect(),it=$('item');it.style.left=(e.clientX-s.left-drag.dx)+'px';it.style.top=(e.clientY-s.top-drag.dy)+'px';});
+$('item').addEventListener('pointerup',e=>{if(!drag)return;drag=null;const a=rel($('item'));for(const z of ['yes','no']){const b=$(z).getBoundingClientRect(),s=stage.getBoundingClientRect();
+  if(a.x>b.left-s.left&&a.x<b.right-s.left&&a.y>b.top-s.top-40){choose(z);return;}}const it=$('item');it.style.left='50%';it.style.top='40%';});
+/* ---------- brossage ---------- */
+function brushTime(){state='brush';clean=0;$('bar').style.opacity=1;$('barFill').style.width='0';
+  talk('Oh, les mains de bébé Lapin rose sont toutes sales ! Frotte ses mains avec le savon pour les laver !','Oh, Baby Pink Bunny\'s hands are all dirty! Rub her hands with the soap to wash them!');setTimeout(hint,3000);}
+stage.addEventListener('pointerdown',e=>{if(state!=='brush'||e.target.closest('button'))return;unlock();clearHint();last={x:e.clientX,y:e.clientY};try{stage.setPointerCapture(e.pointerId)}catch(_){}moveBrush(e);});
+stage.addEventListener('pointermove',e=>{if(state!=='brush'||!last)return;moveBrush(e);const kr=$('kit').getBoundingClientRect();
+  if(e.clientX>kr.left-30&&e.clientX<kr.right+30&&e.clientY>kr.top+kr.height*.55&&e.clientY<kr.bottom+40){clean=Math.min(1,clean+Math.hypot(e.clientX-last.x,e.clientY-last.y)/1200);
+    $('barFill').style.width=(clean*100)+'%';document.querySelectorAll('.dirt').forEach(d=>{if(+d.getAttribute('opacity')>0)d.setAttribute('opacity',Math.max(0,1-clean*1.2));});$('suds').setAttribute('opacity',Math.min(1,clean*2.5)*(clean<1?1:0));if(Math.random()<.4)scrub();
+    if(Math.random()<.15){const s=stage.getBoundingClientRect();burst(e.clientX-s.left,e.clientY-s.top,['🫧'],1);}
+    if(clean>=1)done();}
+  last={x:e.clientX,y:e.clientY};});
+stage.addEventListener('pointerup',()=>{last=null;if(state!=='brush')$('brush').style.opacity=0;});
+function moveBrush(e){const s=stage.getBoundingClientRect(),b=$('brush');b.style.opacity=1;b.style.transform=`translate(${e.clientX-s.left-10}px,${e.clientY-s.top-12}px) rotate(${Math.sin(performance.now()/60)*8}deg)`;}
+function done(){state='end';last=null;$('brush').style.opacity=0;$('bar').style.opacity=0;$('suds').setAttribute('opacity',0);document.querySelectorAll('.dirt').forEach(d=>d.setAttribute('opacity',0));hop();
+  const kr=rel($('kit'));for(let i=0;i<3;i++)setTimeout(()=>burst(kr.x,kr.y+kr.h*.35,['✨','🫧','⭐','🩷'],12),i*350);for(let i=0;i<6;i++)tone([523,659,784,1047,784,1047][i],.2,'sine',.12,i*.15);
+  talk('Ding ! Des mains toutes propres et toutes douces ! Bébé Lapin rose est trop contente ! Bravo Evelyn !','Ding! Clean, soft hands! Baby Pink Bunny is so happy! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},3500);}
+function start(){k=0;dirtN=0;state='sort';busy=false;$('go').style.display='none';$('count').textContent='🧼 0 / 8';document.querySelectorAll('.pile').forEach(p=>p.innerHTML='');document.querySelectorAll('.dirt').forEach(d=>d.setAttribute('opacity',0));$('suds').setAttribute('opacity',0);
+  talk('Mains propres ou mains sales ? Aide bébé Lapin rose : pour chaque chose, touche oui ou non !','Clean hands or dirty hands? Help Baby Pink Bunny: for each thing, tap yes or no!');setTimeout(showItem,RM?600:4200);}
+/* ---------- main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);document.querySelectorAll('.zone').forEach(z=>z.classList.remove('glow'));}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();const h=$('hand');let r;
+  if(state==='sort'&&!busy&&k<FOOD.length){const z=$(FOOD[k][3]?'yes':'no');z.classList.add('glow');r=rel(z);}
+  else if(state==='brush'){const kr=rel($('kit'));h.style.left=(kr.x-18)+'px';h.style.top=(kr.y+kr.h*.35)+'px';h.animate([{opacity:1,transform:'translateX(-40px)'},{opacity:1,transform:'translateX(40px)'},{opacity:1,transform:'translateX(-40px)'}],{duration:800,iterations:RM?1:3});idle();return;}
+  else return;h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:900,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

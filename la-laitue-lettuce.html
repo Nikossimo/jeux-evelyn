@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La laitue</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#EEF8E6,#F2F8FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0;color:#3A8A2A}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+#m svg{width:min(62vw,240px);display:block;margin:0 auto}#m.pop svg{animation:pop .5s ease}@keyframes pop{50%{transform:scale(1.04)}}.hb{animation:hb .8s ease-in-out infinite}@keyframes hb{50%{transform:scale(1.25)}}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.t{font:inherit;font-weight:800;font-size:12px;border:none;border-radius:16px;padding:8px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #EADCCB;cursor:pointer}
+.t .e{font-size:30px;display:block}.t.next{outline:4px solid #9ADC6A}.t:disabled{opacity:.35}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #EADCCB;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){#m.pop svg,.hb{animation:none}}</style></head><body>
+<div class="wrap"><h1>La laitue 🥬 Lettuce</h1>
+<div class="now" id="now"></div>
+<div id="m"></div><div class="tools" id="tools"></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const S=[{e:"🌱",fr:"Graine",s:"On met une petite graine dans la terre.",se:"Put a little seed in the soil."},
+{e:"💧",fr:"Eau",s:"Pschhh ! On arrose la graine.",se:"Splash! Water the seed."},
+{e:"☀️",fr:"Soleil",s:"Le soleil brille. La laitue pousse !",se:"The sun shines. The lettuce grows!"},
+{e:"💧",fr:"Encore de l'eau",s:"Encore un peu d'eau… les feuilles grandissent !",se:"A little more water… the leaves get bigger!"},
+{e:"✂️",fr:"Cueillir",s:"Cric crac ! On cueille la laitue. La laitue, en anglais : lettuce !",se:"Snip! Pick the lettuce. Lettuce!"},
+{e:"🥗",fr:"Salade",s:"On lave la laitue et on fait une bonne salade ! Miam !",se:"Wash the lettuce and make a yummy salad!"}];
+const $=id=>document.getElementById(id); let step=0, soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.9; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.9; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en){ $("now").innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function draw(){ let s='<svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">';
+ if(step>=3&&step<5) s+='<circle cx="186" cy="34" r="20" fill="#FFE070"/>'+[0,45,90,135,180,225,270,315].map(a=>'<path d="M'+(186+26*Math.cos(a*Math.PI/180))+' '+(34+26*Math.sin(a*Math.PI/180))+' L'+(186+33*Math.cos(a*Math.PI/180))+' '+(34+33*Math.sin(a*Math.PI/180))+'" stroke="#FFD040" stroke-width="3" stroke-linecap="round"/>').join('');
+ if(step<5){ s+='<path d="M40 150 L180 150 L166 206 L54 206 Z" fill="#E89A6A" stroke="#C87A4A" stroke-width="3"/><ellipse cx="110" cy="150" rx="70" ry="10" fill="#8A5A3A"/>';
+  if(step===1) s+='<ellipse cx="110" cy="146" rx="5" ry="3" fill="#C8A060"/>';
+  if(step===2||step===4) s+=[80,100,120,140].map(x=>'<path d="M'+x+' 110 q3 6 0 10" stroke="#7ACCF0" stroke-width="3" fill="none" stroke-linecap="round"/>').join('');
+  const g=step>=4?1:step>=3?.6:step>=2?.25:0;
+  if(g>0){ const r=20+50*g; s+='<g transform="translate(110,146)">'+[-60,-30,0,30,60].map((a,i)=>'<ellipse cx="'+(Math.sin(a*Math.PI/180)*r*.5)+'" cy="'+(-r*.55)+'" rx="'+(r*.38)+'" ry="'+(r*.62)+'" fill="'+(i%2?"#9ADC6A":"#7AC84A")+'" stroke="#4A9A2A" stroke-width="1.5" transform="rotate('+a+')"/>').join('')+'<ellipse cx="0" cy="'+(-r*.4)+'" rx="'+(r*.3)+'" ry="'+(r*.4)+'" fill="#C8F0A0"/>'+(g>=1?'<circle cx="-8" cy="'+(-r*.42)+'" r="3" fill="#2A3A1A"/><circle cx="8" cy="'+(-r*.42)+'" r="3" fill="#2A3A1A"/><path d="M-5 '+(-r*.32)+' Q0 '+(-r*.26)+' 5 '+(-r*.32)+'" stroke="#2A3A1A" stroke-width="2" fill="none"/>':'')+'</g>'; } }
+ else { s+='<ellipse cx="110" cy="170" rx="80" ry="24" fill="#FFFFFF" stroke="#D8E0EA" stroke-width="3"/><path d="M30 170 Q110 220 190 170" fill="#F4F8FC" stroke="#D8E0EA" stroke-width="3"/>';
+  [[-40,0],[0,-8],[40,0],[-20,8],[20,8]].forEach((p,i)=>s+='<ellipse cx="'+(110+p[0])+'" cy="'+(156+p[1])+'" rx="24" ry="14" fill="'+(i%2?"#9ADC6A":"#7AC84A")+'" stroke="#4A9A2A" stroke-width="1.5"/>');
+  if(step>=6) s+='<circle cx="86" cy="150" r="7" fill="#F06A5A"/><circle cx="132" cy="152" r="7" fill="#F06A5A"/><ellipse cx="110" cy="144" rx="9" ry="4" fill="#FFF4C8"/><text x="30" y="60" font-size="22">✨</text><text x="170" y="60" font-size="22">✨</text>';
+  s+='<text x="110" y="90" font-size="40" text-anchor="middle">🥬</text>'; }
+ $("m").innerHTML=s+'</svg>'; }
+function tools(){ $("tools").innerHTML=S.map((t,i)=>'<button class="t'+(i===step?' next':'')+'" data-i="'+i+'"'+(i!==step?' disabled':'')+'><span class="e">'+t.e+'</span>'+t.fr+'</button>').join(''); }
+const SND=[()=>tone(400,300,0.15,0.07),()=>{for(let i=0;i<8;i++) tone(1400+Math.random()*500,1200,0.05,0.03,i*0.06);},()=>[523,659,784].forEach((f,k)=>tone(f,f,0.2,0.06,k*0.1,"triangle")),()=>{for(let i=0;i<8;i++) tone(1400+Math.random()*500,1200,0.05,0.03,i*0.06);},()=>{tone(1800,1200,0.06,0.08,0,"square");tone(1800,1200,0.06,0.08,0.15,"square");},()=>[523,659,784,1047,1319].forEach((f,k)=>tone(f,f,0.3,0.08,k*0.12,"triangle"))];
+$("tools").addEventListener("click",e=>{ const b=e.target.closest(".t"); if(!b||+b.dataset.i!==step) return; const t=S[step]; SND[step](); step++; draw(); tools(); const el=$("m"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); msg(t.s,t.se); });
+function start(){ step=0; draw(); tools(); msg("On fait pousser une laitue ! La laitue, en anglais : lettuce. On commence ?","Let's grow a lettuce! Ready?"); }
+$("reset").addEventListener("click",()=>{ tone(600,900,0.2,0.08); start(); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+start();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

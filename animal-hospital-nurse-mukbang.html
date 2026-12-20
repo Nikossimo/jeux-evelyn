@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Infirmière et infirmière-chef — rose et cyan</title>
+<style>
+  :root{
+    --bg1:#243848; --bg2:#3A5060; --bg3:#3E6A70;
+    --cream:#FFF6E9; --ink:#FFF6E9; --card:rgba(255,255,255,.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:620px;margin:0 auto;padding:18px 16px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.6vw,30px);margin:6px 0 2px;text-shadow:0 0 16px rgba(120,200,210,.5);}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.9;font-weight:700;margin:0 0 6px;}
+
+  .pals{display:flex;justify-content:center;align-items:flex-end;gap:20px;margin:6px 0 2px;}
+  .pal{position:relative;cursor:pointer;border:none;background:none;padding:0;}
+  .charwrap{width:clamp(110px,30vw,140px);position:relative;}
+  .char{width:100%;animation:idle 2.6s ease-in-out infinite;}
+  .char.chomp{animation:chompb .45s ease;}
+  .char svg{width:100%;height:auto;display:block;}
+  .mouth{transform-box:fill-box;transform-origin:center;transition:transform .16s ease;}
+  .char.chomp .mouth{transform:scale(1.6,3.2);}
+  .pal .name{font-weight:800;font-size:13px;margin-top:2px;line-height:1.1;}
+  .pal .cnt{font-size:12px;font-weight:800;opacity:.8;}
+  .pal.sel .charwrap{filter:drop-shadow(0 0 12px #FBD46A);}
+  .pal.sel::after{content:"👇";position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:16px;}
+  .foodfall{position:absolute;top:2px;left:50%;font-size:28px;pointer-events:none;z-index:3;}
+
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:1.2em;transition:color .3s ease;margin-top:8px;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px;}
+  .food{border:none;cursor:pointer;border-radius:18px;padding:11px 5px 9px;
+    background:var(--card);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .1s ease;}
+  .food:active{transform:scale(.92);}
+  .food:focus-visible,.btn:focus-visible,.pal:focus-visible{outline:3px solid #9AD8E0;outline-offset:2px;}
+  .food .emo{font-size:clamp(30px,8vw,42px);line-height:1;}
+  .food .lbl{font-weight:800;font-size:clamp(11px,2.8vw,13px);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:#2f4a4a;background:rgba(255,255,255,.85);box-shadow:0 5px 0 rgba(0,0,0,.2);
+    transition:transform .1s ease, box-shadow .1s ease;}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2);}
+
+  footer{margin-top:22px;font-size:14px;opacity:.65;font-weight:700;}
+
+  @keyframes idle{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  @keyframes chompb{0%{transform:translateY(0) scale(1);}30%{transform:translateY(-7px) scale(1.06);}100%{transform:translateY(0) scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .char,.char.chomp{animation:none !important;} .foodfall{display:none;} .food{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Infirmière 🩷 et Infirmière-chef 🩵</h1>
+    <p class="subtitle">Choisis qui régaler, puis donne-lui ses aliments !</p>
+
+    <div class="pals">
+      <button class="pal sel" id="pal-nurse" aria-label="Choisir l'infirmière">
+        <div class="charwrap"><div class="char" id="char-nurse"></div></div>
+        <div class="name">Infirmière 🩷</div><div class="cnt" id="cnt-nurse">0 😋</div>
+      </button>
+      <button class="pal" id="pal-head" aria-label="Choisir l'infirmière-chef">
+        <div class="charwrap"><div class="char" id="char-head"></div></div>
+        <div class="name">Infirmière-chef 🩵</div><div class="cnt" id="cnt-head">0 😋</div>
+      </button>
+    </div>
+
+    <div class="now" id="now">Choisis un personnage 👆</div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FOODS={
+    nurse:[
+      {emo:"🍓", fr:"Fraise",   en:"Strawberry", freq:262},
+      {emo:"🍉", fr:"Pastèque", en:"Watermelon", freq:294},
+      {emo:"🧁", fr:"Cupcake",  en:"Cupcake",    freq:330},
+      {emo:"🍬", fr:"Bonbon",   en:"Candy",      freq:392},
+      {emo:"🍩", fr:"Donut",    en:"Donut",      freq:440},
+      {emo:"🍨", fr:"Glace",    en:"Ice cream",  freq:523},
+    ],
+    head:[
+      {emo:"🍬", fr:"Bonbon cyan", en:"Cyan candy",    freq:262},
+      {emo:"🍭", fr:"Sucette cyan",en:"Cyan lollipop", freq:294},
+      {emo:"🥤", fr:"Granité cyan",en:"Cyan slushie",  freq:330},
+      {emo:"🍧", fr:"Glace cyan",  en:"Cyan ice",      freq:392},
+      {emo:"🧁", fr:"Cupcake cyan",en:"Cyan cupcake",  freq:440},
+      {emo:"🍨", fr:"Glace menthe",en:"Mint ice cream",freq:523},
+    ],
+  };
+  const CH={
+    nurse:{color:"#F58FBE", eye:"#5a2440", head:false, colFr:"rose", counts:0, label:"L'infirmière"},
+    head: {color:"#4FC0C8", eye:"#0e4a52", head:true,  colFr:"cyan", counts:0, label:"L'infirmière-chef"},
+  };
+  let selected="nurse", soundOn=true;
+
+  function nurseSVG(c){
+    return '<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="140" rx="13" ry="7" fill="currentColor"/><ellipse cx="75" cy="140" rx="13" ry="7" fill="currentColor"/>'
+      + '<rect x="24" y="40" width="72" height="94" rx="34" fill="currentColor"/>'
+      + '<path d="M34 44 Q34 24 60 24 Q86 24 86 44 Z" fill="#fff"/>'
+      + '<rect x="55" y="28" width="10" height="4" fill="#E24B4B"/><rect x="58" y="25" width="4" height="10" fill="#E24B4B"/>'
+      + (c.head?'<text x="60" y="20" font-size="13" text-anchor="middle">⭐</text>':'')
+      + '<ellipse cx="48" cy="74" rx="12" ry="15" fill="#fff"/><ellipse cx="74" cy="74" rx="12" ry="15" fill="#fff"/>'
+      + '<circle cx="48" cy="78" r="5" fill="'+c.eye+'"/><circle cx="74" cy="78" r="5" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="76" r="1.6" fill="#fff"/><circle cx="72" cy="76" r="1.6" fill="#fff"/>'
+      + '<ellipse class="mouth" cx="60" cy="102" rx="9" ry="5" fill="#7a3b52"/></svg>';
+  }
+  document.getElementById("char-nurse").innerHTML=nurseSVG(CH.nurse);
+  document.getElementById("char-head").innerHTML=nurseSVG(CH.head);
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    master=ctx.createGain(); master.gain.value=0.7; lp.connect(master); master.connect(ctx.destination); }
+  function nom(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="triangle";
+    o.frequency.setValueAtTime(freq*0.8,t); o.frequency.exponentialRampToValueAtTime(freq,t+0.1);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.2,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.35); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.4); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.12; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  const now=document.getElementById("now");
+  const grid=document.getElementById("grid");
+  function updateCounts(){ ["nurse","head"].forEach(k=>{ document.getElementById("cnt-"+k).textContent=CH[k].counts+" 😋"; }); }
+
+  function renderFoods(){
+    grid.innerHTML="";
+    FOODS[selected].forEach(f=>{
+      const b=document.createElement("button");
+      b.className="food"; b.setAttribute("aria-label",f.fr);
+      b.innerHTML='<span class="emo">'+f.emo+'</span><span class="lbl">'+f.fr+'</span>';
+      b.addEventListener("click",()=>feed(f));
+      grid.appendChild(b);
+    });
+  }
+  function select(who){
+    selected=who;
+    ["nurse","head"].forEach(k=>{ document.getElementById("pal-"+k).classList.toggle("sel",k===who); });
+    now.innerHTML="À toi ! 😋<small>ses aliments "+CH[who].colFr+" 👇</small>"; now.style.color=CH[who].color;
+    renderFoods();
+  }
+  function foodFall(who,emo){
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const wrap=document.getElementById("char-"+who).parentElement;
+    const d=document.createElement("div"); d.className="foodfall"; d.textContent=emo;
+    d.style.transform="translateX(-50%)"; wrap.appendChild(d);
+    d.animate([{transform:"translate(-50%,0) scale(1)",opacity:1},
+               {transform:"translate(-50%,80px) scale(.5)",opacity:0}],
+      {duration:450,easing:"cubic-bezier(.4,0,.6,1)"}).onfinish=()=>d.remove();
+  }
+  function feed(f){
+    const who=selected;
+    foodFall(who,f.emo);
+    const el=document.getElementById("char-"+who);
+    el.classList.remove("chomp"); void el.offsetWidth; el.classList.add("chomp");
+    CH[who].counts++; updateCounts();
+    now.innerHTML="Miam ! "+f.fr+" · "+f.en+"<small>"+CH[who].label+" mange "+CH[who].colFr+" 😋</small>"; now.style.color=CH[who].color;
+    nom(f.freq); say(f.fr+", miam !", f.en+", yummy!");
+  }
+
+  ["nurse","head"].forEach(k=>{ document.getElementById("pal-"+k).addEventListener("click",()=>select(k)); });
+  document.getElementById("reset").addEventListener("click",()=>{ ["nurse","head"].forEach(k=>CH[k].counts=0); updateCounts();
+    now.innerHTML="Choisis un personnage 👆"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  updateCounts();
+  renderFoods();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

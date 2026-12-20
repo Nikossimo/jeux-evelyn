@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Le concert des amis · Friends' Concert</title>
+<style>
+  :root{--bg1:#efe8fd;--bg2:#e3f1fc;--ink:#3f3560;--card:#ffffffd9;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(170deg,var(--bg1),var(--bg2));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:10px;padding:10px 12px 0}
+  .round{width:52px;height:52px;border-radius:50%;background:var(--card);font-size:24px;box-shadow:0 4px 0 #d3cbe9;flex:none}
+  .round:active{transform:translateY(3px);box-shadow:0 1px 0 #d3cbe9}
+  #title{margin-left:auto;font-weight:800;font-size:clamp(16px,4vw,22px);text-align:right;line-height:1.1}
+  #title small{display:block;font-weight:600;opacity:.6;font-size:.75em}
+  #msg{text-align:center;padding:8px 14px 0;min-height:58px}
+  #fr{font-size:clamp(17px,4.2vw,24px);font-weight:800}
+  #en{font-size:clamp(13px,3.2vw,18px);opacity:.6}
+  /* Scène */
+  #stage{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 8px;position:relative}
+  #floor{position:absolute;left:4%;right:4%;bottom:6%;height:30%;border-radius:50%;background:radial-gradient(ellipse at center,#ffffffaa,#ffffff00 70%)}
+  .row{display:flex;justify-content:center;gap:clamp(6px,2.5vw,18px);margin:6px 0}
+  .friend{position:relative;width:clamp(68px,20vw,110px);height:clamp(84px,24vw,130px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border-radius:24px;transition:background .3s}
+  .friend .face{font-size:clamp(46px,13vw,76px);line-height:1;filter:grayscale(1) opacity(.45);transition:filter .3s;transform-origin:50% 100%}
+  .friend.on .face{filter:none}
+  .friend .badge{position:absolute;top:0;right:4px;width:34px;height:34px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:19px;box-shadow:0 2px 0 #0002}
+  .friend.on .badge{display:flex}
+  .friend .spot{width:80%;height:10px;border-radius:50%;background:#0000001a;margin-top:2px}
+  .friend.on .spot{background:var(--c);opacity:.45}
+  .friend.over{background:#ffffff99}
+  .friend .note{position:absolute;top:-6px;left:50%;font-size:20px;pointer-events:none;opacity:0}
+  /* Sons */
+  #palette{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:8px 14px 6px;max-width:620px;width:100%;margin:0 auto}
+  .snd{aspect-ratio:1;max-height:84px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(28px,8vw,40px);
+       background:var(--c);box-shadow:0 5px 0 #0002;touch-action:none;transition:opacity .2s,transform .15s}
+  .snd small{font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 2px #0004;margin-top:-2px}
+  .snd.used{opacity:.25}
+  .snd:active{transform:translateY(3px)}
+  #ghost{position:fixed;z-index:30;pointer-events:none;display:none;width:70px;height:70px;border-radius:22px;align-items:center;justify-content:center;font-size:36px;transform:translate(-50%,-50%) scale(1.1);box-shadow:0 8px 14px #0003}
+  .fx{position:fixed;font-size:30px;pointer-events:none;z-index:25}
+  footer{text-align:center;font-size:14px;opacity:.7;padding:2px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <button class="round" id="play" aria-label="Jouer / pause">⏸️</button>
+    <button class="round" id="mix" aria-label="Mélange au hasard">🎲</button>
+    <button class="round" id="clear" aria-label="Tout enlever">🧹</button>
+    <div id="title">Le concert des amis 🎶<small>Friends' Concert</small></div>
+  </div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage"><div id="floor"></div><div class="row" id="row1"></div><div class="row" id="row2"></div></div>
+  <div id="palette"></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<div id="ghost"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- Les amis et les sons ---------- */
+const FRIENDS=['🐱','🐰','🐸','🦉','🦭','🐥','🐧','🦊'];
+const SOUNDS=[
+  {k:'kick', ic:'🥁',c:'#ff8f8f',fr:'Le tambour',en:'The drum'},
+  {k:'clap', ic:'👏',c:'#ffb35c',fr:'Les mains',en:'The claps'},
+  {k:'hat',  ic:'🔔',c:'#f5cf4a',fr:'Les clochettes',en:'The bells'},
+  {k:'bass', ic:'🎸',c:'#7cc47f',fr:'La basse',en:'The bass'},
+  {k:'keys', ic:'🎹',c:'#5fb8e6',fr:'Le piano',en:'The piano'},
+  {k:'pad',  ic:'☁️',c:'#8fa3f0',fr:'Le nuage doux',en:'The soft cloud'},
+  {k:'voice',ic:'🎤',c:'#b48ee6',fr:'La voix',en:'The voice'},
+  {k:'star', ic:'✨',c:'#f28fc0',fr:'Les étoiles',en:'The stars'}
+];
+const slot=new Array(FRIENDS.length).fill(null); // index du son pour chaque ami
+
+/* ---------- Construction ---------- */
+FRIENDS.forEach((f,i)=>{
+  const d=document.createElement('div');d.className='friend';d.dataset.i=i;
+  d.innerHTML=`<div class="badge"></div><div class="face">${f}</div><div class="spot"></div>`;
+  (i<4?$('row1'):$('row2')).appendChild(d);
+});
+SOUNDS.forEach((s,i)=>{
+  const b=document.createElement('div');b.className='snd';b.dataset.i=i;b.style.setProperty('--c',s.c);
+  b.innerHTML=`${s.ic}<small>${s.fr}</small>`;$('palette').appendChild(b);
+});
+const friendEls=[...document.querySelectorAll('.friend')],sndEls=[...document.querySelectorAll('.snd')];
+
+/* ---------- Voix ---------- */
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){
+  if(!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{if(!t)return;const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.15;u.volume=.9;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});
+}
+function talk(fr,en,speak=true){$('fr').textContent=fr;$('en').textContent=en;if(speak)say(fr,en);}
+
+/* ---------- Moteur audio (tout est synthétisé, rien à télécharger) ---------- */
+let ac=null,master=null,noiseBuf=null,playing=true,startT=0,nextStep=0,stepT=0,timer=null;
+const BPM=96,SPS=60/BPM/2; // une croche
+const STEPS=32;            // 4 mesures de 8 croches
+const CH=[[261.6,329.6,392.0],[220.0,261.6,329.6],[174.6,220.0,261.6],[196.0,246.9,293.7]]; // Do, La m, Fa, Sol
+const ROOT=[130.8,110.0,87.3,98.0];
+function audio(){
+  if(ac){if(ac.state==='suspended')ac.resume();return;}
+  try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+  master=ac.createGain();master.gain.value=.55;
+  const comp=ac.createDynamicsCompressor();master.connect(comp).connect(ac.destination);
+  noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  startT=ac.currentTime+.1;nextStep=0;stepT=startT;
+  timer=setInterval(schedule,25);
+}
+function env(g,t,a,peak,dec){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+a+dec);}
+function osc(type,f,t,dur,peak,dest,a=.01){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);env(g,t,a,peak,dur);o.connect(g).connect(dest||master);o.start(t);o.stop(t+a+dur+.05);return o;}
+function noise(t,dur,peak,type,freq,q=1){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;f.type=type;f.frequency.value=freq;f.Q.value=q;env(g,t,.003,peak,dur);s.connect(f).connect(g).connect(master);s.start(t);s.stop(t+dur+.05);}
+const MEL=[[4,null,2,null,1,2,null,0],[2,null,1,null,0,null,1,null],[0,1,2,null,4,null,2,null],[1,null,2,null,3,null,4,null]];
+const PENTA=[523.3,587.3,659.3,784.0,880.0];
+const VOX=[[0,null,null,1,null,null,2,null],[2,null,null,1,null,0,null,null],[0,null,null,2,null,null,1,null],[1,null,2,null,null,null,null,null]];
+const PLAY={
+  kick(st,t){if(st%4===0){const o=osc('sine',150,t,.28,.9);o.frequency.exponentialRampToValueAtTime(48,t+.18);}},
+  clap(st,t){if(st%8===2||st%8===6){noise(t,.14,.35,'bandpass',1500,.8);noise(t+.012,.1,.2,'bandpass',1800,.8);}},
+  hat(st,t){noise(t,.04,st%2?.08:.12,'highpass',7000);},
+  bass(st,t,bar){if(st%2===0){const f=ROOT[bar]*(st%8===6?1.5:1);osc('triangle',f,t,SPS*1.7,.45,null,.015);}},
+  keys(st,t,bar){const n=MEL[bar][st%8];if(n!==null){osc('triangle',PENTA[n],t,SPS*1.6,.18);osc('sine',PENTA[n]*2,t,SPS*.8,.05);}},
+  pad(st,t,bar){if(st%8===0)CH[bar].forEach(f=>osc('sine',f,t,SPS*7.5,.07,null,.25));},
+  voice(st,t,bar){const n=VOX[bar][st%8];if(n===null)return;
+    const o=ac.createOscillator(),f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),g=ac.createGain();
+    o.type='sawtooth';o.frequency.setValueAtTime(CH[bar][n]*2,t);o.frequency.linearRampToValueAtTime(CH[bar][n]*2*1.01,t+.2);
+    f1.type='bandpass';f1.frequency.value=700;f1.Q.value=6;f2.type='bandpass';f2.frequency.value=1150;f2.Q.value=8;
+    const mix=ac.createGain();mix.gain.value=1;o.connect(f1).connect(mix);o.connect(f2).connect(mix);mix.connect(g).connect(master);
+    env(g,t,.04,.55,SPS*2.2);o.start(t);o.stop(t+SPS*2.6);},
+  star(st,t,bar){if(st%8===7||st%16===3){osc('sine',PENTA[(st+bar)%5]*2,t,.5,.09);osc('sine',PENTA[(st+bar)%5]*3,t,.3,.03);}}
+};
+const pulses=[]; // pour faire danser les amis au bon moment
+function schedule(){
+  if(!ac)return;
+  while(stepT<ac.currentTime+.12){
+    const st=nextStep%STEPS,bar=Math.floor(st/8);
+    if(playing){
+      slot.forEach((si,fi)=>{if(si===null)return;const k=SOUNDS[si].k;PLAY[k](st,stepT,bar);pulses.push({t:stepT,fi,st,k});});
+    }
+    nextStep++;stepT+=SPS;
+  }
+}
+/* ---------- Animation : chaque ami bouge sur son son ---------- */
+const HITS={kick:st=>st%4===0,clap:st=>st%8===2||st%8===6,hat:()=>true,bass:st=>st%2===0,keys:(st,b)=>MEL[b][st%8]!==null,pad:st=>st%8===0,voice:(st,b)=>VOX[b][st%8]!==null,star:(st,b)=>st%8===7||st%16===3};
+function frame(){
+  if(ac){
+    const now=ac.currentTime;
+    while(pulses.length&&pulses[0].t<=now){
+      const p=pulses.shift(),bar=Math.floor(p.st/8);
+      if(HITS[p.k](p.st,bar))bounce(p.fi,p.k);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+function bounce(fi,k){
+  if(RM)return;
+  const face=friendEls[fi].querySelector('.face');
+  const K={kick:[1,1.18,.92],clap:[1,1.08,1],hat:[1,1.04,1],bass:[1,.9,1.1],keys:[1,1.1,1],pad:[1,1.06,1],voice:[1,1.12,1],star:[1,1.1,1]}[k];
+  const rot=k==='keys'||k==='voice'?(Math.random()<.5?-8:8):0;
+  face.animate([{transform:`scale(${K[0]})`},{transform:`scale(${K[1]},${K[2]}) rotate(${rot}deg)`},{transform:'scale(1)'}],{duration:k==='pad'?700:220,easing:'ease-out'});
+  if(k==='voice'||k==='keys'||k==='star'){
+    const n=document.createElement('div');n.className='note';n.textContent=k==='star'?'✨':(k==='voice'?'🎵':'🎶');friendEls[fi].appendChild(n);
+    n.animate([{transform:'translate(-50%,0)',opacity:1},{transform:`translate(${Math.random()*40-60}%,-40px)`,opacity:0}],{duration:800}).onfinish=()=>n.remove();
+  }
+}
+
+/* ---------- Ajouter / enlever un son ---------- */
+function assign(si,fi){
+  audio();
+  // un son ne peut être que sur un ami à la fois
+  const prev=slot.indexOf(si);if(prev>=0)unassign(prev,false);
+  if(slot[fi]!==null)unassign(fi,false);
+  slot[fi]=si;const f=friendEls[fi],s=SOUNDS[si];
+  f.classList.add('on');f.style.setProperty('--c',s.c);
+  const b=f.querySelector('.badge');b.textContent=s.ic;b.style.background=s.c;
+  sndEls[si].classList.add('used');
+  f.querySelector('.face').animate([{transform:'scale(.6)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:450,easing:'ease-out'});
+  talk(`${s.fr} ! ${s.ic}`,`${s.en}!`);
+  const n=slot.filter(x=>x!==null).length;
+  if(n===FRIENDS.length)setTimeout(()=>{talk('Super concert, Evelyn ! Tout le monde joue !','Great concert, Evelyn! Everyone is playing!');party();},1600);
+}
+function unassign(fi,speak=true){
+  const si=slot[fi];if(si===null)return;
+  slot[fi]=null;const f=friendEls[fi];f.classList.remove('on');sndEls[si].classList.remove('used');
+  if(speak)talk('Chut, il se repose 😴','Shh, resting 😴',false);
+}
+function party(){
+  const E=['🎶','🎵','💜','⭐','✨','🎉'];
+  for(let i=0;i<26;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+    s.style.left=(Math.random()*100)+'vw';s.style.top='-40px';document.body.appendChild(s);
+    s.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${innerHeight+80}px) rotate(${Math.random()*360}deg)`}],{duration:RM?600:2600+Math.random()*1500,easing:'ease-in'}).onfinish=()=>s.remove();}
+}
+
+/* ---------- Gestes : glisser un son sur un ami, ou toucher ---------- */
+let drag=null;const ghost=$('ghost');
+function friendAt(x,y){const el=document.elementFromPoint(x,y);return el?el.closest('.friend'):null;}
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('pointerdown',e=>{
+  audio();
+  const sn=e.target.closest('.snd');
+  if(sn){drag={si:+sn.dataset.i,x0:e.clientX,y0:e.clientY,moved:false,id:e.pointerId};return;}
+  const fr=e.target.closest('.friend');
+  if(fr){const fi=+fr.dataset.i;if(slot[fi]!==null)unassign(fi);else talk('Glisse un son sur moi !','Drag a sound onto me!');}
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>12){
+    drag.moved=true;const s=SOUNDS[drag.si];ghost.textContent=s.ic;ghost.style.background=s.c;ghost.style.display='flex';
+  }
+  if(drag.moved){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+    friendEls.forEach(f=>f.classList.remove('over'));const f=friendAt(e.clientX,e.clientY);if(f)f.classList.add('over');}
+});
+function endP(e){
+  if(!drag||e.pointerId!==drag.id)return;const D=drag;drag=null;ghost.style.display='none';
+  friendEls.forEach(f=>f.classList.remove('over'));
+  if(D.moved){const f=friendAt(e.clientX,e.clientY);if(f)assign(D.si,+f.dataset.i);}
+  else{ // simple toucher : le son va sur le premier ami libre (ou s'enlève s'il joue déjà)
+    const cur=slot.indexOf(D.si);
+    if(cur>=0){unassign(cur);return;}
+    let fi=slot.indexOf(null);if(fi<0)fi=0;assign(D.si,fi);
+  }
+}
+document.addEventListener('pointerup',endP);document.addEventListener('pointercancel',endP);
+
+/* ---------- Boutons ---------- */
+$('play').onclick=()=>{audio();playing=!playing;$('play').textContent=playing?'⏸️':'▶️';
+  talk(playing?'La musique repart !':'Pause !',playing?'Music on!':'Pause!',false);};
+$('clear').onclick=()=>{friendEls.forEach((f,i)=>unassign(i,false));talk('Tout le monde se repose. On recommence !','Everyone is resting. Let\'s start again!');};
+$('mix').onclick=()=>{
+  audio();friendEls.forEach((f,i)=>unassign(i,false));
+  const order=[...SOUNDS.keys()].sort(()=>Math.random()-.5).slice(0,4);
+  order.forEach((si,k)=>setTimeout(()=>{assign(si,k*2%8);},k*350));
+};
+
+talk('Glisse un son sur un ami pour faire de la musique !','Drag a sound onto a friend to make music!',false);
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

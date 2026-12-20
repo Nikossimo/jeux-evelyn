@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Slime des donuts</title>
+<style>
+  :root{ --ink:#3A4A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFF0F6,#EEF6FF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .btn,.pot,.ing{border:none;cursor:pointer;border-radius:18px;font-weight:900;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,110,150,.25);}
+  .btn{padding:12px 18px;font-size:16px;}
+  .btn:active,.pot:active,.ing:active{transform:translateY(3px);}
+  .btn:disabled,.pot:disabled,.ing:disabled{opacity:.35;cursor:default;}
+  .btn:focus-visible,.pot:focus-visible,.ing:focus-visible,.stage:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .pot{width:96px;padding:6px 4px;font-size:13px;}
+  .pot svg,.ing svg{width:100%;height:auto;display:block;}
+  .pot.on{outline:4px solid #A868D0;}
+  .ing{width:92px;padding:6px 4px;font-size:13px;}
+  .stage{width:min(86vw,330px);margin:8px auto 0;border:none;background:none;padding:0;cursor:pointer;display:block;}
+  .stage svg{width:100%;height:auto;display:block;}
+  .stage.squish svg{animation:squish .6s ease;}
+  .stage.wig svg{animation:wig .5s ease;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes squish{0%,100%{transform:scale(1)}30%{transform:scale(1.18,.78)}60%{transform:scale(.9,1.12)}}
+  @keyframes wig{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}70%{transform:rotate(4deg)}}
+  @media (prefers-reduced-motion: reduce){ .stage.squish svg,.stage.wig svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>On coupe les donuts : slime aux vermicelles ! 🍩🔪🌈</h1>
+  <div class="now" id="now"></div>
+  <div class="row" id="pots"></div>
+  <button class="stage" id="stage" aria-label="Le slime"></button>
+    <div class="row"><button class="btn" id="mix" disabled>🙌 Malaxer</button><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const G=[{k:"pink",fr:"Donut rose",en:"Pink donut",c:"#FF9AC0",d:"#E8709A",sl:"#FFB8D4",say:["Clic clac ! On coupe le donut rose ! Il y a du slime rose dedans !","Snip snip! We cut the pink donut! Pink slime inside!"]},
+    {k:"choc",fr:"Donut chocolat",en:"Chocolate donut",c:"#A86A4A",d:"#7A4A30",sl:"#D8B098",say:["Clic clac ! On coupe le donut au chocolat ! Du slime caramel !","Snip snip! We cut the chocolate donut! Caramel slime!"]},
+    {k:"blue",fr:"Donut bleu",en:"Blue donut",c:"#8AC8F8",d:"#4A98D8",sl:"#B8E0FF",say:["Clic clac ! On coupe le donut bleu ! Du slime bleu ciel !","Snip snip! We cut the blue donut! Sky blue slime!"]}];
+  const cut={}; let mixed=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  const all=()=>G.every(g=>cut[g.k]);
+  const SPC=["#FFE070","#A8D4FA","#B8F0C8","#C8B0F0","#FFFFFF","#FF8AB0"];
+  function sprinkles(n,cx,cy,rx,ry){ let s=''; for(let i=0;i<n;i++){ const a=i*2.4, r=.25+(i%6)/7, x=cx+Math.cos(a)*rx*r, y=cy+Math.sin(a)*ry*r; s+='<rect x="'+x+'" y="'+y+'" width="7" height="2.6" rx="1.3" fill="'+SPC[i%6]+'" transform="rotate('+(i*47)+' '+x+' '+y+')"/>'; } return s; }
+  function gloveSVG(g,open){ let s='<svg viewBox="0 0 80 64" xmlns="http://www.w3.org/2000/svg">';
+    if(!open){ s+='<ellipse cx="40" cy="36" rx="34" ry="22" fill="#E8B878"/><path d="M8 32 Q10 14 40 12 Q70 14 72 32 Q66 40 58 36 Q50 44 40 38 Q30 44 22 36 Q14 40 8 32 Z" fill="'+g.c+'"/><ellipse cx="40" cy="30" rx="10" ry="5" fill="#FFF8F0" stroke="#E0C090"/>'+sprinkles(12,40,26,26,8)+'<circle cx="30" cy="44" r="2" fill="#3A3A50"/><circle cx="50" cy="44" r="2" fill="#3A3A50"/><path d="M36 48 Q40 51 44 48" stroke="#3A3A50" stroke-width="1.6" fill="none"/>'; }
+    else s+='<path d="M6 36 Q8 18 36 16 L36 54 Q8 54 6 36 Z" fill="#E8B878"/><path d="M74 36 Q72 18 44 16 L44 54 Q72 54 74 36 Z" fill="#E8B878"/><path d="M34 18 Q30 36 34 54 L46 54 Q50 36 46 18 Z" fill="'+g.sl+'"/><path d="M6 32 Q8 18 36 16 L36 28 Q20 30 6 32 Z M74 32 Q72 18 44 16 L44 28 Q60 30 74 32 Z" fill="'+g.c+'"/><text x="40" y="12" font-size="11" text-anchor="middle">🔪</text>';
+    return s+'</svg>'; }
+  function beads(n,cx,cy,rx,ry){ let s=''; for(let i=0;i<n;i++){ const a=i*2.4, r=.5+(i%5)/10; s+='<circle cx="'+(cx+Math.cos(a)*rx*r)+'" cy="'+(cy+Math.sin(a)*ry*r)+'" r="4.5" fill="'+["#FFB0D0","#FFE070","#B8F0C8","#C8B0F0","#A8D4FA"][i%5]+'" stroke="#fff" stroke-width="1"/>'; } return s; }
+  function stage(){ let s='<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">';
+    if(mixed>=3){ s+='<defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#FFB8D4"/><stop offset=".5" stop-color="#E8C8B0"/><stop offset="1" stop-color="#B8E0FF"/></linearGradient></defs>'
+      +'<ellipse cx="150" cy="182" rx="100" ry="8" fill="rgba(0,0,0,.08)"/><path d="M56 170 Q44 120 88 104 Q100 62 150 64 Q200 62 214 104 Q258 120 244 170 Q150 188 56 170 Z" fill="url(#sg)" stroke="#D8A8C0" stroke-width="3"/><ellipse cx="108" cy="92" rx="16" ry="7" fill="#fff" opacity=".6"/>'
+      +sprinkles(34,150,128,86,40)
+      +'<circle cx="130" cy="122" r="6.5" fill="#3A3A50"/><circle cx="170" cy="122" r="6.5" fill="#3A3A50"/><circle cx="128" cy="120" r="2" fill="#fff"/><circle cx="168" cy="120" r="2" fill="#fff"/><path d="M138 140 Q150 152 162 140" stroke="#3A3A50" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="114" cy="140" r="7" fill="#FF8AB0" opacity=".45"/><circle cx="186" cy="140" r="7" fill="#FF8AB0" opacity=".45"/>'; }
+    else { s+='<path d="M50 90 Q56 176 150 176 Q244 176 250 90 Z" fill="#fff" stroke="#D0D8E8" stroke-width="4"/>';
+      if(mixed>0) s+='<ellipse cx="150" cy="100" rx="92" ry="16" fill="#F0D0D8"/><path d="M80 100 Q115 84 150 100 T220 100" stroke="#B8E0FF" stroke-width="'+(10-mixed*2)+'" fill="none"/><path d="M90 104 Q120 92 150 106 T210 104" stroke="#FFB8D4" stroke-width="'+(8-mixed*2)+'" fill="none"/>'+sprinkles(10+mixed*6,150,100,80,10);
+      else { const xs={pink:105,choc:150,blue:195}; G.forEach(g=>{ if(cut[g.k]) s+='<ellipse cx="'+xs[g.k]+'" cy="100" rx="34" ry="12" fill="'+g.sl+'" stroke="'+g.d+'" stroke-width="1"/>'+sprinkles(5,xs[g.k],98,24,6); }); }
+      if(!Object.keys(cut).length) s+='<text x="150" y="146" font-size="15" text-anchor="middle" font-weight="900" fill="#C870A0">coupe les donuts 🔪</text>'; }
+    return s+'</svg>'; }
+  // ---- audio
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+  function msg(fr,en,c){ now.innerHTML=fr+"<small>"+en+"</small>"; now.style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+  function hint(){ now.style.color="#8A6AC8"; if(!all()) now.innerHTML="Touche un donut pour le couper ! 🔪<small>Tap a donut to cut it open!</small>"; else if(mixed<3) now.innerHTML="Tout est dans le bol ! Mélange ! 🙌<small>Everything is in the bowl! Mix it!</small>"; }
+  function draw(){ $("stage").innerHTML=stage();
+    $("pots").innerHTML=G.map(g=>'<button class="pot" data-k="'+g.k+'" '+(cut[g.k]?'disabled':'')+' aria-label="'+g.fr+'">'+gloveSVG(g,!!cut[g.k])+g.fr.replace("Donut ","")+'</button>').join('');
+    $("mix").disabled=!(all()&&mixed<3); }
+  function bump(cls){ const el=$("stage"); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  $("pots").addEventListener("click",e=>{ const b=e.target.closest(".pot"); if(!b||b.disabled) return; const g=G.find(x=>x.k===b.dataset.k); cut[g.k]=true;
+    tone(2200,1600,0.05,0.07,0,"square"); tone(2000,1400,0.05,0.07,0.12,"square"); [0,.12,.24].forEach(t=>tone(300,180,0.14,0.07,0.3+t));
+    if(false) [0,1,2,3].forEach(i=>tone(700+i*150,1100+i*150,0.08,0.05,0.5+i*0.08));
+    draw(); bump("wig"); msg(g.say[0],g.say[1],g.d); setTimeout(()=>{ if(mixed===0) hint(); },3200); });
+  $("mix").addEventListener("click",()=>{ if(!all()||mixed>=3) return; mixed++; bump("wig"); [0,.15,.3].forEach(t=>tone(220,150,0.14,0.1,t,"triangle")); draw();
+    if(mixed<3) msg("Je mélange… "+mixed+" / 3 🙌","Mix, mix…","#C870A0");
+    else { [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.12,0.2+k*0.1,"triangle"));
+      msg("Le slime des donuts est prêt, plein de vermicelles ! Touche-le !","The donut slime is ready, full of sprinkles! Tap it!","#C870A0"); } });
+  $("stage").addEventListener("click",()=>{ if(mixed<3) return; bump("squish"); tone(180,90,0.25,0.14,0,"sine"); tone(300,120,0.2,0.08,0.12,"triangle");
+    const L=[["Splotch ! Tout doux !","Squish! So soft!"],["Crounch crounch, les vermicelles !","Crunch crunch, the sprinkles!"],["Ça sent bon le donut !","It smells like donuts!"],["Ça s'étire, tout long !","It stretches so long!"]];
+    const p=L[Math.floor(Math.random()*L.length)]; msg(p[0],p[1],"#C870A0"); });
+  $("reset").addEventListener("click",()=>{ G.forEach(g=>delete cut[g.k]); mixed=0; draw(); tone(600,900,0.2,0.08); hint(); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw(); hint();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

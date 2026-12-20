@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La bouteille magique</title>
+<style>
+  :root{ --ink:#3A3A54; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FBFBFF,#EEF0F8 50%,#E4E6F2);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:480px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .bwrap{position:relative;width:190px;margin:0 auto;cursor:pointer;}
+  .bwrap.shake{animation:shake .12s linear 6;}
+  canvas{position:absolute;left:22px;top:74px;width:146px;height:226px;border-radius:0 0 34px 34px;}
+  .bwrap svg{position:relative;width:190px;height:310px;display:block;pointer-events:none;}
+  .cols{display:flex;justify-content:center;gap:8px;margin:12px 0 6px;flex-wrap:wrap;}
+  .cb{cursor:pointer;border:none;width:46px;height:46px;border-radius:50%;box-shadow:0 4px 0 rgba(0,0,0,.15),inset -3px -3px 0 rgba(0,0,0,.1);}
+  .cb.on{outline:3px solid #3A3A54;outline-offset:2px;}
+  .cb:focus-visible,.btn:focus-visible,.bwrap:focus-visible{outline:3px solid #7B9AD8;outline-offset:2px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:900;font-size:15px;color:#3A3A54;background:#fff;box-shadow:0 5px 0 rgba(100,110,150,.3);}
+  .btn:active{transform:translateY(3px);}
+  .tip{font-size:12px;opacity:.65;margin-top:6px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes shake{0%,100%{transform:rotate(0);}25%{transform:rotate(-7deg);}75%{transform:rotate(7deg);}}
+  @media (prefers-reduced-motion: reduce){ .bwrap.shake{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>La bouteille magique ✨🫙</h1>
+  <div class="now" id="now">Touche la bouteille pour la secouer !<small>Tap to shake!</small></div>
+  <div class="bwrap" id="bottle" tabindex="0" role="button" aria-label="Secouer la bouteille">
+    <canvas id="cv" width="292" height="452"></canvas>
+    <svg viewBox="0 0 190 310" xmlns="http://www.w3.org/2000/svg">
+      <rect x="66" y="6" width="58" height="26" rx="6" fill="#B898E0"/><rect x="62" y="28" width="66" height="10" rx="4" fill="#9A78D0"/>
+      <path d="M76 38 L76 60 Q20 70 20 120 L20 268 Q20 302 54 302 L136 302 Q170 302 170 268 L170 120 Q170 70 114 60 L114 38 Z" fill="none" stroke="#B8C4DC" stroke-width="5"/>
+      <path d="M34 110 Q36 92 52 86" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/><rect x="32" y="130" width="8" height="90" rx="4" fill="#fff" opacity=".5"/>
+    </svg>
+  </div>
+  <div class="cols" id="cols"></div>
+  <div class="row"><button class="btn" id="shakeBtn">🫨 Secouer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <div class="tip">Regarde les paillettes descendre tout doucement… respire avec elles 🌬️</div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const C=[{fr:"rouge",en:"red",liq:"#F7B4B4",g:["#E8484A","#FFD0D0","#FFFFFF","#F4CE2E"]},{fr:"bleu",en:"blue",liq:"#B4CCF4",g:["#3B82D6","#D4E4FF","#FFFFFF","#C9B3F0"]},
+    {fr:"rose",en:"pink",liq:"#F9C8DE",g:["#F58FBE","#FFE0EE","#FFFFFF","#C9B3F0"]},{fr:"vert",en:"green",liq:"#C4E8B8",g:["#4FA84A","#E0F4D8","#FFFFFF","#F4CE2E"]},
+    {fr:"jaune",en:"yellow",liq:"#FAEBA8",g:["#F4B820","#FFF6D0","#FFFFFF","#F39A3E"]},{fr:"orange",en:"orange",liq:"#FAD0AC",g:["#F38A2E","#FFE4CC","#FFFFFF","#F4CE2E"]}];
+  let cur=C[0], soundOn=true, parts=[], raf=null;
+  const $=id=>document.getElementById(id), now=$("now"), cv=$("cv"), g=cv.getContext("2d");
+  const W=cv.width, H=cv.height;
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function init(settled){ parts=[]; for(let i=0;i<160;i++){ const star=i%9===0;
+      parts.push({x:Math.random()*W, y:settled?H-8-Math.random()*40:Math.random()*H, vx:0, vy:0, r:star?7:2+Math.random()*3.5, star, col:cur.g[i%cur.g.length], rot:Math.random()*6}); } }
+  function drawStar(x,y,r,rot){ g.save(); g.translate(x,y); g.rotate(rot); g.beginPath(); for(let i=0;i<10;i++){ const rr=i%2?r*.45:r, a=i*Math.PI/5; g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr); } g.closePath(); g.fill(); g.restore(); }
+  function frame(){ g.fillStyle=cur.liq; g.fillRect(0,0,W,H);
+    let moving=false;
+    for(const p of parts){ p.vy+=0.012; p.vx*=0.985; p.vy*=0.985; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vx*0.05;
+      if(p.x<p.r){p.x=p.r;p.vx*=-.5;} if(p.x>W-p.r){p.x=W-p.r;p.vx*=-.5;}
+      const floor=H-4-p.r; if(p.y>floor){ p.y=floor; p.vy=0; p.vx*=0.8; } if(p.y<p.r){p.y=p.r;p.vy*=-.3;}
+      if(Math.abs(p.vy)>0.02||Math.abs(p.vx)>0.02) moving=true;
+      g.fillStyle=p.col; g.globalAlpha=.92; if(p.star) drawStar(p.x,p.y,p.r,p.rot); else { g.beginPath(); g.arc(p.x,p.y,p.r,0,Math.PI*2); g.fill(); } g.globalAlpha=1; }
+    if(moving) raf=requestAnimationFrame(frame); else { raf=null; now.innerHTML="Tout est retombé… 😌<small>All calm now</small>"; } }
+  function shake(){
+    if(RM()){ init(false); for(const p of parts){ p.y=H-8-Math.random()*40; } frame(); chime(); now.innerHTML="Bouteille "+cur.fr+" ✨<small>"+cur.en+" bottle</small>"; return; }
+    const b=$("bottle"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+    for(const p of parts){ p.vx=(Math.random()-.5)*9; p.vy=-(2+Math.random()*7); }
+    shakeSound(); setTimeout(chime,700);
+    now.innerHTML="Ça tourbillonne ! ✨<small>regarde les paillettes "+cur.fr+"s · "+cur.en+" glitter</small>"; now.style.color=cur.g[0];
+    say("Ça tourbillonne ! Regarde les paillettes descendre tout doucement.", "Watch the glitter fall slowly.");
+    if(!raf) raf=requestAnimationFrame(frame); }
+  let ctx=null,lp=null,nb=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);
+    const len=Math.floor(ctx.sampleRate*0.6); nb=ctx.createBuffer(1,len,ctx.sampleRate); const d=nb.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/len); } if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const gg=ctx.createGain();
+    gg.gain.setValueAtTime(0.0001,t); gg.gain.linearRampToValueAtTime(gain,t+0.03); gg.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(gg); gg.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  function shakeSound(){ if(!soundOn) return; ac(); const s=ctx.createBufferSource(); s.buffer=nb; const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=2500; bp.Q.value=1.5;
+    const gg=ctx.createGain(); gg.gain.value=0.12; s.connect(bp); bp.connect(gg); gg.connect(lp); s.start(); }
+  const chime=()=>[1047,1319,1568,2093,1568,1319].forEach((f,i)=>tone(f,f,1.4,0.04,i*0.45));
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.85; x.pitch=1.05; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.85; y.pitch=1.05; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function renderCols(){ const box=$("cols"); box.innerHTML="";
+    C.forEach(c=>{ const b=document.createElement("button"); b.className="cb"+(c===cur?" on":""); b.style.background=c.g[0]; b.setAttribute("aria-label",c.fr);
+      b.addEventListener("click",()=>{ cur=c; renderCols(); init(true); if(!raf) frame(); tone(660,880,0.2,0.08);
+        now.innerHTML="Bouteille "+c.fr+" !<small>secoue-la · "+c.en+" bottle</small>"; now.style.color=c.g[0]; say("Bouteille "+c.fr+" !", c.en+" bottle!"); }); box.appendChild(b); }); }
+  $("bottle").addEventListener("click",shake); $("bottle").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); shake(); } });
+  $("shakeBtn").addEventListener("click",shake);
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  renderCols(); init(true); frame();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

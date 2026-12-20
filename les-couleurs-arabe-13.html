@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les 13 couleurs en arabe</title>
+<style>
+  :root{ --ink:#3A3A54; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF8,#F4F0EA 50%,#ECE8F2);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .modes{display:flex;justify-content:center;gap:8px;margin:4px 0;}
+  .mode{cursor:pointer;border:none;border-radius:14px;padding:8px 14px;font-weight:800;font-size:14px;color:#3A3A54;background:rgba(255,255,255,.7);}
+  .mode.active{background:#C6D8F4;box-shadow:inset 0 0 0 3px #7B9AD8;}
+  .stars{font-size:18px;min-height:1.2em;letter-spacing:2px;}
+  .big{max-width:300px;margin:6px auto;border-radius:24px;padding:14px;min-height:130px;display:flex;flex-direction:column;justify-content:center;background:#fff;box-shadow:0 6px 16px rgba(90,100,140,.15);transition:background .3s;}
+  .big .ar{font-size:clamp(40px,12vw,56px);font-weight:700;line-height:1.1;font-family:"Geeza Pro","Noto Naskh Arabic","Arial",sans-serif;}
+  .big .tr{font-size:18px;font-weight:900;opacity:.85;}
+  .big .fr{font-size:15px;font-weight:800;opacity:.75;}
+  .big.pop{animation:pop .4s ease;}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px;margin:12px auto;}
+  .sw{cursor:pointer;border:none;border-radius:16px;padding:10px 2px 6px;box-shadow:0 4px 0 rgba(0,0,0,.15);display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .sw .a{font-size:16px;font-weight:700;font-family:"Geeza Pro","Noto Naskh Arabic","Arial",sans-serif;}
+  .sw .t{font-size:10px;font-weight:800;}
+  .sw:active{transform:translateY(2px);}
+  .sw.no{animation:shake .4s ease;}
+  .sw:focus-visible,.btn:focus-visible,.mode:focus-visible{outline:3px solid #7B9AD8;outline-offset:2px;}
+  .note{font-size:12px;opacity:.7;margin-top:6px;min-height:1em;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#3A3A54;background:#fff;box-shadow:0 5px 0 rgba(100,110,150,.3);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(.9);}60%{transform:scale(1.05);}100%{transform:scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}75%{transform:translateX(4px);}}
+  @media (prefers-reduced-motion: reduce){ .big.pop,.sw.no{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les 13 couleurs en arabe 🌈</h1>
+  <div class="modes"><button class="mode active" id="mLearn">🔎 Découvrir</button><button class="mode" id="mFind">🎯 Trouve !</button></div>
+  <div class="stars" id="stars"></div>
+  <div class="big" id="big"><div class="ar">الألوان</div><div class="tr">al-alwān</div><div class="fr">les couleurs · touche une couleur 👇</div></div>
+  <div class="grid" id="grid"></div>
+  <div class="note" id="note"></div>
+  <div class="row"><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const C=[
+    {ar:"أحمر",tr:"aḥmar",fr:"rouge",c:"#E8484A",tx:"#fff"},{ar:"برتقالي",tr:"burtuqālī",fr:"orange",c:"#F39A3E",tx:"#fff"},
+    {ar:"أصفر",tr:"aṣfar",fr:"jaune",c:"#F4CE2E",tx:"#5a4a10"},{ar:"أخضر",tr:"akhḍar",fr:"vert",c:"#4FA84A",tx:"#fff"},
+    {ar:"أزرق",tr:"azraq",fr:"bleu",c:"#3B82D6",tx:"#fff"},{ar:"بنفسجي",tr:"banafsajī",fr:"violet",c:"#7B4FD0",tx:"#fff"},
+    {ar:"وردي",tr:"wardī",fr:"rose",c:"#F58FBE",tx:"#fff"},{ar:"بني",tr:"bunnī",fr:"marron",c:"#8A5A2B",tx:"#fff"},
+    {ar:"أخضر مصفر",tr:"akhḍar muṣfarr",fr:"vert jaunâtre",c:"#A9D93A",tx:"#2a3a10"},{ar:"أزرق داكن",tr:"azraq dākin",fr:"bleu foncé",c:"#1F3A7A",tx:"#fff"},
+    {ar:"رمادي",tr:"ramādī",fr:"gris",c:"#9AA0AA",tx:"#fff"},{ar:"أسود",tr:"aswad",fr:"noir",c:"#2E2E36",tx:"#fff"},
+    {ar:"أبيض",tr:"abyaḍ",fr:"blanc",c:"#F6F6F8",tx:"#4a4a5a"}
+  ];
+  let mode="learn", target=null, score=0, soundOn=true;
+  const $=id=>document.getElementById(id), big=$("big");
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let arV=null, frV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    arV=vs.find(v=>/^ar/i.test(v.lang))||null; frV=vs.find(v=>/^fr/i.test(v.lang))||null;
+    $("note").textContent = vs.length&&!arV ? "ℹ️ Pas de voix arabe sur cet appareil : on peut en ajouter dans les réglages (Accessibilité › Contenu énoncé › Voix)." : ""; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(ar,fr){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    if(ar){ const a=new SpeechSynthesisUtterance(ar); a.lang="ar-SA"; a.rate=0.8; if(arV)a.voice=arV; speechSynthesis.speak(a); }
+    if(fr){ const f=new SpeechSynthesisUtterance(fr); f.lang="fr-FR"; f.rate=0.93; f.pitch=1.1; if(frV)f.voice=frV; speechSynthesis.speak(f); } }catch(e){} }
+  function show(c){ big.style.background=c.c; big.style.color=c.tx; big.innerHTML='<div class="ar">'+c.ar+'</div><div class="tr">'+c.tr+'</div><div class="fr">'+c.fr+'</div>';
+    big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop"); tone(587,880,0.22,0.1); }
+  function nextT(){ let c; do{ c=C[Math.floor(Math.random()*C.length)]; }while(c===target); target=c;
+    big.style.background="#fff"; big.style.color="var(--ink)"; big.innerHTML='<div class="ar">'+c.ar+'</div><div class="tr">'+c.tr+'</div><div class="fr">Quelle couleur ? 🤔</div>'; say(c.ar,"Trouve cette couleur !"); }
+  C.forEach(c=>{ const b=document.createElement("button"); b.className="sw"; b.style.background=c.c; b.style.color=c.tx; if(c.c==="#F6F6F8") b.style.boxShadow="0 4px 0 rgba(0,0,0,.12), inset 0 0 0 2px #DDDDE6";
+    b.setAttribute("aria-label",c.fr); b.innerHTML='<span class="a">'+c.ar+'</span><span class="t">'+c.tr+'</span>';
+    b.addEventListener("click",()=>{
+      if(mode==="learn"){ show(c); say(c.ar, c.fr); return; }
+      if(c===target){ show(c); score++; $("stars").textContent="⭐".repeat(Math.min(score,10)); [523,659,784].forEach((f,i)=>tone(f,f,0.25,0.11,i*0.09,"triangle"));
+        say(c.ar,"Bravo ! "+c.fr+" !"); setTimeout(nextT,2200); }
+      else { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); tone(330,280,0.25,0.08); say(c.ar,"Ça, c'est "+c.fr+". Essaie encore !"); }
+    }); $("grid").appendChild(b); });
+  function setMode(m){ mode=m; score=0; $("stars").textContent=""; $("mLearn").classList.toggle("active",m==="learn"); $("mFind").classList.toggle("active",m==="find");
+    if(m==="find") nextT(); else { big.style.background="#fff"; big.style.color="var(--ink)"; big.innerHTML='<div class="ar">الألوان</div><div class="tr">al-alwān</div><div class="fr">les couleurs · touche une couleur 👇</div>'; } }
+  $("mLearn").addEventListener("click",()=>setMode("learn")); $("mFind").addEventListener("click",()=>setMode("find"));
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

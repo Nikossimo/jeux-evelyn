@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Couper et donner — 15 aliments — Pinki et bébé Sky</title>
+<style>
+  :root{ --ink:#4A4C3E; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFFFF,#EAF6EE 45%,#F6F1E6);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:580px;margin:0 auto;padding:14px 16px 40px;text-align:center;}
+  h1{font-size:clamp(17px,4.2vw,26px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+  .progress{font-size:12px;opacity:.7;font-weight:800;margin-bottom:6px;}
+
+  .now{font-size:clamp(20px,5.4vw,30px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.68;color:var(--ink);}
+
+  .boardArea{position:relative;display:flex;justify-content:center;align-items:center;min-height:150px;margin:4px 0;}
+  .board{position:relative;background:linear-gradient(180deg,#E4C79A,#D8B583);border-radius:20px;
+    box-shadow:0 10px 20px rgba(120,100,70,.26), inset 0 3px 8px rgba(255,255,255,.35);
+    width:min(86%,320px);padding:12px 10px;display:flex;justify-content:center;}
+  .item{width:min(66%,200px);cursor:pointer;}
+  .item svg{width:100%;height:auto;display:block;}
+  .whole{font-size:clamp(72px,22vw,120px);line-height:1;position:relative;cursor:pointer;}
+  .whole .cutline{position:absolute;top:6%;bottom:6%;left:50%;width:0;border-left:3px dashed rgba(90,70,40,.55);transform:translateX(-50%);}
+  .knife{position:absolute;font-size:40px;pointer-events:none;z-index:6;top:6%;left:50%;opacity:0;}
+  .piece .half{transition:transform .55s cubic-bezier(.34,1.2,.64,1);}
+  .piece.open .left{transform:translate(-28px,3px);}
+  .piece.open .right{transform:translate(28px,3px);}
+  .falling{position:fixed;pointer-events:none;z-index:20;font-size:34px;}
+
+  .friends{display:flex;justify-content:center;align-items:flex-end;gap:26px;margin:10px 0 2px;}
+  .friend{position:relative;cursor:pointer;border:none;background:none;padding:6px;border-radius:16px;transition:transform .1s ease;}
+  .friend:active{transform:scale(.96);}
+  .friend.ready{box-shadow:inset 0 0 0 2px #EAC26A;background:rgba(255,255,255,.5);}
+  .fw{width:clamp(72px,20vw,96px);}
+  .fw.baby{width:clamp(56px,15vw,76px);}
+  .char{width:100%;}
+  .char svg{width:100%;height:auto;display:block;overflow:visible;}
+  .fname{font-weight:800;font-size:12px;margin-top:2px;}
+  .fcount{font-size:12px;opacity:.8;}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .char.chomp .mouth{transform:scaleY(2.1);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(120,110,80,.2);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(120,110,80,.2);}
+  .btn.next{background:#B7E39A;color:#3f5030;}
+  .btn:focus-visible,.item:focus-visible,.whole:focus-visible,.friend:focus-visible{outline:3px solid #EAC26A;outline-offset:3px;}
+
+  footer{margin-top:16px;font-size:14px;opacity:.6;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .piece .half{transition:none;} .knife{display:none;} .char.chomp .mouth{transform:none;} .falling{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Couper et donner 🍅🐟🫑🎨</h1>
+    <p class="subtitle">Coupe, découvre la couleur, et donne à Pinki ou bébé Sky !</p>
+    <div class="progress" id="progress"></div>
+
+    <div class="now" id="now">Touche l'aliment pour le couper 👆</div>
+
+    <div class="boardArea" id="boardArea">
+      <div class="board"><div class="item" id="item"></div></div>
+    </div>
+
+    <div class="friends" id="friends"></div>
+
+    <div class="actions">
+      <button class="btn" id="rejoin">🔁 Recoller</button>
+      <button class="btn next" id="next">➡️ Suivant</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const ITEMS=[
+    {emo:"🍍",fr:"Ananas",en:"Pineapple",rind:"#C9A24E",rindW:6,flesh:"#F4D45A",type:"pineapple",  outFr:"Jaune",outEn:"Yellow",inFr:"Jaune",inEn:"Yellow",inCss:"#F4D45A"},
+    {emo:"🍆",fr:"Aubergine",en:"Eggplant",rind:"#7B4F9E",rindW:9,flesh:"#F3EAD8",type:"eggplant",  outFr:"Violet",outEn:"Purple",inFr:"Blanc",inEn:"White",inCss:"#EFE6D4"},
+    {emo:"🥕",fr:"Carotte",en:"Carrot",rind:"#F0912E",rindW:7,flesh:"#F7B85E",type:"carrot",        outFr:"Orange",outEn:"Orange",inFr:"Orange",inEn:"Orange",inCss:"#F7B85E"},
+    {emo:"🐟",fr:"Poisson",en:"Fish",rind:"#8FB0C0",rindW:6,flesh:"#F4A6AE",type:"fish",            outFr:"Bleu",outEn:"Blue",inFr:"Rose",inEn:"Pink",inCss:"#F4A6AE"},
+    {emo:"🍎",fr:"Pomme",en:"Apple",rind:"#E8484A",rindW:7,flesh:"#FBEED2",type:"apple",            outFr:"Rouge",outEn:"Red",inFr:"Blanc",inEn:"White",inCss:"#E4D9B8"},
+    {emo:"🍇",fr:"Raisin",en:"Grapes",rind:"#6E3F8E",rindW:6,flesh:"#C6DBA0",type:"grape",          outFr:"Violet",outEn:"Purple",inFr:"Vert clair",inEn:"Light green",inCss:"#C6DBA0"},
+    {emo:"🌽",fr:"Maïs",en:"Corn",rind:"#C9B85A",rindW:5,flesh:"#F6D24E",type:"corn",               outFr:"Jaune",outEn:"Yellow",inFr:"Jaune",inEn:"Yellow",inCss:"#F6D24E"},
+    {emo:"🥬",fr:"Chou",en:"Cabbage",rind:"#5AA84E",rindW:8,flesh:"#DFF0C8",type:"cabbage",         outFr:"Vert",outEn:"Green",inFr:"Vert clair",inEn:"Light green",inCss:"#DFF0C8"},
+    {emo:"🍌",fr:"Banane",en:"Banana",rind:"#F4CE2E",rindW:8,flesh:"#FBF0D0",type:"banana",         outFr:"Jaune",outEn:"Yellow",inFr:"Blanc",inEn:"White",inCss:"#F6ECD2"},
+    {emo:"🍉",fr:"Pastèque",en:"Watermelon",rind:"#3F9A4A",rindW:11,flesh:"#F2647A",type:"melon",   outFr:"Vert",outEn:"Green",inFr:"Rouge",inEn:"Red",inCss:"#F2647A"},
+    {emo:"🍓",fr:"Fraise",en:"Strawberry",rind:"#E8484A",rindW:5,flesh:"#F2647A",type:"strawberry", outFr:"Rouge",outEn:"Red",inFr:"Rouge",inEn:"Red",inCss:"#F2647A"},
+    {emo:"🥒",fr:"Concombre",en:"Cucumber",rind:"#3F9A4A",rindW:6,flesh:"#E2F0CC",type:"cucumber",  outFr:"Vert",outEn:"Green",inFr:"Vert clair",inEn:"Light green",inCss:"#B7D98A"},
+    {emo:"🎃",fr:"Citrouille",en:"Pumpkin",rind:"#E8842E",rindW:8,flesh:"#F6B85E",type:"pumpkin",   outFr:"Orange",outEn:"Orange",inFr:"Orange",inEn:"Orange",inCss:"#F6B85E"},
+    {emo:"🫑",fr:"Poivron vert",en:"Green pepper",rind:"#4CA84E",rindW:8,flesh:"#EAF4D6",type:"pepper", outFr:"Vert",outEn:"Green",inFr:"Vert clair",inEn:"Light green",inCss:"#DFF0CC"},
+    {emo:"🍅",fr:"Tomate",en:"Tomato",rind:"#E8484A",rindW:6,flesh:"#F0705A",type:"tomato",         outFr:"Rouge",outEn:"Red",inFr:"Rouge",inEn:"Red",inCss:"#F0705A"}
+  ];
+  const FRIENDS=[
+    {id:"pinki", name:"Pinki", baby:false, color:"#F58FBE", eye:"#5a2440", cheek:"#F27DAF"},
+    {id:"sky",   name:"bébé Sky", baby:true, color:"#4FD6E0", eye:"#0e4a52", cheek:"#38C0CA"}
+  ];
+  FRIENDS.forEach(f=>f.count=0);
+  const FRF={}; FRIENDS.forEach(f=>FRF[f.id]=f);
+
+  let idx=0, soundOn=true, state="whole", busy=false;
+  const item=document.getElementById("item");
+  const boardArea=document.getElementById("boardArea");
+  const now=document.getElementById("now");
+  const friendsBox=document.getElementById("friends");
+  const progress=document.getElementById("progress");
+
+  function drawFace(f,cx,cy,R){
+    let s='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="'+f.flesh+'"/>';
+    const t=f.type;
+    if(t==="apple"){
+      s+='<path d="M'+cx+' '+(cy-4)+' l6 8 l-6 6 l-6 -6 z" fill="#FBF6E6"/>';
+      for(let i=0;i<5;i++){ const a=Math.PI*2*i/5 - Math.PI/2; const x=cx+Math.cos(a)*13, y=cy+Math.sin(a)*13;
+        s+='<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="2.4" ry="3.6" fill="#5a3a24" transform="rotate('+(a*180/Math.PI+90)+' '+x.toFixed(1)+' '+y.toFixed(1)+')"/>'; }
+    } else if(t==="carrot"){
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R-8)+'" fill="none" stroke="#EFA24E" stroke-width="3"/>';
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R-18)+'" fill="#F9CE8A"/>';
+    } else if(t==="melon"){
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R-3)+'" fill="none" stroke="#EFF7E6" stroke-width="5" opacity=".8"/>';
+      [[0,-18],[14,-8],[-14,-8],[10,10],[-10,10],[0,20],[20,4],[-20,4]].forEach(p=>{ s+='<ellipse cx="'+(cx+p[0])+'" cy="'+(cy+p[1])+'" rx="2.4" ry="4" fill="#2b2b2b"/>'; });
+    } else if(t==="cucumber"){
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R-5)+'" fill="#EEF6DC"/>';
+      for(let i=0;i<5;i++){ s+='<ellipse cx="'+cx+'" cy="'+(cy-14+i*7)+'" rx="1.8" ry="2.8" fill="#C9DE9A"/>'; }
+    } else if(t==="fish"){
+      s+='<path d="M'+(cx-R+6)+' '+cy+' Q'+cx+' '+(cy-6)+' '+(cx+R-6)+' '+cy+'" stroke="#E88A94" stroke-width="2" fill="none" opacity=".7"/>';
+      for(let i=-2;i<=2;i++){ s+='<path d="M'+(cx-R+8)+' '+(cy+i*7)+' Q'+cx+' '+(cy+i*7-3)+' '+(cx+R-8)+' '+(cy+i*7)+'" stroke="#F6C2C8" stroke-width="2.4" fill="none" opacity=".8"/>'; }
+      s+='<line x1="'+cx+'" y1="'+(cy-R+8)+'" x2="'+cx+'" y2="'+(cy+R-8)+'" stroke="#E8DDD0" stroke-width="2" opacity=".6"/>';
+    } else if(t==="pineapple"){
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R-4)+'" fill="none" stroke="#E8C468" stroke-width="3" opacity=".7"/>';
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R-14)+'" fill="none" stroke="#E8C468" stroke-width="3" opacity=".7"/>';
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="8" fill="#EAD98A"/>';
+      for(let i=0;i<8;i++){ const a=Math.PI*2*i/8; const x2=cx+Math.cos(a)*(R-6),y2=cy+Math.sin(a)*(R-6);
+        s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#E0BC58" stroke-width="1.4" opacity=".6"/>'; }
+    } else if(t==="eggplant"){
+      [[0,-14],[10,-4],[-10,-4],[7,10],[-7,10],[0,4]].forEach(p=>{ s+='<ellipse cx="'+(cx+p[0])+'" cy="'+(cy+p[1])+'" rx="1.8" ry="2.6" fill="#C9B98A"/>'; });
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R-5)+'" fill="none" stroke="#EDE2CC" stroke-width="4" opacity=".6"/>';
+    } else if(t==="grape"){
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R-6)+'" fill="#D6E6B4"/>';
+      s+='<ellipse cx="'+(cx-4)+'" cy="'+(cy-4)+'" rx="4" ry="6" fill="#8FB05A" opacity=".5"/>';
+      s+='<ellipse cx="'+(cx+5)+'" cy="'+(cy+4)+'" rx="2" ry="3" fill="#6E8A3A"/>';
+    } else if(t==="corn"){
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R-10)+'" fill="#F3E0A0"/>';
+      for(let ring=1;ring<=2;ring++){ const rr=R-4-ring*8; const N=8+ring*4;
+        for(let i=0;i<N;i++){ const a=Math.PI*2*i/N; const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;
+          s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.6" fill="#F2C83A"/>'; } }
+    } else if(t==="cabbage"){
+      for(let ring=0;ring<4;ring++){ const rr=R-4-ring*7;
+        s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+rr+'" fill="none" stroke="#B7D98A" stroke-width="2.2" opacity=".8"/>'; }
+      s+='<path d="M'+cx+' '+(cy-R+8)+' Q'+(cx+6)+' '+cy+' '+cx+' '+(cy+R-8)+'" stroke="#A9CF7A" stroke-width="2" fill="none" opacity=".7"/>';
+    } else if(t==="banana"){
+      for(let i=0;i<4;i++){ s+='<ellipse cx="'+cx+'" cy="'+(cy-9+i*6)+'" rx="1.5" ry="2.2" fill="#3a2a1a" opacity=".5"/>'; }
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R-5)+'" fill="none" stroke="#F0E2B8" stroke-width="3" opacity=".6"/>';
+    } else if(t==="strawberry"){
+      s+='<path d="M'+cx+' '+(cy-6)+' q4 6 0 14 q-4 -8 0 -14 z" fill="#FBE6EC"/>';
+      [[0,-16],[12,-9],[-12,-9],[16,2],[-16,2],[10,12],[-10,12],[0,18]].forEach(p=>{ s+='<ellipse cx="'+(cx+p[0])+'" cy="'+(cy+p[1])+'" rx="1.5" ry="2.4" fill="#F4D97A"/>'; });
+    } else if(t==="pumpkin"){
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="#F3D89A"/>';
+      [[0,-16],[13,-6],[-13,-6],[9,9],[-9,9]].forEach(p=>{ s+='<ellipse cx="'+(cx+p[0])+'" cy="'+(cy+p[1])+'" rx="2.6" ry="4" fill="#F8EAC0"/>'; });
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R-6)+'" fill="none" stroke="#EFA24E" stroke-width="2.5" opacity=".6"/>';
+    } else if(t==="pepper"){
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R-6)+'" fill="#EAF4D6"/>';
+      [[0,-6],[6,-1],[-6,-1],[3,6],[-3,6]].forEach(p=>{ s+='<ellipse cx="'+(cx+p[0])+'" cy="'+(cy+p[1])+'" rx="2.2" ry="3" fill="#F3EFC0"/>'; });
+      for(let i=0;i<3;i++){ const a=Math.PI*2*i/3 - Math.PI/2; const x=cx+Math.cos(a)*(R-8),y=cy+Math.sin(a)*(R-8);
+        s+='<path d="M'+cx+' '+cy+' L'+x.toFixed(1)+' '+y.toFixed(1)+'" stroke="#CFE0A8" stroke-width="3" opacity=".7"/>'; }
+    } else if(t==="tomato"){
+      s+='<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="#F7A48E" opacity=".7"/>';
+      [[0,-14],[12,-6],[-12,-6],[9,9],[-9,9]].forEach(p=>{ s+='<ellipse cx="'+(cx+p[0])+'" cy="'+(cy+p[1])+'" rx="3" ry="4.4" fill="#F4D97A"/>'; });
+      for(let i=0;i<4;i++){ const a=Math.PI/2*i+Math.PI/4; const x=cx+Math.cos(a)*(R-8),y=cy+Math.sin(a)*(R-8);
+        s+='<path d="M'+cx+' '+cy+' L'+x.toFixed(1)+' '+y.toFixed(1)+'" stroke="#F2C6B8" stroke-width="2" opacity=".5"/>'; }
+    }
+    s+='<ellipse cx="'+(cx-R*0.32)+'" cy="'+(cy-R*0.36)+'" rx="'+(R*0.28)+'" ry="'+(R*0.16)+'" fill="#fff" opacity=".22"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="'+f.rind+'" stroke-width="'+f.rindW+'"/>';
+    return s;
+  }
+  function buildWhole(f){ return '<div class="whole" id="wholeEmo">'+f.emo+'<span class="cutline"></span></div>'; }
+  function buildCut(f){
+    const cx=110, cy=60, R=40; const face=drawFace(f,cx,cy,R);
+    return '<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">'
+      + '<defs><clipPath id="clL"><rect x="0" y="0" width="110" height="120"/></clipPath>'
+      + '<clipPath id="clR"><rect x="110" y="0" width="110" height="120"/></clipPath></defs>'
+      + '<g class="half left" clip-path="url(#clL)">'+face+'</g>'
+      + '<g class="half right" clip-path="url(#clR)">'+face+'</g></svg>';
+  }
+  function blobSVG(c){
+    const baby=c.baby; const h=baby?128:140;
+    return '<svg viewBox="0 0 120 '+h+'" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="'+(h-12)+'" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="'+(h-12)+'" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="'+(baby?28:24)+'" width="72" height="'+(baby?84:98)+'" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="94" rx="9" ry="5" fill="#3a2030"/></svg>';
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null,noiseBuf=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=6000;
+    master=ctx.createGain(); master.gain.value=0.6; lp.connect(master); master.connect(ctx.destination);
+    const len=Math.floor(ctx.sampleRate*0.5); noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
+    const d=noiseBuf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; }
+  function rip(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const src=ctx.createBufferSource(); src.buffer=noiseBuf;
+    const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=1400; bp.Q.value=0.8;
+    const g=ctx.createGain(); const curve=new Float32Array(24);
+    for(let i=0;i<24;i++){ const base=Math.max(0,1-i/23); curve[i]=base*(0.5+0.5*Math.abs(Math.sin(i*1.7)))*0.5; }
+    g.gain.setValueAtTime(0.0001,t); g.gain.setValueCurveAtTime(curve,t,0.42);
+    src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t+0.45); }
+  function pop(){ if(!soundOn) return; if(!ctx) initAudio(); const t=ctx.currentTime; const o=ctx.createOscillator();
+    o.type="sine"; o.frequency.setValueAtTime(240,t); o.frequency.exponentialRampToValueAtTime(160,t+0.15);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.18,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.28); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.3); }
+  function chompSound(){ if(!soundOn) return; if(!ctx) initAudio(); const t=ctx.currentTime; const o=ctx.createOscillator();
+    o.type="sine"; o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(90,t+0.16);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.22,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.2); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function knifeSwipe(){
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const k=document.createElement("div"); k.className="knife"; k.textContent="🔪"; boardArea.appendChild(k);
+    k.animate([{transform:"translate(-50%,-30px) rotate(-20deg)",opacity:0},{transform:"translate(-50%,0) rotate(-10deg)",opacity:1,offset:.4},
+               {transform:"translate(-50%,10px) rotate(-6deg)",opacity:1,offset:.6},{transform:"translate(-50%,40px) rotate(0)",opacity:0}],
+      {duration:500,easing:"ease-in"}).onfinish=()=>k.remove();
+  }
+  function setReady(on){ document.querySelectorAll(".friend").forEach(el=>el.classList.toggle("ready",on)); }
+  function updateProgress(){ progress.textContent="Aliment "+(idx+1)+" / "+ITEMS.length; }
+
+  function showWhole(){
+    state="whole"; item.classList.remove("piece","open"); setReady(false); updateProgress();
+    const f=ITEMS[idx]; item.innerHTML=buildWhole(f);
+    document.getElementById("wholeEmo").addEventListener("click",cut);
+    now.innerHTML="Dehors : "+f.outFr+" · "+f.outEn+"<small>"+f.fr+" · touche pour couper 👆</small>";
+    now.style.color=f.rind;
+  }
+  function cut(){
+    if(state!=="whole"||busy) return; busy=true; state="cut";
+    const f=ITEMS[idx]; knifeSwipe(); rip();
+    setTimeout(()=>{
+      item.innerHTML=buildCut(f);
+      requestAnimationFrame(()=>{ requestAnimationFrame(()=>{ item.classList.add("piece","open"); }); });
+      pop();
+      const diff=f.outFr!==f.inFr;
+      now.innerHTML="Dedans : "+f.inFr+" · "+f.inEn+" ✂️<small>"+(diff?("dehors "+f.outFr.toLowerCase()+", dedans "+f.inFr.toLowerCase()+" !"):("tout "+f.inFr.toLowerCase()))+" — donne à Pinki ou bébé Sky 👇</small>";
+      now.style.color=f.inCss; setReady(true);
+      if(diff) say("Dehors "+f.outFr+", dedans "+f.inFr+" !", "Outside "+f.outEn+", inside "+f.inEn+"!");
+      else say("Le "+f.fr+" est "+f.inFr+" !", "The "+f.en+" is "+f.inEn+"!");
+      busy=false;
+    }, 260);
+  }
+  function feed(id){
+    if(state!=="cut"){ now.innerHTML="Coupe d'abord l'aliment 👆<small>puis donne-le à un copain</small>"; return; }
+    if(busy) return; busy=true;
+    const f=ITEMS[idx]; const fr=FRF[id]; const char=document.getElementById("char-"+id);
+    const r1=item.getBoundingClientRect(); const r2=char.getBoundingClientRect();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="falling"; el.textContent=f.emo;
+      el.style.left=(r1.left+r1.width/2-17)+"px"; el.style.top=(r1.top+r1.height/2-17)+"px"; document.body.appendChild(el);
+      const dx=(r2.left+r2.width/2)-(r1.left+r1.width/2); const dy=(r2.top+r2.height*0.68)-(r1.top+r1.height/2);
+      el.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale(.4)",opacity:0}],
+        {duration:520,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove();
+    }
+    setReady(false);
+    setTimeout(()=>{
+      char.classList.remove("chomp"); void char.offsetWidth; char.classList.add("chomp");
+      chompSound(); fr.count++; document.getElementById("c-"+id).textContent=fr.count+" 😋";
+      now.innerHTML=fr.name+" mange "+f.fr+" ! "+f.emo+"<small>Miam ! · "+f.en+"</small>"; now.style.color=fr.color;
+      say("Miam ! "+f.fr, fr.name+" eats the "+f.en+"!");
+      setTimeout(()=>char.classList.remove("chomp"),200);
+      setTimeout(()=>{ idx=(idx+1)%ITEMS.length; busy=false; showWhole(); }, 900);
+    },460);
+  }
+
+  function renderFriends(){
+    friendsBox.innerHTML="";
+    FRIENDS.forEach(f=>{
+      const btn=document.createElement("button");
+      btn.className="friend"; btn.id="friend-"+f.id; btn.setAttribute("aria-label","Donner à "+f.name);
+      btn.innerHTML='<div class="fw'+(f.baby?" baby":"")+'"><div class="char" id="char-'+f.id+'">'+blobSVG(f)+'</div></div>'
+        +'<div class="fname">'+f.name+'</div><div class="fcount" id="c-'+f.id+'">'+f.count+' 😋</div>';
+      btn.addEventListener("click",()=>feed(f.id));
+      friendsBox.appendChild(btn);
+    });
+  }
+
+  document.getElementById("item").addEventListener("click",()=>{ if(state==="whole") cut(); });
+  document.getElementById("rejoin").addEventListener("click",()=>{ if(state==="cut"){ showWhole(); pop(); } });
+  document.getElementById("next").addEventListener("click",()=>{ idx=(idx+1)%ITEMS.length; showWhole();
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderFriends();
+  showWhole();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

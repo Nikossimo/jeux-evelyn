@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cake pop à la vanille avec Marshmallow</title>
+<style>
+  :root{ --ink:#3A4A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFEEF4,#FFF8F2);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .eggs{display:flex;justify-content:center;gap:40px;}
+  .egg{cursor:pointer;border:none;background:none;padding:0;width:96px;}
+  .egg svg{width:100%;height:auto;display:block;}
+  .egg:disabled{cursor:default;}
+  .egg.shake svg{animation:shake .4s ease;}
+  .bowl{width:min(76vw,280px);margin:6px auto 0;cursor:pointer;border:none;background:none;padding:0;}
+  .bowl svg{width:100%;height:auto;display:block;}
+  .bowl.squish svg{animation:squish .5s ease;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,110,150,.3);}
+  .btn:active{transform:translateY(3px);} .btn:disabled{opacity:.4;}
+  .btn:focus-visible,.egg:focus-visible,.bowl:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+  @keyframes squish{0%,100%{transform:scale(1)}40%{transform:scale(1.12,.86)}70%{transform:scale(.95,1.06)}}
+  @media (prefers-reduced-motion: reduce){ .egg.shake svg,.bowl.squish svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Vanille + cake pop = cake pop à la vanille avec Marshmallow 🌼🍡</h1>
+  <div class="now" id="now">Verse : vanille !<small>Pour the vanilla!</small></div>
+  <div class="eggs"><button class="egg" id="eb" aria-label="Vanille"></button><button class="egg" id="ey" aria-label="Cake pops"></button></div>
+  <div style="display:flex;align-items:flex-end;justify-content:center;gap:4px"><div id="pixie" style="width:min(30vw,120px)"></div><button class="bowl" id="bowl" aria-label="Cake pops à la vanille" style="width:min(56vw,230px);margin:6px 0 0"></button></div>
+  <div class="row"><button class="btn" id="mix" disabled>🥄 Mélanger</button><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const BL="#D8C090", YE="#E8C8A0", GR="#FFF4D8";
+  let b=false, y=false, mixed=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  function berries(empty){ let s='<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><path d="M10 64 Q14 108 50 108 Q86 108 90 64 Z" fill="#fff" stroke="#C8D0E8" stroke-width="3"/>';
+    if(!empty) [[30,58],[44,52],[58,54],[72,58],[38,66],[52,64],[66,66],[48,44],[62,46]].forEach((p,k)=>{ s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="8" fill="'+(k%2&&false?'#C88A40':'#F4E2B0')+'"/><circle cx="'+(p[0]-3)+'" cy="'+(p[1]-3)+'" r="2.2" fill="#fff" opacity=".5"/>'; });
+    return s+'<text x="50" y="96" font-size="16" text-anchor="middle">🌼</text></svg>'; }
+  function tub(empty){ let c=''; if(!empty) [30,50,70].forEach(x=>{ c+='<rect x="'+(x-2)+'" y="40" width="4" height="62" rx="2" fill="#fff" stroke="#D8DCE8"/><circle cx="'+x+'" cy="36" r="12" fill="#E8C8A0" stroke="#C8A070" stroke-width="2"/><circle cx="'+(x-4)+'" cy="32" r="1.5" fill="#C8A070"/><circle cx="'+(x+4)+'" cy="38" r="1.5" fill="#C8A070"/>'; }); return '<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">'+(empty?'<rect x="20" y="96" width="60" height="10" rx="5" fill="#E8EEF6"/>':c)+'<text x="50" y="118" font-size="10" text-anchor="middle" font-weight="900" fill="#7A8AA0">cake pops</text></svg>'; }
+  function egg(c,broken){ return '<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">'
+    +(broken?'<path d="M14 70 Q14 112 50 112 Q86 112 86 70 L76 62 L66 72 L56 60 L46 72 L36 60 L26 72 Z" fill="'+c+'" stroke="#fff" stroke-width="3"/>'
+            :'<ellipse cx="50" cy="64" rx="36" ry="48" fill="'+c+'" stroke="#fff" stroke-width="3"/><ellipse cx="36" cy="40" rx="8" ry="12" fill="#fff" opacity=".45"/><circle cx="40" cy="66" r="4" fill="#2a2a3a"/><circle cx="60" cy="66" r="4" fill="#2a2a3a"/><path d="M43 78 Q50 85 57 78" stroke="#2a2a3a" stroke-width="3" fill="none" stroke-linecap="round"/>')
+    +'</svg>'; }
+  function mixC(t){ const a=[244,226,176], c=[255,244,216]; return "rgb("+a.map((v,i)=>Math.round(v+(c[i]-v)*t)).join(",")+")"; }
+  function bowl(){ let s='<svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg">';
+    if(mixed>=3){ s+='<rect x="57" y="40" width="5" height="40" rx="2.5" fill="#fff" stroke="#D8DCE8"/><circle cx="60" cy="26" r="19" fill="#FFF4D8" stroke="#D8C090" stroke-width="1.5"/><path d="M48 18 l4 -2 M66 12 l4 2 M70 30 l3 -3 M46 32 l4 1 M60 10 l2 3" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="52" cy="16" rx="5" ry="3" fill="#fff" opacity=".6"/><circle cx="55" cy="28" r="2" fill="#3a2a40"/><circle cx="65" cy="28" r="2" fill="#3a2a40"/><path d="M57 33 Q60 36 63 33" stroke="#3a2a40" stroke-width="1.6" fill="none"/><rect x="97" y="40" width="5" height="40" rx="2.5" fill="#fff" stroke="#D8DCE8"/><circle cx="100" cy="26" r="19" fill="#FFF4D8" stroke="#D8C090" stroke-width="1.5"/><path d="M88 18 l4 -2 M106 12 l4 2 M110 30 l3 -3 M86 32 l4 1 M100 10 l2 3" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="92" cy="16" rx="5" ry="3" fill="#fff" opacity=".6"/><circle cx="95" cy="28" r="2" fill="#3a2a40"/><circle cx="105" cy="28" r="2" fill="#3a2a40"/><path d="M97 33 Q100 36 103 33" stroke="#3a2a40" stroke-width="1.6" fill="none"/><rect x="137" y="40" width="5" height="40" rx="2.5" fill="#fff" stroke="#D8DCE8"/><circle cx="140" cy="26" r="19" fill="#FFF4D8" stroke="#D8C090" stroke-width="1.5"/><path d="M128 18 l4 -2 M146 12 l4 2 M150 30 l3 -3 M126 32 l4 1 M140 10 l2 3" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="132" cy="16" rx="5" ry="3" fill="#fff" opacity=".6"/><circle cx="135" cy="28" r="2" fill="#3a2a40"/><circle cx="145" cy="28" r="2" fill="#3a2a40"/><path d="M137 33 Q140 36 143 33" stroke="#3a2a40" stroke-width="1.6" fill="none"/>'; }
+    else if(mixed>0){ s+='<ellipse cx="100" cy="62" rx="70" ry="16" fill="'+mixC(mixed/3)+'"/><path d="M60 60 Q80 50 100 62 T140 60" stroke="#FBF4E2" stroke-width="'+(8-mixed*2.5)+'" fill="none" opacity=".8"/>'; }
+    else { if(b) [0,1,2,3,4,5,6].forEach(i=>{ const x=(y?54:66)+i*(y?7:11), yy=58+(i%2)*6; s+='<circle cx="'+x+'" cy="'+yy+'" r="8" fill="'+BL+'"/>'; }); if(y) s+='<ellipse cx="'+(b?122:100)+'" cy="62" rx="'+(b?40:60)+'" ry="14" fill="'+YE+'"/>'; }
+    s+='<path d="M14 60 Q20 124 100 124 Q180 124 186 60 Z" fill="#fff" stroke="#D8E0EA" stroke-width="3"/><path d="M30 80 Q100 92 170 80" stroke="#E0E8F2" stroke-width="4" fill="none"/>';
+    return s+'</svg>'; }
+  function pony(open,munch){ return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="124" rx="34" ry="5" fill="rgba(0,0,0,.1)"/>'
+    +'<rect x="24" y="28" width="72" height="90" rx="34" fill="#FFFFFF" stroke="#E0D8E8" stroke-width="3"/>'
+    +'<ellipse cx="47" cy="62" rx="11" ry="13" fill="#fff"/><ellipse cx="73" cy="62" rx="11" ry="13" fill="#fff"/><circle cx="47" cy="65" r="5.5" fill="#3A3A4A"/><circle cx="73" cy="65" r="5.5" fill="#3A3A4A"/><circle cx="45" cy="62" r="2" fill="#fff"/><circle cx="71" cy="62" r="2" fill="#fff"/>'
+    +'<circle cx="36" cy="82" r="6" fill="#FF9AB8" opacity=".4"/><circle cx="84" cy="82" r="6" fill="#FF9AB8" opacity=".4"/>'
+    +(open?'<ellipse cx="60" cy="92" rx="10" ry="'+(munch?5:9)+'" fill="#5a2a2a"/>':'<path d="M50 90 Q60 100 70 90" stroke="#3A3A4A" stroke-width="3.5" fill="none" stroke-linecap="round"/>')
+    +'<text x="60" y="114" font-size="10" text-anchor="middle" font-weight="900" fill="#9A8AB0">Marshmallow</text></svg>'; }
+  function draw(){ $("pixie").innerHTML=pony(mixed>=3,false); $("eb").innerHTML=berries(b); $("ey").innerHTML=tub(y); $("eb").disabled=b; $("ey").disabled=y; $("bowl").innerHTML=bowl(); $("mix").disabled=!(b&&y)||mixed>=3; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+  function crack(which){ const el=$(which==="b"?"eb":"ey"); el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    if(which==="b"){ for(let i=0;i<6;i++) tone(500+i*60,300,0.08,0.1,i*0.07); } else { tone(300,180,0.3,0.1); }
+    setTimeout(()=>{ if(which==="b") b=true; else y=true; draw();
+      if(which==="b"){ now.innerHTML="Ploc ploc ! Vanille ! 🌼<small>Plop plop! Vanilla!</small>"; now.style.color=BL; say("Ploc ploc ! Vanille !","Plop plop! Vanilla!"); }
+      else { now.innerHTML="Hop ! Les cake pops, sur leurs bâtons ! 🍡<small>The cake pops!</small>"; now.style.color="#B8A060"; say("Hop ! Les cake pops, sur leurs bâtons !","The cake pops!"); }
+      if(b&&y){ setTimeout(()=>{ now.innerHTML="Maintenant, mélange ! 🥄<small>Now mix it!</small>"; now.style.color="var(--ink)"; },1600); }
+      else setTimeout(()=>{ now.innerHTML=(b?"Ajoute les cake pops !":"Verse : vanille !")+"<small>"+(b?"Add the cake pops!":"Pour the vanilla!")+"</small>"; },1600); },350); }
+  $("eb").addEventListener("click",()=>{ if(!b) crack("b"); });
+  $("ey").addEventListener("click",()=>{ if(!y) crack("y"); });
+  $("mix").addEventListener("click",()=>{ if(!(b&&y)||mixed>=3) return; mixed++; draw(); [0,.15,.3].forEach(t=>tone(260,200,0.13,0.1,t,"triangle"));
+    if(mixed<3){ now.innerHTML="Je mélange… "+mixed+" / 3 🥄<small>Mixing…</small>"; now.style.color=mixC(mixed/3); say("Je mélange !","Mix, mix!"); }
+    else { [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.12,0.2+k*0.1,"triangle")); now.innerHTML="Vanille + cake pops = cake pops à la vanille ! 🌼🍡<small>Vanilla cake pops! · touche les cake pops pour Marshmallow</small>"; now.style.color="#E0406A"; $("pixie").innerHTML=pony(true,false);
+      say("Vanille et cake pops, ça fait des cake pops à la vanille ! Marshmallow a faim !","Vanilla and cake pops make vanilla cake pops!"); } });
+  $("bowl").addEventListener("click",()=>{ if(mixed<3) return; const el=$("bowl"); el.classList.remove("squish"); void el.offsetWidth; el.classList.add("squish");
+    tone(600,400,0.2,0.1); tone(400,300,0.15,0.08,0.15); [0,.15].forEach(t=>tone(900,1200,0.08,0.05,0.35+t,"triangle")); $("pixie").innerHTML=pony(true,true); setTimeout(()=>{ $("pixie").innerHTML=pony(true,false); },400); now.innerHTML="Marshmallow croque un cake pop ! Miam ! 🌼<small>Marshmallow bites a cake pop! Yum!</small>"; say("Marshmallow croque un cake pop à la vanille ! Miam miam !","Marshmallow bites a vanilla cake pop! Yum yum!"); });
+  $("reset").addEventListener("click",()=>{ b=false; y=false; mixed=0; draw(); now.innerHTML="Verse : vanille !<small>Pour the vanilla!</small>"; now.style.color="var(--ink)"; tone(600,900,0.2,0.08); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les cupcakes de la licorne</title>
+<style>
+  :root{ --ink:#6A3A6E; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFF6FC,#F6EAFA 50%,#EAF0FC);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .stage{display:flex;justify-content:center;align-items:flex-end;gap:8px;}
+  .uni{cursor:pointer;border:none;background:none;padding:0;width:clamp(150px,42vw,190px);border-radius:16px;}
+  .uni.ready{box-shadow:inset 0 0 0 3px #F4CE2E;background:rgba(255,255,255,.5);}
+  .uni svg{width:100%;height:auto;display:block;overflow:visible;}
+  .uni.munch .mouth{transform:scaleY(1.8);}
+  .mouth{transition:transform .12s;transform-origin:center;}
+  .cake{width:clamp(90px,26vw,116px);}
+  .cake svg{width:100%;height:auto;display:block;overflow:visible;}
+  .cake.pop{animation:pop .4s ease;}
+  .row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0;}
+  .fz{cursor:pointer;border:none;width:44px;height:44px;border-radius:50%;box-shadow:0 4px 0 rgba(0,0,0,.14), inset -3px -3px 0 rgba(0,0,0,.08);}
+  .fz:active{transform:scale(.92);}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 14px;font-weight:900;font-size:15px;color:#6A3A6E;background:#fff;box-shadow:0 5px 0 rgba(160,110,170,.3);}
+  .btn:disabled{opacity:.5;}
+  .btn:active{transform:translateY(3px);}
+  .fz:focus-visible,.btn:focus-visible,.uni:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .spark{position:fixed;pointer-events:none;z-index:20;font-size:18px;}
+  .count{font-weight:800;font-size:13px;opacity:.8;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(.8);}55%{transform:scale(1.08);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .cake.pop{animation:none;} .uni.munch .mouth{transform:none;} .spark{display:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les cupcakes de la licorne 🦄🧁</h1>
+  <div class="now" id="now">Choisis un glaçage 👇</div>
+  <div class="stage">
+    <button class="uni" id="uni" aria-label="Donner à la licorne"></button>
+    <div class="cake" id="cake"></div>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="row" id="frost"></div>
+  <div class="row">
+    <button class="btn" id="spr">🌈 Vermicelles</button>
+    <button class="btn" id="horn">✨ Petite corne</button>
+  </div>
+  <div class="row">
+    <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const FROST=[{fr:"rose",en:"pink",c:"#F7A6C8"},{fr:"violet",en:"purple",c:"#C9B3F0"},{fr:"bleu",en:"blue",c:"#A8CCF0"},
+    {fr:"vert menthe",en:"mint",c:"#AEE0C0"},{fr:"jaune",en:"yellow",c:"#F8E89A"},{fr:"blanc",en:"white",c:"#FBFBFF"}];
+  let frost=null, spr=false, horn=false, eaten=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function cakeSVG(){
+    let s='<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">';
+    s+='<path d="M20 60 L80 60 L72 104 L28 104 Z" fill="#F4C4D8"/><path d="M32 60 L36 104 M44 60 L46 104 M56 60 L54 104 M68 60 L64 104" stroke="#E8A8C0" stroke-width="2"/>';
+    if(frost){ const st=frost.c==="#FBFBFF"?' stroke="#E4E4EE" stroke-width="2"':'';
+      s+='<path d="M14 62 Q14 44 30 42 Q30 22 50 22 Q70 22 70 42 Q86 44 86 62 Z" fill="'+frost.c+'"'+st+'/><path d="M40 30 Q50 24 60 30" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>'; }
+    else s+='<ellipse cx="50" cy="60" rx="32" ry="6" fill="#E8B0C8"/>';
+    if(spr&&frost){ const sc=["#E8484A","#F39A3E","#F4CE2E","#6DBE5A","#3B82D6","#7B4FD0"]; for(let i=0;i<14;i++){ const x=24+((i*37)%52), y=34+((i*13)%22); s+='<rect x="'+x+'" y="'+y+'" width="6" height="2.4" rx="1.2" fill="'+sc[i%6]+'" transform="rotate('+((i*47)%90)+' '+x+' '+y+')"/>'; } }
+    if(horn&&frost) s+='<path d="M50 2 L42 26 L58 26 Z" fill="#FBD46A" stroke="#E0B030" stroke-width="1.5"/><path d="M44 20 L56 16 M46 13 L54 10" stroke="#E0B030" stroke-width="1.5"/>';
+    return s+'</svg>'; }
+  function uniSVG(){ return '<svg viewBox="0 0 160 150" xmlns="http://www.w3.org/2000/svg">'
+    +'<path d="M40 76 Q20 90 26 120 Q34 100 44 96 Z" fill="#C9B3F0"/><path d="M34 84 Q16 100 24 128 Q32 110 40 104 Z" fill="#F7A6C8"/>'
+    +'<ellipse cx="80" cy="104" rx="46" ry="30" fill="#fff" stroke="#EADCF0" stroke-width="2"/>'
+    +'<rect x="50" y="118" width="12" height="28" rx="6" fill="#fff" stroke="#EADCF0" stroke-width="2"/><rect x="96" y="118" width="12" height="28" rx="6" fill="#fff" stroke="#EADCF0" stroke-width="2"/>'
+    +'<rect x="50" y="140" width="12" height="7" rx="3" fill="#C9B3F0"/><rect x="96" y="140" width="12" height="7" rx="3" fill="#C9B3F0"/>'
+    +'<path d="M120 100 Q148 96 146 124 Q138 108 124 110 Z" fill="#F7A6C8"/>'
+    +'<ellipse cx="84" cy="56" rx="34" ry="30" fill="#fff" stroke="#EADCF0" stroke-width="2"/>'
+    +'<path d="M84 4 L76 32 L92 32 Z" fill="#FBD46A" stroke="#E0B030" stroke-width="1.5"/><path d="M78 24 L90 20 M80 16 L88 13" stroke="#E0B030" stroke-width="1.5"/>'
+    +'<path d="M62 32 Q48 44 54 70 Q60 52 70 46 Z" fill="#F7A6C8"/><path d="M56 40 Q42 56 50 80 Q56 62 64 56 Z" fill="#A8CCF0"/>'
+    +'<path d="M62 30 L56 18 L70 26 Z" fill="#fff" stroke="#EADCF0"/>'
+    +'<ellipse cx="74" cy="56" rx="7" ry="9" fill="#3a2a4a"/><ellipse cx="98" cy="56" rx="7" ry="9" fill="#3a2a4a"/><circle cx="72" cy="53" r="2.4" fill="#fff"/><circle cx="96" cy="53" r="2.4" fill="#fff"/>'
+    +'<circle cx="66" cy="70" r="6" fill="#F7A6C8" opacity=".6"/><circle cx="106" cy="70" r="6" fill="#F7A6C8" opacity=".6"/>'
+    +'<ellipse class="mouth" cx="86" cy="76" rx="7" ry="4" fill="#8a3a5a"/></svg>'; }
+  function render(){ $("cake").innerHTML=cakeSVG(); $("spr").disabled=!frost||spr; $("horn").disabled=!frost||horn; $("uni").classList.toggle("ready",!!frost); }
+
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(type,f0,f1,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type;
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  const sh=()=>[659,880,1175].forEach((f,i)=>tone("sine",f,f,0.25,0.09,i*0.06));
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.12; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.12; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function sparkle(el,ch){ if(RM()) return; const r=el.getBoundingClientRect();
+    for(let i=0;i<10;i++){ const s=document.createElement("div"); s.className="spark"; s.textContent=ch[i%ch.length];
+      s.style.left=(r.left+r.width/2)+"px"; s.style.top=(r.top+r.height/3)+"px"; document.body.appendChild(s);
+      const a=Math.random()*Math.PI*2,d=30+Math.random()*60; s.animate([{transform:"translate(0,0) scale(0)",opacity:1},{transform:"translate("+Math.cos(a)*d+"px,"+Math.sin(a)*d+"px) scale(1)",opacity:0}],{duration:900,delay:i*35}).onfinish=()=>s.remove(); } }
+  function pop(){ const c=$("cake"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); }
+
+  FROST.forEach(f=>{ const b=document.createElement("button"); b.className="fz"; b.style.background=f.c; if(f.c==="#FBFBFF") b.style.boxShadow="0 4px 0 rgba(0,0,0,.1), inset 0 0 0 2px #E4E4EE";
+    b.setAttribute("aria-label","Glaçage "+f.fr); b.addEventListener("click",()=>{ frost=f; render(); pop(); tone("sine",500,700,0.2,0.1);
+      now.innerHTML="Glaçage "+f.fr+" ! 🧁<small>ajoute des décorations ou donne-le à la licorne · "+f.en+" frosting</small>"; now.style.color="#A868D0"; say("Glaçage "+f.fr+" !", f.en+" frosting!"); }); $("frost").appendChild(b); });
+  $("spr").addEventListener("click",()=>{ if(!frost) return; spr=true; render(); pop(); sh(); now.innerHTML="Des vermicelles arc-en-ciel ! 🌈<small>rainbow sprinkles</small>"; say("Des vermicelles arc-en-ciel !","Rainbow sprinkles!"); });
+  $("horn").addEventListener("click",()=>{ if(!frost) return; horn=true; render(); pop(); sh(); now.innerHTML="Une petite corne dorée ! ✨<small>a golden horn</small>"; say("Une petite corne dorée, comme la licorne !","A golden horn, like the unicorn!"); });
+  $("uni").addEventListener("click",()=>{
+    if(!frost){ now.innerHTML="Prépare d'abord un cupcake ! 🧁<small>make a cupcake first</small>"; return; }
+    const u=$("uni"); u.classList.add("munch"); [0,0.22].forEach(d=>tone("sine",220,95,0.16,0.18,d)); setTimeout(()=>u.classList.remove("munch"),450);
+    setTimeout(()=>{ [784,988,1175,1568].forEach((f,i)=>tone("triangle",f,f,0.3,0.1,i*0.09)); sparkle(u,["✨","🌈","💖","⭐"]); },300);
+    eaten++; $("count").textContent="Cupcakes mangés : "+eaten+" 🧁";
+    now.innerHTML="La licorne adore son cupcake ! 🦄💖<small>Miam ! The unicorn loves it!</small>"; now.style.color="#E06AA0";
+    say("Miam ! La licorne adore son cupcake ! Elle brille de bonheur !","Yum! The unicorn loves its cupcake!");
+    frost=null; spr=false; horn=false; setTimeout(render,400);
+  });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  $("uni").innerHTML=uniSVG(); render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

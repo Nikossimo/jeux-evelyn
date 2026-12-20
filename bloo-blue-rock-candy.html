@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bloo croque du sucre candi bleu</title>
+<style>
+  :root{ --ink:#1E355A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#F4FAFF,#DCEBFB 50%,#CBDDF6);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(20px,5.4vw,30px);font-weight:900;min-height:1.15em;margin:6px 0 6px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .blooWrap{display:flex;justify-content:center;margin:4px 0 2px;}
+  .bloo{width:clamp(120px,34vw,170px);}
+  .bloo svg{width:100%;height:auto;display:block;overflow:visible;}
+  .bloo.happy{animation:hop .4s ease;}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .bloo.chomp .mouth{transform:scaleY(2.1);}
+
+  .plate{position:relative;margin:10px auto 0;max-width:420px;background:linear-gradient(180deg,#E7F0FB,#D0E0F5);
+    border-radius:100px/50px;padding:16px 14px;box-shadow:inset 0 4px 10px rgba(90,130,190,.25), 0 6px 14px rgba(90,130,190,.18);}
+  .rocks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:76px;align-items:center;}
+  .rock{cursor:pointer;border:none;background:none;padding:0;width:70px;transition:transform .1s ease;}
+  .rock:active{transform:scale(.9);}
+  .rock svg{width:100%;height:auto;display:block;overflow:visible;}
+  .plate .none{opacity:.6;font-weight:800;font-size:14px;}
+  .flyer{position:fixed;pointer-events:none;z-index:20;width:60px;}
+  .flyer svg{width:100%;height:auto;display:block;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:#1E355A;background:#fff;box-shadow:0 5px 0 rgba(90,130,190,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(90,130,190,.3);}
+  .btn.refill{background:#9CC4F0;}
+  .btn:focus-visible,.rock:focus-visible,.bloo:focus-visible{outline:3px solid #6AA0E0;outline-offset:2px;}
+  .count{font-size:13px;opacity:.8;font-weight:800;margin-top:6px;}
+
+  footer{margin-top:16px;font-size:14px;opacity:.62;font-weight:700;}
+  @keyframes hop{0%,100%{transform:translateY(0);}40%{transform:translateY(-10px);}}
+  @media (prefers-reduced-motion: reduce){ .bloo.happy{animation:none;} .bloo.chomp .mouth{transform:none;} .flyer{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Bloo croque du sucre candi 💎🔵</h1>
+    <p class="subtitle">Touche un cristal de sucre candi bleu pour Bloo !</p>
+
+    <div class="now" id="now">Touche un cristal 👇</div>
+
+    <div class="blooWrap"><div class="bloo" id="bloo"></div></div>
+
+    <div class="plate"><div class="rocks" id="rocks"></div></div>
+    <div class="count" id="count"></div>
+
+    <div class="actions">
+      <button class="btn refill" id="refill">💎 Remettre du sucre candi</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const BLOO={color:"#3B82D6",eye:"#12294a",cheek:"#2A6DC0"};
+  let plate=6, eaten=0, soundOn=true, busy=false;
+  const bloo=document.getElementById("bloo");
+  const rocksBox=document.getElementById("rocks");
+  const now=document.getElementById("now");
+  const countEl=document.getElementById("count");
+
+  function gem(cx,cy,s,col,light){
+    const top=(cy-s), r=(cx+s*0.72), l=(cx-s*0.72), rb=(cx+s*0.6), lb=(cx-s*0.6), bot=(cy+s*0.72), midR=(cy-s*0.28);
+    return '<polygon points="'+cx+','+top+' '+r+','+midR+' '+rb+','+bot+' '+lb+','+bot+' '+l+','+midR+'" fill="'+col+'"/>'
+      + '<polygon points="'+cx+','+top+' '+r+','+midR+' '+cx+','+(cy+s*0.05)+' '+l+','+midR+'" fill="'+light+'" opacity=".55"/>'
+      + '<line x1="'+cx+'" y1="'+top+'" x2="'+cx+'" y2="'+bot+'" stroke="#fff" stroke-width="1" opacity=".4"/>';
+  }
+  function rockSVG(){
+    return '<svg viewBox="0 0 90 84" xmlns="http://www.w3.org/2000/svg">'
+      + gem(30,50,16,"#2A6DC0","#7FB6F0")
+      + gem(60,52,15,"#3B82D6","#9CC4F0")
+      + gem(46,34,18,"#4F93E0","#BFDBFA")
+      + gem(66,38,11,"#5A9BE0","#CFE4FB")
+      + gem(24,32,10,"#4F93E0","#CFE4FB")
+      + '<path d="M40 22 l1.6 4 l4 1.6 l-4 1.6 l-1.6 4 l-1.6 -4 l-4 -1.6 l4 -1.6 z" fill="#fff" opacity=".85"/>'
+      + '</svg>';
+  }
+  function blooSVG(c){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.4" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.4" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.7" fill="#fff"/><circle cx="72" cy="62" r="1.7" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="94" rx="9" ry="5" fill="#3a2030"/></svg>';
+  }
+  bloo.innerHTML=blooSVG(BLOO);
+
+  /* audio */
+  let ctx=null,master=null,lp=null,noiseBuf=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=6000;
+    master=ctx.createGain(); master.gain.value=0.6; lp.connect(master); master.connect(ctx.destination);
+    const len=Math.floor(ctx.sampleRate*0.15); noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
+    const d=noiseBuf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; }
+  function crunch(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const src=ctx.createBufferSource(); src.buffer=noiseBuf;
+    const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=2600; bp.Q.value=1.2;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.28,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.13);
+    src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t+0.15);
+    const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(110,t+0.1);
+    const g2=ctx.createGain(); g2.gain.setValueAtTime(0.0001,t); g2.gain.linearRampToValueAtTime(0.14,t+0.02); g2.gain.exponentialRampToValueAtTime(0.0001,t+0.12);
+    o.connect(g2); g2.connect(lp); o.start(t); o.stop(t+0.14); }
+  function ding(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; [880,1170].forEach((f,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t+i*0.06); g.gain.linearRampToValueAtTime(0.1,t+i*0.06+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.06+0.3);
+      o.connect(g); g.connect(lp); o.start(t+i*0.06); o.stop(t+i*0.06+0.32); }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.04; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.08; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function renderPlate(){
+    rocksBox.innerHTML="";
+    if(plate<=0){ rocksBox.innerHTML='<span class="none">Plus de sucre candi 💎<br>touche « Remettre »</span>'; return; }
+    for(let i=0;i<plate;i++){
+      const b=document.createElement("button"); b.className="rock"; b.setAttribute("aria-label","Sucre candi bleu");
+      b.innerHTML=rockSVG();
+      b.addEventListener("click",()=>feed(b));
+      rocksBox.appendChild(b);
+    }
+  }
+  function feed(btn){
+    if(busy || plate<=0) return; busy=true;
+    const r1=btn.getBoundingClientRect(); const pr=bloo.getBoundingClientRect();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="flyer"; el.innerHTML=rockSVG();
+      el.style.left=r1.left+"px"; el.style.top=r1.top+"px"; document.body.appendChild(el);
+      const dx=(pr.left+pr.width/2)-(r1.left+r1.width/2); const dy=(pr.top+pr.height*0.58)-(r1.top+r1.height/2);
+      el.animate([{transform:"translate(0,0) scale(1) rotate(0)",opacity:1},
+                  {transform:"translate("+dx+"px,"+dy+"px) scale(.35) rotate(30deg)",opacity:0}],
+        {duration:480,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove();
+    }
+    btn.style.visibility="hidden";
+    setTimeout(()=>{
+      bloo.classList.remove("chomp"); void bloo.offsetWidth; bloo.classList.add("chomp");
+      bloo.classList.remove("happy"); void bloo.offsetWidth; bloo.classList.add("happy");
+      crunch(); eaten++; plate--; countEl.textContent="Cristaux mangés : "+eaten;
+      const yums=["Croc ! 💎","Cristal bleu ! 🔵","Miam ! 😋","Croustillant ! ✨"];
+      now.innerHTML=yums[eaten%yums.length]+"<small>sucre candi bleu · blue rock candy</small>"; now.style.color="#2A6DC0";
+      if(eaten%3===1) say("Croc ! Sucre candi bleu.","Crunch! Blue rock candy.");
+      setTimeout(()=>bloo.classList.remove("chomp"),200);
+      renderPlate();
+      if(plate<=0){ now.innerHTML="Tout mangé ! 😋<small>touche « Remettre du sucre candi » 💎</small>"; now.style.color="#2A6DC0"; }
+      busy=false;
+    },400);
+  }
+
+  document.getElementById("refill").addEventListener("click",()=>{ plate=6; renderPlate(); ding();
+    now.innerHTML="Du beau sucre candi bleu ! 💎<small>touche-le pour Bloo 👇</small>"; now.style.color="var(--ink)"; });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderPlate();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

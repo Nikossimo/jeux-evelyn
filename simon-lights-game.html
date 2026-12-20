@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les lumières de Simon</title>
+<style>
+  :root{ --ink:#3A3A50; }
+  *{box-sizing:border-box;} html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(180deg,#FFF8DC,#F2EEFF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,27px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,23px);font-weight:900;min-height:2.3em;margin:4px 0 6px;color:#B08A10;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .top{display:flex;align-items:center;justify-content:center;gap:10px;}
+  .sim{width:min(30vw,120px);} .sim svg{width:100%;height:auto;display:block;}
+  .sim.yay svg{animation:yay .6s ease;}
+  .score{font-size:20px;font-weight:900;background:#fff;border-radius:16px;padding:8px 14px;box-shadow:0 4px 0 rgba(120,100,60,.2);}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:360px;margin:12px auto;}
+  .lt{aspect-ratio:1;border-radius:50%;border:6px solid #fff;cursor:pointer;opacity:.55;transition:opacity .15s,transform .15s;box-shadow:0 6px 0 rgba(0,0,0,.12);font-weight:900;font-size:13px;color:#3A3A50;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;}
+  .lt.on{opacity:1;transform:scale(1.08);box-shadow:0 0 24px 8px rgba(255,255,255,.95),0 6px 0 rgba(0,0,0,.12);}
+  .lt:focus-visible,.btn:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(120,100,60,.2);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes yay{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
+  @media (prefers-reduced-motion: reduce){ .lt{transition:none;} .lt.on{transform:none;} .sim.yay svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les lumières de Simon 💡✨</h1>
+  <div class="top"><div class="sim" id="sim"></div><div class="score" id="score">⭐ 0</div></div>
+  <div class="now" id="now">Touche ▶️ Jouer : regarde les lumières, puis touche-les dans le même ordre !<small>Press Play: watch the lights, then tap them in the same order!</small></div>
+  <div class="pad" id="pad"></div>
+  <div class="row"><button class="btn" id="play">▶️ Jouer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const L=[{fr:"blanc",en:"white",c:"#FFFFFF",n:523},{fr:"vert clair",en:"light green",c:"#A8F0A0",n:587},{fr:"rouge",en:"red",c:"#FF7A7A",n:659},{fr:"marron",en:"brown",c:"#C8946A",n:698},{fr:"jaune",en:"yellow",c:"#FFE050",n:784},{fr:"violet",en:"purple",c:"#B890F0",n:880}];
+  let seq=[], pos=0, busy=true, soundOn=true, best=0;
+  const $=id=>document.getElementById(id), now=$("now");
+  // ---- audio
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+
+
+  function simon(happy){ return '<svg viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="156" rx="30" ry="4" fill="rgba(0,0,0,.1)"/>'
+    +'<rect x="44" y="132" width="10" height="20" rx="4" fill="#4A6AB0"/><rect x="66" y="132" width="10" height="20" rx="4" fill="#4A6AB0"/><ellipse cx="49" cy="153" rx="8" ry="4" fill="#fff"/><ellipse cx="71" cy="153" rx="8" ry="4" fill="#fff"/>'
+    +'<path d="M42 96 Q24 '+(happy?84:110)+' 22 '+(happy?70:126)+' M78 96 Q96 '+(happy?84:110)+' 98 '+(happy?70:126)+'" stroke="#F4C8A8" stroke-width="9" fill="none" stroke-linecap="round"/>'
+    +'<path d="M40 92 Q60 86 80 92 L82 136 L38 136 Z" fill="#FFD43A"/><text x="60" y="122" font-size="18" text-anchor="middle">💡</text>'
+    +'<rect x="54" y="78" width="12" height="14" rx="4" fill="#F4C8A8"/>'
+    +'<ellipse cx="60" cy="54" rx="27" ry="29" fill="#F8D8C0"/><path d="M33 50 Q32 22 60 22 Q88 22 87 50 Q80 36 60 38 Q40 36 33 50 Z" fill="#8A5A3A"/>'
+    +'<path d="M60 22 Q58 8 66 4" stroke="#B89A10" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="67" cy="4" r="4" fill="#FFD43A"/>'
+    +'<ellipse cx="49" cy="55" rx="5" ry="6" fill="#fff"/><ellipse cx="71" cy="55" rx="5" ry="6" fill="#fff"/><circle cx="49" cy="56.5" r="3.2" fill="#4A3A10"/><circle cx="71" cy="56.5" r="3.2" fill="#4A3A10"/>'
+    +'<circle cx="40" cy="66" r="5" fill="#F9A0A0" opacity=".5"/><circle cx="80" cy="66" r="5" fill="#F9A0A0" opacity=".5"/>'
+    +(happy?'<path d="M51 68 Q60 78 69 68" stroke="#B04A5A" stroke-width="2.6" fill="#fff" stroke-linecap="round"/>':'<path d="M54 69 Q60 74 66 69" stroke="#B04A5A" stroke-width="2.4" fill="none" stroke-linecap="round"/>')
+    +'<text x="60" y="104" font-size="9" text-anchor="middle" font-weight="900" fill="#8A6A00">Simon</text></svg>'; }
+  function cheer(){ const e=$("sim"); e.innerHTML=simon(true); e.classList.remove("yay"); void e.offsetWidth; e.classList.add("yay"); setTimeout(()=>{ e.innerHTML=simon(false); },900); }
+  $("pad").innerHTML=L.map((l,i)=>'<button class="lt" data-i="'+i+'" style="background:'+l.c+'" aria-label="'+l.fr+'">'+l.fr+'</button>').join('');
+  const btn=i=>$("pad").children[i];
+  function flash(i,ms){ const b=btn(i); b.classList.add("on"); tone(L[i].n,L[i].n,ms/1000*0.9,0.1,0,"triangle"); setTimeout(()=>b.classList.remove("on"),ms); }
+  function sayc(i){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(L[i].fr); u.lang="fr-FR"; if(frV)u.voice=frV; const v=new SpeechSynthesisUtterance(L[i].en); v.lang="en-GB"; if(enV)v.voice=enV; speechSynthesis.speak(u); speechSynthesis.speak(v);}catch(e){} }
+  function show(){ busy=true; pos=0; now.innerHTML="Regarde bien les lumières… 👀<small>Watch the lights…</small>"; now.style.color="#B08A10";
+    seq.forEach((i,k)=>setTimeout(()=>{ flash(i,500); },700+k*800));
+    setTimeout(()=>{ busy=false; now.innerHTML="À toi ! Touche les lumières dans le même ordre.<small>Your turn! Tap the lights in the same order.</small>"; },700+seq.length*800); }
+  function next(){ seq.push(Math.floor(Math.random()*L.length)); show(); }
+  $("pad").addEventListener("click",e=>{ const b=e.target.closest(".lt"); if(!b) return; const i=+b.dataset.i;
+    if(busy||!seq.length){ flash(i,350); sayc(i); return; }
+    flash(i,300);
+    if(i===seq[pos]){ pos++; if(pos===seq.length){ busy=true; best=Math.max(best,seq.length); $("score").textContent="⭐ "+seq.length; cheer(); [523,659,784].forEach((f,k)=>tone(f,f,0.2,0.08,0.3+k*0.1,"triangle"));
+        say("Bravo ! "+seq.length+(seq.length>1?" lumières":" lumière")+" !","Well done! "+seq.length+(seq.length>1?" lights":" light")+"!"); now.innerHTML="Bravo ! ⭐ "+seq.length+"<small>Well done!</small>"; now.style.color="#3AA04A"; setTimeout(next,1800); } }
+    else { busy=true; tone(300,200,0.3,0.08); now.innerHTML="Oups ! Ce n'est pas grave, on regarde encore une fois. 💛<small>Oops! That's okay, let's watch again.</small>"; now.style.color="#C87A10"; say("Oups ! Ce n'est pas grave, on regarde encore une fois.","Oops! That's okay, let's watch again."); setTimeout(show,2200); } });
+  $("play").addEventListener("click",()=>{ seq=[]; $("score").textContent="⭐ 0"; say("C'est parti ! Regarde les lumières de Simon !","Let's go! Watch Simon's lights!"); setTimeout(next,600); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  $("sim").innerHTML=simon(false);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

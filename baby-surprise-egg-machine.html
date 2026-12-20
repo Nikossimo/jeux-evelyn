@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les œufs surprises des bébés</title>
+<style>
+  :root{ --ink:#FFF3FA; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#3A2E64,#54468A 55%,#6E5EA6);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(17px,4.2vw,26px);margin:6px 0 2px;text-shadow:0 0 16px rgba(255,180,220,.4);}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.9;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(19px,5vw,28px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s ease;text-shadow:0 2px 8px rgba(0,0,0,.25);}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.8;color:var(--ink);text-shadow:none;}
+
+  .eggArea{display:flex;justify-content:center;align-items:center;min-height:150px;margin:2px 0;}
+  .egg{cursor:pointer;width:clamp(100px,28vw,140px);}
+  .egg svg{width:100%;height:auto;display:block;overflow:visible;}
+  .egg.wobble{animation:wob .5s ease;}
+  .treat{font-size:clamp(56px,16vw,84px);line-height:1;}
+  .treat.pop{animation:pop .5s cubic-bezier(.34,1.5,.6,1);}
+  .confetti{position:fixed;pointer-events:none;z-index:19;border-radius:2px;}
+
+  .babies{display:flex;justify-content:center;align-items:flex-end;gap:6px;flex-wrap:wrap;margin:10px 0 6px;}
+  .baby{position:relative;cursor:pointer;border:none;background:none;padding:4px 2px;border-radius:14px;transition:transform .1s ease;flex:1;min-width:80px;max-width:100px;}
+  .baby:active{transform:scale(.96);}
+  .baby.ready{box-shadow:inset 0 0 0 2px #FBD46A;background:rgba(255,255,255,.08);}
+  .bw{width:100%;}
+  .char{width:100%;}
+  .char svg{width:100%;height:auto;display:block;overflow:visible;}
+  .bname{font-weight:800;font-size:11px;margin-top:1px;}
+  .bcount{font-size:10px;opacity:.8;}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .char.chomp .mouth{transform:scaleY(2.1);}
+  .flyer{position:fixed;pointer-events:none;z-index:20;font-size:34px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#4a3878;background:rgba(255,255,255,.9);box-shadow:0 5px 0 rgba(0,0,0,.24);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.24);}
+
+  footer{margin-top:14px;font-size:14px;opacity:.66;font-weight:700;}
+  @keyframes wob{0%,100%{transform:rotate(0);}20%{transform:rotate(-8deg);}60%{transform:rotate(8deg);}}
+  @keyframes pop{0%{transform:scale(0) translateY(10px);}60%{transform:scale(1.15);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .egg.wobble,.treat.pop{animation:none;} .flyer,.confetti{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les œufs surprises des bébés 🥚🎁</h1>
+    <p class="subtitle">Casse l'œuf, puis donne la surprise à un bébé !</p>
+
+    <div class="now" id="now">Touche l'œuf surprise 👇</div>
+
+    <div class="eggArea" id="eggArea"></div>
+
+    <div class="babies" id="babies"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const EGGCOLORS=["#F58FBE","#4FD6E0","#F4CE2E","#6DBE5A","#F39A3E","#7B4FD0","#E8484A","#3B82D6"];
+  const TREATS=[
+    {emo:"🍬",fr:"un caramel",en:"a toffee"},
+    {emo:"☁️",fr:"une guimauve",en:"a marshmallow"},
+    {emo:"🍭",fr:"une sucette",en:"a lollipop"},
+    {emo:"🍩",fr:"un donut au chocolat",en:"a chocolate doughnut"},
+    {emo:"🍮",fr:"un flan",en:"a jelly"}
+  ];
+  const BABIES=[
+    {id:"durple",name:"bébé Durple",color:"#7B4FD0",eye:"#2e1a52",cheek:"#6A3EBE"},
+    {id:"sky",   name:"bébé Sky",   color:"#4FD6E0",eye:"#0e4a52",cheek:"#38C0CA"},
+    {id:"brud",  name:"bébé Brud",  color:"#8A5A2B",eye:"#3a2410",cheek:"#754A22"},
+    {id:"simon", name:"bébé Simon", color:"#F4CE2E",eye:"#6a5810",cheek:"#DDB81E"},
+    {id:"oren",  name:"bébé Oren",  color:"#F39A3E",eye:"#6a3d16",cheek:"#E07C2A"}
+  ];
+  BABIES.forEach(b=>b.count=0);
+  const B={}; BABIES.forEach(b=>B[b.id]=b);
+
+  let state="egg", curTreat=null, eggCol=EGGCOLORS[0], soundOn=true, busy=false;
+  const eggArea=document.getElementById("eggArea");
+  const now=document.getElementById("now");
+  const babiesBox=document.getElementById("babies");
+
+  function eggSVG(col){
+    return '<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">'
+      + '<ellipse cx="60" cy="82" rx="46" ry="58" fill="'+col+'"/>'
+      + '<ellipse cx="46" cy="56" rx="14" ry="20" fill="#fff" opacity=".28"/>'
+      + '<path d="M18 78 q10 -6 20 0 q10 6 20 0 q10 -6 20 0 q10 6 20 0" stroke="#fff" stroke-width="4" fill="none" opacity=".5"/>'
+      + '<circle cx="40" cy="104" r="5" fill="#fff" opacity=".5"/><circle cx="78" cy="98" r="6" fill="#fff" opacity=".5"/><circle cx="66" cy="118" r="4" fill="#fff" opacity=".5"/>'
+      + '</svg>';
+  }
+  function babySVG(c){ const h=128;
+    return '<svg viewBox="0 0 120 '+h+'" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="'+(h-12)+'" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="'+(h-12)+'" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="28" width="72" height="84" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="92" rx="9" ry="5" fill="#3a2030"/></svg>';
+  }
+  function renderEgg(){ eggCol=EGGCOLORS[Math.floor(Math.random()*EGGCOLORS.length)];
+    eggArea.innerHTML='<div class="egg" id="egg" tabindex="0" role="button" aria-label="Œuf surprise">'+eggSVG(eggCol)+'</div>';
+    document.getElementById("egg").addEventListener("click",crack); }
+  function renderTreat(){ eggArea.innerHTML='<div class="treat pop" id="treat">'+curTreat.emo+'</div>'; }
+
+  function setReady(on){ document.querySelectorAll(".baby").forEach(el=>el.classList.toggle("ready",on)); }
+  function renderBabies(){
+    babiesBox.innerHTML="";
+    BABIES.forEach(b=>{ const btn=document.createElement("button"); btn.className="baby"; btn.id="baby-"+b.id; btn.setAttribute("aria-label","Donner à "+b.name);
+      btn.innerHTML='<div class="bw"><div class="char" id="char-"+b.id+"">'+babySVG(b)+'</div></div>'
+        +'<div class="bname">'+b.name+'</div><div class="bcount" id="bc-'+b.id+'">'+b.count+' 😋</div>';
+      // fix id typo
+      btn.querySelector(".char").id="char-"+b.id;
+      btn.addEventListener("click",()=>feed(b.id)); babiesBox.appendChild(btn); });
+  }
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4800;
+    const m=ctx.createGain(); m.gain.value=0.6; lp.connect(m); m.connect(ctx.destination); }
+  function crackS(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="square"; o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(90,t+0.12);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.14);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.16); }
+  function tada(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[523,659,784,1047]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.13,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); t+=0.08; }); }
+  function chompSound(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(90,t+0.16);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.22,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.1; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.12; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+  function confetti(){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r=eggArea.getBoundingClientRect();
+    for(let i=0;i<14;i++){ const d=document.createElement("div"); d.className="confetti"; const s=6+Math.random()*7;
+      d.style.width=s+"px"; d.style.height=s+"px"; d.style.background=EGGCOLORS[Math.floor(Math.random()*EGGCOLORS.length)];
+      d.style.left=(r.left+r.width/2)+"px"; d.style.top=(r.top+r.height/2)+"px"; document.body.appendChild(d);
+      const a=Math.random()*Math.PI*2,dist=40+Math.random()*80; const dx=Math.cos(a)*dist,dy=Math.sin(a)*dist-20;
+      d.animate([{transform:"translate(0,0)",opacity:1},{transform:"translate("+dx+"px,"+(dy+120)+"px) rotate(360deg)",opacity:0}],{duration:900,easing:"cubic-bezier(.2,.6,.4,1)"}).onfinish=()=>d.remove(); } }
+
+  function crack(){
+    if(state!=="egg"||busy) return; busy=true;
+    const egg=document.getElementById("egg"); egg.classList.add("wobble"); crackS();
+    setTimeout(()=>{
+      curTreat=TREATS[Math.floor(Math.random()*TREATS.length)]; state="treat"; renderTreat(); tada(); confetti(); setReady(true);
+      now.innerHTML="Surprise ! C'est "+curTreat.fr+" ! 🎁<small>donne à un bébé 👇 · "+curTreat.en+"</small>"; now.style.color="#FBD46A";
+      say("Surprise ! "+curTreat.fr+" !","Surprise! "+curTreat.en+"!");
+      busy=false;
+    }, 420);
+  }
+  function feed(id){
+    if(state!=="treat"||!curTreat){ now.innerHTML="Casse d'abord un œuf 🥚<small>touche l'œuf 👆</small>"; now.style.color="#FBD46A"; return; }
+    if(busy) return; busy=true;
+    const b=B[id]; const t=curTreat; const char=document.getElementById("char-"+id);
+    const r1=eggArea.getBoundingClientRect(); const r2=char.getBoundingClientRect();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="flyer"; el.textContent=t.emo;
+      el.style.left=(r1.left+r1.width/2-17)+"px"; el.style.top=(r1.top+r1.height/2-17)+"px"; document.body.appendChild(el);
+      const dx=(r2.left+r2.width/2)-(r1.left+r1.width/2); const dy=(r2.top+r2.height*0.5)-(r1.top+r1.height/2);
+      el.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale(.4)",opacity:0}],
+        {duration:520,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove();
+    }
+    setReady(false);
+    setTimeout(()=>{
+      char.classList.remove("chomp"); void char.offsetWidth; char.classList.add("chomp");
+      chompSound(); b.count++; document.getElementById("bc-"+id).textContent=b.count+" 😋";
+      now.innerHTML=b.name+" mange "+t.fr+" ! "+t.emo+"<small>Miam ! · "+t.en+"</small>"; now.style.color=b.color;
+      say("Miam ! "+t.fr, b.name+" eats "+t.en+"!");
+      setTimeout(()=>char.classList.remove("chomp"),200);
+      state="egg"; curTreat=null; renderEgg(); busy=false;
+      setTimeout(()=>{ now.innerHTML="Casse un autre œuf ! 🥚"; now.style.color="var(--ink)"; }, 900);
+    }, 460);
+  }
+
+  document.getElementById("reset").addEventListener("click",()=>{ state="egg"; curTreat=null; busy=false; renderEgg(); setReady(false);
+    BABIES.forEach(b=>b.count=0); renderBabies(); now.innerHTML="Touche l'œuf surprise 👇"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderEgg(); renderBabies();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

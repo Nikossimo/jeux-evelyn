@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Glaces kiwi et fraise</title>
+<style>
+  :root{ --ink:#3A4A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFEEF2,#FFF8F4);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .eggs{display:flex;justify-content:center;gap:40px;}
+  .egg{cursor:pointer;border:none;background:none;padding:0;width:96px;}
+  .egg svg{width:100%;height:auto;display:block;}
+  .egg:disabled{cursor:default;}
+  .egg.shake svg{animation:shake .4s ease;}
+  .bowl{width:min(76vw,280px);margin:6px auto 0;cursor:pointer;border:none;background:none;padding:0;}
+  .bowl svg{width:100%;height:auto;display:block;}
+  .bowl.squish svg{animation:squish .5s ease;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,110,150,.3);}
+  .btn:active{transform:translateY(3px);} .btn:disabled{opacity:.4;}
+  .pick.on{background:#D8F0C0;box-shadow:0 5px 0 #8AC060}.pick.on.s{background:#FFD0DC;box-shadow:0 5px 0 #E890A8}
+  .btn:focus-visible,.egg:focus-visible,.bowl:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+  @keyframes squish{0%,100%{transform:scale(1)}40%{transform:scale(1.12,.86)}70%{transform:scale(.95,1.06)}}
+  @media (prefers-reduced-motion: reduce){ .egg.shake svg,.bowl.squish svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Glace kiwi 🥝 et glace fraise 🍓 avec Pandi et Lapinette 🐼🐰</h1>
+  <div class="row" style="margin-top:4px"><button class="btn pick on" data-m="k">🐼 Pandi · kiwi</button><button class="btn pick s" data-m="s">🐰 Lapinette · fraise</button></div>
+  <div class="now" id="now"></div>
+  <div class="eggs"><button class="egg" id="eb" aria-label="Fruits"></button><button class="egg" id="ey" aria-label="Glace"></button></div>
+  <div style="display:flex;align-items:flex-end;justify-content:center;gap:4px"><div id="pb" style="width:min(30vw,120px)"></div><button class="bowl" id="bowl" aria-label="Bol de glace" style="width:min(56vw,230px);margin:6px 0 0"></button></div>
+  <div class="row"><button class="btn" id="mix" disabled>🥄 Mélanger</button><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const MD={k:{BL:"#7CC040",GR:"#B8E08A",fr:"kiwi",en:"kiwi",frs:"les kiwis",ens:"the kiwis",who:"Pandi",whoFr:"Pandi le panda",whoEn:"Pandi the panda",col:"#4A8A20",il:"il"},
+    s:{BL:"#E8384F",GR:"#F8B8C8",fr:"fraise",en:"strawberry",frs:"les fraises",ens:"the strawberries",who:"Lapinette",whoFr:"Lapinette la lapine",whoEn:"Lapinette the bunny",col:"#C8304A",il:"elle"}};
+  let M="k"; const YE="#FFF6D8"; const C=()=>MD[M];
+  let b=false, y=false, mixed=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  function fruit(x,y){ return M==="k" ? '<circle cx="'+x+'" cy="'+y+'" r="11" fill="#8A6A3A"/><circle cx="'+x+'" cy="'+y+'" r="9" fill="#7CC040"/><circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#F4F8D8"/>'+[0,1,2,3,4,5].map(k=>'<circle cx="'+(x+6*Math.cos(k*1.05))+'" cy="'+(y+6*Math.sin(k*1.05))+'" r="1" fill="#2A2A20"/>').join('')
+      : '<path d="M'+(x-9)+' '+(y-6)+' Q'+x+' '+(y-10)+' '+(x+9)+' '+(y-6)+' Q'+(x+8)+' '+(y+8)+' '+x+' '+(y+11)+' Q'+(x-8)+' '+(y+8)+' '+(x-9)+' '+(y-6)+' Z" fill="#E8384F"/><circle cx="'+(x-3)+'" cy="'+y+'" r="1" fill="#FFE08A"/><circle cx="'+(x+3)+'" cy="'+(y+3)+'" r="1" fill="#FFE08A"/><circle cx="'+x+'" cy="'+(y-3)+'" r="1" fill="#FFE08A"/><path d="M'+(x-6)+' '+(y-8)+' L'+x+' '+(y-12)+' L'+(x+6)+' '+(y-8)+'" stroke="#4CA83A" stroke-width="3" fill="none" stroke-linejoin="round"/>'; }
+  function berries(empty){ let s='<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><path d="M10 64 Q14 108 50 108 Q86 108 90 64 Z" fill="#fff" stroke="#C8D0E8" stroke-width="3"/>';
+    if(!empty) [[32,58],[54,54],[72,62],[42,74],[62,76]].forEach(p=>{ s+=fruit(p[0],p[1]); });
+    return s+'<text x="50" y="100" font-size="11" text-anchor="middle" font-weight="900" fill="'+C().col+'">'+(M==="k"?"kiwis":"fraises")+'</text></svg>'; }
+  function tub(empty){ return '<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">'+(empty?'':'<circle cx="50" cy="62" r="26" fill="#FFF6D8" stroke="#EADBA8" stroke-width="2"/><ellipse cx="42" cy="52" rx="7" ry="4" fill="#fff"/><circle cx="43" cy="64" r="2.5" fill="#3A3A50"/><circle cx="57" cy="64" r="2.5" fill="#3A3A50"/><path d="M46 70 Q50 74 54 70" stroke="#3A3A50" stroke-width="2" fill="none" stroke-linecap="round"/>')+'<path d="M12 84 L88 84 L80 110 L20 110 Z" fill="#B8D8F8" stroke="#90B8E0" stroke-width="2"/><text x="50" y="102" font-size="12" text-anchor="middle" font-weight="900" fill="#3A5A8A">glace</text></svg>'; }
+  function egg(c,broken){ return '<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">'
+    +(broken?'<path d="M14 70 Q14 112 50 112 Q86 112 86 70 L76 62 L66 72 L56 60 L46 72 L36 60 L26 72 Z" fill="'+c+'" stroke="#fff" stroke-width="3"/>'
+            :'<ellipse cx="50" cy="64" rx="36" ry="48" fill="'+c+'" stroke="#fff" stroke-width="3"/><ellipse cx="36" cy="40" rx="8" ry="12" fill="#fff" opacity=".45"/><circle cx="40" cy="66" r="4" fill="#2a2a3a"/><circle cx="60" cy="66" r="4" fill="#2a2a3a"/><path d="M43 78 Q50 85 57 78" stroke="#2a2a3a" stroke-width="3" fill="none" stroke-linecap="round"/>')
+    +'</svg>'; }
+  function mixC(t){ const h=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16)); const a=h(C().BL), c=h(C().GR); return "rgb("+a.map((v,i)=>Math.round(v+(c[i]-v)*t)).join(",")+")"; }
+  function bowl(){ let s='<svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg">';
+    if(mixed>=3){ [[62,46],[138,46],[100,34]].forEach(p=>{ s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="26" fill="'+C().GR+'" stroke="'+C().BL+'" stroke-width="1.5"/><ellipse cx="'+(p[0]-9)+'" cy="'+(p[1]-10)+'" rx="7" ry="4" fill="#fff" opacity=".6"/><circle cx="'+(p[0]-7)+'" cy="'+(p[1]+2)+'" r="2.4" fill="#3A3A50"/><circle cx="'+(p[0]+7)+'" cy="'+(p[1]+2)+'" r="2.4" fill="#3A3A50"/><path d="M'+(p[0]-4)+' '+(p[1]+8)+' Q'+p[0]+' '+(p[1]+12)+' '+(p[0]+4)+' '+(p[1]+8)+'" stroke="#3A3A50" stroke-width="1.8" fill="none"/>'; }); s+=fruit(100,12); }
+    else if(mixed>0){ s+='<ellipse cx="100" cy="62" rx="70" ry="16" fill="'+mixC(mixed/3)+'"/><path d="M60 60 Q80 50 100 62 T140 60" stroke="#F8F6F2" stroke-width="'+(8-mixed*2.5)+'" fill="none" opacity=".8"/>'; }
+    else { if(b) [0,1,2,3,4,5,6].forEach(i=>{ const x=(y?54:66)+i*(y?7:11), yy=58+(i%2)*6; s+=fruit(x,yy); }); if(y) s+='<ellipse cx="'+(b?122:100)+'" cy="62" rx="'+(b?40:60)+'" ry="14" fill="'+YE+'"/>'; }
+    s+='<path d="M14 60 Q20 124 100 124 Q180 124 186 60 Z" fill="#fff" stroke="#D8E0EA" stroke-width="3"/><path d="M30 80 Q100 92 170 80" stroke="#E0E8F2" stroke-width="4" fill="none"/>';
+    return s+'</svg>'; }
+  function pbSVG(open,munch){ return '<svg viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="ts"><rect x="22" y="90" width="76" height="32" rx="10"/></clipPath><clipPath id="sp"><rect x="26" y="120" width="68" height="20" rx="6"/></clipPath></defs><ellipse cx="60" cy="156" rx="34" ry="4" fill="rgba(0,0,0,.1)"/>'
+    +'<rect x="34" y="136" width="18" height="18" rx="8" fill="#2A2A30"/><rect x="68" y="136" width="18" height="18" rx="8" fill="#2A2A30"/>'
+    +'<path d="M24 96 Q10 108 14 124 M96 96 Q110 108 106 124" stroke="#2A2A30" stroke-width="11" fill="none" stroke-linecap="round"/>'
+    +'<rect x="22" y="90" width="76" height="32" rx="10" fill="#4A8AE0"/><g clip-path="url(#ts)"><rect x="20" y="96" width="80" height="4" fill="#9A5AD8"/><rect x="20" y="104" width="80" height="4" fill="#9A5AD8"/><rect x="20" y="112" width="80" height="4" fill="#9A5AD8"/></g>'
+    +'<rect x="26" y="120" width="68" height="20" rx="6" fill="#8A4AC8"/><g clip-path="url(#sp)"><rect x="24" y="126" width="72" height="3" fill="#5A9AE0"/><rect x="24" y="133" width="72" height="3" fill="#5A9AE0"/></g><path d="M60 122 V140" stroke="#6A2AA8" stroke-width="2"/>'
+    +'<circle cx="28" cy="22" r="13" fill="#2A2A30"/><circle cx="92" cy="22" r="13" fill="#2A2A30"/>'
+    +'<ellipse cx="60" cy="54" rx="42" ry="38" fill="#FFFFFF" stroke="#E0E0E8" stroke-width="2"/>'
+    +'<ellipse cx="44" cy="52" rx="12" ry="15" fill="#2A2A30" transform="rotate(-20 44 52)"/><ellipse cx="76" cy="52" rx="12" ry="15" fill="#2A2A30" transform="rotate(20 76 52)"/>'
+    +'<circle cx="45" cy="52" r="7" fill="#fff"/><circle cx="75" cy="52" r="7" fill="#fff"/><circle cx="45" cy="53" r="4.5" fill="#3A7AE0"/><circle cx="75" cy="53" r="4.5" fill="#3A7AE0"/><circle cx="45" cy="53" r="2" fill="#0A1A3A"/><circle cx="75" cy="53" r="2" fill="#0A1A3A"/><circle cx="44" cy="51" r="1.2" fill="#fff"/><circle cx="74" cy="51" r="1.2" fill="#fff"/>'
+    +'<ellipse cx="60" cy="68" rx="6" ry="4" fill="#F28AB0"/><circle cx="34" cy="70" r="5" fill="#F9A0C0" opacity=".55"/><circle cx="86" cy="70" r="5" fill="#F9A0C0" opacity=".55"/>'
+    +(open?'<ellipse cx="60" cy="80" rx="7" ry="'+(munch?2.5:6)+'" fill="#7A2A3A"/>':'<path d="M53 77 Q60 84 67 77" stroke="#2A2A30" stroke-width="2.6" fill="none" stroke-linecap="round"/>')
+    +'</svg>'; }
+  function bnSVG(open,munch){ return '<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="146" rx="34" ry="4" fill="rgba(0,0,0,.1)"/>'
+    +'<ellipse cx="46" cy="24" rx="9" ry="24" fill="#F7B0CC" transform="rotate(-10 46 24)"/><ellipse cx="74" cy="24" rx="9" ry="24" fill="#F7B0CC" transform="rotate(10 74 24)"/><ellipse cx="46" cy="26" rx="4" ry="16" fill="#FFE0EC" transform="rotate(-10 46 26)"/><ellipse cx="74" cy="26" rx="4" ry="16" fill="#FFE0EC" transform="rotate(10 74 26)"/>'
+    +'<rect x="22" y="40" width="76" height="104" rx="36" fill="#F7B0CC"/>'
+    +'<path d="M26 104 Q60 96 94 104 L96 124 L24 124 Z" fill="#F07AAE"/><path d="M60 121 C52 115 52 108 56.5 108 C59 108 60 110.5 60 111.5 C60 110.5 61 108 63.5 108 C68 108 68 115 60 121 Z" fill="#fff"/><path d="M24 124 L96 124 L106 146 Q60 154 14 146 Z" fill="#FFFFFF" stroke="#F0C8D8" stroke-width="2"/><path d="M20 140 q8 6 16 0 q8 6 16 0 q8 6 16 0 q8 6 16 0 q8 6 16 0" stroke="#F0C8D8" stroke-width="2" fill="none"/>'
+    
+        +'<path d="M80 44 l-10 -7 l0 14 Z M80 44 l10 -7 l0 14 Z" fill="#E85AA0"/><circle cx="80" cy="44" r="4" fill="#D0407E"/>'
+    +'<ellipse cx="46" cy="70" rx="10" ry="12" fill="#fff"/><ellipse cx="74" cy="70" rx="10" ry="12" fill="#fff"/><circle cx="46" cy="73" r="6" fill="#2AC8D8"/><circle cx="74" cy="73" r="6" fill="#2AC8D8"/><circle cx="46" cy="74" r="3" fill="#0A4A58"/><circle cx="74" cy="74" r="3" fill="#0A4A58"/><circle cx="44" cy="70" r="1.6" fill="#fff"/><circle cx="72" cy="70" r="1.6" fill="#fff"/><path d="M37 62 l-5 -5 M41 59 l-3 -6 M83 62 l5 -5 M79 59 l3 -6" stroke="#5a2440" stroke-width="2" stroke-linecap="round"/>'
+    +'<circle cx="34" cy="86" r="5.5" fill="#F9809E" opacity=".5"/><circle cx="86" cy="86" r="5.5" fill="#F9809E" opacity=".5"/><path d="M55 83 L65 83 L60 89 Z" fill="#E86AA6"/>'
+    +(open?'<ellipse cx="60" cy="95" rx="7" ry="'+(munch?2.5:6)+'" fill="#7A2A3A"/><rect x="56" y="'+(munch?92:89)+'" width="8" height="4" rx="1" fill="#fff"/>':'<path d="M53 92 Q60 99 67 92" stroke="#7A2A3A" stroke-width="2.6" fill="none" stroke-linecap="round"/>')
+    +'</svg>'; }
+  function who(o,m){ return M==="k"?pbSVG(o,m):bnSVG(o,m); }
+  function draw(){ $("pb").innerHTML=who(mixed>=3,false); $("eb").innerHTML=berries(b); $("ey").innerHTML=tub(y); $("eb").disabled=b; $("ey").disabled=y; $("bowl").innerHTML=bowl(); $("mix").disabled=!(b&&y)||mixed>=3; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+  function crack(which){ const el=$(which==="b"?"eb":"ey"); el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    if(which==="b"){ for(let i=0;i<6;i++) tone(500+i*60,300,0.08,0.1,i*0.07); } else { tone(300,180,0.3,0.1); }
+    setTimeout(()=>{ if(which==="b") b=true; else y=true; draw();
+      if(which==="b"){ const F=M==="k"?["Les kiwis tout verts ! 🥝","The green kiwis!"]:["Les fraises toutes rouges ! 🍓","The red strawberries!"]; now.innerHTML="Ploc ploc ! "+F[0]+"<small>Plop plop! "+F[1]+"</small>"; now.style.color=C().col; say("Ploc ploc ! "+F[0].replace(/ [^ ]*$/,""),"Plop plop! "+F[1]); }
+      else { now.innerHTML="Hop ! La glace ! 🍨<small>The ice cream!</small>"; now.style.color="#8A8070"; say("Hop ! La glace !","The ice cream!"); }
+      if(b&&y){ setTimeout(()=>{ now.innerHTML="Maintenant, mélange ! 🥄<small>Now mix it!</small>"; now.style.color="var(--ink)"; },1600); }
+      else setTimeout(()=>{ start(b); },1600); },350); }
+  $("eb").addEventListener("click",()=>{ if(!b) crack("b"); });
+  $("ey").addEventListener("click",()=>{ if(!y) crack("y"); });
+  $("mix").addEventListener("click",()=>{ if(!(b&&y)||mixed>=3) return; mixed++; draw(); [0,.15,.3].forEach(t=>tone(260,200,0.13,0.1,t,"triangle"));
+    if(mixed<3){ now.innerHTML="Je mélange… "+mixed+" / 3 🥄<small>Mixing…</small>"; now.style.color=mixC(mixed/3); say("Je mélange !","Mix, mix!"); }
+    else { [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.12,0.2+k*0.1,"triangle")); const c=C(); now.innerHTML="Glace "+(M==="k"?"au kiwi ! 🥝🍨":"à la fraise ! 🍓🍨")+"<small>"+(M==="k"?"Kiwi":"Strawberry")+" ice cream! · touche la glace pour nourrir "+c.who+"</small>"; now.style.color=c.col;
+      say((M==="k"?"Kiwi et glace, ça fait de la glace au kiwi ! ":"Fraise et glace, ça fait de la glace à la fraise ! ")+c.whoFr+" a faim !",(M==="k"?"Kiwi":"Strawberry")+" and ice cream make "+(M==="k"?"kiwi":"strawberry")+" ice cream! "+c.whoEn+" is hungry!"); } });
+  $("bowl").addEventListener("click",()=>{ if(mixed<3) return; const el=$("bowl"); el.classList.remove("squish"); void el.offsetWidth; el.classList.add("squish");
+    [0,.2].forEach(t=>tone(220,160,0.14,0.13,t,"triangle")); $("pb").innerHTML=who(true,true); setTimeout(()=>{ $("pb").innerHTML=who(true,false); },400); const c=C(); now.innerHTML=c.who+" mange la glace ! Miam ! "+(M==="k"?"🐼":"🐰")+"<small>"+c.who+" eats the ice cream! Yummy!</small>"; say(c.whoFr+" mange la glace "+(M==="k"?"au kiwi":"à la fraise")+" ! Miam !",c.whoEn+" eats the "+c.en+" ice cream! Yummy!"); });
+  $("reset").addEventListener("click",()=>{ b=false; y=false; mixed=0; draw(); start(false); now.style.color="var(--ink)"; tone(600,900,0.2,0.08); });
+  function start(hasF){ now.innerHTML=hasF?"Ajoute la glace !<small>Add the ice cream!</small>":(M==="k"?"Mets les kiwis !<small>Add the kiwis!</small>":"Mets les fraises !<small>Add the strawberries!</small>"); }
+  document.querySelectorAll(".pick").forEach(p=>p.addEventListener("click",()=>{ M=p.dataset.m; document.querySelectorAll(".pick").forEach(q=>q.classList.toggle("on",q===p)); b=false; y=false; mixed=0; draw(); start(false); now.style.color=C().col; tone(500,800,0.2,0.08);
+    say(M==="k"?"Pandi le panda veut une glace au kiwi !":"Lapinette la lapine veut une glace à la fraise !",M==="k"?"Pandi the panda wants kiwi ice cream!":"Lapinette the bunny wants strawberry ice cream!"); }));
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw(); start(false);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

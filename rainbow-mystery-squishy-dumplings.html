@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les raviolis squishy mystère</title>
+<style>
+  :root{ --ink:#4A3A3A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF8,#F6F0E6 50%,#EEE8F2);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:500px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(16px,4.4vw,23px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,14px);font-weight:800;opacity:.7;color:var(--ink);}
+  .steamer{max-width:400px;margin:8px auto;padding:14px;border-radius:50% / 22%;background:radial-gradient(#E8D4B0 0 2px,transparent 2.5px) 0 0/14px 14px,#D8B888;border:6px solid #B8905A;}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;justify-items:center;}
+  .dp{cursor:pointer;border:none;background:none;padding:0;width:min(78px,19vw);}
+  .dp svg{width:100%;height:auto;display:block;overflow:visible;}
+  .dp.squish svg{animation:squish .45s ease;}
+  .dp.pop svg{animation:pop .5s cubic-bezier(.34,1.5,.5,1);}
+  .dp:focus-visible,.btn:focus-visible{outline:3px solid #7B4FD0;outline-offset:2px;border-radius:12px;}
+  .rainbow{display:flex;justify-content:center;gap:4px;margin:10px 0 4px;}
+  .rainbow span{width:30px;height:16px;border-radius:8px;background:#E8E4EE;transition:background .4s;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#4A3A3A;background:#fff;box-shadow:0 5px 0 rgba(150,120,90,.3);}
+  .steam{position:fixed;pointer-events:none;z-index:20;font-size:18px;opacity:.7;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes squish{0%{transform:scale(1,1);}35%{transform:scale(1.25,.7);}65%{transform:scale(.9,1.12);}100%{transform:scale(1,1);}}
+  @keyframes pop{0%{transform:scale(.6);}60%{transform:scale(1.12);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .dp.squish svg,.dp.pop svg{animation:none;} .steam{display:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les raviolis squishy mystère 🥟🌈</h1>
+  <div class="now" id="now">Écrase un ravioli… quelle couleur est cachée dedans ? 🤔<small>Squish a dumpling!</small></div>
+  <div class="steamer"><div class="grid" id="grid"></div></div>
+  <div class="rainbow" id="rainbow"></div>
+  <div class="row"><button class="btn" id="again">🥟 Nouveaux raviolis</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const C=[{fr:"rouge",en:"red",c:"#E8484A",f:"🍓"},{fr:"orange",en:"orange",c:"#F39A3E",f:"🍊"},{fr:"jaune",en:"yellow",c:"#F4CE2E",f:"🍋"},
+    {fr:"vert",en:"green",c:"#6DBE5A",f:"🥝"},{fr:"bleu",en:"blue",c:"#3B82D6",f:"🫐"},{fr:"indigo",en:"indigo",c:"#4A4AB8",f:"🌙"},{fr:"violet",en:"purple",c:"#8A5AD8",f:"🍇"}];
+  let D=[], found=new Set(), soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function dump(d){ let s='<svg viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg">';
+    if(d.st<2){ s+='<ellipse cx="50" cy="84" rx="38" ry="5" fill="#00000018"/><path d="M10 64 Q8 30 50 26 Q92 30 90 64 Q90 80 50 80 Q10 80 10 64 Z" fill="#FBF8F2" stroke="#E8DCC8" stroke-width="2"/>';
+      for(let i=0;i<5;i++) s+='<path d="M'+(26+i*12)+' 30 Q'+(30+i*12)+' 18 '+(34+i*12)+' 30" stroke="#E8DCC8" stroke-width="2" fill="none"/>';
+      s+=(d.st===1?'<path d="M36 54 l6 4 l-6 4 M64 54 l-6 4 l6 4" stroke="#4a3a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="66" rx="5" ry="4" fill="#C8606A"/>'
+        :'<circle cx="40" cy="56" r="3" fill="#4a3a3a"/><circle cx="60" cy="56" r="3" fill="#4a3a3a"/><path d="M45 64 Q50 68 55 64" stroke="#4a3a3a" stroke-width="2" fill="none" stroke-linecap="round"/>')
+        +'<circle cx="32" cy="62" r="4" fill="#F7B0C0" opacity=".6"/><circle cx="68" cy="62" r="4" fill="#F7B0C0" opacity=".6"/>'; }
+    else { const c=d.col.c;
+      s+='<ellipse cx="50" cy="84" rx="38" ry="5" fill="#00000018"/><path d="M8 66 Q6 44 26 40 L50 52 L74 40 Q94 44 92 66 Q90 80 50 80 Q10 80 8 66 Z" fill="#FBF8F2" stroke="#E8DCC8" stroke-width="2"/>';
+      s+='<ellipse cx="50" cy="54" rx="24" ry="16" fill="'+c+'"/><circle cx="43" cy="52" r="2.6" fill="#fff"/><circle cx="57" cy="52" r="2.6" fill="#fff"/><circle cx="43" cy="52.6" r="1.3" fill="#2a2a2a"/><circle cx="57" cy="52.6" r="1.3" fill="#2a2a2a"/><path d="M46 60 Q50 63 54 60" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+      s+='<text x="74" y="30" font-size="16">'+d.col.f+'</text><path d="M14 40 L26 40 L18 22 Z M86 40 L74 40 L82 22 Z" fill="#FBF8F2" stroke="#E8DCC8" stroke-width="2"/>'; }
+    return s+'</svg>'; }
+  function render(){ const g=$("grid"); g.innerHTML="";
+    D.forEach((d,i)=>{ const b=document.createElement("button"); b.className="dp"; b.id="d"+i; b.setAttribute("aria-label","Ravioli "+(i+1)); b.innerHTML=dump(d); b.addEventListener("click",()=>tap(i)); g.appendChild(b); });
+    $("rainbow").innerHTML=C.map(c=>'<span style="background:'+(found.has(c.fr)?c.c:"#E8E4EE")+'" title="'+c.fr+'"></span>').join(""); }
+  function batch(){ const cols=C.slice().sort(()=>Math.random()-.5); D=[0,1,2,3,4,5,6,7].map(i=>({st:0,col:cols[i%7]})); render(); steam(); }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3200;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(f1,40),t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  const squishS=()=>{ tone(240,120,0.25,0.15); tone(160,260,0.25,0.08,0.15); };
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.12; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.12; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function steam(){ if(RM()) return; const r=document.querySelector(".steamer").getBoundingClientRect(); for(let i=0;i<6;i++){ const s=document.createElement("div"); s.className="steam"; s.textContent="♨️";
+    s.style.left=(r.left+30+Math.random()*(r.width-60))+"px"; s.style.top=(r.top+10)+"px"; document.body.appendChild(s);
+    s.animate([{transform:"translateY(0) scale(.6)",opacity:.7},{transform:"translateY(-50px) scale(1.2)",opacity:0}],{duration:1500,delay:i*120}).onfinish=()=>s.remove(); } }
+  function tap(i){ const d=D[i], b=$("d"+i);
+    if(d.st===0){ d.st=1; b.innerHTML=dump(d); b.classList.remove("squish"); void b.offsetWidth; b.classList.add("squish"); squishS();
+      now.innerHTML="Squiiish ! Tout mou ! 😆<small>touche encore pour l'ouvrir · Squish!</small>"; now.style.color="var(--ink)"; say("Squiiish ! Tout mou !","Squish!"); return; }
+    if(d.st===1){ d.st=2; b.innerHTML=dump(d); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); found.add(d.col.fr); render();
+      [659,784,988].forEach((f,k)=>tone(f,f,0.22,0.09,k*0.08,"triangle"));
+      now.innerHTML="Surprise ! C'est "+d.col.fr+" ! "+d.col.f+"<small>Surprise! It's "+d.col.en+"!</small>"; now.style.color=d.col.c==="#F4CE2E"?"#B89A10":d.col.c;
+      say("Surprise ! C'est "+d.col.fr+" !","Surprise! It's "+d.col.en+"!");
+      if(found.size===7&&!tap.done){ tap.done=true; setTimeout(()=>{ [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.1,k*0.1,"triangle")); now.innerHTML="Tout l'arc-en-ciel ! Bravo ! 🌈<small>The whole rainbow!</small>"; say("Tu as trouvé tout l'arc-en-ciel ! Bravo !","The whole rainbow!"); },1800); } } }
+  $("again").addEventListener("click",()=>{ batch(); tone(500,800,0.2,0.08); now.innerHTML="Des raviolis tout chauds ! ♨️<small>Fresh dumplings!</small>"; now.style.color="var(--ink)"; });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  batch();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

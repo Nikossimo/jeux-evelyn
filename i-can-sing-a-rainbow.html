@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>I Can Sing a Rainbow</title>
+<style>
+  :root{
+    --sky1:#EAF6FF; --sky2:#D7ECFB; --ink:#40506A; --cream:#FFFFFF;
+    --btnshadow:0 5px 0 rgba(70,90,120,.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--sky1),var(--sky2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .cloud{position:fixed;background:#fff;border-radius:50px;opacity:.8;z-index:0;filter:blur(.3px);}
+  .cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%;}
+  .c1{width:120px;height:34px;top:70px;left:6%;}
+  .c1::before{width:52px;height:52px;top:-24px;left:18px;}
+  .c1::after{width:38px;height:38px;top:-16px;left:60px;}
+  .c2{width:90px;height:26px;top:120px;right:8%;}
+  .c2::before{width:40px;height:40px;top:-18px;left:14px;}
+  .c2::after{width:30px;height:30px;top:-12px;left:46px;}
+
+  .wrap{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:18px 16px 40px;text-align:center;}
+  h1{font-size:clamp(24px,6.4vw,42px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .rainbow{width:100%;max-width:420px;margin:6px auto 0;display:block;}
+  .arc{fill:none;stroke-width:18;stroke-linecap:round;
+    stroke-dasharray:1;stroke-dashoffset:1;
+    transition:stroke-dashoffset .7s ease, filter .3s ease;}
+  .arc.on{stroke-dashoffset:0;}
+  .arc.glow{filter:drop-shadow(0 0 8px currentColor);}
+
+  .now{font-size:clamp(22px,6vw,30px);font-weight:900;min-height:1.3em;transition:color .3s ease;}
+
+  /* boutons couleurs */
+  .colors{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 16px;}
+  @media(max-width:460px){ .colors{grid-template-columns:repeat(3,1fr);} }
+  .color{border:none;cursor:pointer;border-radius:20px;padding:12px 6px 10px;
+    background:var(--cream);box-shadow:0 6px 16px rgba(70,90,120,.14);
+    display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--ink);
+    transition:transform .1s ease;}
+  .color:active{transform:scale(.93);}
+  .color:focus-visible{outline:3px solid #7FB4E6;outline-offset:2px;}
+  .color .swatch{width:clamp(38px,10vw,50px);height:clamp(38px,10vw,50px);border-radius:50%;
+    box-shadow:inset -5px -6px 0 rgba(0,0,0,.10),0 5px 8px rgba(0,0,0,.12);}
+  .color .lbl{font-weight:800;font-size:clamp(13px,3.4vw,16px);}
+  .color.added .swatch{outline:3px solid rgba(255,255,255,.9);outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;}
+  .sing{border:none;cursor:pointer;border-radius:22px;padding:15px 26px;font-weight:900;
+    font-size:clamp(17px,4.6vw,21px);color:#fff;
+    background:linear-gradient(90deg,#F26D6D,#F4B93E,#54C071,#4C93E0,#9B6BD6);
+    box-shadow:0 6px 0 rgba(70,90,120,.2);transition:transform .1s ease, box-shadow .1s ease;}
+  .sing:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(70,90,120,.2);}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:var(--ink);background:#fff;box-shadow:var(--btnshadow);transition:transform .1s ease, box-shadow .1s ease;}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(70,90,120,.16);}
+  .sing:focus-visible,.btn:focus-visible{outline:3px solid #7FB4E6;outline-offset:3px;}
+
+  .verse{font-size:clamp(15px,4vw,19px);font-weight:800;max-width:470px;margin:16px auto 2px;line-height:1.4;}
+  .verse-fr{font-size:clamp(12px,3.2vw,15px);opacity:.72;font-style:italic;max-width:470px;margin:0 auto;line-height:1.4;}
+
+  footer{margin-top:22px;font-size:14px;opacity:.62;font-weight:700;}
+
+  @media (prefers-reduced-motion: reduce){
+    .arc{transition:none;}
+    .color{transition:none;}
+  }
+</style>
+</head>
+<body>
+  <div class="cloud c1" aria-hidden="true"></div>
+  <div class="cloud c2" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <h1>I Can Sing a Rainbow 🌈</h1>
+    <p class="subtitle">Touche les couleurs pour construire ton arc-en-ciel</p>
+
+    <svg class="rainbow" id="rainbow" viewBox="0 0 400 208" aria-hidden="true"></svg>
+
+    <div class="now" id="now"></div>
+
+    <div class="colors" id="colors"></div>
+
+    <div class="actions">
+      <button class="sing" id="sing">🎵 Chanter l'arc-en-ciel</button>
+      <button class="btn" id="restart">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <p class="verse" id="verse"></p>
+    <p class="verse-fr" id="verseFr"></p>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  // couleurs dans l'ordre de la chanson
+  const COLORS = [
+    {id:"red",    en:"Red",    fr:"Rouge",  hex:"#E84C4C", freq:261.63},
+    {id:"yellow", en:"Yellow", fr:"Jaune",  hex:"#F4CE2E", freq:293.66},
+    {id:"pink",   en:"Pink",   fr:"Rose",   hex:"#F58FBE", freq:329.63},
+    {id:"green",  en:"Green",  fr:"Vert",   hex:"#54C071", freq:392.00},
+    {id:"purple", en:"Purple", fr:"Violet", hex:"#9B6BD6", freq:440.00},
+    {id:"orange", en:"Orange", fr:"Orange", hex:"#F39A3E", freq:523.25},
+    {id:"blue",   en:"Blue",   fr:"Bleu",   hex:"#3B8FD6", freq:587.33},
+  ];
+
+  const added = new Set();
+  let soundOn = true;
+  let singing = false;
+
+  const svg    = document.getElementById("rainbow");
+  const now    = document.getElementById("now");
+  const colorsBox = document.getElementById("colors");
+  const verse  = document.getElementById("verse");
+  const verseFr= document.getElementById("verseFr");
+
+  verse.textContent   = 'Red and yellow and pink and green, purple and orange and blue. I can sing a rainbow, sing a rainbow, sing a rainbow too. 🌈';
+  verseFr.textContent = 'Rouge et jaune et rose et vert, violet et orange et bleu. Je peux chanter un arc-en-ciel, chanter un arc-en-ciel avec toi.';
+
+  /* ---- arcs SVG ---- */
+  const arcEls = {};
+  COLORS.forEach((c,i)=>{
+    const r = 180 - i*22;
+    const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("d",`M ${200-r} 200 A ${r} ${r} 0 0 1 ${200+r} 200`);
+    p.setAttribute("pathLength","1");
+    p.setAttribute("class","arc");
+    p.style.stroke = c.hex;
+    p.style.color  = c.hex; /* pour le drop-shadow currentColor */
+    svg.appendChild(p);
+    arcEls[c.id] = p;
+  });
+
+  /* ---- audio doux ---- */
+  let ctx=null, master=null, lp=null;
+  function initAudio(){
+    ctx = new (window.AudioContext||window.webkitAudioContext)();
+    lp = ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5000;
+    master = ctx.createGain(); master.gain.value=0.8;
+    lp.connect(master); master.connect(ctx.destination);
+  }
+  function note(freq){
+    if(!soundOn) return;
+    if(!ctx) initAudio();
+    if(ctx.state==="suspended") ctx.resume();
+    const t = ctx.currentTime;
+    // deux oscillateurs doux
+    [{type:"sine",g:0.22,d:0},{type:"triangle",g:0.10,d:0}].forEach(v=>{
+      const o=ctx.createOscillator(); o.type=v.type; o.frequency.value=freq;
+      const g=ctx.createGain();
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.linearRampToValueAtTime(v.g,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+1.0);
+    });
+  }
+
+  /* ---- voix ---- */
+  let voice=null;
+  function loadVoice(){
+    if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    voice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;
+  }
+  if("speechSynthesis" in window){ loadVoice(); speechSynthesis.onvoiceschanged=loadVoice; }
+  function say(text){
+    if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang="en-GB"; u.rate=0.9; u.pitch=1.1; u.volume=0.9;
+      if(voice) u.voice=voice; speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ---- ajouter une couleur ---- */
+  function addColor(c, withSpeech){
+    added.add(c.id);
+    arcEls[c.id].classList.add("on");
+    document.getElementById("btn-"+c.id).classList.add("added");
+    now.textContent = c.en + " · " + c.fr;
+    now.style.color = c.hex;
+    note(c.freq);
+    if(withSpeech) say(c.en);
+    // petite lueur
+    const a=arcEls[c.id]; a.classList.add("glow");
+    setTimeout(()=>a.classList.remove("glow"),450);
+  }
+
+  /* ---- chanter tout l'arc-en-ciel ---- */
+  function sing(){
+    if(singing) return;
+    singing = true;
+    if(!ctx) initAudio(); else if(ctx.state==="suspended") ctx.resume();
+    let i=0;
+    (function step(){
+      if(i>=COLORS.length){
+        setTimeout(()=>{ say("I can sing a rainbow too!"); singing=false; }, 300);
+        return;
+      }
+      addColor(COLORS[i], false);
+      i++;
+      setTimeout(step, 720);
+    })();
+  }
+
+  function restart(){
+    added.clear();
+    COLORS.forEach(c=>{
+      arcEls[c.id].classList.remove("on","glow");
+      document.getElementById("btn-"+c.id).classList.remove("added");
+    });
+    now.textContent=""; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel();
+  }
+
+  /* ---- boutons couleurs ---- */
+  COLORS.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="color"; b.id="btn-"+c.id;
+    b.setAttribute("aria-label",c.fr);
+    b.innerHTML=`<span class="swatch" style="background:${c.hex}"></span><span class="lbl">${c.fr}</span>`;
+    b.addEventListener("click",()=>{ if(!singing) addColor(c, true); });
+    colorsBox.appendChild(b);
+  });
+
+  document.getElementById("sing").addEventListener("click", sing);
+  document.getElementById("restart").addEventListener("click", restart);
+  document.getElementById("sound").addEventListener("click", function(){
+    soundOn=!soundOn;
+    this.setAttribute("aria-pressed", soundOn?"true":"false");
+    this.textContent = soundOn ? "🔊 Son" : "🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

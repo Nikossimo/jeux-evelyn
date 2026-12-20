@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pinki mange un cupcake</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF0F6,#FFF8F0);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:58px;margin:6px 0;color:#E0508A}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.stage{display:flex;align-items:flex-end;justify-content:center;gap:10px}#pk{width:min(38vw,170px)}#cc{width:min(40vw,180px);cursor:pointer}
+#pk.chew svg{animation:chew .25s ease 3}@keyframes chew{50%{transform:scaleY(.94)}}
+.dots{font-size:24px;margin:10px 0;min-height:32px}.btn{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:18px;padding:11px 16px;margin:8px 5px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #EAD8E0;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){#pk.chew svg{animation:none}}</style></head><body>
+<div class="wrap"><h1>Pinki mange un cupcake à la fraise 🧁🍓</h1>
+<div class="now" id="now">Touche le cupcake pour le donner à Pinki !<small>Tap the cupcake to feed Pinki!</small></div>
+<div class="stage"><div id="pk"></div><div id="cc"></div></div><div class="dots" id="dots"></div>
+<div><button class="btn" id="reset">🧁 Un autre cupcake</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const $=id=>document.getElementById(id); let bites=0, soundOn=true, total=0;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en){ $("now").innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function pony(open,munch){ return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="134" rx="34" ry="5" fill="rgba(0,0,0,.1)"/>'
+    +'<path d="M60 22 L46 12 L46 30 Z" fill="#E85AA0"/><path d="M60 22 L74 12 L74 30 Z" fill="#E85AA0"/><circle cx="60" cy="22" r="5" fill="#D0407E"/>'
+    +'<rect x="24" y="26" width="72" height="102" rx="34" fill="#F58FBE"/>'
+    +'<ellipse cx="47" cy="62" rx="11" ry="13" fill="#fff"/><ellipse cx="73" cy="62" rx="11" ry="13" fill="#fff"/><circle cx="47" cy="65" r="5.5" fill="#5a2440"/><circle cx="73" cy="65" r="5.5" fill="#5a2440"/><circle cx="45" cy="62" r="2" fill="#fff"/><circle cx="71" cy="62" r="2" fill="#fff"/>'
+    +'<circle cx="36" cy="82" r="6" fill="#fff" opacity=".35"/><circle cx="84" cy="82" r="6" fill="#fff" opacity=".35"/>'
+    +(open?'<ellipse cx="60" cy="94" rx="9" ry="'+(munch?4:8)+'" fill="#5a2440"/>':'<path d="M51 92 Q60 101 69 92" stroke="#5a2440" stroke-width="3.5" fill="none" stroke-linecap="round"/>')
+    +'<text x="60" y="118" font-size="11" text-anchor="middle" font-weight="900" fill="#fff">Pinki</text></svg>'; }
+function cup(b){ let s='<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="124" rx="40" ry="5" fill="rgba(0,0,0,.08)"/>';
+ if(b>=4){ s+='<ellipse cx="60" cy="112" rx="34" ry="8" fill="#fff" stroke="#E8D0D8" stroke-width="2"/>'+[[44,108],[66,110],[56,104],[76,106]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2" fill="#F4D8A0"/>').join('')+'</svg>'; return s; }
+ s+='<path d="M28 70 L92 70 L84 118 L36 118 Z" fill="#FFC8DC" stroke="#E890B0" stroke-width="2"/><path d="M40 70 l2 48 M52 70 l1 48 M68 70 l-1 48 M80 70 l-2 48" stroke="#E890B0" stroke-width="1.5"/>';
+ if(b<3) s+='<path d="M22 70 Q20 48 40 46 Q44 26 60 26 Q76 26 80 46 Q100 48 98 70 Z" fill="#FFA8C8" stroke="#E86A9A" stroke-width="2"/><circle cx="44" cy="54" r="2" fill="#fff"/><circle cx="72" cy="48" r="2" fill="#fff"/><circle cx="60" cy="60" r="2" fill="#E8304A"/>';
+ else s+='<path d="M28 70 Q34 60 48 64 Q60 58 72 64 Q86 60 92 70 Z" fill="#FFA8C8" stroke="#E86A9A" stroke-width="2"/>';
+ if(b<1) s+='<path d="M54 26 Q60 10 66 26 Q60 34 54 26 Z" fill="#E8304A"/><path d="M56 13 l4 3 l4 -3" stroke="#4CA83A" stroke-width="2.4" fill="none"/>';
+ if(b>=1&&b<3) s+='<path d="M'+(b===1?78:62)+' 30 a14 14 0 0 1 0 '+(b===1?24:36)+' a14 14 0 0 1 0 -'+(b===1?24:36)+'" fill="#FFF8F0"/>';
+ if(b===2) s+='<circle cx="98" cy="54" r="0" />';
+ return s+'</svg>'; }
+const T=[["Croc ! Pinki croque la fraise du dessus !","Crunch! Pinki bites the strawberry on top!"],["Miam ! Une grosse bouchée de crème rose !","Yum! A big bite of pink frosting!"],["Encore une bouchée ! Plus que le gâteau !","Another bite! Just the cake left!"],["Et la dernière ! Plus rien ! Il reste juste des miettes !","And the last one! All gone! Only crumbs left!"]];
+function draw(){ $("cc").innerHTML=cup(bites); $("dots").textContent="🧁".repeat(total); }
+$("cc").addEventListener("click",()=>{ if(bites>=4){ msg("Le cupcake est fini ! Touche « Un autre cupcake ».","The cupcake is all gone! Tap for another one."); return; }
+ const t=T[bites]; bites++; draw(); $("pk").innerHTML=pony(true,true); const p=$("pk"); p.classList.remove("chew"); void p.offsetWidth; p.classList.add("chew");
+ [0,.2,.4].forEach(d=>tone(260,180,0.12,0.09,d,"triangle")); setTimeout(()=>{ $("pk").innerHTML=pony(bites>=4,false); },700);
+ if(bites>=4){ total++; draw(); [523,659,784,1047].forEach((f,k)=>tone(f,f,0.25,0.1,0.8+k*0.1,"triangle")); msg(t[0]+" Pinki a le ventre content ! 🩷",t[1]+" Pinki is happy!"); }
+ else msg(t[0],t[1]); });
+$("reset").addEventListener("click",()=>{ bites=0; draw(); $("pk").innerHTML=pony(false,false); tone(600,900,0.2,0.08); msg("Un nouveau cupcake à la fraise ! Touche-le pour le donner à Pinki !","A new strawberry cupcake! Tap it to feed Pinki!"); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+$("pk").innerHTML=pony(false,false); draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Fusion d'emojis</title>
+<style>
+  :root{ --ink:#4A4A74; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#EEF0FF,#FFF4F8);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;}
+  .eq{display:flex;align-items:center;justify-content:center;gap:8px;font-size:30px;font-weight:900;}
+  .slot{width:76px;height:76px;border-radius:22px;background:#fff;box-shadow:0 5px 0 rgba(100,110,160,.2);display:flex;align-items:center;justify-content:center;font-size:44px;border:3px dashed #C8C8E8;cursor:pointer;}
+  .slot.full{border-style:solid;border-color:#fff;}
+  .res{width:96px;height:96px;font-size:60px;border-color:#F4CE2E;}
+  .res.pop{animation:pop .6s cubic-bezier(.34,1.5,.5,1);}
+  .lbl{font-weight:900;margin:12px 0 4px;}
+  .pal{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:420px;margin:0 auto;}
+  .em{cursor:pointer;border:none;border-radius:16px;background:#fff;font-size:30px;padding:6px 0;box-shadow:0 4px 0 rgba(100,110,160,.2);}
+  .em:active{transform:translateY(3px);}
+  .book{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:440px;margin:0 auto;font-size:15px;font-weight:800;}
+  .book span{background:#fff;border-radius:12px;padding:4px 8px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(100,110,160,.3);}
+  .btn:active{transform:translateY(3px);} .btn:disabled{opacity:.4;}
+  .btn:focus-visible,.em:focus-visible,.slot:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion: reduce){ .res.pop{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Fusion d'emojis ✨➕</h1>
+  <div class="now" id="now">Choisis deux emojis !<small>Pick two emojis!</small></div>
+  <div class="eq"><button class="slot" id="s0" aria-label="Premier emoji"></button>+<button class="slot" id="s1" aria-label="Deuxième emoji"></button>=<div class="slot res" id="res">❓</div></div>
+  <div class="row"><button class="btn" id="merge" disabled>✨ Fusionner</button><button class="btn" id="hint">💡 Idée</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <div class="lbl">Les emojis · Emojis</div>
+  <div class="pal" id="pal"></div>
+  <div class="lbl" id="bookTitle">Mes fusions (0 / 0)</div>
+  <div class="book" id="book"></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const E={"💧":["l'eau","water"],"🔥":["le feu","fire"],"☀️":["le soleil","the sun"],"🌧️":["la pluie","rain"],"🌱":["la graine","the seed"],"🥚":["l'œuf","the egg"],
+    "🍓":["la fraise","strawberry"],"🥛":["le lait","milk"],"🍌":["la banane","banana"],"❄️":["la neige","snow"],"🐱":["le chat","the cat"],"❤️":["le cœur","the heart"]};
+  const R=[
+    ["💧","🔥","💨","la vapeur","steam"],["☀️","🌧️","🌈","l'arc-en-ciel","a rainbow"],["🌱","💧","🌸","la fleur","a flower"],["🥚","🔥","🍳","l'œuf au plat","a fried egg"],
+    ["🍓","🥛","🍧","le milkshake fraise","a strawberry milkshake"],["🍌","🥛","🥤","le milkshake banane","a banana milkshake"],["❄️","🔥","💧","l'eau","water"],
+    ["🐱","❤️","😻","le chat amoureux","a loving cat"],["🌱","☀️","🌳","l'arbre","a tree"],["❄️","❄️","⛄","le bonhomme de neige","a snowman"],["🥚","☀️","🐣","le poussin","a chick"],
+    ["🍓","❄️","🍨","la glace à la fraise","strawberry ice cream"],["❤️","❤️","💕","deux cœurs","two hearts"],["🌧️","❄️","🌨️","la neige qui tombe","snowfall"],["🐱","💧","🙀","le chat surpris","a surprised cat"],
+    ["🍌","❄️","🍦","la glace banane","banana ice cream"]];
+  const key=(a,b)=>[a,b].sort().join("|");
+  const MAP={}; R.forEach(r=>MAP[key(r[0],r[1])]=r);
+  const found=new Set(); let sel=[], soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function draw(){ [0,1].forEach(i=>{ const s=$("s"+i); s.textContent=sel[i]||""; s.classList.toggle("full",!!sel[i]); }); $("merge").disabled=sel.length<2;
+    $("bookTitle").textContent="Mes fusions ("+found.size+" / "+R.length+")";
+    $("book").innerHTML=R.filter(r=>found.has(key(r[0],r[1]))).map(r=>"<span>"+r[0]+"+"+r[1]+"="+r[2]+"</span>").join(""); }
+  const pal=$("pal"); Object.keys(E).forEach(e=>{ const b=document.createElement("button"); b.className="em"; b.textContent=e; b.setAttribute("aria-label",E[e][0]);
+    b.addEventListener("click",()=>{ if(sel.length>=2) sel=[]; sel.push(e); $("res").textContent="❓"; draw(); tone(500+sel.length*150,700+sel.length*150,0.12,0.1);
+      now.innerHTML=E[e][0].charAt(0).toUpperCase()+E[e][0].slice(1)+" "+e+"<small>"+E[e][1]+"</small>"; say(E[e][0],E[e][1]); }); pal.appendChild(b); });
+  [0,1].forEach(i=>$("s"+i).addEventListener("click",()=>{ sel.splice(i,1); $("res").textContent="❓"; draw(); }));
+  $("merge").addEventListener("click",()=>{ const r=MAP[key(sel[0],sel[1])], res=$("res");
+    if(r){ res.textContent=r[2]; res.classList.remove("pop"); void res.offsetWidth; res.classList.add("pop"); const isNew=!found.has(key(r[0],r[1])); found.add(key(r[0],r[1])); draw();
+      [523,659,784,1047].forEach((f,k)=>tone(f,f,0.25,0.11,k*0.08,"triangle"));
+      now.innerHTML=(isNew?"Nouveau ! ":"")+r[3].charAt(0).toUpperCase()+r[3].slice(1)+" ! "+r[2]+"<small>"+r[4]+"!</small>";
+      say(E[sel[0]][0]+" plus "+E[sel[1]][0]+", ça fait "+r[3]+" !", r[4]+"!");
+      if(found.size===R.length) setTimeout(()=>{ now.innerHTML="Toutes les fusions trouvées ! Bravo ! 🎉<small>All merges found!</small>"; say("Bravo ! Tu as trouvé toutes les fusions !","You found them all!"); },2500); }
+    else { res.textContent="🤔"; tone(400,300,0.25,0.08); now.innerHTML="Hmm… ça ne fusionne pas. Essaie autre chose ! 🤔<small>Hmm… try another pair!</small>"; say("Hmm ! Essaie une autre paire !","Hmm! Try another pair!"); } });
+  $("hint").addEventListener("click",()=>{ const r=R.find(x=>!found.has(key(x[0],x[1])))||R[0]; sel=[r[0],r[1]]; $("res").textContent="❓"; draw(); tone(900,1200,0.15,0.08);
+    now.innerHTML="Essaie "+r[0]+" + "+r[1]+" ! 💡<small>Try this pair!</small>"; say("Essaie "+E[r[0]][0]+" et "+E[r[1]][0]+" !","Try this pair!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

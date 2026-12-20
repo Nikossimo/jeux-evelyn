@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les douceurs de Baby Sky</title>
+<style>
+:root{--ink:#4A3A60}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF6E8,#EEF6FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}
+h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:58px;margin:6px 0;color:#6A4AC0}
+.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 10px}
+.tab{font:inherit;font-weight:800;font-size:13px;border:none;border-radius:14px;padding:6px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #E2D6CA;cursor:pointer}
+.tab .e{font-size:26px;display:block}
+.tab.on{outline:4px solid #C8A8F0}.tab.done .e::after{content:" ✓";font-size:14px;color:#3AA04A}
+.eq{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap}
+.card{font:inherit;border:none;border-radius:20px;background:#fff;box-shadow:0 5px 0 #E2D6CA;width:min(26vw,120px);padding:8px 4px;cursor:pointer;color:var(--ink)}
+.card .e svg{width:1em;height:1.2em}.card .e{font-size:clamp(36px,10vw,54px);display:block;min-height:1.2em}
+.card b{font-size:clamp(15px,4.2vw,20px);display:block}
+.card i{font-style:normal;font-size:12px;opacity:.7}
+.card.lit{outline:4px solid #FFD050}
+.card.res{width:min(30vw,140px);background:#FFF8E0}
+.card.hidden .e,.card.hidden b,.card.hidden i{visibility:hidden}
+.op{font-size:28px;font-weight:900;color:#B8A0D8}
+.btn{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:18px;padding:11px 16px;margin:14px 5px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6CA;cursor:pointer}
+.btn:disabled{opacity:.4}
+.card.pop{animation:pop .5s ease}@keyframes pop{50%{transform:scale(1.15)}}
+footer{margin-top:18px;font-weight:700;opacity:.7}
+@media (prefers-reduced-motion: reduce){.card.pop{animation:none}}
+</style></head><body>
+<div class="wrap">
+<h1>Les douceurs de Baby Sky 🍦🧃</h1>
+<div class="now" id="now">Touche le premier mot !<small>Tap the first word!</small></div>
+<div class="tabs" id="tabs"></div>
+<div id="sky" style="width:90px;margin:0 auto"></div><div class="eq">
+ <button class="card" id="a"></button><span class="op">+</span>
+ <button class="card" id="b"></button><span class="op">=</span>
+ <button class="card res hidden" id="r"></button>
+</div>
+<div><button class="btn" id="next">➡️ Mot suivant</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){"use strict";
+const W=[
+ {a:["🍓","strawberry","fraise"],b:["🍦","ice cream","glace"],r:["ic","strawberry ice cream","glace à la fraise"]},
+ {a:["🌼","vanilla","vanille"],b:["🧃","juice","jus"],r:["vj","vanilla juice","jus à la vanille"]},
+ {a:["🥜","pistachio","pistache"],b:["🍨","cup ice cream","coupe de glace"],r:["cup","pistachio cup ice cream","coupe de glace à la pistache"]},
+ {a:["🍊","orange","orange"],b:["🧃","juice","jus"],r:["oj","orange juice","jus d'orange"]},
+ {a:["🥭","mango","mangue"],b:["🍡","ice cream bar","bâtonnet glacé"],r:["bar","mango ice cream bar","bâtonnet glacé à la mangue"]}];
+function art(k){ let s='<svg viewBox="-26 -36 52 66" width="1em" height="1.2em" style="vertical-align:middle">';
+ if(k==="ic") s+='<path d="M-10 0 L0 26 L10 0 Z" fill="#F4C88A" stroke="#D8A060" stroke-width="1.5"/><circle cy="-6" r="12" fill="#FFA8C0"/><circle cy="-19" r="3" fill="#E8304A"/>';
+ else if(k==="vj"||k==="oj") s+='<rect x="-10" y="-14" width="20" height="36" rx="3" fill="'+(k==="vj"?"#FFF2C8":"#FFB860")+'" stroke="#E0C8A0" stroke-width="2"/><path d="M-10 -14 L0 -24 L10 -14 Z" fill="#fff"/><rect x="2" y="-32" width="3" height="14" fill="#FF8AB0"/>';
+ else if(k==="cup") s+='<path d="M-16 4 L16 4 L10 22 L-10 22 Z" fill="#fff" stroke="#C8D0E0" stroke-width="2"/><circle cx="-7" r="9" fill="#B8E0A0"/><circle cx="7" r="9" fill="#B8E0A0"/><circle cy="-9" r="9" fill="#B8E0A0"/>';
+ else s+='<rect x="-2.5" y="8" width="5" height="18" rx="2" fill="#E8C898"/><rect x="-10" y="-22" width="20" height="34" rx="9" fill="#FFD060"/>';
+ return s+'</svg>'; }
+const $=id=>document.getElementById(id); let cur=0, st=0, done=W.map(()=>false), soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.9; a.pitch=1.1; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.85; b.pitch=1.1; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en){ $("now").innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’+=-]/gu,"").replace(/\+/g," plus ").replace(/=/g," ça fait "),en.replace(/[^\p{L}\p{N}\s!?,.'’+=-]/gu,"").replace(/\+/g," plus ").replace(/=/g," makes ")); }
+function sky(o){ document.getElementById("sky").innerHTML='<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg"><path d="M54 16 q6 -14 12 0" stroke="#2AA8C0" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="24" y="16" width="72" height="104" rx="36" fill="#7FE0F0"/><circle cx="46" cy="54" r="6" fill="#2A2A3A"/><circle cx="74" cy="54" r="6" fill="#2A2A3A"/><circle cx="44" cy="52" r="2" fill="#fff"/><circle cx="72" cy="52" r="2" fill="#fff"/><circle cx="36" cy="70" r="6" fill="#fff" opacity=".4"/><circle cx="84" cy="70" r="6" fill="#fff" opacity=".4"/>'+(o?'<ellipse cx="60" cy="78" rx="9" ry="8" fill="#7A2A4A"/>':'<path d="M50 76 Q60 86 70 76" stroke="#7A2A4A" stroke-width="3.5" fill="none" stroke-linecap="round"/>')+'<text x="60" y="108" font-size="11" text-anchor="middle" font-weight="900" fill="#2AA8C0">Baby Sky</text></svg>'; }
+function card(el,w){ el.innerHTML='<span class="e">'+(/^[a-z]+$/.test(w[0])?art(w[0]):w[0])+'</span><b>'+w[1]+'</b><i>'+w[2]+'</i>'; }
+function tabs(){ $("tabs").innerHTML=W.map((w,i)=>'<button class="tab'+(i===cur?' on':'')+(done[i]?' done':'')+'" data-i="'+i+'"><span class="e">'+art(w.r[0])+'</span>'+w.a[2]+'</button>').join(''); }
+function load(){ const w=W[cur]; st=0; card($("a"),w.a); card($("b"),w.b); card($("r"),w.r); $("r").classList.add("hidden"); ["a","b","r"].forEach(k=>$(k).classList.remove("lit")); $("a").classList.add("lit"); tabs();
+ msg("Touche le premier mot !","Tap the first word!"); }
+function pop(id){ const e=$(id); e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); }
+$("a").addEventListener("click",()=>{ if(st!==0) return; const w=W[cur]; st=1; pop("a"); tone(523,523,0.2,0.08); $("a").classList.remove("lit"); $("b").classList.add("lit");
+ msg(w.a[1]+" ! En français : "+w.a[2]+".",w.a[1]+"!"); });
+$("b").addEventListener("click",()=>{ if(st!==1) return; const w=W[cur]; st=2; pop("b"); tone(659,659,0.2,0.08); $("b").classList.remove("lit"); $("r").classList.add("lit");
+ msg(w.b[1]+" ! En français : "+w.b[2]+". Maintenant, touche le point d'interrogation !",w.b[1]+"! Now put them together!"); $("r").classList.remove("hidden"); $("r").innerHTML='<span class="e">❓</span><b>?</b><i>&nbsp;</i>'; });
+$("r").addEventListener("click",()=>{ if(st!==2) return; const w=W[cur]; st=3; card($("r"),w.r); pop("r"); $("r").classList.remove("lit"); done[cur]=true; tabs(); sky(true); setTimeout(()=>sky(false),900);
+ [523,659,784,1047].forEach((f,k)=>tone(f,f,0.25,0.1,k*0.1));
+ msg(w.a[2]+" + "+w.b[2]+" = "+w.r[2]+" ! Miam, Baby Sky goûte !",w.a[1]+" + "+w.b[1]+" = "+w.r[1]+"! Yum!");
+ if(done.every(x=>x)) setTimeout(()=>msg("Bravo ! Baby Sky a goûté les 5 douceurs ! 🎉","Well done! Baby Sky tasted all 5 treats!"),4500); });
+$("tabs").addEventListener("click",e=>{ const t=e.target.closest(".tab"); if(!t) return; cur=+t.dataset.i; load(); });
+$("next").addEventListener("click",()=>{ cur=(cur+1)%W.length; load(); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+sky(false); load();
+})();
+</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

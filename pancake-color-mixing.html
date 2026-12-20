@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crêpes des couleurs</title>
+<style>
+:root{--ink:#4A3A60}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF6E8,#FFF0F6);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}
+h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:58px;margin:6px 0}
+.now small{display:block;font-size:13px;font-weight:700;opacity:.75}
+.pots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pot{font:inherit;font-weight:800;font-size:13px;border:none;border-radius:16px;padding:6px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #EAD8C8;cursor:pointer}
+.pot svg{width:100%;display:block}
+.pot:disabled{opacity:.4}
+.row2{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-top:8px}
+#bowl{width:min(42vw,180px)}#pan{width:min(46vw,200px)}
+#bowl svg,#pan svg,#stack svg{width:100%;display:block}
+#pan.flip svg{animation:flip .7s ease}
+@keyframes flip{50%{transform:translateY(-24px) scaleY(-1)}}
+#stack{width:min(80vw,320px);margin:6px auto 0}
+.btn{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:18px;padding:11px 14px;margin:8px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #EAD8C8;cursor:pointer}
+.btn:disabled{opacity:.4}
+footer{margin-top:18px;font-weight:700;opacity:.7}
+@media (prefers-reduced-motion: reduce){#pan.flip svg{animation:none}}
+</style></head><body>
+<div class="wrap">
+<h1>Les crêpes des couleurs 🥞🎨</h1>
+<div class="now" id="now">Choisis deux couleurs de pâte !<small>Pick two batter colours!</small></div>
+<div class="pots" id="pots"></div>
+<div class="row2"><div id="bowl"></div><div id="pan"></div></div>
+<div><button class="btn" id="mix" disabled>🥄 Mélanger</button><button class="btn" id="cook" disabled>🍳 Cuire</button><button class="btn" id="flipb" disabled>🔄 Retourner</button></div>
+<div id="stack"></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){"use strict";
+const P={r:{fr:"rouge",en:"red",c:"#F06A78"},y:{fr:"jaune",en:"yellow",c:"#FFDC5A"},b:{fr:"bleu",en:"blue",c:"#5A9AF0"},w:{fr:"blanc",en:"white",c:"#FFFFFF"},k:{fr:"noir",en:"black",c:"#3A3446"}};
+const M={ry:["orange","orange","#FFA050"],rb:["violet","purple","#A070D8"],by:["vert","green","#7ACC6A"],rw:["rose","pink","#FFA8C8"],bw:["bleu clair","light blue","#A8D0FA"],
+ wy:["jaune clair","light yellow","#FFF0A8"],kw:["gris","grey","#A8A8B4"],kr:["bordeaux","dark red","#8A2A3A"],bk:["bleu marine","navy blue","#2A3A6A"],ky:["vert olive","olive green","#8A8A3A"]};
+const ORDER=["r","y","b","w","k"];
+const $=id=>document.getElementById(id); let pick=[], mixed=0, res=null, stage="pick", stack=[], soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+function sizzle(){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); const n=ctx.sampleRate*1.2, buf=ctx.createBuffer(1,n,ctx.sampleRate), d=buf.getChannelData(0);
+ for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*0.5*(1-i/n); const s=ctx.createBufferSource(); s.buffer=buf; const f=ctx.createBiquadFilter(); f.type="highpass"; f.frequency.value=3000; const g=ctx.createGain(); g.gain.value=0.04;
+ s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(); }catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.1; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.1; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’+=-]/gu,"").replace(/\+/g," et ").replace(/=/g," ça fait "),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+const FEM={"vert": "verte", "violet": "violette", "gris": "grise", "bleu": "bleue", "blanc": "blanche", "noir": "noire"}; function fem(x){ return FEM[x]||x; }
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function pot(k){ const p=P[k]; return '<svg viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg"><path d="M12 20 L48 20 L44 64 Q30 68 16 64 Z" fill="#fff" stroke="#D8C8B8" stroke-width="2"/><path d="M14 30 L46 30 L44 62 Q30 66 16 62 Z" fill="'+p.c+'" stroke="'+(k==="w"?"#D8D8E0":"none")+'"/><rect x="10" y="14" width="40" height="8" rx="3" fill="#EAD8C8"/></svg>'; }
+function mixColor(){ if(!res) return null; return res[2]; }
+function bowl(){ let s='<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">';
+ if(mixed>=3) s+='<ellipse cx="100" cy="58" rx="76" ry="16" fill="'+res[2]+'" stroke="'+(res[2]==="#FFFFFF"?"#D8D8E0":"none")+'"/><path d="M60 56 Q80 50 100 58" stroke="#fff" stroke-width="3" opacity=".5" fill="none"/>';
+ else if(mixed>0){ const a=P[pick[0]].c, b=P[pick[1]].c; s+='<ellipse cx="100" cy="58" rx="76" ry="16" fill="'+res[2]+'"/><path d="M50 58 Q75 '+(48+mixed*3)+' 100 58 T150 58" stroke="'+a+'" stroke-width="'+(10-mixed*3)+'" fill="none"/><path d="M60 62 Q90 '+(70-mixed*3)+' 130 60" stroke="'+b+'" stroke-width="'+(10-mixed*3)+'" fill="none"/>'; }
+ else pick.forEach((k,i)=>{ s+='<ellipse cx="'+(pick.length===1?100:(70+i*60))+'" cy="58" rx="'+(pick.length===1?60:36)+'" ry="13" fill="'+P[k].c+'" stroke="'+(k==="w"?"#D8D8E0":"none")+'"/>'; });
+ s+='<path d="M14 54 Q20 116 100 116 Q180 116 186 54 Z" fill="#fff" stroke="#E0D0C0" stroke-width="3"/></svg>'; $("bowl").innerHTML=s; }
+function pan(state){ let s='<svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><rect x="170" y="52" width="48" height="12" rx="6" fill="#7A6A5A"/><ellipse cx="96" cy="60" rx="86" ry="30" fill="#5A5058"/><ellipse cx="96" cy="56" rx="78" ry="24" fill="#6E6470"/>';
+ if(state) s+='<ellipse cx="96" cy="56" rx="58" ry="17" fill="'+res[2]+'" stroke="'+(state==="done"?"#C8905A":"rgba(0,0,0,.08)")+'" stroke-width="'+(state==="done"?4:2)+'"/>'+(state==="done"?'<circle cx="84" cy="54" r="3" fill="#2A2438"/><circle cx="108" cy="54" r="3" fill="#2A2438"/><path d="M89 61 Q96 67 103 61" stroke="#2A2438" stroke-width="2.5" fill="none" stroke-linecap="round"/>':'<circle cx="70" cy="52" r="2" fill="#fff" opacity=".6"/><circle cx="118" cy="58" r="2" fill="#fff" opacity=".6"/><circle cx="96" cy="48" r="2" fill="#fff" opacity=".6"/>');
+ $("pan").innerHTML=s+'</svg>'; }
+function stackDraw(){ if(!stack.length){ $("stack").innerHTML=""; return; } let s='<svg viewBox="0 0 320 '+(40+stack.length*12)+'" xmlns="http://www.w3.org/2000/svg"><ellipse cx="160" cy="'+(28+stack.length*12)+'" rx="120" ry="10" fill="#fff" stroke="#E0D0C0" stroke-width="2"/>';
+ stack.forEach((c,i)=>{ const y=20+(stack.length-i)*12; s+='<ellipse cx="160" cy="'+y+'" rx="84" ry="10" fill="'+c+'" stroke="#C8905A" stroke-width="2"/>'; }); $("stack").innerHTML=s+'</svg>'; }
+function pots(){ $("pots").innerHTML=ORDER.map(k=>'<button class="pot" data-k="'+k+'"'+(stage!=="pick"||pick.length>=2?' disabled':'')+'>'+pot(k)+P[k].fr+'</button>').join(''); }
+function buttons(){ $("mix").disabled=!(stage==="pick"&&pick.length===2||stage==="mixing"); $("cook").disabled=stage!=="mixed"; $("flipb").disabled=stage!=="cooking"; }
+function all(){ pots(); bowl(); buttons(); }
+$("pots").addEventListener("click",e=>{ const b=e.target.closest(".pot"); if(!b||b.disabled) return; const k=b.dataset.k; pick.push(k); tone(500,700,0.12,0.07,0,"triangle");
+ if(pick.length===1) msg("Pâte "+P[k].fr+" ! Choisis une deuxième couleur.",cap(P[k].en)+" batter! Pick another colour.");
+ else { const key=pick.slice().sort().join(""); res=pick[0]===pick[1]?[P[k].fr,P[k].en,P[k].c]:M[key]; msg("Pâte "+P[k].fr+" ! Maintenant, mélange !",cap(P[k].en)+" batter! Now mix!"); }
+ all(); });
+$("mix").addEventListener("click",()=>{ if(!(pick.length===2)||mixed>=3) return; stage="mixing"; mixed++; [0,.15].forEach(t=>tone(260,200,0.12,0.08,t,"triangle"));
+ if(mixed<3){ $("now").innerHTML="Je mélange… "+mixed+" / 3 🥄<small>Mixing…</small>"; $("now").style.color="var(--ink)"; }
+ else { stage="mixed"; [523,659,784].forEach((f,n)=>tone(f,f,0.25,0.1,n*0.1,"triangle")); const a=P[pick[0]], b=P[pick[1]];
+  msg(cap(a.fr)+" + "+b.fr+" = "+res[0]+" ! 🎨",cap(a.en)+" and "+b.en+" make "+res[1]+"!",res[2]==="#FFFFFF"||res[2]==="#FFF0A8"?"#B8A040":res[2]); }
+ all(); });
+$("cook").addEventListener("click",()=>{ if(stage!=="mixed") return; stage="cooking"; mixed=0; pick=[]; sizzle(); pan("raw"); msg("Pschhh ! La crêpe "+fem(res[0])+" cuit dans la poêle !","Sizzle! The "+res[1]+" pancake is cooking!"); all(); });
+$("flipb").addEventListener("click",()=>{ if(stage!=="cooking") return; const el=$("pan"); el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); tone(400,900,0.25,0.08,0,"triangle"); sizzle();
+ setTimeout(()=>{ pan("done"); },350);
+ setTimeout(()=>{ stack.push(res[2]); stackDraw(); pan(null); stage="pick"; [523,659,784,1047].forEach((f,n)=>tone(f,f,0.25,0.1,n*0.1,"triangle"));
+  msg("Hop ! Une crêpe "+fem(res[0])+" sur la pile ! Encore une ?","Flip! A "+res[1]+" pancake on the stack! Another one?"); res=null; all(); },1400); all(); });
+$("reset").addEventListener("click",()=>{ pick=[]; mixed=0; res=null; stage="pick"; stack=[]; pan(null); stackDraw(); all(); tone(600,900,0.2,0.08); msg("Choisis deux couleurs de pâte !","Pick two batter colours!"); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+pan(null); all();
+})();
+</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

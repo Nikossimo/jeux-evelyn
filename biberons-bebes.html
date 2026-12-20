@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Les biberons des bébés · Babies' Bottles</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#5a3b4c;
+    background:linear-gradient(170deg,#fff0f6,#eef4fd);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffd9;font-size:23px;box-shadow:0 4px 0 #e3c6d9;flex:none}
+  #talk{display:flex;align-items:center;gap:8px;padding:8px 12px 0}
+  #bunny{width:clamp(76px,20vmin,110px);flex:none}
+  #bubble{background:#fff;border-radius:22px;padding:10px 14px;position:relative;box-shadow:0 3px 0 #ead3e2;flex:1}
+  #bubble:before{content:"";position:absolute;left:-10px;top:22px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+  #fr{font-size:clamp(17px,4.2vw,24px);font-weight:800}
+  #en{font-size:clamp(13px,3.2vw,18px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  #tray{position:absolute;left:8%;right:8%;top:6%;height:26%;background:#ffffffaa;border-radius:24px;box-shadow:inset 0 -6px 0 #f0d6e2}
+  .bottle{position:absolute;width:clamp(56px,15vw,84px);transform:translate(-50%,-50%);z-index:6;cursor:grab;filter:drop-shadow(0 6px 5px #0002)}
+  .baby{position:absolute;bottom:8%;width:clamp(96px,27vw,140px);transform:translateX(-50%);transform-origin:50% 100%}
+  .baby .name{display:block;text-align:center;font-weight:800;font-size:15px}
+  .baby.over{filter:drop-shadow(0 0 14px #fff)}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  .tear{position:absolute;width:8px;height:12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#8fd3f2;pointer-events:none;z-index:8}
+  #go{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);background:#ff8fb8;color:#fff;font-size:21px;font-weight:800;border-radius:24px;padding:12px 24px;box-shadow:0 5px 0 #d1668f;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:54px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.7;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button></div>
+  <div id="talk"><svg id="bunny" viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      </svg><div id="bubble"><div id="fr"></div><div id="en"></div></div></div>
+  <div id="stage">
+    <div id="tray"></div>
+    <div class="baby" id="coral" style="left:18%"><svg viewBox="0 0 140 150">
+      <path d="M34 60 L28 22 L60 44Z" fill="#ff7f6e"/><path d="M36 52 L33 32 L50 44Z" fill="#ffc7bd"/>
+      <ellipse cx="98" cy="34" rx="11" ry="28" fill="#ff7f6e" transform="rotate(14 98 34)"/><ellipse cx="98" cy="36" rx="5" ry="18" fill="#ffc7bd" transform="rotate(14 98 36)"/>
+      <ellipse cx="70" cy="90" rx="50" ry="48" fill="#ff8f7f"/>
+      <ellipse cx="70" cy="108" rx="26" ry="20" fill="#ffd9d2"/>
+      <path d="M70 46 q-10 8 -2 16 q8 4 8 -6" stroke="#ff6a57" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <g><ellipse cx="52" cy="88" rx="8" ry="10" fill="#3a2a2a"/><ellipse cx="88" cy="88" rx="8" ry="10" fill="#3a2a2a"/><circle cx="55" cy="84" r="3" fill="#fff"/><circle cx="91" cy="84" r="3" fill="#fff"/></g>
+      <ellipse cx="70" cy="102" rx="5" ry="4" fill="#e8667a"/>
+      <ellipse cx="70" cy="112" rx="5" ry="3" fill="#7a3d3d"/>
+      <circle cx="42" cy="104" r="7" fill="#ff5f8f" opacity=".5"/><circle cx="98" cy="104" r="7" fill="#ff5f8f" opacity=".5"/>
+      <path d="M62 128 q8 8 16 0" stroke="#fff" stroke-width="0" fill="none"/>
+    </svg><span class="name">Corail</span></div>
+    <div class="baby" id="pearl" style="left:50%"><svg viewBox="0 0 140 150">
+      <circle cx="28" cy="56" r="20" fill="#c3cad1"/><circle cx="30" cy="58" r="11" fill="#eef1f4"/>
+      <ellipse cx="118" cy="80" rx="16" ry="8" fill="#e9dcd7" transform="rotate(-25 118 80)"/>
+      <ellipse cx="70" cy="90" rx="50" ry="48" fill="#cdd3da"/>
+      <g fill="#f4f6f8" stroke="#dfe4ea" stroke-width="2"><circle cx="54" cy="50" r="10"/><circle cx="70" cy="45" r="11"/><circle cx="86" cy="50" r="10"/></g>
+      <ellipse cx="70" cy="110" rx="26" ry="18" fill="#eef1f4"/>
+      <g><ellipse cx="52" cy="88" rx="8" ry="10" fill="#2e3238"/><ellipse cx="88" cy="88" rx="8" ry="10" fill="#2e3238"/><circle cx="55" cy="84" r="3" fill="#fff"/><circle cx="91" cy="84" r="3" fill="#fff"/></g>
+      <ellipse cx="70" cy="102" rx="7" ry="6" fill="#6b727b"/>
+      <ellipse cx="70" cy="115" rx="5" ry="3" fill="#5a4a4a"/>
+      <circle cx="42" cy="104" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="98" cy="104" r="7" fill="#ff8fb8" opacity=".5"/>
+    </svg><span class="name">Perle</span></div>
+    <div class="baby" id="sprout" style="left:82%"><svg viewBox="0 0 140 150">
+      <ellipse cx="70" cy="122" rx="46" ry="22" fill="#4f9e5a"/>
+      <path d="M38 120 l16 -10 16 10 16 -10 16 10" stroke="#7cc47f" stroke-width="4" fill="none" stroke-linejoin="round"/>
+      <circle cx="46" cy="56" r="20" fill="#7cc95a"/><circle cx="94" cy="56" r="20" fill="#7cc95a"/>
+      <ellipse cx="70" cy="90" rx="48" ry="38" fill="#7cc95a"/>
+      <ellipse cx="70" cy="104" rx="26" ry="16" fill="#d2efb8"/>
+      <g><circle cx="46" cy="54" r="12" fill="#fff"/><circle cx="94" cy="54" r="12" fill="#fff"/>
+        <circle cx="48" cy="56" r="7" fill="#2e3a24"/><circle cx="92" cy="56" r="7" fill="#2e3a24"/><circle cx="50" cy="52" r="2.5" fill="#fff"/><circle cx="94" cy="52" r="2.5" fill="#fff"/></g>
+      <path d="M70 38 q-3 -12 7 -16 q3 10 -7 16z" fill="#b5e36a"/>
+      <ellipse cx="70" cy="100" rx="5" ry="3" fill="#3f5a2a"/>
+      <circle cx="36" cy="94" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="104" cy="94" r="7" fill="#ff8fb8" opacity=".5"/>
+    </svg><span class="name">Pousse</span></div>
+    <div id="hand">👆</div>
+    <button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BOTTLES=[
+  {k:'straw',to:'coral',milk:'#ffb3d0',fruit:'🍓',fr:'le lait à la fraise',en:'the strawberry milk',x:.24},
+  {k:'blue',to:'pearl',milk:'#a9b6f2',fruit:'🫐',fr:'le lait à la myrtille',en:'the blueberry milk',x:.5},
+  {k:'banana',to:'sprout',milk:'#fff0a0',fruit:'🍌',fr:'le lait à la banane',en:'the banana milk',x:.76}
+];
+const BNAME={coral:['bébé Corail','baby Coral'],pearl:['bébé Perle','baby Pearl'],sprout:['bébé Pousse','baby Sprout']};
+function bottleSVG(m,f){return `<svg viewBox="0 0 60 110"><path d="M24 2 q6 -4 12 0 v10 h-12z" fill="#f4c9a0"/><rect x="16" y="12" width="28" height="12" rx="4" fill="#ff8fb8"/>
+  <rect x="12" y="24" width="36" height="80" rx="12" fill="#ffffffcc" stroke="#e6dff0" stroke-width="2"/>
+  <rect class="milk" x="15" y="36" width="30" height="65" rx="10" fill="${m}"/><g stroke="#c9c0d8" stroke-width="2"><path d="M14 46 h8"/><path d="M14 62 h8"/><path d="M14 78 h8"/></g>
+  <text x="34" y="78" font-size="16" text-anchor="middle">${f}</text></svg>`;}
+let soundOn=true,line=['',''],fed={},drag=null,crying=null,idleT=null,state='play';
+/* ---------- Son et voix ---------- */
+let ac=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){
+  if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);
+}
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.15,i*.09));
+const sGulp=()=>{for(let i=0;i<4;i++)tone(320,.1,'sine',.12,i*.28,200);};
+const sCry=()=>{tone(620,.35,'triangle',.06,0,480);tone(640,.35,'triangle',.06,.45,470);};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){
+  if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{if(!t)return;const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.92;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});
+}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+/* ---------- Outils ---------- */
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height,top:r.top-p.top};}
+function over(el,x,y){const r=el.getBoundingClientRect();return x>r.left&&x<r.right&&y>r.top-20&&y<r.bottom;}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=40+Math.random()*90;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}}
+function bubbleOn(el,txt){const r=rel(el);const b=document.createElement('div');b.className='fx';b.style.cssText+='background:#fff;border-radius:14px;padding:2px 8px;font-size:15px;font-weight:800;white-space:nowrap';
+  b.textContent=txt;b.style.left=(r.x-50)+'px';b.style.top=(r.top-30)+'px';stage.appendChild(b);
+  b.animate([{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.85},{opacity:0}],{duration:2200}).onfinish=()=>b.remove();}
+/* ---------- Bébé Corail pleure ---------- */
+function cry(){
+  if(fed.coral){crying=null;return;}
+  const r=rel($('coral'));
+  [-1,1].forEach(s=>{const t=document.createElement('div');t.className='tear';t.style.left=(r.x+s*r.w*.18)+'px';t.style.top=(r.top+r.h*.48)+'px';stage.appendChild(t);
+    t.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(40px)',opacity:0}],{duration:900}).onfinish=()=>t.remove();});
+  $('coral').animate([{transform:'translateX(-50%) rotate(0)'},{transform:'translateX(-50%) rotate(-3deg)'},{transform:'translateX(-50%) rotate(3deg)'},{transform:'translateX(-50%) rotate(0)'}],{duration:400});
+  crying=setTimeout(cry,1100);
+}
+/* ---------- Mise en place ---------- */
+function start(){
+  fed={};state='play';document.querySelectorAll('.bottle').forEach(b=>b.remove());$('go').style.display='none';
+  const T=rel($('tray'));
+  BOTTLES.forEach(b=>{const d=document.createElement('div');d.className='bottle';d.dataset.k=b.k;d.innerHTML=bottleSVG(b.milk,b.fruit);
+    d.style.left=(stage.clientWidth*b.x)+'px';d.style.top=T.y+'px';d.dataset.x=stage.clientWidth*b.x;d.dataset.y=T.y;stage.appendChild(d);});
+  talk('Ouin ouin ! Bébé Corail pleure : « C\'est à moi, le lait à la fraise ! » Donne le bon biberon à chaque bébé !','Waah! Baby Coral is crying: "The strawberry milk is mine!" Give each baby the right bottle!');
+  sCry();clearTimeout(crying);cry();setTimeout(hint,2600);
+}
+/* ---------- Glisser les biberons ---------- */
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;
+  unlock();clearHint();idle();if(state!=='play')return;
+  const b=e.target.closest('.bottle');if(!b)return;try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  drag={el:b,k:b.dataset.k,id:e.pointerId,dx:e.clientX,dy:e.clientY,x0:+b.dataset.x,y0:+b.dataset.y};tone(600,.08,'sine',.12,0,800);
+});
+stage.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;drag.el.style.left=(drag.x0+e.clientX-drag.dx)+'px';drag.el.style.top=(drag.y0+e.clientY-drag.dy)+'px';
+  document.querySelectorAll('.baby').forEach(b=>b.classList.toggle('over',over(b,e.clientX,e.clientY)));
+});
+function endP(e){
+  if(!drag||e.pointerId!==drag.id)return;const D=drag;drag=null;document.querySelectorAll('.baby').forEach(b=>b.classList.remove('over'));
+  const B=BOTTLES.find(b=>b.k===D.k);let target=null;
+  document.querySelectorAll('.baby').forEach(b=>{if(over(b,e.clientX,e.clientY))target=b;});
+  if(target&&target.id===B.to&&!fed[B.to])drink(D.el,B);
+  else{D.el.animate([{left:D.el.style.left,top:D.el.style.top},{left:D.x0+'px',top:D.y0+'px'}],{duration:350,easing:'cubic-bezier(.3,1.6,.5,1)'});D.el.style.left=D.x0+'px';D.el.style.top=D.y0+'px';
+    if(target){const n=BNAME[target.id];tone(330,.15,'triangle',.1);
+      target.animate([{transform:'translateX(-50%) rotate(0)'},{transform:'translateX(-50%) rotate(-8deg)'},{transform:'translateX(-50%) rotate(8deg)'},{transform:'translateX(-50%) rotate(0)'}],{duration:500});
+      bubbleOn(target,'Non non !');talk(`Non, ${n[0]} veut un autre lait ! Essaie encore !`,`No, ${n[1]} wants another milk! Try again!`);}}
+}
+stage.addEventListener('pointerup',endP);stage.addEventListener('pointercancel',endP);
+/* ---------- Boire ---------- */
+function drink(el,B){
+  fed[B.to]=true;const baby=$(B.to),r=rel(baby);
+  el.style.left=(r.x+r.w*.18)+'px';el.style.top=(r.top+r.h*.5)+'px';el.style.transform='translate(-50%,-50%) rotate(-120deg)';el.style.pointerEvents='none';
+  const milk=el.querySelector('.milk');milk.animate([{height:'65px',y:'36px'},{height:'4px',y:'97px'}],{duration:RM?200:2400,fill:'forwards'});
+  sGulp();bubbleOn(baby,'Glou glou !');
+  baby.animate([{transform:'translateX(-50%) scale(1)'},{transform:'translateX(-50%) scale(1.05,.95)'},{transform:'translateX(-50%) scale(1)'}],{duration:300,iterations:6});
+  const n=BNAME[B.to];
+  if(B.to==='coral'){clearTimeout(crying);talk('Bébé Corail boit son lait à la fraise ! Elle ne pleure plus !','Baby Coral drinks her strawberry milk! No more crying!');}
+  else talk(`${n[0][0].toUpperCase()+n[0].slice(1)} boit ${B.fr} !`,`${n[1][0].toUpperCase()+n[1].slice(1)} drinks ${B.en}!`);
+  setTimeout(()=>{el.animate([{opacity:1},{opacity:0}],{duration:400}).onfinish=()=>el.remove();burst(r.x,r.top+r.h*.3,['💗','✨',B.fruit],10);tone(880,.15,'sine',.1);
+    if(Object.keys(fed).length===3)setTimeout(gift,900);},RM?300:2600);
+}
+/* ---------- Le cadeau pour la lapine rose ---------- */
+function gift(){
+  state='end';sWin();
+  const c=rel($('coral')),bun=$('bunny').getBoundingClientRect(),p=stage.getBoundingClientRect();
+  const g=document.createElement('div');g.className='fx';g.innerHTML=bottleSVG('#ffb3d0','🍓');g.style.width='56px';g.style.left=(c.x-28)+'px';g.style.top=(c.top)+'px';stage.appendChild(g);
+  const tx=bun.left-p.left+bun.width/2-c.x,ty=bun.top-p.top+bun.height/2-c.top;
+  talk('Bébé Corail dit : « Lapine rose, c\'est pour toi ! » Un lait à la fraise pour la lapine !','Baby Coral says: "Pink bunny, this is for you!" A strawberry milk for the bunny!');
+  g.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${tx/2}px,${ty/2-60}px) scale(1.2)`},{transform:`translate(${tx}px,${ty}px) scale(.5)`,opacity:.3}],{duration:RM?200:1500,easing:'ease-in-out'})
+    .onfinish=()=>{g.remove();$('bunny').animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:500});
+      const b2=$('bunny').getBoundingClientRect();burst(b2.left-p.left+b2.width/2,b2.top-p.top+b2.height,['💗','💖','🍓','✨'],14);
+      setTimeout(()=>{talk('Merci bébé Corail ! Tous les bébés ont bu leur lait ! Bravo Evelyn !','Thank you baby Coral! All the babies drank their milk! Well done, Evelyn!');
+        const go=$('go');go.textContent='Encore ! · Again! 🔁';go.style.display='block';go.onclick=()=>{unlock();start();};},2400);};
+}
+/* ---------- Main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,6000);}
+function hint(){
+  if(state!=='play')return;clearHint();
+  const B=BOTTLES.find(b=>b.to==='coral'&&!fed.coral)||BOTTLES.find(b=>!fed[b.to]);if(!B)return;
+  const el=document.querySelector(`.bottle[data-k="${B.k}"]`);if(!el)return;const a=rel(el),t=rel($(B.to)),h=$('hand');
+  h.style.left=(a.x-18)+'px';h.style.top=(a.y)+'px';
+  h.animate([{opacity:0,transform:'translate(0,0)'},{opacity:1,transform:'translate(0,0) scale(.9)',offset:.15},{opacity:1,transform:`translate(${t.x-a.x}px,${t.y-a.y}px) scale(.9)`,offset:.8},{opacity:0,transform:`translate(${t.x-a.x}px,${t.y-a.y}px)`}],{duration:2000,iterations:RM?1:2,easing:'ease-in-out'});
+  idle();
+}
+requestAnimationFrame(start);
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

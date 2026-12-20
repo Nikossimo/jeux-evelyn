@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>La famille lapin au supermarché · Bunny Family Mukbang</title>
+<style>
+  :root{--ink:#5a3b4c;--card:#ffffffe0;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(170deg,#fff3e6,#fde6f0);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:10px;padding:10px 12px 0}
+  .round{width:52px;height:52px;border-radius:50%;background:var(--card);font-size:24px;box-shadow:0 4px 0 #f0cbbf;flex:none}
+  #steps{margin-left:auto;display:flex;gap:6px;font-size:26px}
+  #steps span{opacity:.25}#steps span.on{opacity:1}
+  #msg{text-align:center;padding:6px 12px 0;min-height:72px}
+  #fr{font-size:clamp(17px,4.3vw,26px);font-weight:800}
+  #en{font-size:clamp(13px,3.2vw,18px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  .scene{position:absolute;inset:0;display:none}
+  .scene.on{display:block}
+  /* Supermarché */
+  #shelf{position:absolute;left:3%;right:3%;top:2%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#d9b98f;border-radius:16px;padding:10px 8px;box-shadow:inset 0 -8px 0 #b8946a}
+  .item{background:#fffdf6;border-radius:14px;padding:4px 2px 6px;display:flex;flex-direction:column;align-items:center;cursor:pointer;box-shadow:0 3px 0 #c9b28f;transition:opacity .3s}
+  .item svg{width:clamp(54px,15vw,86px);height:clamp(54px,15vw,86px)}
+  .item b{font-size:clamp(11px,2.9vw,14px);text-align:center;line-height:1.05}
+  .item small{font-size:clamp(10px,2.5vw,12px);opacity:.6;text-align:center;line-height:1.05}
+  .item.got{opacity:.25;pointer-events:none}
+  #cart{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font-size:clamp(70px,20vw,110px);line-height:1}
+  #cartN{position:absolute;left:50%;bottom:calc(4% + clamp(70px,20vw,110px));transform:translateX(-50%);font-weight:900;font-size:26px;color:#ff8a5c}
+  .mini{position:absolute;width:clamp(56px,15vw,80px)}
+  /* Table */
+  #table{position:absolute;left:2%;right:2%;bottom:24%;height:14%;background:#e8c79c;border-radius:18px;box-shadow:0 8px 0 #c9a678}
+  .who{position:absolute;bottom:36%;width:clamp(100px,28vw,150px)}
+  .who{width:clamp(78px,23vw,120px)!important}
+  #frog{left:1%}#sprout{left:26%;width:clamp(62px,17vw,96px)!important;bottom:37%}#turtle{left:50%}#grandpa{left:75%}
+  #tray{position:absolute;left:2%;right:2%;bottom:2%;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+  .food{width:clamp(48px,14vw,70px);height:clamp(48px,14vw,70px);background:#fff;border-radius:14px;box-shadow:0 3px 0 #f0cbbf;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .food svg{width:88%;height:88%}
+  .food.gone{visibility:hidden}
+  .fruit{position:absolute;width:clamp(80px,22vw,120px);cursor:pointer;z-index:6;display:none;transform:translate(-50%,-50%)}
+  .say{position:absolute;background:#fff;border-radius:16px;padding:4px 10px;font-weight:800;font-size:18px;box-shadow:0 3px 0 #0001;z-index:12;pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%)}
+  #go{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);background:#ff8a5c;color:#fff;font-size:22px;font-weight:800;border-radius:24px;padding:12px 24px;box-shadow:0 5px 0 #d1663a;z-index:20;white-space:nowrap;display:none}
+  .fx{position:absolute;font-size:30px;pointer-events:none;z-index:15}
+  #hand{position:absolute;font-size:56px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.7;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <button class="round" id="repeat" aria-label="Répéter">🗣️</button>
+    <button class="round" id="snd" aria-label="Son">🔊</button>
+    <div id="steps"><span>🛒</span><span>🍜</span><span>🍔</span><span>🍦</span></div>
+  </div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div class="scene" id="shop">
+      <div id="shelf"></div>
+      <svg class="mini" id="mFrog" viewBox="0 0 140 150" style="left:3%;bottom:6%">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <path d="M58 132 q12 -8 24 0" stroke="#fff" stroke-width="0"/></svg>
+      <svg class="mini" id="mTur" viewBox="0 0 140 150" style="right:3%;bottom:6%">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ff8fb8" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ff8fb8" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ff9cc4"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <path d="M56 128 l14 8 14 -8 v16 l-14 -8 -14 8z" fill="#5aa2ff"/><circle cx="70" cy="136" r="4" fill="#3d7fe0"/></svg>
+      <svg class="mini" viewBox="0 0 140 150" style="right:22%;bottom:4%;width:clamp(44px,12vw,64px)"><ellipse opacity="0" cx="22" cy="86" rx="24" ry="14" fill="#fff" stroke="#f0d6e2" stroke-width="2" transform="rotate(-25 22 86)" class="wingL"/><ellipse opacity="0" cx="118" cy="86" rx="24" ry="14" fill="#fff" stroke="#f0d6e2" stroke-width="2" transform="rotate(25 118 86)" class="wingR"/>
+<ellipse cx="50" cy="32" rx="11" ry="28" fill="#ffa3c6" transform="rotate(-12 50 32)"/><ellipse cx="90" cy="32" rx="11" ry="28" fill="#ffa3c6" transform="rotate(12 90 32)"/>
+<ellipse cx="50" cy="34" rx="5" ry="18" fill="#ffd6e6" transform="rotate(-12 50 34)"/><ellipse cx="90" cy="34" rx="5" ry="18" fill="#ffd6e6" transform="rotate(12 90 34)"/>
+<ellipse cx="70" cy="92" rx="46" ry="44" fill="#ffb3d0"/><ellipse cx="70" cy="110" rx="24" ry="18" fill="#ffe3ee"/>
+<path d="M70 56 l-14 -9 v18z M70 56 l14 -9 v18z" fill="#ff5f95"/><circle cx="70" cy="56" r="5" fill="#ff3f80"/>
+<ellipse cx="54" cy="90" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="86" cy="90" rx="7" ry="9" fill="#3a2a2a"/><circle cx="56" cy="86" r="2.5" fill="#fff"/><circle cx="88" cy="86" r="2.5" fill="#fff"/>
+<ellipse cx="70" cy="102" rx="5" ry="3.5" fill="#e8667a"/><path d="M63 112 q7 6 14 0" stroke="#9a3d5a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="44" cy="104" r="6" fill="#ff7fae" opacity=".55"/><circle cx="96" cy="104" r="6" fill="#ff7fae" opacity=".55"/></svg>
+      <div id="cartN"></div><div id="cart">🛒</div>
+    </div>
+    <div class="scene" id="eat">
+      <svg class="who" id="frog" viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <path d="M58 132 q12 -8 24 0" stroke="#fff" stroke-width="0"/></svg>
+      <svg class="who" id="turtle" viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ff8fb8" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ff8fb8" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ff9cc4"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <path d="M56 128 l14 8 14 -8 v16 l-14 -8 -14 8z" fill="#5aa2ff"/><circle cx="70" cy="136" r="4" fill="#3d7fe0"/></svg>
+      <svg class="who" id="sprout" viewBox="0 0 140 150"><ellipse opacity="0" cx="22" cy="86" rx="24" ry="14" fill="#fff" stroke="#f0d6e2" stroke-width="2" transform="rotate(-25 22 86)" class="wingL"/><ellipse opacity="0" cx="118" cy="86" rx="24" ry="14" fill="#fff" stroke="#f0d6e2" stroke-width="2" transform="rotate(25 118 86)" class="wingR"/>
+<ellipse cx="50" cy="32" rx="11" ry="28" fill="#ffa3c6" transform="rotate(-12 50 32)"/><ellipse cx="90" cy="32" rx="11" ry="28" fill="#ffa3c6" transform="rotate(12 90 32)"/>
+<ellipse cx="50" cy="34" rx="5" ry="18" fill="#ffd6e6" transform="rotate(-12 50 34)"/><ellipse cx="90" cy="34" rx="5" ry="18" fill="#ffd6e6" transform="rotate(12 90 34)"/>
+<ellipse cx="70" cy="92" rx="46" ry="44" fill="#ffb3d0"/><ellipse cx="70" cy="110" rx="24" ry="18" fill="#ffe3ee"/>
+<path d="M70 56 l-14 -9 v18z M70 56 l14 -9 v18z" fill="#ff5f95"/><circle cx="70" cy="56" r="5" fill="#ff3f80"/>
+<ellipse cx="54" cy="90" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="86" cy="90" rx="7" ry="9" fill="#3a2a2a"/><circle cx="56" cy="86" r="2.5" fill="#fff"/><circle cx="88" cy="86" r="2.5" fill="#fff"/>
+<ellipse cx="70" cy="102" rx="5" ry="3.5" fill="#e8667a"/><path d="M63 112 q7 6 14 0" stroke="#9a3d5a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="44" cy="104" r="6" fill="#ff7fae" opacity=".55"/><circle cx="96" cy="104" r="6" fill="#ff7fae" opacity=".55"/></svg>
+      <svg class="who" id="grandpa" viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#efb6cc" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#efb6cc" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#f7c6d8"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <g fill="none" stroke="#6a5a6a" stroke-width="3"><circle cx="50" cy="82" r="13"/><circle cx="90" cy="82" r="13"/><path d="M63 82 h14"/></g><path d="M52 108 q18 10 36 0 q-4 12 -18 10 q-14 2 -18 -10z" fill="#fff"/><path d="M40 66 q10 -6 20 0 M80 66 q10 -6 20 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+      <div id="table"></div>
+      <div id="tray"></div>
+      <svg class="fruit" id="water" viewBox="0 0 100 100"></svg>
+      <svg class="fruit" id="melon" viewBox="0 0 100 100"></svg>
+    </div>
+    <div id="hand">👆</div>
+    <button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- Les aliments (dessins sans marques) ---------- */
+const FOODS=[
+ {k:'ramen',fr:'Grand bol de ramen poulet piquant carbo',en:'Big bowl of spicy chicken carbo ramen',who:'turtle',
+  svg:`<path d="M10 40 q40 6 80 0 q-4 40 -40 44 q-36 -4 -40 -44z" fill="#ff7fae"/><ellipse cx="50" cy="40" rx="40" ry="10" fill="#ffd1e3"/><path d="M24 38 q8 -6 16 0 q8 -6 16 0 q8 -6 16 0" stroke="#fff6d8" stroke-width="3" fill="none"/><text x="50" y="72" font-size="16" text-anchor="middle">🌶️</text><path d="M62 30 L80 6 M68 32 L86 10" stroke="#c9a678" stroke-width="3"/>`,
+  eat:['Slurp ! Crémeux et piquant ! 🔥','Slurp! Creamy and spicy! 🔥'],fx:['🔥','🌶️','💦']},
+ {k:'pinkramen',fr:'Ramen rose',en:'Pink ramen',who:'frog',
+  svg:`<path d="M10 40 q40 6 80 0 q-4 40 -40 44 q-36 -4 -40 -44z" fill="#ffb3d0"/><ellipse cx="50" cy="40" rx="40" ry="10" fill="#ff8fb8"/><path d="M26 38 q8 -6 16 0 q8 -6 16 0 q8 -6 16 0" stroke="#fff4f8" stroke-width="3" fill="none"/><circle cx="36" cy="36" r="5" fill="#fff"/><circle cx="36" cy="36" r="2" fill="#ff5f95"/><path d="M62 30 L80 6 M68 32 L86 10" stroke="#c9a678" stroke-width="3"/>`,
+  eat:['Slurp ! Tout rose et tout bon !','Slurp! So pink and yummy!'],fx:['🩷','🍜','✨']},
+ {k:'burger1',fr:'Énorme burger sakura',en:'Giant sakura burger',who:'turtle',big:true,
+  svg:`<path d="M10 46 q40 -46 80 0z" fill="#ffa3c6"/><g fill="#fff"><ellipse cx="34" cy="28" rx="2" ry="1.2"/><ellipse cx="50" cy="20" rx="2" ry="1.2"/><ellipse cx="64" cy="30" rx="2" ry="1.2"/></g><rect x="8" y="46" width="84" height="7" rx="3" fill="#7cc47f"/><rect x="10" y="53" width="80" height="12" rx="5" fill="#8a5a3c"/><rect x="8" y="65" width="84" height="6" rx="2" fill="#ffd66b"/><rect x="10" y="71" width="80" height="12" rx="5" fill="#8a5a3c"/><path d="M10 83 h80 q0 14 -40 14 q-40 0 -40 -14z" fill="#ffa3c6"/><text x="76" y="18" font-size="14">🌸</text>`,
+  eat:['Crunch ! Le plus gros burger du monde !','Crunch! The biggest burger ever!'],fx:['🍔','🌸','✨']},
+ {k:'burger2',fr:'Deuxième énorme burger sakura',en:'Second giant sakura burger',who:'grandpa',big:true,
+  svg:`<path d="M10 46 q40 -46 80 0z" fill="#ffa3c6"/><g fill="#fff"><ellipse cx="34" cy="28" rx="2" ry="1.2"/><ellipse cx="50" cy="20" rx="2" ry="1.2"/><ellipse cx="64" cy="30" rx="2" ry="1.2"/></g><rect x="8" y="46" width="84" height="7" rx="3" fill="#7cc47f"/><rect x="10" y="53" width="80" height="12" rx="5" fill="#8a5a3c"/><rect x="8" y="65" width="84" height="6" rx="2" fill="#ffd66b"/><rect x="10" y="71" width="80" height="12" rx="5" fill="#8a5a3c"/><path d="M10 83 h80 q0 14 -40 14 q-40 0 -40 -14z" fill="#ffa3c6"/><text x="76" y="18" font-size="14">🌸</text>`,
+  eat:['Papi croque aussi ! Miam miam !','Grandpa bites too! Yum yum!'],fx:['🍔','🌸','✨']},
+ {k:'twist',fr:'Glace torsadée fraise-pomme',en:'Strawberry-apple twist ice pop',who:'frog',
+  svg:`<rect x="46" y="70" width="8" height="28" rx="3" fill="#e8d3a8"/><path d="M34 8 h32 v62 h-32z" fill="#b6e68a"/><path d="M34 8 l32 12 v12 l-32 -12z M34 30 l32 12 v12 l-32 -12z M34 52 l32 12 v6 h-6 l-26 -10z" fill="#ff6b8a"/><rect x="34" y="8" width="32" height="62" rx="6" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>`,
+  eat:['Brrr ! Fraise et pomme !','Brrr! Strawberry and apple!'],fx:['❄️','🍓','🍏']},
+ {k:'cone',fr:'Cornet glace fraise qui fond',en:'Melting strawberry ice cream cone',who:'sprout',melt:true,
+  svg:`<path d="M30 48 L50 96 L70 48z" fill="#e8b67c"/><path d="M36 54 l20 20 M44 50 l20 20 M56 50 l-18 26 M64 54 l-18 26" stroke="#c98a50" stroke-width="2"/><circle cx="50" cy="38" r="22" fill="#ff9cc4"/><path d="M30 46 q4 14 8 0 q4 12 8 0 q4 16 8 0 q4 12 8 0 q4 10 6 0" fill="#ff9cc4"/><circle cx="42" cy="30" r="5" fill="#ffd1e3"/><path d="M40 50 v10" stroke="#ff9cc4" stroke-width="5" stroke-linecap="round"/>`,
+  eat:['Oh, ça fond ! Vite, bébé lèche !','Oh, it is melting! Quick, baby licks!'],fx:['💧','🩷','🍓']},
+ {k:'milk1',fr:'Lait à la fraise',en:'Strawberry milk',who:'grandpa',
+  svg:`<path d="M34 30 q-12 10 -12 30 q0 30 28 30 q28 0 28 -30 q0 -20 -12 -30z" fill="#ffb3d0"/><rect x="36" y="12" width="28" height="20" rx="4" fill="#ff8fb8"/><rect x="42" y="4" width="16" height="10" rx="3" fill="#e86a98"/><text x="50" y="70" font-size="18" text-anchor="middle">🍓</text>`,
+  eat:['Glou glou ! Papi adore le lait fraise !','Gulp gulp! Grandpa loves strawberry milk!'],fx:['🥛','🩷','✨']},
+ {k:'milk2',fr:'Brique de lait fraise',en:'Strawberry milk carton',who:'sprout',
+  svg:`<path d="M26 30 L50 12 L74 30 v62 h-48z" fill="#ffc2dc"/><path d="M26 30 L50 12 L74 30z" fill="#ff8fb8"/><circle cx="50" cy="60" r="16" fill="#fff"/><ellipse cx="44" cy="46" rx="4" ry="9" fill="#ffa3c6"/><ellipse cx="56" cy="46" rx="4" ry="9" fill="#ffa3c6"/><circle cx="45" cy="60" r="2" fill="#3a2a2a"/><circle cx="55" cy="60" r="2" fill="#3a2a2a"/><path d="M47 66 q3 3 6 0" stroke="#9a3d5a" stroke-width="2" fill="none"/><path d="M62 14 L70 -4" stroke="#fff" stroke-width="4"/>`,
+  eat:['Glou glou ! Bébé lapine a une moustache de lait !','Gulp gulp! Baby bunny has a milk mustache!'],fx:['🥛','🩷','✨']}
+];
+const WHOLE_W=`<circle cx="50" cy="50" r="44" fill="#4f9e4a"/><path d="M20 18 q-8 32 6 66 M40 8 q-6 42 0 84 M60 8 q6 42 0 84 M80 18 q8 32 -6 66" stroke="#2f7a2f" stroke-width="6" fill="none"/>`;
+const CUT_W=`<path d="M6 50 A44 44 0 0 0 94 50Z" fill="#4f9e4a"/><path d="M12 50 A38 38 0 0 0 88 50Z" fill="#fff4f0"/><path d="M16 50 A34 34 0 0 0 84 50Z" fill="#ff5a6e"/><g fill="#2a1f1a"><ellipse cx="34" cy="62" rx="2" ry="3"/><ellipse cx="50" cy="70" rx="2" ry="3"/><ellipse cx="66" cy="62" rx="2" ry="3"/><ellipse cx="44" cy="58" rx="2" ry="3"/><ellipse cx="58" cy="58" rx="2" ry="3"/></g>`;
+const WHOLE_M=`<ellipse cx="50" cy="52" rx="44" ry="40" fill="#d9e69a"/><path d="M14 40 q36 -20 72 0 M10 56 q40 -16 80 0 M16 72 q34 -12 68 0" stroke="#b5c46a" stroke-width="3" fill="none"/><path d="M50 12 q4 -8 10 -8" stroke="#6a8a3a" stroke-width="4" fill="none"/>`;
+const CUT_M=`<path d="M6 50 A44 40 0 0 0 94 50Z" fill="#b5c46a"/><path d="M12 50 A38 34 0 0 0 88 50Z" fill="#c8f0a0"/><path d="M30 50 A20 16 0 0 0 70 50Z" fill="#f2e7c0"/><g fill="#e8d9a0"><ellipse cx="42" cy="56" rx="3" ry="1.5"/><ellipse cx="50" cy="60" rx="3" ry="1.5"/><ellipse cx="58" cy="56" rx="3" ry="1.5"/></g>`;
+
+let soundOn=true,line=['',''],state='shop',got=0,eaten=0,idleT=null;
+
+/* ---------- Son et voix ---------- */
+let ac=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){
+  if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);
+}
+function noise(d=.12,v=.12,hp=1500,when=0){
+  if(!soundOn||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),c=n.getChannelData(0);
+  for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=hp;g.gain.value=v;
+  s.buffer=n;s.connect(f).connect(g).connect(ac.destination);s.start(ac.currentTime+when);
+}
+const sBeep=()=>tone(1200,.08,'square',.05);
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.15,i*.09));
+const sChomp=()=>{noise(.08,.16,900);noise(.08,.14,1200,.18);noise(.08,.12,900,.36);};
+const sSneeze=()=>{tone(500,.3,'sine',.08,0,900);noise(.35,.22,600,.32);};
+const sChop=()=>{noise(.06,.25,2500);tone(200,.1,'triangle',.12,0,90);};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){
+  if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{if(!t)return;const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s'!?,.-]/gu,''));u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.92;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});
+}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+
+/* ---------- Outils ---------- */
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height,top:r.top-p.top};}
+function burst(x,y,E,n,L0=60){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-15)+'px';s.style.top=(y-15)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=L0+Math.random()*90;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}}
+function bubble(el,txt){const r=rel(el);const b=document.createElement('div');b.className='say';b.textContent=txt;b.style.left=r.x+'px';b.style.top=(r.top)+'px';stage.appendChild(b);
+  b.animate([{opacity:0,transform:'translate(-50%,-80%)'},{opacity:1,transform:'translate(-50%,-110%)',offset:.2},{opacity:1,transform:'translate(-50%,-110%)',offset:.8},{opacity:0,transform:'translate(-50%,-130%)'}],{duration:1800}).onfinish=()=>b.remove();}
+function fly(svgHTML,from,to,ms=600,vb='0 0 100 100'){
+  const d=document.createElement('div');d.className='fx';d.innerHTML=`<svg viewBox="${vb}" style="width:56px;height:56px">${svgHTML}</svg>`;
+  d.style.left=(from.x-28)+'px';d.style.top=(from.y-28)+'px';stage.appendChild(d);
+  const a=d.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${(to.x-from.x)/2}px,${(to.y-from.y)/2-70}px) scale(1.1)`},{transform:`translate(${to.x-from.x}px,${to.y-from.y}px) scale(.4)`,opacity:.6}],{duration:RM?100:ms,easing:'ease-in-out'});
+  a.onfinish=()=>d.remove();return a;}
+function chomp(el){el.animate([{transform:'scale(1)'},{transform:'scale(1.08,.92)'},{transform:'scale(1)'}],{duration:180,iterations:3});}
+function setSteps(n){document.querySelectorAll('#steps span').forEach((s,i)=>s.classList.toggle('on',i<n));}
+function goBtn(txt,fn){const g=$('go');g.textContent=txt;g.style.display='block';g.onclick=()=>{unlock();g.style.display='none';fn();};}
+
+/* ---------- 1. Le supermarché ---------- */
+function start(){
+  state='shop';got=0;eaten=0;setSteps(0);$('go').style.display='none';
+  $('shop').classList.add('on');$('eat').classList.remove('on');
+  const sh=$('shelf');sh.innerHTML='';
+  FOODS.forEach((f,i)=>{const d=document.createElement('div');d.className='item';d.dataset.i=i;
+    d.innerHTML=`<svg viewBox="0 -14 100 114">${f.svg}</svg><b>${f.fr}</b><small>${f.en}</small>`;
+    d.onclick=()=>{unlock();buy(i,d);};sh.appendChild(d);});
+  $('cartN').textContent='0 / '+FOODS.length;
+  talk('La famille lapin rose va au supermarché : maman, papa, papi et bébé ! Touche la nourriture rose pour la mettre dans le chariot !','The pink bunny family goes to the supermarket: mom, dad, grandpa and baby! Tap the pink food to put it in the cart!');
+  setTimeout(hint,2600);
+}
+function buy(i,d){
+  if(state!=='shop'||d.classList.contains('got'))return;clearHint();idle();
+  d.classList.add('got');got++;sBeep();
+  const a=rel(d),c=rel($('cart'));fly(FOODS[i].svg,a,c,650,'0 -14 100 114');
+  setTimeout(()=>{$('cart').animate([{transform:'translateX(-50%) scale(1)'},{transform:'translateX(-50%) scale(1.15)'},{transform:'translateX(-50%) scale(1)'}],{duration:250});$('cartN').textContent=got+' / '+FOODS.length;},RM?100:650);
+  talk(FOODS[i].fr+' !',FOODS[i].en+'!');
+  if(got===FOODS.length){state='paid';setSteps(1);sWin();
+    setTimeout(()=>{talk('Le chariot est plein ! On rentre manger en famille !','The cart is full! Let\'s go home and eat together!');goBtn('On mange ! · Let\'s eat! 🍽️',table);},1200);}
+}
+
+/* ---------- 2. Le mukbang ---------- */
+function table(){
+  state='eat';$('shop').classList.remove('on');$('eat').classList.add('on');
+  const tr=$('tray');tr.innerHTML='';
+  FOODS.forEach((f,i)=>{const d=document.createElement('div');d.className='food';d.dataset.i=i;d.innerHTML=`<svg viewBox="0 -14 100 114">${f.svg}</svg>`;
+    d.onclick=()=>{unlock();eatFood(i,d);};tr.appendChild(d);});
+  ['water','melon'].forEach(id=>{$(id).style.display='none';});
+  talk('C\'est l\'heure du repas ! Touche un plat pour le donner à manger !','Mukbang time! Tap a food to feed our friends!');
+  setTimeout(hint,2600);
+}
+function eatFood(i,d){
+  if(state!=='eat'||d.classList.contains('gone'))return;clearHint();idle();
+  const f=FOODS[i],who=$(f.who);d.classList.add('gone');eaten++;
+  const a=rel(d),w=rel(who);fly(f.svg,a,{x:w.x,y:w.y+w.h*.15},650,'0 -14 100 114');
+  setTimeout(()=>{chomp(who);sChomp();bubble(who,f.eat[0].split(' ')[0]);burst(w.x,w.y-w.h*.2,f.fx,8);talk(f.eat[0],f.eat[1]);
+    if(f.k==='ramen'){who.animate([{filter:'none'},{filter:'saturate(2) brightness(1.1)'},{filter:'none'}],{duration:1400});}
+    if(f.k==='burger1')setSteps(3);if(f.k==='cone')setSteps(4);
+    if(f.big){who.animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:500});sakura();}
+    if(f.melt){for(let i=0;i<10;i++)setTimeout(()=>{const dr=document.createElement('div');dr.className='fx';dr.textContent='●';dr.style.fontSize='16px';dr.style.color='#ff8fb8';
+      dr.style.left=(w.x+Math.random()*30-15)+'px';dr.style.top=(w.y)+'px';stage.appendChild(dr);
+      dr.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(90px)',opacity:0}],{duration:900}).onfinish=()=>dr.remove();},i*120);}
+  },RM?100:650);
+  if(f.k==='ramen'||f.k==='pinkramen')setSteps(2);
+  if(eaten===FOODS.length){state='wait';setTimeout(kissTime,3200);}
+}
+
+/* ---------- 3. Sakura, bébé qui vole, et le bisou ---------- */
+function sakura(){
+  for(let i=0;i<24;i++)setTimeout(()=>{const s=document.createElement('div');s.className='fx';s.textContent=Math.random()<.5?'🌸':'💮';
+    s.style.left=(Math.random()*100)+'%';s.style.top='-30px';stage.appendChild(s);
+    s.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${Math.random()*80-40}px,${stage.clientHeight+60}px) rotate(${Math.random()*360}deg)`}],{duration:RM?500:3200+Math.random()*1500,easing:'ease-in'}).onfinish=()=>s.remove();},i*90);
+}
+function flyBaby(){
+  const s=$('sprout');talk('Oh ! Bébé lapine a des ailes blanches ! Elle vole !','Oh! Baby bunny has white wings! She is flying!');
+  tone(880,.3,'sine',.08,0,1320);setTimeout(()=>tone(1046,.3,'sine',.08,0,1568),300);
+  const W=stage.clientWidth;
+  s.animate([{transform:'translateX(-50%) translate(0,0)'},{transform:`translateX(-50%) translate(${-W*.3}px,-150px) rotate(-10deg)`,offset:.3},{transform:`translateX(-50%) translate(${W*.3}px,-210px) rotate(10deg)`,offset:.65},{transform:'translateX(-50%) translate(0,0)'}],{duration:RM?400:3600,easing:'ease-in-out'});
+  s.querySelectorAll('.wingL,.wingR').forEach((w,i)=>{w.style.transformBox='fill-box';w.style.transformOrigin=i?'0% 50%':'100% 50%';
+    w.animate([{transform:'rotate(0)'},{transform:`rotate(${i?-25:25}deg)`},{transform:'rotate(0)'}],{duration:260,iterations:14});});
+}
+function kissTime(){
+  state='kiss';talk('Tout le monde a bien mangé ! Touche la famille pour un gros câlin !','Everyone ate well! Tap the family for a big hug!');setTimeout(hint,2000);
+}
+function kiss(){
+  state='busy';clearHint();
+  ['frog','sprout','turtle','grandpa'].forEach((id,i)=>{const el=$(id);setTimeout(()=>el.animate([{transform:'translateY(0)'},{transform:'translateY(-30px)'},{transform:'translateY(0)'}],{duration:500,iterations:2}),i*120);});
+  const t=rel($('table'));burst(t.x,t.y-t.h*2,['💗','💖','🩷','🐰','✨'],26,80);tone(880,.2,'sine',.12);tone(1100,.25,'sine',.12,.2);
+  talk('Un gros câlin de la famille lapin !','A big bunny family hug!');
+  setTimeout(()=>{setSteps(4);sWin();state='end';
+    talk('Maman, papa, papi et bébé lapine ont bien mangé ! Bravo Evelyn !','Mom, dad, grandpa and baby bunny ate well! Well done, Evelyn!');
+    setTimeout(()=>goBtn('Encore ! · Again! 🔁',start),2500);},RM?600:2400);
+}
+/* ---------- Toucher ---------- */
+stage.addEventListener('pointerdown',e=>{
+  unlock();
+  const t=e.target;
+  if(state==='kiss'&&t.closest('.who'))kiss();
+});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- Main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,6000);}
+function hint(){
+  clearHint();let el=null;
+  if(state==='shop')el=document.querySelector('.item:not(.got)');
+  else if(state==='eat')el=document.querySelector('.food:not(.gone)');
+  else if(state==='kiss')el=$('frog');
+  if(!el)return;const r=rel(el),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=(r.y)+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:900,iterations:RM?1:3});idle();
+}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le glacier des couleurs</title>
+<style>
+  :root{ --ink:#4A3A54; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF8,#FBEFF4 50%,#EEE8F6);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 12px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+  .now{font-size:clamp(20px,5.4vw,30px);font-weight:900;min-height:1.15em;margin:4px 0 4px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.65;}
+  .coneWrap{display:flex;justify-content:center;min-height:210px;align-items:flex-end;}
+  .cone{width:clamp(110px,30vw,140px);}
+  .cone svg{width:100%;height:auto;display:block;overflow:visible;}
+  .flavs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:380px;margin:10px auto;}
+  .fl{cursor:pointer;border:none;border-radius:16px;padding:9px 3px 7px;box-shadow:0 5px 0 rgba(0,0,0,.14);display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s;}
+  .fl:active{transform:translateY(3px) scale(.95);box-shadow:0 2px 0 rgba(0,0,0,.14);}
+  .fl .fe{font-size:22px;line-height:1;}
+  .fl .fc{font-weight:900;font-size:11.5px;}
+  .fl .ff{font-weight:800;font-size:9.5px;opacity:.85;}
+  .fl:focus-visible,.btn:focus-visible{outline:3px solid #7B4FD0;outline-offset:2px;}
+  .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#4A3A54;background:#fff;box-shadow:0 5px 0 rgba(130,100,150,.3);}
+  .btn.eat{background:#F58FBE;color:#fff;box-shadow:0 5px 0 #C8588E;}
+  .btn:active{transform:translateY(3px);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .cone svg *{animation:none!important;} }
+  @keyframes drop{0%{transform:translateY(-40px);opacity:0;}70%{transform:translateY(4px);opacity:1;}100%{transform:translateY(0);}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Le glacier des couleurs 🍦🌈</h1>
+  <p class="subtitle">Touche un parfum pour ajouter une boule (3 maximum) !</p>
+  <div class="now" id="now">Choisis un parfum 👇</div>
+  <div class="coneWrap"><div class="cone" id="cone"></div></div>
+  <div class="flavs" id="flavs"></div>
+  <div class="actions">
+    <button class="btn eat" id="eat">😋 On mange !</button>
+    <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const F=[
+    {c:"Rouge",ce:"Red",f:"Fraise",fe:"Strawberry",emo:"🍓",css:"#E8484A",tx:"#fff"},
+    {c:"Orange",ce:"Orange",f:"Mangue",fe:"Mango",emo:"🥭",css:"#F39A3E",tx:"#fff"},
+    {c:"Jaune",ce:"Yellow",f:"Citron",fe:"Lemon",emo:"🍋",css:"#F4CE2E",tx:"#5a4a10"},
+    {c:"Vert",ce:"Green",f:"Menthe",fe:"Mint",emo:"🌿",css:"#7FD6A0",tx:"#1e4a30"},
+    {c:"Bleu",ce:"Blue",f:"Myrtille",fe:"Blueberry",emo:"🫐",css:"#5A78D0",tx:"#fff"},
+    {c:"Violet",ce:"Purple",f:"Raisin",fe:"Grape",emo:"🍇",css:"#7B4FD0",tx:"#fff"},
+    {c:"Rose",ce:"Pink",f:"Bubblegum",fe:"Bubblegum",emo:"🫧",css:"#F58FBE",tx:"#fff"},
+    {c:"Marron",ce:"Brown",f:"Chocolat",fe:"Chocolate",emo:"🍫",css:"#7A4A28",tx:"#fff"},
+    {c:"Blanc",ce:"White",f:"Vanille",fe:"Vanilla",emo:"🍦",css:"#F6EFDC",tx:"#6a5a3a"}
+  ];
+  let scoops=[], soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now"), cone=$("cone");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function coneSVG(){ let s='<svg viewBox="0 0 120 200" xmlns="http://www.w3.org/2000/svg">'
+    +'<path d="M36 128 L84 128 L60 196 Z" fill="#E3A857"/><path d="M42 136 L78 136 M46 150 L74 150 M50 164 L70 164" stroke="#C68A3E" stroke-width="2" opacity=".6"/>';
+    scoops.forEach((f,i)=>{ const cy=112-i*32; const st=(f.css==="#F6EFDC")?' stroke="#E0D2B8" stroke-width="1.5"':'';
+      const anim=(i===scoops.length-1&&!RM())?' style="animation:drop .45s ease"':'';
+      s+='<g'+anim+'><circle cx="60" cy="'+cy+'" r="28" fill="'+f.css+'"'+st+'/><circle cx="38" cy="'+(cy+10)+'" r="11" fill="'+f.css+'"'+st+'/><circle cx="82" cy="'+(cy+10)+'" r="11" fill="'+f.css+'"'+st+'/><ellipse cx="50" cy="'+(cy-10)+'" rx="9" ry="6" fill="#fff" opacity=".3"/></g>'; });
+    return s+'</svg>'; }
+
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(type,f0,f1,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type;
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  const plop=()=>tone("sine",600,300,0.2,0.16);
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=0.93; a.pitch=1.1; if(frV)a.voice=frV;
+    const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=0.93; b.pitch=1.1; if(enV)b.voice=enV;
+    speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+
+  function add(f){
+    if(scoops.length>=3){ now.innerHTML="3 boules, c'est plein ! 😄<small>touche « On mange ! » · three scoops!</small>"; now.style.color="#7B4FD0";
+      say("Trois boules, c'est plein ! On mange ?","Three scoops! Time to eat?"); return; }
+    scoops.push(f); cone.innerHTML=coneSVG(); plop();
+    now.innerHTML=f.c+" : "+f.f.toLowerCase()+" "+f.emo+"<small>"+f.ce+" · "+f.fe+"</small>"; now.style.color=(f.css==="#F6EFDC")?"#B8A070":(f.css==="#F4CE2E"?"#B89A10":f.css);
+    say(f.c+" : "+f.f, f.ce+", "+f.fe+" ice cream");
+  }
+  F.forEach(f=>{ const b=document.createElement("button"); b.className="fl"; b.style.background=f.css; b.style.color=f.tx; b.setAttribute("aria-label",f.c+" "+f.f);
+    if(f.css==="#F6EFDC") b.style.boxShadow="0 5px 0 rgba(0,0,0,.1), inset 0 0 0 2px #E0D2B8";
+    b.innerHTML='<span class="fe">'+f.emo+'</span><span class="fc">'+f.c+'</span><span class="ff">'+f.f+'</span>'; b.addEventListener("click",()=>add(f)); $("flavs").appendChild(b); });
+  $("eat").addEventListener("click",()=>{
+    if(!scoops.length){ now.innerHTML="Ajoute d'abord une boule ! 👇<small>add a scoop first</small>"; now.style.color="#7B4FD0"; return; }
+    const names=scoops.map(f=>f.f.toLowerCase()).join(", ");
+    [0,0.2,0.4].forEach(d=>tone("sine",220,95,0.16,0.18,d)); [523,659,784].forEach((f,i)=>tone("triangle",f,f,0.25,0.1,0.7+i*0.09));
+    now.innerHTML="Miam ! 😋<small>"+names+" · yum!</small>"; now.style.color="#E06AA0";
+    say("Miam ! C'est délicieux !","Yum! Delicious!");
+    scoops=[]; setTimeout(()=>{ cone.innerHTML=coneSVG(); },500);
+  });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  cone.innerHTML=coneSVG();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

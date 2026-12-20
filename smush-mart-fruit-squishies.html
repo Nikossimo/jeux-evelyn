@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le magasin des squishies</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF4E8,#F0F8FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.shop{background:#fff;border-radius:22px;box-shadow:0 5px 0 #EADCCB;padding:8px;position:relative}
+.awn{height:26px;border-radius:14px 14px 0 0;background:repeating-linear-gradient(90deg,#FFB8D0 0 28px,#fff 28px 56px);margin:-8px -8px 8px}
+.shelf{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;border-bottom:8px solid #E8C8A0;padding-bottom:4px}
+.sq{border:none;background:none;padding:0;cursor:pointer}.sq svg{width:100%;display:block}.sq.done{opacity:.25}
+.sq.smush svg,#big.smush svg{animation:sm .55s ease}@keyframes sm{35%{transform:scale(1.25,.7)}70%{transform:scale(.9,1.1)}}
+#big{width:min(50vw,190px);margin:8px auto 0;cursor:pointer}#big svg{width:100%;display:block}
+.bag{margin-top:6px;font-size:30px;min-height:40px}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #EADCCB;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.sq.smush svg,#big.smush svg{animation:none}}</style></head><body>
+<div class="wrap"><h1>Le magasin des squishies 🏪 Smush Mart</h1>
+<div class="now" id="now">Bienvenue au magasin ! Touche un squishy pour le choisir.<small>Welcome to the shop! Tap a squishy to pick it.</small></div>
+<div class="shop"><div class="awn"></div><div class="shelf" id="shelf"></div><div id="big"></div><div class="bag" id="bag">🛍️</div></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const F=[{k:"grape",e:"🍇",fr:"raisin",en:"grape",c:"#B48AE8",d:"#7A50C0",art:"un",f:420},{k:"straw",e:"🍓",fr:"fraise",en:"strawberry",c:"#FF8A9A",d:"#D8405A",art:"une",f:480},
+{k:"apple",e:"🍏",fr:"pomme verte",en:"green apple",c:"#A8E07A",d:"#5AA83A",art:"une",f:540},{k:"rasp",e:"🩷",fr:"framboise",en:"raspberry",c:"#F0609A",d:"#B82A6A",art:"une",f:600},{k:"orange",e:"🍊",fr:"orange",en:"orange",c:"#FFB060",d:"#E07A20",art:"une",f:660}];
+const $=id=>document.getElementById(id); let got=F.map(()=>false), cur=-1, soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function body(f){ // fruit-shaped squishy with face
+ let s='';
+ if(f.k==="grape"){ [[-14,-8],[0,-10],[14,-8],[-8,6],[8,6],[0,20]].forEach(p=>s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="12" fill="'+f.c+'"/>'); s+='<path d="M0 -22 l4 -10" stroke="#6A9A3A" stroke-width="3" stroke-linecap="round"/>'; }
+ else if(f.k==="straw"){ s+='<path d="M-26 -12 Q0 -26 26 -12 Q24 20 0 32 Q-24 20 -26 -12 Z" fill="'+f.c+'"/><path d="M-14 -18 L0 -30 L14 -18 L6 -16 L0 -24 L-6 -16 Z" fill="#6AC04A"/>'+[[-14,0],[14,0],[0,18],[-8,12],[8,12]].map(p=>'<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="1.4" ry="2.2" fill="#FFF0A0"/>').join(''); }
+ else if(f.k==="apple"){ s+='<path d="M0 -16 Q-26 -30 -28 0 Q-26 30 0 28 Q26 30 28 0 Q26 -30 0 -16 Z" fill="'+f.c+'"/><path d="M0 -16 l2 -12" stroke="#8A5A2A" stroke-width="3" stroke-linecap="round"/><path d="M3 -24 q10 -8 14 0 q-8 4 -14 0" fill="#5AA83A"/>'; }
+ else if(f.k==="rasp"){ for(let r=0;r<4;r++) for(let i=0;i<4-(r>2?1:0);i++) s+='<circle cx="'+(-15+i*10+(r%2)*5)+'" cy="'+(-12+r*10)+'" r="7" fill="'+f.c+'" stroke="'+f.d+'" stroke-width=".8"/>'; s+='<path d="M-10 -20 L0 -26 L10 -20" stroke="#6AC04A" stroke-width="4" fill="none" stroke-linecap="round"/>'; }
+ else { s+='<circle r="27" fill="'+f.c+'"/>'+[[-12,-10],[10,-14],[14,8],[-10,12]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.3" fill="'+f.d+'" opacity=".5"/>').join('')+'<path d="M0 -26 q8 -10 14 -4 q-6 6 -14 4" fill="#5AA83A"/>'; }
+ return s+'<circle cx="-8" cy="2" r="3" fill="#3A2A40"/><circle cx="8" cy="2" r="3" fill="#3A2A40"/><circle cx="-9" cy="1" r="1" fill="#fff"/><circle cx="7" cy="1" r="1" fill="#fff"/><path d="M-4 9 Q0 13 4 9" stroke="#3A2A40" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="-15" cy="9" r="3" fill="#fff" opacity=".45"/><circle cx="15" cy="9" r="3" fill="#fff" opacity=".45"/>'; }
+function svg(f,vb){ return '<svg viewBox="'+vb+'" xmlns="http://www.w3.org/2000/svg">'+body(f)+'</svg>'; }
+function draw(){ $("shelf").innerHTML=F.map((f,i)=>'<button class="sq'+(got[i]?' done':'')+'" data-i="'+i+'" aria-label="'+f.fr+'">'+svg(f,"-34 -36 68 72")+'</button>').join('');
+ $("big").innerHTML=cur>=0?svg(F[cur],"-36 -38 72 76"):''; $("bag").textContent="🛍️ "+F.filter((f,i)=>got[i]).map(f=>f.e).join(" "); }
+function smush(el,f){ el.classList.remove("smush"); void el.offsetWidth; el.classList.add("smush"); tone(f.f,f.f*0.6,0.25,0.09,0,"sine"); tone(f.f*0.6,f.f,0.3,0.06,0.25,"sine"); }
+$("shelf").addEventListener("click",e=>{ const b=e.target.closest(".sq"); if(!b) return; const i=+b.dataset.i, f=F[i];
+ if(got[i]){ msg("Celui-là est déjà dans ton sac !","That one is already in your bag!"); return; }
+ got[i]=true; cur=i; draw(); smush($("big"),f); [0,.1].forEach(d=>tone(1200,1500,0.08,0.05,0.5+d,"triangle"));
+ if(got.every(x=>x)){ setTimeout(()=>{ [523,659,784,1047].forEach((q,k)=>tone(q,q,0.3,0.09,k*0.1,"triangle")); },600);
+  msg("Squish ! "+f.fr+" ! Bravo, tu as les 5 squishies : raisin, fraise, pomme verte, framboise et orange ! 🎉","Squish! "+f.en+"! Well done, you have all 5 squishies!",f.d); }
+ else msg("Squish ! Un squishy "+(f.k==="grape"?"au raisin":(f.k==="orange"?"à l'orange":"à la "+f.fr))+" ! Touche-le pour l'écraser !","Squish! A "+f.en+" squishy! Tap it to smush it!",f.d);
+ });
+$("big").addEventListener("click",()=>{ if(cur<0) return; const f=F[cur]; smush($("big"),f); msg("Smush smush ! Tout doux ! Ça sent "+(f.k==="grape"?"le raisin":(f.k==="orange"?"l'orange":"la "+f.fr))+" !","Smush smush! So soft! It smells like "+f.en+"!",f.d); });
+$("reset").addEventListener("click",()=>{ got=F.map(()=>false); cur=-1; draw(); tone(600,900,0.2,0.08); msg("Bienvenue au magasin ! Touche un squishy pour le choisir.","Welcome to the shop! Tap a squishy to pick it."); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gros, plus gros, le plus gros</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF6EA,#EEF4FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(17px,4.6vw,24px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0;align-items:end}.it{font:inherit;border:none;border-radius:18px;background:#fff;box-shadow:0 4px 0 #E2D6CA;padding:6px 2px 8px;cursor:pointer;color:var(--ink)}
+.it svg{width:100%;height:120px;display:block}.it b{display:block;font-size:clamp(14px,4vw,18px)}.it i{font-style:normal;font-size:12px;opacity:.7}.it.lit{outline:4px solid #FFC860}
+.it.pop svg{animation:pop .5s ease}@keyframes pop{50%{transform:scale(1.08)}}.lab{font-weight:900;margin-top:10px}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6CA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.it.pop svg{animation:none}}</style></head><body>
+<div class="wrap"><h1>Gros, plus gros, le plus gros 🐱 Fat, fatter, fattest</h1>
+<div class="now" id="now">Touche un chat pour entendre le mot !<small>Tap a cat to hear the word!</small></div>
+<div class="lab">🟠 fat · fatter · fattest</div><div class="row" id="r0"></div>
+<div class="lab">🔵 thin · thinner · thinnest</div><div class="row" id="r1"></div>
+<div><button class="btn" id="play">🎵 Écouter tout</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const W=[[{en:"fat",fr:"gros",w:30,c:"#FFC890",d:"#E09050"},{en:"fatter",fr:"plus gros",w:40,c:"#FFB878",d:"#E08040"},{en:"fattest",fr:"le plus gros",w:52,c:"#FFA860",d:"#D87030"}],
+[{en:"thin",fr:"mince",w:24,c:"#A8C8F8",d:"#5A88D8"},{en:"thinner",fr:"plus mince",w:17,c:"#98B8F0",d:"#4A78C8"},{en:"thinnest",fr:"le plus mince",w:11,c:"#88A8E8",d:"#3A68B8"}]];
+const $=id=>document.getElementById(id); let soundOn=true, timers=[];
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.9; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.85; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function cat(k){ const w=k.w; return '<svg viewBox="-12 0 144 130" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="124" rx="'+(w+8)+'" ry="4" fill="rgba(0,0,0,.07)"/>'
+ +'<path d="M'+(60+w-4)+' 110 Q'+(60+w+22)+' 100 '+(60+w+14)+' 76" stroke="'+k.d+'" stroke-width="6" fill="none" stroke-linecap="round"/>'
+ +'<ellipse cx="60" cy="88" rx="'+w+'" ry="34" fill="'+k.c+'"/><ellipse cx="60" cy="96" rx="'+(w*.6)+'" ry="20" fill="#fff" opacity=".45"/>'
+ +'<path d="M42 30 L46 8 L56 24 Z M78 30 L74 8 L64 24 Z" fill="'+k.c+'"/><circle cx="60" cy="40" r="22" fill="'+k.c+'"/>'
+ +'<circle cx="52" cy="38" r="3.5" fill="#3A2A40"/><circle cx="68" cy="38" r="3.5" fill="#3A2A40"/><circle cx="51" cy="37" r="1.2" fill="#fff"/><circle cx="67" cy="37" r="1.2" fill="#fff"/>'
+ +'<path d="M58 45 L62 45 L60 48 Z" fill="#F07A9A"/><path d="M56 51 Q60 55 64 51" stroke="#3A2A40" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M40 46 h-12 M40 50 h-12 M80 46 h12 M80 50 h12" stroke="'+k.d+'" stroke-width="1.5"/></svg>'; }
+function draw(){ [0,1].forEach(r=>$("r"+r).innerHTML=W[r].map((k,i)=>'<button class="it" id="i'+r+i+'" data-r="'+r+'" data-i="'+i+'">'+cat(k)+'<b>'+k.en+'</b><i>'+k.fr+'</i></button>').join('')); }
+function hit(r,i){ const k=W[r][i], el=$("i"+r+i); document.querySelectorAll(".it").forEach(e=>e.classList.remove("lit")); el.classList.add("lit"); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+ const base=r?660:330; tone(base*(r?1+i*.25:1-i*.15),base*(r?1+i*.25:1-i*.15),0.25,0.08,0,r?"sine":"triangle");
+ $("now").innerHTML="Le chat "+k.fr+" — "+k.en+" !<small>The "+k.en+" cat!</small>"; $("now").style.color=k.d; say(k.fr,k.en); }
+document.querySelector(".wrap").addEventListener("click",e=>{ const b=e.target.closest(".it"); if(!b) return; timers.forEach(clearTimeout); timers=[]; hit(+b.dataset.r,+b.dataset.i); });
+$("play").addEventListener("click",()=>{ timers.forEach(clearTimeout); timers=[]; let t=0; [0,1].forEach(r=>[0,1,2].forEach(i=>{ timers.push(setTimeout(()=>hit(r,i),t)); t+=3200; })); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

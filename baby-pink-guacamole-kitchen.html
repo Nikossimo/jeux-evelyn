@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bébé Rose fait un guacamole</title>
+<style>
+  :root{ --ink:#3A4A2A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FBFFF4,#EEF6E2 50%,#F6E6EE);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+  .now{font-size:clamp(18px,4.8vw,26px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;}
+  .bowlWrap{display:flex;justify-content:center;}
+  .bowl{width:clamp(170px,48vw,220px);}
+  .bowl svg{width:100%;height:auto;display:block;overflow:visible;}
+  .bowl.squish{animation:squish .45s ease;}
+  .steps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:360px;margin:10px auto;}
+  .step{cursor:pointer;border:none;background:#fff;border-radius:16px;padding:10px 4px;box-shadow:0 4px 0 rgba(110,140,90,.25);display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s;}
+  .step:active{transform:translateY(3px) scale(.96);box-shadow:0 1px 0 rgba(110,140,90,.25);}
+  .step:disabled{opacity:.45;}
+  .step .se{font-size:28px;line-height:1;}
+  .step .sn{font-weight:800;font-size:11px;}
+  .friend{cursor:pointer;border:none;background:none;padding:6px;border-radius:16px;margin:8px auto 0;display:block;}
+  .friend.ready{box-shadow:inset 0 0 0 3px #E85AA0;background:rgba(255,255,255,.6);}
+  .friend .fw{width:clamp(110px,30vw,140px);margin:0 auto;}
+  .friend svg{width:100%;height:auto;display:block;overflow:visible;}
+  .friend .nm{font-weight:900;font-size:14px;color:#E85AA0;}
+  .mouth{transition:transform .12s;transform-origin:center;}
+  .friend.chomp .mouth{transform:scaleY(1.9);}
+  .step:focus-visible,.friend:focus-visible,.btn:focus-visible{outline:3px solid #E85AA0;outline-offset:2px;}
+  .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#3A4A2A;background:#fff;box-shadow:0 5px 0 rgba(110,140,90,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(110,140,90,.3);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes squish{0%{transform:scale(1);}40%{transform:scale(1.08,.9);}70%{transform:scale(.97,1.04);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .bowl.squish{animation:none;} .friend.chomp .mouth{transform:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Bébé Rose fait un guacamole 🥑🩷</h1>
+  <p class="subtitle">Écrase l'avocat, ajoute les garnitures, puis donne à Bébé Rose !</p>
+  <div class="now" id="now">Commence par l'avocat 🥑</div>
+  <div class="bowlWrap"><div class="bowl" id="bowl"></div></div>
+  <div class="steps" id="steps"></div>
+  <button class="friend" id="friend" aria-label="Donner à Bébé Rose"><div class="fw" id="fw"></div><div class="nm">Bébé Rose 🩷</div></button>
+  <div class="actions">
+    <button class="btn" id="reset">🔁 Recommencer</button>
+    <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const STEPS=[
+    {id:"avo",emo:"🥑",fr:"Écrase l'avocat",en:"Mash the avocado",msg:"On écrase l'avocat… guacamole vert !",msgEn:"Mash, mash — green guacamole!"},
+    {id:"egg",emo:"🥚",fr:"Ajoute l'œuf",en:"Add egg",msg:"Des tranches d'œuf !",msgEn:"Egg slices!"},
+    {id:"apple",emo:"🍎",fr:"Ajoute la pomme",en:"Add apple",msg:"Des tranches de pomme !",msgEn:"Apple slices!"},
+    {id:"wafer",emo:"🍫",fr:"Ajoute la gaufrette",en:"Add chocolate wafer",msg:"Une gaufrette au chocolat !",msgEn:"A chocolate wafer!"}
+  ];
+  let st={avo:false,egg:false,apple:false,wafer:false}, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now"), bowl=$("bowl"), friend=$("friend");
+
+  function bowlSVG(){
+    let s='<svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg">';
+    s+='<path d="M20 60 Q100 74 180 60 L166 110 Q100 128 34 110 Z" fill="#F2E6D0" stroke="#D8C8A8" stroke-width="3"/>';
+    if(st.avo){ s+='<ellipse cx="100" cy="60" rx="78" ry="16" fill="#8CBF4A"/><ellipse cx="100" cy="58" rx="70" ry="12" fill="#A6D25A"/>';
+      for(let i=0;i<8;i++){ s+='<circle cx="'+(46+i*15)+'" cy="'+(56+(i%2)*4)+'" r="2" fill="#6A9A34" opacity=".6"/>'; } }
+    else { s+='<ellipse cx="100" cy="60" rx="78" ry="16" fill="#E8DCC4"/>'
+      +'<g transform="translate(100 44)"><ellipse rx="22" ry="28" fill="#4A6A2A"/><ellipse rx="17" ry="23" fill="#C6E07A"/><circle cy="4" r="9" fill="#8A5A2B"/></g>'; }
+    if(st.egg){ [[62,50],[86,46]].forEach(p=>{ s+='<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="10" ry="7" fill="#FFFDF4" stroke="#E8E0C8"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#F4C84A"/>'; }); }
+    if(st.apple){ [[112,46],[128,50]].forEach(p=>{ s+='<path d="M'+(p[0]-10)+' '+p[1]+' Q'+p[0]+' '+(p[1]-10)+' '+(p[0]+10)+' '+p[1]+' Z" fill="#FFF4DC" stroke="#E8484A" stroke-width="3"/>'; }); }
+    if(st.wafer){ s+='<g transform="rotate(-20 146 40)"><rect x="136" y="20" width="16" height="36" rx="3" fill="#7A4A28"/><line x1="136" y1="32" x2="152" y2="32" stroke="#5A3418" stroke-width="1.5"/><line x1="136" y1="44" x2="152" y2="44" stroke="#5A3418" stroke-width="1.5"/></g>'; }
+    return s+'</svg>'; }
+  function babySVG(){ return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">'
+    +'<path d="M60 20 L47 12 L47 28 Z" fill="#E85AA0"/><path d="M60 20 L73 12 L73 28 Z" fill="#E85AA0"/><circle cx="60" cy="20" r="4.5" fill="#D0407E"/>'
+    +'<rect x="26" y="24" width="68" height="92" rx="32" fill="#F7A6C8"/>'
+    +'<ellipse cx="48" cy="60" rx="11" ry="13" fill="#fff"/><ellipse cx="74" cy="60" rx="11" ry="13" fill="#fff"/>'
+    +'<circle cx="48" cy="62" r="5" fill="#5a2440"/><circle cx="74" cy="62" r="5" fill="#5a2440"/><circle cx="46" cy="60" r="1.6" fill="#fff"/><circle cx="72" cy="60" r="1.6" fill="#fff"/>'
+    +'<circle cx="34" cy="80" r="7" fill="#fff" opacity=".3"/><circle cx="86" cy="80" r="7" fill="#fff" opacity=".3"/>'
+    +'<ellipse class="mouth" cx="60" cy="92" rx="8" ry="5" fill="#5a2a34"/></svg>'; }
+  function renderSteps(){ const box=$("steps"); box.innerHTML="";
+    STEPS.forEach(sp=>{ const b=document.createElement("button"); b.className="step";
+      b.disabled = st[sp.id] || (sp.id!=="avo" && !st.avo);
+      b.innerHTML='<span class="se">'+sp.emo+'</span><span class="sn">'+sp.fr+'</span>'; b.addEventListener("click",()=>doStep(sp)); box.appendChild(b); }); }
+  function render(){ bowl.innerHTML=bowlSVG(); renderSteps(); friend.classList.toggle("ready",st.avo); }
+
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(type,f0,f1,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type;
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=0.93; a.pitch=1.1; if(frV)a.voice=frV;
+    const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=0.93; b.pitch=1.1; if(enV)b.voice=enV;
+    speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+
+  function doStep(sp){ st[sp.id]=true; render(); bowl.classList.remove("squish"); void bowl.offsetWidth; bowl.classList.add("squish");
+    if(sp.id==="avo") [0,0.15,0.3].forEach(d=>tone("sine",260,160,0.14,0.16,d)); else tone("sine",600,900,0.15,0.12);
+    now.innerHTML=sp.msg+" "+sp.emo+"<small>"+sp.msgEn+"</small>"; now.style.color="#5A8A2A"; say(sp.msg,sp.msgEn); }
+
+  friend.addEventListener("click",()=>{
+    if(!st.avo){ now.innerHTML="Prépare d'abord le guacamole ! 🥑<small>make it first</small>"; now.style.color="#E85AA0"; return; }
+    const extras=[st.egg?"œuf":null,st.apple?"pomme":null,st.wafer?"gaufrette":null].filter(Boolean);
+    friend.classList.add("chomp"); tone("sine",220,95,0.18,0.2); setTimeout(()=>tone("sine",220,95,0.18,0.2),260); setTimeout(()=>friend.classList.remove("chomp"),500);
+    [523,659,784].forEach((f,i)=>tone("triangle",f,f,0.25,0.1,0.5+i*0.09));
+    now.innerHTML="Bébé Rose mange le guacamole ! Miam 😋<small>"+(extras.length?"avec "+extras.join(", ")+" · ":"")+"Baby Pink eats the guacamole!</small>"; now.style.color="#E85AA0";
+    say("Miam ! Bébé Rose adore son guacamole !","Yum! Baby Pink loves her guacamole!");
+    setTimeout(()=>{ st={avo:false,egg:false,apple:false,wafer:false}; render(); },1800);
+  });
+
+  $("reset").addEventListener("click",()=>{ st={avo:false,egg:false,apple:false,wafer:false}; render(); now.innerHTML="Commence par l'avocat 🥑"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  $("fw").innerHTML=babySVG(); render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

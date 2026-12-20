@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Learn French! 🇫🇷</title>
+<style>
+  :root{
+    --bg1:#EFF6FF; --bg2:#F6EFFB; --ink:#3E4360; --cream:#FFFFFF;
+    --fr:#2B5FD0; --shadow:0 10px 24px rgba(70,80,130,.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 500px at 50% -8%,#FFFFFF,var(--bg1) 45%,var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:16px 16px 40px;text-align:center;}
+  h1{font-size:clamp(24px,6vw,42px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 8px;}
+
+  /* mascotte */
+  .mascot-row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:6px 0 4px;}
+  .mascot{width:clamp(96px,26vw,120px);}
+  .mascot svg{width:100%;height:auto;display:block;}
+  .custom{display:flex;flex-direction:column;gap:6px;}
+  .cbtn{border:none;cursor:pointer;border-radius:14px;padding:8px 12px;font-weight:800;font-size:13px;
+    background:#fff;box-shadow:0 4px 10px rgba(70,80,130,.12);color:var(--ink);}
+  .cbtn:active{transform:scale(.95);}
+  .hi{font-weight:800;font-size:14px;opacity:.7;}
+
+  /* onglets catégories */
+  .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0;}
+  .tab{border:none;cursor:pointer;border-radius:16px;padding:9px 13px;font-weight:800;font-size:14px;
+    background:#fff;color:var(--ink);box-shadow:0 4px 10px rgba(70,80,130,.12);transition:transform .1s ease;}
+  .tab:active{transform:scale(.95);}
+  .tab.active{background:#FBD46A;color:#5a4a2b;}
+  .tab:focus-visible,.card:focus-visible,.cbtn:focus-visible,.btn:focus-visible{outline:3px solid #8FB6EC;outline-offset:2px;}
+
+  /* cartes de mots */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:6px 0 16px;}
+  @media(min-width:520px){ .cards{grid-template-columns:repeat(3,1fr);} }
+  .card{border:none;cursor:pointer;border-radius:20px;padding:14px 8px 12px;background:var(--cream);
+    box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);
+    transition:transform .1s ease;}
+  .card:active{transform:scale(.95);}
+  .card .emo{font-size:clamp(34px,9vw,46px);line-height:1;}
+  .card .en{font-weight:800;font-size:clamp(15px,4vw,18px);}
+  .card .fr{font-weight:900;font-size:clamp(15px,4vw,18px);color:var(--fr);min-height:1.2em;
+    opacity:0;transition:opacity .3s ease;}
+  .card.shown .fr{opacity:1;}
+  .card .fr::before{content:"🇫🇷 ";}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:16px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(70,80,130,.14);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(70,80,130,.14);}
+
+  footer{margin-top:22px;font-size:14px;opacity:.62;font-weight:700;}
+
+  @media (prefers-reduced-motion: reduce){ .card,.tab{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Learn French! 🇫🇷</h1>
+    <p class="subtitle">Tap a word to hear it in French — Touche un mot pour l'entendre !</p>
+
+    <div class="mascot-row">
+      <div class="mascot" id="mascot" aria-hidden="true"></div>
+      <div class="custom">
+        <span class="hi" id="hi">Bonjour !</span>
+        <button class="cbtn" id="hair">💇 Hair</button>
+        <button class="cbtn" id="skin">🖐️ Skin</button>
+        <button class="cbtn" id="dress">👗 Dress</button>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    <div class="cards" id="cards"></div>
+
+    <div class="actions">
+      <button class="btn" id="sound" aria-pressed="true">🔊 Sound</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const CATS=[
+    {id:"greet", label:"👋 Hello", items:[
+      {emo:"👋",en:"Hello",fr:"Bonjour"},{emo:"🙂",en:"Hi",fr:"Salut"},{emo:"👋",en:"Goodbye",fr:"Au revoir"},
+      {emo:"🙏",en:"Thank you",fr:"Merci"},{emo:"😊",en:"Please",fr:"S'il te plaît"},{emo:"✅",en:"Yes",fr:"Oui"},
+      {emo:"❌",en:"No",fr:"Non"},{emo:"🌙",en:"Good night",fr:"Bonne nuit"}]},
+    {id:"num", label:"🔢 Numbers", items:[
+      {emo:"1️⃣",en:"One",fr:"Un"},{emo:"2️⃣",en:"Two",fr:"Deux"},{emo:"3️⃣",en:"Three",fr:"Trois"},
+      {emo:"4️⃣",en:"Four",fr:"Quatre"},{emo:"5️⃣",en:"Five",fr:"Cinq"},{emo:"6️⃣",en:"Six",fr:"Six"},
+      {emo:"7️⃣",en:"Seven",fr:"Sept"},{emo:"8️⃣",en:"Eight",fr:"Huit"},{emo:"9️⃣",en:"Nine",fr:"Neuf"},
+      {emo:"🔟",en:"Ten",fr:"Dix"}]},
+    {id:"color", label:"🎨 Colors", items:[
+      {emo:"🔴",en:"Red",fr:"Rouge"},{emo:"🟠",en:"Orange",fr:"Orange"},{emo:"🟡",en:"Yellow",fr:"Jaune"},
+      {emo:"🟢",en:"Green",fr:"Vert"},{emo:"🔵",en:"Blue",fr:"Bleu"},{emo:"🟣",en:"Purple",fr:"Violet"},
+      {emo:"🌸",en:"Pink",fr:"Rose"},{emo:"🟤",en:"Brown",fr:"Marron"},{emo:"⚫",en:"Black",fr:"Noir"},
+      {emo:"⚪",en:"White",fr:"Blanc"}]},
+    {id:"animal", label:"🐾 Animals", items:[
+      {emo:"🐱",en:"Cat",fr:"Chat"},{emo:"🐶",en:"Dog",fr:"Chien"},{emo:"🐦",en:"Bird",fr:"Oiseau"},
+      {emo:"🐟",en:"Fish",fr:"Poisson"},{emo:"🐴",en:"Horse",fr:"Cheval"},{emo:"🐰",en:"Rabbit",fr:"Lapin"},
+      {emo:"🐄",en:"Cow",fr:"Vache"},{emo:"🐻",en:"Bear",fr:"Ours"}]},
+    {id:"food", label:"🍎 Food", items:[
+      {emo:"🍎",en:"Apple",fr:"Pomme"},{emo:"🍌",en:"Banana",fr:"Banane"},{emo:"🍞",en:"Bread",fr:"Pain"},
+      {emo:"🥛",en:"Milk",fr:"Lait"},{emo:"💧",en:"Water",fr:"Eau"},{emo:"🧀",en:"Cheese",fr:"Fromage"},
+      {emo:"🍦",en:"Ice cream",fr:"Glace"},{emo:"🍪",en:"Cookie",fr:"Biscuit"}]},
+    {id:"family", label:"👪 Family", items:[
+      {emo:"👩",en:"Mom",fr:"Maman"},{emo:"👨",en:"Dad",fr:"Papa"},{emo:"👧",en:"Sister",fr:"Sœur"},
+      {emo:"👦",en:"Brother",fr:"Frère"},{emo:"👵",en:"Grandma",fr:"Mamie"},{emo:"👴",en:"Grandpa",fr:"Papi"},
+      {emo:"👶",en:"Baby",fr:"Bébé"}]},
+    {id:"body", label:"🧍 Body", items:[
+      {emo:"🧠",en:"Head",fr:"Tête"},{emo:"✋",en:"Hand",fr:"Main"},{emo:"🦶",en:"Foot",fr:"Pied"},
+      {emo:"👁️",en:"Eye",fr:"Œil"},{emo:"👃",en:"Nose",fr:"Nez"},{emo:"👄",en:"Mouth",fr:"Bouche"}]},
+    {id:"feel", label:"😊 Feelings", items:[
+      {emo:"😊",en:"Happy",fr:"Content"},{emo:"😢",en:"Sad",fr:"Triste"},{emo:"😴",en:"Tired",fr:"Fatigué"},
+      {emo:"😋",en:"Hungry",fr:"J'ai faim"},{emo:"🥰",en:"I love you",fr:"Je t'aime"}]},
+  ];
+
+  let soundOn=true, currentCat=CATS[0].id;
+
+  /* ---- voix française ---- */
+  let frVoice=null;
+  function loadVoice(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoice(); speechSynthesis.onvoiceschanged=loadVoice; }
+  function sayFr(text){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text);
+      u.lang="fr-FR"; u.rate=0.85; u.pitch=1.05; if(frVoice)u.voice=frVoice; speechSynthesis.speak(u);
+    }catch(e){} }
+
+  /* ---- mascotte personnalisable ---- */
+  const SKINS=["#FFE0BD","#F3C9A6","#E0A878","#C68642","#8D5524"];
+  const HAIRS=["#3B2A1A","#6B4423","#C9A24B","#111111","#A0522D","#E8B04B","#C0518F"];
+  const DRESSES=["#F58FBE","#9B6BD6","#54C071","#4C93E0","#F4CE2E","#F39A3E","#E86A6A"];
+  let si=1,hi=0,di=0;
+  const mascot=document.getElementById("mascot");
+  function drawMascot(){
+    const skin=SKINS[si], hair=HAIRS[hi], dress=DRESSES[di];
+    mascot.innerHTML=
+      '<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">'
+      +'<path d="M60 78 L92 140 L28 140 Z" fill="'+dress+'"/>'
+      +'<rect x="40" y="70" width="40" height="20" rx="8" fill="'+skin+'"/>'
+      +'<path d="M28 44 Q28 12 60 12 Q92 12 92 44 L92 66 Q92 50 78 50 L42 50 Q28 50 28 66 Z" fill="'+hair+'"/>'
+      +'<circle cx="60" cy="46" r="26" fill="'+skin+'"/>'
+      +'<path d="M34 40 Q34 14 60 14 Q86 14 86 40 Q78 30 60 30 Q42 30 34 40 Z" fill="'+hair+'"/>'
+      +'<circle cx="50" cy="46" r="3.4" fill="#3a2a30"/>'
+      +'<circle cx="70" cy="46" r="3.4" fill="#3a2a30"/>'
+      +'<circle cx="46" cy="52" r="3" fill="#F5A9C0" opacity=".6"/>'
+      +'<circle cx="74" cy="52" r="3" fill="#F5A9C0" opacity=".6"/>'
+      +'<path d="M52 56 Q60 62 68 56" stroke="#b5566e" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+      +'</svg>';
+  }
+  drawMascot();
+  document.getElementById("skin").addEventListener("click",()=>{ si=(si+1)%SKINS.length; drawMascot(); });
+  document.getElementById("hair").addEventListener("click",()=>{ hi=(hi+1)%HAIRS.length; drawMascot(); });
+  document.getElementById("dress").addEventListener("click",()=>{ di=(di+1)%DRESSES.length; drawMascot(); });
+
+  /* ---- onglets + cartes ---- */
+  const tabs=document.getElementById("tabs");
+  const cards=document.getElementById("cards");
+
+  function renderCards(cat){
+    cards.innerHTML="";
+    CATS.find(c=>c.id===cat).items.forEach(it=>{
+      const b=document.createElement("button");
+      b.className="card"; b.setAttribute("aria-label",it.en+" is "+it.fr+" in French");
+      b.innerHTML='<span class="emo">'+it.emo+'</span><span class="en">'+it.en+'</span><span class="fr">'+it.fr+'</span>';
+      b.addEventListener("click",()=>{ b.classList.add("shown"); sayFr(it.fr); });
+      cards.appendChild(b);
+    });
+  }
+  CATS.forEach((c,i)=>{
+    const t=document.createElement("button");
+    t.className="tab"+(i===0?" active":""); t.id="tab-"+c.id; t.textContent=c.label;
+    t.addEventListener("click",()=>{
+      currentCat=c.id;
+      document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+      t.classList.add("active"); renderCards(c.id);
+    });
+    tabs.appendChild(t);
+  });
+
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Sound":"🔇 Silent";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderCards(currentCat);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

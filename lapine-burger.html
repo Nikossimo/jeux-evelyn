@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>La lapine et les burgers · Bunny Burgers</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#5a3b4c;
+    background:linear-gradient(170deg,#fff0f6,#fff4e2);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffd9;font-size:23px;box-shadow:0 4px 0 #efcfd9;flex:none}
+  #count{margin-left:auto;background:#ffffffd9;border-radius:24px;padding:6px 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #efcfd9}
+  #msg{text-align:center;padding:8px 12px 0;min-height:70px}
+  #fr{font-size:clamp(18px,4.4vw,26px);font-weight:800}
+  #en{font-size:clamp(14px,3.3vw,19px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  #floor{position:absolute;left:0;right:0;bottom:0;height:30%;background:#ffe2c4;border-top:6px solid #f5cba0}
+  #bunny{position:absolute;left:50%;bottom:22%;width:clamp(200px,58vmin,330px);transform:translateX(-50%);transform-origin:50% 100%}
+  #plate{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);display:flex;gap:6px;background:#fff;border-radius:50px;padding:8px 14px;box-shadow:0 5px 0 #efcfd9}
+  .burger{font-size:clamp(36px,10vw,52px);cursor:pointer;line-height:1}
+  .burger.gone{visibility:hidden}
+  .fx{position:absolute;font-size:30px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);background:#ff8fb8;color:#fff;font-size:22px;font-weight:800;border-radius:24px;padding:13px 26px;box-shadow:0 5px 0 #d1668f;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:54px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.7;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🍔 0 / 5</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="floor"></div>
+    <svg id="bunny" viewBox="0 0 240 260">
+      <ellipse cx="92" cy="40" rx="16" ry="40" fill="#ffa3c6" transform="rotate(-12 92 40)"/><ellipse cx="148" cy="40" rx="16" ry="40" fill="#ffa3c6" transform="rotate(12 148 40)"/>
+      <ellipse cx="92" cy="42" rx="7" ry="28" fill="#ffd6e6" transform="rotate(-12 92 42)"/><ellipse cx="148" cy="42" rx="7" ry="28" fill="#ffd6e6" transform="rotate(12 148 42)"/>
+      <ellipse id="body" cx="120" cy="190" rx="56" ry="56" fill="#ffb3d0"/>
+      <ellipse id="belly" cx="120" cy="198" rx="34" ry="36" fill="#ffe3ee"/>
+      <ellipse id="footL" cx="88" cy="244" rx="22" ry="12" fill="#ffa3c6"/><ellipse id="footR" cx="152" cy="244" rx="22" ry="12" fill="#ffa3c6"/>
+      <ellipse id="head" cx="120" cy="104" rx="56" ry="50" fill="#ffb3d0"/>
+      <ellipse cx="100" cy="98" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="140" cy="98" rx="7" ry="9" fill="#3a2a2a"/><circle cx="102" cy="94" r="2.5" fill="#fff"/><circle cx="142" cy="94" r="2.5" fill="#fff"/>
+      <ellipse id="cheekL" cx="88" cy="116" rx="9" ry="7" fill="#ff7fae" opacity=".55"/><ellipse id="cheekR" cx="152" cy="116" rx="9" ry="7" fill="#ff7fae" opacity=".55"/>
+      <ellipse cx="120" cy="112" rx="6" ry="4.5" fill="#e8667a"/>
+      <ellipse id="mouth" cx="120" cy="126" rx="7" ry="4" fill="#9a3d5a"/>
+    </svg>
+    <div id="plate"></div>
+    <div id="hand">👆</div>
+    <button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const N=5;let soundOn=true,line=['',''],eaten=0,busy=false,idleT=null;
+let ac=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const sChomp=()=>{for(let i=0;i<3;i++)tone(260,.08,'triangle',.14,i*.16,180);};
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.15,i*.09));
+const sBoing=()=>tone(180,.35,'sine',.18,0,420);
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.92;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-15)+'px';s.style.top=(y-15)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=50+Math.random()*100;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}}
+/* la lapine s'arrondit à chaque burger */
+function grow(n){
+  const k=n/N;
+  $('body').setAttribute('rx',56+44*k);$('body').setAttribute('ry',56+20*k);$('body').setAttribute('cy',190-6*k);
+  $('belly').setAttribute('rx',34+34*k);$('belly').setAttribute('ry',36+14*k);
+  $('footL').setAttribute('cx',88-18*k);$('footR').setAttribute('cx',152+18*k);
+  $('head').setAttribute('rx',56+8*k);
+  ['cheekL','cheekR'].forEach(id=>{$(id).setAttribute('rx',9+6*k);$(id).setAttribute('ry',7+5*k);$(id).setAttribute('opacity',.55+.3*k);});
+}
+function mouth(open){const m=$('mouth');m.setAttribute('ry',open?12:4);m.setAttribute('rx',open?11:7);}
+function start(){
+  eaten=0;busy=false;grow(0);$('go').style.display='none';$('count').textContent=`🍔 0 / ${N}`;
+  const p=$('plate');p.style.display='flex';p.innerHTML='';
+  for(let i=0;i<N;i++){const b=document.createElement('span');b.className='burger';b.textContent='🍔';b.onclick=()=>{unlock();feed(b);};p.appendChild(b);}
+  talk('La lapine rose a très faim ! Touche un burger pour le lui donner !','The pink bunny is very hungry! Tap a burger to feed her!');
+  setTimeout(hint,2200);
+}
+function feed(b){
+  if(busy||b.classList.contains('gone'))return;busy=true;clearHint();
+  b.classList.add('gone');const a=rel(b),m=rel($('mouth'));
+  const f=document.createElement('div');f.className='fx';f.textContent='🍔';f.style.fontSize='46px';f.style.left=(a.x-23)+'px';f.style.top=(a.y-23)+'px';stage.appendChild(f);
+  mouth(true);
+  f.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${(m.x-a.x)/2}px,${(m.y-a.y)/2-80}px) scale(1.2)`},{transform:`translate(${m.x-a.x}px,${m.y-a.y}px) scale(.3)`,opacity:.4}],{duration:RM?150:700,easing:'ease-in-out'})
+   .onfinish=()=>{f.remove();sChomp();mouth(false);eaten++;grow(eaten);$('count').textContent=`🍔 ${eaten} / ${N}`;
+     $('bunny').animate([{transform:'translateX(-50%) scale(1)'},{transform:'translateX(-50%) scale(1.08,.94)'},{transform:'translateX(-50%) scale(1)'}],{duration:350,iterations:2});
+     burst(m.x,m.y,['😋','✨','💗'],6);
+     const L=[['Miam ! Encore !','Yum! More!'],['Trop bon, ce burger !','This burger is so good!'],['Mon ventre devient tout rond !','My tummy is getting round!'],['Encore un dernier !','One last one!']];
+     if(eaten<N){talk(L[eaten-1][0],L[eaten-1][1]);busy=false;idle();}
+     else setTimeout(finish,700);};
+}
+function finish(){
+  $('plate').style.display='none';sWin();
+  const b=$('bunny');
+  b.animate([{transform:'translateX(-50%) translateY(0) scale(1)'},{transform:'translateX(-50%) translateY(-60px) scale(.95,1.05)',offset:.3},{transform:'translateX(-50%) translateY(0) scale(1.1,.9)',offset:.55},{transform:'translateX(-50%) translateY(-25px)',offset:.75},{transform:'translateX(-50%) translateY(0) scale(1)'}],{duration:RM?300:1400,iterations:2});
+  sBoing();setTimeout(sBoing,700);
+  const r=rel(b);burst(r.x,r.y,['💗','💖','🍔','✨','🐰'],22);
+  talk('Ta-da ! La lapine rose est toute ronde et toute contente ! Boing boing ! Bravo Evelyn !','Ta-da! The pink bunny is all round and happy! Boing boing! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},3000);
+}
+$('bunny').addEventListener('pointerdown',()=>{unlock();if(eaten>=N){sBoing();$('bunny').animate([{transform:'translateX(-50%) translateY(0)'},{transform:'translateX(-50%) translateY(-40px)'},{transform:'translateX(-50%) translateY(0)'}],{duration:500});}});
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,6000);}
+function hint(){if(eaten>=N)return;clearHint();const b=document.querySelector('.burger:not(.gone)');if(!b)return;const r=rel(b),h=$('hand');
+  h.style.left=(r.x-18)+'px';h.style.top=(r.y-10)+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:900,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

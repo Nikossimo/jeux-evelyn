@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Glaces à l'eau aux fruits · Fruit Popsicles</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#5a2a3a;
+    background:linear-gradient(180deg,#e9f7ff 0%,#fff0f6 55%,#ffd9e8 100%);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#fff;font-size:23px;box-shadow:0 4px 0 #f3a6c8;flex:none}
+  #count{margin-left:auto;background:#fff;border-radius:24px;padding:6px 14px;font-size:18px;font-weight:800;box-shadow:0 4px 0 #f3a6c8;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:84px;box-shadow:0 3px 0 #f3a6c8}
+  #fr{font-size:clamp(16px,4.2vw,23px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,16px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  svg{display:block;overflow:visible;width:100%}
+  #chef{position:absolute;left:3%;top:1%;width:min(24%,100px);text-align:center;font-size:12px}
+  #blender{position:absolute;left:30%;top:0;width:min(22%,90px);cursor:pointer}
+  #freezer{position:absolute;right:3%;top:1%;width:min(36%,140px);cursor:pointer}
+  #mold{position:absolute;left:50%;top:25%;width:min(78%,320px);transform:translateX(-50%);cursor:pointer}
+  #babies{position:absolute;left:2%;right:2%;bottom:17%;display:flex;justify-content:space-around}
+  .bb{position:relative;width:min(26%,100px);text-align:center;cursor:pointer;font-size:12px}
+  .pop{position:absolute;right:-14%;top:-8%;width:40%;z-index:3}
+  #fruits{position:absolute;left:3%;right:3%;bottom:2%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .fr{background:#fff;border-radius:16px;padding:5px 2px;box-shadow:0 4px 0 #f3a6c8;display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:13px;line-height:1.1}
+  .fr .e{font-size:28px}.fr small{font-weight:600;opacity:.6;font-size:11px}
+  .fr.used{opacity:.3;pointer-events:none}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:30%;transform:translateX(-50%);background:#ff5fa0;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #d23f80;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🍭 0 / 3</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="chef"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g class="eyes"><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <path d="M42 30 q-10 -26 14 -22 q14 -18 28 0 q24 -4 14 22z" fill="#fff" stroke="#f3c" stroke-width="0"/><rect x="42" y="26" width="56" height="12" rx="5" fill="#fff" stroke="#ffd1e0" stroke-width="2"/></svg><b>Lapin rose</b></div>
+    <div id="blender"><svg viewBox="0 0 100 150">
+      <defs><clipPath id="jarC"><path d="M22 10 L78 10 L72 92 L28 92Z"/></clipPath></defs>
+      <g clip-path="url(#jarC)"><rect id="bLiq" x="0" y="92" width="100" height="90" fill="#7cc95a"/><text id="bFruit" x="50" y="80" font-size="34" text-anchor="middle"></text></g>
+      <path d="M22 10 L78 10 L72 92 L28 92Z" fill="#dff3ff" fill-opacity=".35" stroke="#9fb6c9" stroke-width="4"/>
+      <rect x="18" y="2" width="64" height="10" rx="4" fill="#ff8fc0"/>
+      <path d="M26 92 L74 92 L82 136 L18 136Z" fill="#ff8fc0"/><circle cx="50" cy="114" r="8" fill="#fff"/>
+      <g id="blade"><line x1="38" y1="88" x2="62" y2="88" stroke="#8a97a3" stroke-width="4"/></g></svg></div>
+    <div id="freezer"><svg viewBox="0 0 140 120" id="frzSvg" opacity=".35">
+      <rect x="4" y="4" width="132" height="112" rx="16" fill="#e2f3ff" stroke="#9cc8ea" stroke-width="4"/><text x="70" y="62" font-size="38" text-anchor="middle">❄️</text>
+      <text x="70" y="96" font-size="14" font-weight="800" text-anchor="middle" fill="#4a86b8">congélateur</text>
+      <rect x="20" y="102" width="100" height="8" rx="4" fill="none" stroke="#9cc8ea" stroke-width="2"/><rect id="fBar" x="20" y="102" width="0" height="8" rx="4" fill="#7ec8ff"/></svg></div>
+    <div id="mold"><svg viewBox="0 0 300 140">
+      <rect x="4" y="18" width="292" height="118" rx="22" fill="#ffe2ee" stroke="#ffb3cf" stroke-width="4"/>
+      <g id="slots"></g></svg></div>
+    <div id="babies"><div class="bb" data-b="0"><div class="pop" id="bp0"></div><svg viewBox="0 0 140 150">
+      <ellipse cx="70" cy="122" rx="46" ry="22" fill="#4f9e5a"/>
+      <path d="M38 120 l16 -10 16 10 16 -10 16 10" stroke="#7cc47f" stroke-width="4" fill="none" stroke-linejoin="round"/>
+      <circle cx="46" cy="56" r="20" fill="#7cc95a"/><circle cx="94" cy="56" r="20" fill="#7cc95a"/>
+      <ellipse cx="70" cy="90" rx="48" ry="38" fill="#7cc95a"/>
+      <ellipse cx="70" cy="104" rx="26" ry="16" fill="#d2efb8"/>
+      <g><circle cx="46" cy="54" r="12" fill="#fff"/><circle cx="94" cy="54" r="12" fill="#fff"/>
+        <circle cx="48" cy="56" r="7" fill="#2e3a24"/><circle cx="92" cy="56" r="7" fill="#2e3a24"/><circle cx="50" cy="52" r="2.5" fill="#fff"/><circle cx="94" cy="52" r="2.5" fill="#fff"/></g>
+      <path d="M70 38 q-3 -12 7 -16 q3 10 -7 16z" fill="#b5e36a"/>
+      <ellipse class="mo" cx="70" cy="100" rx="5" ry="3" fill="#3f5a2a"/>
+      <circle cx="36" cy="94" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="104" cy="94" r="7" fill="#ff8fb8" opacity=".5"/>
+    </svg><b>Bébé Sprout</b></div><div class="bb" data-b="1"><div class="pop" id="bp1"></div><svg viewBox="0 0 140 150">
+      <circle cx="28" cy="56" r="20" fill="#c3cad1"/><circle cx="30" cy="58" r="11" fill="#eef1f4"/>
+      <ellipse cx="118" cy="80" rx="16" ry="8" fill="#e9dcd7" transform="rotate(-25 118 80)"/>
+      <ellipse cx="70" cy="90" rx="50" ry="48" fill="#cdd3da"/>
+      <g fill="#f4f6f8" stroke="#dfe4ea" stroke-width="2"><circle cx="54" cy="50" r="10"/><circle cx="70" cy="45" r="11"/><circle cx="86" cy="50" r="10"/></g>
+      <ellipse cx="70" cy="110" rx="26" ry="18" fill="#eef1f4"/>
+      <g><ellipse cx="52" cy="88" rx="8" ry="10" fill="#2e3238"/><ellipse cx="88" cy="88" rx="8" ry="10" fill="#2e3238"/><circle cx="55" cy="84" r="3" fill="#fff"/><circle cx="91" cy="84" r="3" fill="#fff"/></g>
+      <ellipse cx="70" cy="102" rx="7" ry="6" fill="#6b727b"/>
+      <ellipse class="mo" cx="70" cy="115" rx="5" ry="3" fill="#5a4a4a"/>
+      <circle cx="42" cy="104" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="98" cy="104" r="7" fill="#ff8fb8" opacity=".5"/>
+    </svg><b>Bébé Pearl</b></div><div class="bb" data-b="2"><div class="pop" id="bp2"></div><svg viewBox="0 0 140 150">
+      <path d="M34 60 L28 22 L60 44Z" fill="#ff7f6e"/><path d="M36 52 L33 32 L50 44Z" fill="#ffc7bd"/>
+      <ellipse cx="98" cy="34" rx="11" ry="28" fill="#ff7f6e" transform="rotate(14 98 34)"/><ellipse cx="98" cy="36" rx="5" ry="18" fill="#ffc7bd" transform="rotate(14 98 36)"/>
+      <ellipse cx="70" cy="90" rx="50" ry="48" fill="#ff8f7f"/>
+      <ellipse cx="70" cy="108" rx="26" ry="20" fill="#ffd9d2"/>
+      <path d="M70 46 q-10 8 -2 16 q8 4 8 -6" stroke="#ff6a57" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <g><ellipse cx="52" cy="88" rx="8" ry="10" fill="#3a2a2a"/><ellipse cx="88" cy="88" rx="8" ry="10" fill="#3a2a2a"/><circle cx="55" cy="84" r="3" fill="#fff"/><circle cx="91" cy="84" r="3" fill="#fff"/></g>
+      <ellipse cx="70" cy="102" rx="5" ry="4" fill="#e8667a"/>
+      <ellipse class="mo" cx="70" cy="112" rx="5" ry="3" fill="#7a3d3d"/>
+      <circle cx="42" cy="104" r="7" fill="#ff5f8f" opacity=".5"/><circle cx="98" cy="104" r="7" fill="#ff5f8f" opacity=".5"/>
+      <path d="M62 128 q8 8 16 0" stroke="#fff" stroke-width="0" fill="none"/>
+    </svg><b>Bébé Coral</b></div></div>
+    <div id="fruits">
+      <button class="fr" data-i="0"><span class="e">🥝</span>kiwi vert<small>green kiwi</small></button>
+      <button class="fr" data-i="1"><span class="e">🍓</span>fraise rouge<small>red strawberry</small></button>
+      <button class="fr" data-i="2"><span class="e">🍉</span>pastèque rose<small>pink watermelon</small></button>
+    </div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const F=[['🥝','kiwi','kiwi','vert','green','#6cc04a','#3f8a2a'],['🍓','fraise','strawberry','rouge','red','#ef3b4f','#b8202f'],['🍉','pastèque','watermelon','rose','pink','#ff7fa8','#e0507f']];
+const B=['bébé Sprout','bébé Pearl','bébé Coral'],BE=['baby Sprout','baby Pearl','baby Coral'];
+let soundOn=true,line=['',''],ac=null,state='pick',cur=-1,blendN=0,filled=0,order=[],given=0,licks=[0,0,0],idleT=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const sWhirr=()=>{tone(120,.5,'sawtooth',.06,0,260);};
+const sPour=()=>{for(let k=0;k<5;k++)tone(650-k*60,.08,'sine',.08,k*.07);};
+const sPop=()=>tone(300,.15,'sine',.15,0,900);
+const sLick=()=>{tone(900,.08,'triangle',.06,0,600);tone(700,.08,'triangle',.06,.1,500);};
+const sYay=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.2,'sine',.12,k*.13));};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+function hop(el){if(!RM)el.animate([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:400});}
+function mouth(k){const m=document.querySelector(`.bb[data-b="${k}"] .mo`);const rx=m.getAttribute('rx'),ry=m.getAttribute('ry');m.setAttribute('rx',8);m.setAttribute('ry',6);setTimeout(()=>{m.setAttribute('rx',rx);m.setAttribute('ry',ry);},500);}
+function popSVG(c,d,id,frost){return `<svg viewBox="0 0 70 130"><defs><clipPath id="${id}"><rect x="5" y="2" width="60" height="96" rx="28"/></clipPath></defs>
+  <rect class="stick" x="28" y="80" width="14" height="48" rx="6" fill="#e3b77a" opacity="0"/>
+  <rect x="5" y="2" width="60" height="96" rx="28" fill="#fff" fill-opacity=".55" stroke="#ffb3cf" stroke-width="3"/>
+  <g clip-path="url(#${id})"><rect class="liq" x="0" y="100" width="70" height="0" fill="${c}"/><rect class="bite" x="0" y="-60" width="70" height="0" fill="#fff0f6"/></g>
+  <ellipse class="shine" cx="22" cy="30" rx="6" ry="14" fill="#fff" opacity="0"/><text class="frost" x="35" y="54" font-size="20" text-anchor="middle" opacity="0">❄️</text></svg>`;}
+function buildSlots(){$('slots').innerHTML=[0,1,2].map(k=>`<foreignObject x="${20+k*95}" y="10" width="70" height="130"><div xmlns="http://www.w3.org/1999/xhtml" class="slot" data-k="${k}" style="width:70px;height:130px">${popSVG('#ccc','#999','sc'+k)}</div></foreignObject>`).join('');}
+/* 1. choisir un fruit */
+document.querySelectorAll('.fr').forEach(b=>b.onclick=()=>{unlock();clearHint();idle();if(state!=='pick')return;const i=+b.dataset.i;cur=i;b.classList.add('used');state='wait';
+  const r=rel(b),t=rel($('blender')),f=document.createElement('div');f.className='fx';f.textContent=F[i][0];f.style.fontSize='40px';f.style.left=(r.x-20)+'px';f.style.top=(r.y-20)+'px';stage.appendChild(f);
+  f.animate([{transform:'translate(0,0)'},{transform:`translate(${t.x-r.x}px,${t.y-r.y-20}px) rotate(-30deg)`}],{duration:RM?100:700,fill:'forwards'}).onfinish=()=>{f.remove();
+    $('bFruit').textContent=F[i][0];$('bLiq').setAttribute('fill',F[i][5]);$('bLiq').setAttribute('y',92);blendN=0;state='blend';hop($('chef'));
+    talk(`J'ai le ${F[i][1]} ${F[i][3]} ! Touche le mixeur trois fois !`,`I got ${F[i][4]} ${F[i][2]}! Tap the blender three times!`);hint();};});
+$('blender').onclick=()=>{unlock();clearHint();idle();const r=rel($('blender'));
+  if(state==='blend'){blendN++;sWhirr();if(!RM)$('blender').animate([{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],{duration:300});
+    $('bLiq').setAttribute('y',92-blendN*24);$('bFruit').setAttribute('opacity',1-blendN/3);burst(r.x,r.y,[F[cur][0],'💫'],4);
+    if(blendN<3)talk(['Vrrr !','Vrrr vrrr !'][blendN-1],['Whirr!','Whirr whirr!'][blendN-1]);
+    else{state='pour';talk(`Un jus tout ${F[cur][3]} ! Touche le mixeur pour verser dans le moule !`,`An all ${F[cur][4]} juice! Tap the blender to pour into the mold!`);hint();}}
+  else if(state==='pour'){state='wait';sPour();const k=filled,slot=document.querySelector(`.slot[data-k="${k}"]`),liq=slot.querySelector('.liq');liq.setAttribute('fill',F[cur][5]);
+    $('bLiq').setAttribute('y',92);$('bFruit').textContent='';$('bFruit').setAttribute('opacity',1);
+    liq.animate([{y:'100px',height:'0px'},{y:'2px',height:'98px'}],{duration:RM?100:1000,fill:'forwards'});liq.setAttribute('y',2);liq.setAttribute('height',98);
+    order.push(cur);filled++;$('count').textContent=`🍭 ${filled} / 3`;const s=rel(slot);burst(s.x,s.y,['💧','✨'],5);
+    setTimeout(()=>{if(filled<3){state='pick';talk(`Une case ${F[cur][3]} ! Choisis un autre fruit !`,`One ${F[cur][4]} slot! Pick another fruit!`);hint();}
+      else{state='toFreezer';$('frzSvg').setAttribute('opacity',1);talk('Les trois cases sont pleines : vert, rouge et rose ! Touche le moule pour le mettre au congélateur !','All three slots are full: green, red and pink! Tap the mold to put it in the freezer!');hint();}},RM?150:1100);}};
+$('mold').onclick=e=>{unlock();clearHint();idle();
+  if(state==='toFreezer'){state='wait';document.querySelectorAll('.stick').forEach(s=>s.setAttribute('opacity',1));
+    const m=$('mold'),a=rel(m),b=rel($('freezer'));m.animate([{transform:'translateX(-50%) scale(1)',opacity:1},{transform:`translateX(-50%) translate(${b.x-a.x}px,${b.y-a.y}px) scale(.3)`,opacity:0}],{duration:RM?100:800,fill:'forwards'});m.style.pointerEvents='none';
+    talk('Les bâtonnets, et hop, au congélateur ! Brrr, il fait tout froid !','Sticks in, and into the freezer! Brrr, so cold!');let t=0;
+    setTimeout(()=>{const iv=setInterval(()=>{t++;$('fBar').setAttribute('width',t*10);burst(b.x,b.y,['❄️'],1);if(t>=10){clearInterval(iv);tone(880,.2,'sine',.12);state='unfreeze';
+      talk('Ding ! Les glaces sont gelées ! Touche le congélateur pour les sortir !','Ding! The popsicles are frozen! Tap the freezer to take them out!');hint();}},RM?120:400);},RM?150:900);}
+  else if(state==='give'){const sl=e.target.closest('.slot');if(sl)give(+sl.dataset.k);}};
+$('freezer').onclick=()=>{unlock();clearHint();idle();if(state!=='unfreeze')return;state='give';const m=$('mold');m.getAnimations().forEach(a=>a.cancel());m.style.pointerEvents='';
+  document.querySelectorAll('.slot').forEach(s=>{s.querySelector('.frost').setAttribute('opacity',1);s.querySelector('.shine').setAttribute('opacity',.6);});
+  if(!RM)m.animate([{transform:'translateX(-50%) scale(.3)'},{transform:'translateX(-50%) scale(1.06)'},{transform:'translateX(-50%) scale(1)'}],{duration:600});sPop();
+  talk('Trois glaces à l\'eau ! Touche une glace pour la donner à un bébé !','Three popsicles! Tap a popsicle to give it to a baby!');hint();};
+function give(k){const sl=document.querySelector(`.slot[data-k="${k}"]`);if(!sl||sl.dataset.gone)return;sl.dataset.gone=1;const b=given,f=order[k];given++;sPop();
+  const a=rel(sl),t=rel($('bp'+b));sl.style.opacity=0;$('bp'+b).innerHTML=popSVG(F[f][5],F[f][6],'bpc'+b);const p=$('bp'+b);
+  p.querySelectorAll('.stick').forEach(s=>s.setAttribute('opacity',1));p.querySelector('.liq').setAttribute('y',2);p.querySelector('.liq').setAttribute('height',98);p.querySelector('.shine').setAttribute('opacity',.6);
+  if(!RM)p.animate([{transform:`translate(${a.x-t.x}px,${a.y-t.y}px)`},{transform:'translate(0,0)'}],{duration:600});
+  hop(document.querySelector(`.bb[data-b="${b}"]`));mouth(b);
+  talk(`Une glace ${F[f][1]} ${F[f][3]} pour ${B[b]} ! Touche ${B[b]} pour lécher !`,`A ${F[f][4]} ${F[f][2]} popsicle for ${BE[b]}! Tap ${BE[b]} to lick it!`);
+  if(given===3)state='eat';else state='give';if(state==='give'){}hint();}
+document.querySelectorAll('.bb').forEach(el=>el.onclick=()=>{unlock();clearHint();idle();const k=+el.dataset.b;
+  if(!(state==='give'||state==='eat')||k>=given||licks[k]>=3){hop(el);tone(600+k*120,.12,'sine',.1);return;}
+  licks[k]++;sLick();mouth(k);hop(el);const p=$('bp'+k),bt=p.querySelector('.bite');bt.setAttribute('y',-60);bt.setAttribute('height',60+licks[k]*26-1);
+  if(licks[k]===3){p.querySelector('.liq').setAttribute('height',0);p.querySelector('.shine').setAttribute('opacity',0);p.querySelector('.frost').setAttribute('opacity',0);}
+  const r=rel(el);burst(r.x,r.y-30,['😋','💕',F[order[k]][0]],3);
+  if(licks[k]<3)talk(['Slurp ! C\'est tout froid !','Miam ! Encore !'][licks[k]-1],['Slurp! So cold!','Yum! Again!'][licks[k]-1]);
+  else if(licks.reduce((a,b)=>a+b)<9)talk(`${B[k]} a tout mangé ! Il reste le bâtonnet !`,`${BE[k]} ate it all! Only the stick is left!`);
+  else{state='end';setTimeout(finish,700);}
+  hint();});
+function finish(){sYay();[0,1,2].forEach(k=>{const el=document.querySelector(`.bb[data-b="${k}"]`);setTimeout(()=>{hop(el);mouth(k);burst(rel(el).x,rel(el).y,['🥝','🍓','🍉','💖','✨'],10);},k*300);});hop($('chef'));
+  talk('Kiwi vert, fraise rouge et pastèque rose : trois glaces à l\'eau ! Merci Lapin rose ! Bravo Evelyn !','Green kiwi, red strawberry and pink watermelon: three popsicles! Thank you, Pink Bunny! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},3500);}
+function start(){state='pick';cur=-1;filled=0;order=[];given=0;licks=[0,0,0];$('go').style.display='none';$('count').textContent='🍭 0 / 3';buildSlots();
+  $('mold').getAnimations().forEach(a=>a.cancel());$('mold').style.pointerEvents='';$('frzSvg').setAttribute('opacity',.35);$('fBar').setAttribute('width',0);$('bLiq').setAttribute('y',92);$('bFruit').textContent='';
+  [0,1,2].forEach(k=>$('bp'+k).innerHTML='');document.querySelectorAll('.fr').forEach(b=>b.classList.remove('used'));
+  talk('Lapin rose, fais tes glaces à l\'eau pour bébé Sprout, bébé Pearl et bébé Coral ! Choisis un fruit pour le mixeur !','Pink Bunny, make your popsicles for baby Sprout, baby Pearl and baby Coral! Pick a fruit for the blender!');setTimeout(hint,4000);}
+/* main d'aide */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let el=null;
+  if(state==='pick')el=document.querySelector('.fr:not(.used)');else if(state==='blend'||state==='pour')el=$('blender');else if(state==='toFreezer')el=$('mold');
+  else if(state==='unfreeze')el=$('freezer');else if(state==='give')el=document.querySelector('.slot:not([data-gone])');
+  else if(state==='eat'){const k=licks.findIndex(x=>x<3);if(k>=0)el=document.querySelector(`.bb[data-b="${k}"]`);}
+  if(!el)return;const r=rel(el),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:800,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

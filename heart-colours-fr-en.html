@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Les couleurs en cœurs</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF0F8,#F0F8FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.modes{display:flex;justify-content:center;gap:8px}.md{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:16px;padding:9px 14px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #E2D6EA;cursor:pointer}.md.on{outline:4px solid #F8A8C8}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}.cd{font:inherit;border:none;border-radius:18px;padding:8px 2px;cursor:pointer;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.cd .e{font-size:clamp(30px,9vw,44px);display:block}.cd b{display:block;font-size:12px}.cd i{display:block;font-style:normal;font-size:11px;opacity:.7}.cd.pop{animation:pop .45s ease}@keyframes pop{50%{transform:scale(1.12)}}
+.cd.no{animation:no .4s ease}@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.cd.ok{outline:4px solid #7AD07A}.find .cd b,.find .cd i{visibility:hidden}.score{font-size:22px;min-height:30px;margin-top:6px}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.cd.pop,.cd.no{animation:none}}@media (max-width:420px){.grid{grid-template-columns:repeat(4,1fr)}}</style></head><body>
+<div class="wrap"><h1>Les couleurs en cœurs 💖 Colours</h1>
+<div class="modes"><button class="md on" id="mLearn">📖 Apprendre</button><button class="md" id="mFind">🔎 Trouver</button></div>
+<div class="now" id="now">Touche un cœur pour entendre sa couleur !<small>Tap a heart to hear its colour!</small></div>
+<div class="grid" id="g"></div><div class="score" id="score"></div>
+<div><button class="btn" id="again">🔁 Encore</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const W=[["🩷","le rose","pink","#FFE0EE"],["💛","le jaune","yellow","#FFF4C0"],["💙","le bleu","blue","#DCEAFF"],["❤️","le rouge","red","#FFDCDC"],["🩶","le gris","grey","#ECECF0"],
+["🧡","l'orange","orange","#FFE8D0"],["💜","le violet","purple","#EEE0FF"],["💚","le vert","green","#DFF4D8"],["🖤","le noir","black","#D8D8E0"],["🤎","le marron","brown","#F0E2D6"]];
+const $=id=>document.getElementById(id); let mode="learn", target=-1, found=[], soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.9; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.85; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,sf,se){ $("now").innerHTML=fr+"<small>"+en+"</small>"; say(sf||fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),se||en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function draw(){ $("g").className="grid"+(mode==="find"?" find":""); $("g").innerHTML=W.map((w,i)=>'<button class="cd'+(mode==="find"&&found.includes(i)?' ok':'')+'" id="c'+i+'" data-i="'+i+'" style="background:'+w[3]+'"><span class="e">'+w[0]+'</span><b>'+w[2]+'</b><i>'+w[1]+'</i></button>').join('');
+ $("score").textContent=mode==="find"?(found.map(()=>"⭐").join("")||" "):""; }
+function bump(i,c){ const e=$("c"+i); e.classList.remove("pop","no"); void e.offsetWidth; e.classList.add(c); }
+function ask(){ const left=W.map((w,i)=>i).filter(i=>!found.includes(i)); if(!left.length){ [523,659,784,1047,1319].forEach((f,k)=>tone(f,f,0.3,0.09,k*0.1)); msg("Bravo ! Tu as trouvé toutes les couleurs ! 🎉","Well done! You found every colour!"); target=-1; return; }
+ target=left[Math.floor(Math.random()*left.length)]; const w=W[target]; msg("Où est "+w[1]+" ?","Where is "+w[2]+"?"); }
+$("g").addEventListener("click",e=>{ const b=e.target.closest(".cd"); if(!b) return; const i=+b.dataset.i, w=W[i];
+ if(mode==="learn"){ bump(i,"pop"); tone(600+i*40,800+i*40,0.15,0.08); msg(w[0]+" "+w[1].replace(/^./,c=>c.toUpperCase())+" — "+w[2],w[2][0].toUpperCase()+w[2].slice(1)+"!",w[1],w[2]); return; }
+ if(target<0) return;
+ if(i===target){ found.push(i); draw(); bump(i,"pop"); [523,659,784].forEach((f,k)=>tone(f,f,0.2,0.09,k*0.08)); msg("Oui ! "+w[0]+" "+w[1]+" — "+w[2]+" !","Yes! "+w[2]+"!"); setTimeout(ask,3200); }
+ else { bump(i,"no"); tone(330,260,0.2,0.06); msg("Non, ça c'est "+w[1]+". Où est "+W[target][1]+" ?","No, that's "+w[2]+". Where is "+W[target][2]+"?"); } });
+function setMode(m){ mode=m; $("mLearn").classList.toggle("on",m==="learn"); $("mFind").classList.toggle("on",m==="find"); found=[]; target=-1; draw();
+ if(m==="find") ask(); else msg("Touche un cœur pour entendre sa couleur !","Tap a heart to hear its colour!"); }
+$("mLearn").addEventListener("click",()=>setMode("learn")); $("mFind").addEventListener("click",()=>setMode("find"));
+$("again").addEventListener("click",()=>setMode(mode));
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

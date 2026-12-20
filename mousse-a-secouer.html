@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>La mousse à secouer · Foam Shake</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#4a3a5a;
+    background:linear-gradient(180deg,#e8f6ff 0%,#f6efff 70%,#d9e8f5 70%);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent 0 46px,#ffffff88 46px 48px),repeating-linear-gradient(90deg,transparent 0 46px,#ffffff88 46px 48px);pointer-events:none}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffe0;font-size:23px;box-shadow:0 4px 0 #c8d8ea;flex:none}
+  #count{margin-left:auto;background:#ffffffe0;border-radius:24px;padding:6px 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #c8d8ea;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:62px;box-shadow:0 3px 0 #c8d8ea}
+  #fr{font-size:clamp(16px,4.2vw,24px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,17px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  #shelf{position:absolute;left:4%;right:4%;top:3%;display:flex;justify-content:space-around;align-items:flex-end;height:30%}
+  .btl{width:20%;cursor:pointer;text-align:center;position:relative}
+  .btl svg{width:100%;display:block;overflow:visible}
+  .btl .lbl{font-weight:800;font-size:12.5px;line-height:1.05}.btl .lbl small{display:block;font-weight:600;font-size:10.5px;opacity:.6}
+  .btl.used{opacity:.35}
+  .btl.active{z-index:5}
+  #meter{position:absolute;left:25%;right:25%;top:36%;height:14px;background:#ffffffaa;border-radius:8px;overflow:hidden;opacity:0;box-shadow:0 0 0 2px #c8d8ea}
+  #meterFill{height:100%;width:0;background:linear-gradient(90deg,#8fd3ff,#ff9cc8,#ffd84a)}
+  #tubWrap{position:absolute;left:50%;bottom:4%;width:min(86%,360px);transform:translateX(-50%)}
+  #tubWrap svg{width:100%;display:block;overflow:visible}
+  #foamLayer{position:absolute;inset:0;pointer-events:none;z-index:6}
+  .foam{position:absolute;border-radius:50%;pointer-events:auto;cursor:pointer;box-shadow:inset -6px -8px 0 #0000000f,inset 6px 6px 0 #ffffff88}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:38%;transform:translateX(-50%);background:#ff7fa6;color:#fff;font-size:20px;font-weight:800;border-radius:24px;padding:12px 22px;box-shadow:0 5px 0 #d9507a;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🫧 0 / 4</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="shelf"></div>
+    <div id="meter"><div id="meterFill"></div></div>
+    <div id="tubWrap"><svg viewBox="0 0 300 220">
+      <svg x="92" y="0" width="116" height="125" viewBox="0 0 140 150" id="baby">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M64 106 q6 5 12 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <ellipse id="bm" cx="70" cy="114" rx="0" ry="0" fill="#7a3d3d"/></svg>
+      <ellipse cx="150" cy="106" rx="138" ry="22" fill="#bfe8ff"/>
+      <path d="M12 104 Q16 196 150 200 Q284 196 288 104 Q150 128 12 104Z" fill="#c9b6f2" stroke="#b39ae6" stroke-width="4"/>
+      <path d="M40 140 Q60 180 120 186" stroke="#fff" stroke-width="6" fill="none" opacity=".5" stroke-linecap="round"/>
+      <rect x="60" y="196" width="18" height="18" rx="6" fill="#b39ae6"/><rect x="222" y="196" width="18" height="18" rx="6" fill="#b39ae6"/>
+    </svg></div>
+    <div id="foamLayer"></div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RB=['#ff5f6d','#ffb347','#ffd84a','#7cd35a','#5aa2ff','#b57be0'];
+const B=[['#8fd3ff','bleue','blue','💙'],['#ff9cc8','rose','pink','🩷'],['rainbow','arc-en-ciel','rainbow','🌈'],['#ffa94d','orange','orange','🧡']];
+let soundOn=true,line=['',''],ac=null,cur=-1,shake=0,used=[0,0,0,0],n=0,state='pick',popped=0,idleT=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+function noise(d=.2,v=.1,f=1200,type='bandpass'){if(!soundOn||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);
+  const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();fl.type=type;fl.frequency.value=f;g.gain.value=v;s.buffer=n;s.connect(fl).connect(g).connect(ac.destination);s.start();}
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height,top:r.top-p.top,left:r.left-p.left};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=40+Math.random()*70;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+/* ---------- flacons ---------- */
+B.forEach(([c,fr,en,e],i)=>{const d=document.createElement('div');d.className='btl';d.dataset.i=i;
+  const fill=c==='rainbow'?'url(#rb'+i+')':c;
+  d.innerHTML=`<svg viewBox="0 0 60 120"><defs><linearGradient id="rb${i}" x1="0" y1="0" x2="0" y2="1">${RB.map((r,k)=>`<stop offset="${k/5}" stop-color="${r}"/>`).join('')}</linearGradient></defs>
+   <rect x="22" y="2" width="16" height="16" rx="3" fill="#fff" stroke="#c8d8ea" stroke-width="2"/><path d="M38 8 h12 v6 h-12z" fill="#fff" stroke="#c8d8ea" stroke-width="2"/>
+   <path d="M18 18 h24 v10 q14 6 14 22 v56 q0 10 -10 10 h-32 q-10 0 -10 -10 v-56 q0 -16 14 -22z" fill="${fill}" stroke="#ffffffcc" stroke-width="3"/>
+   <rect x="12" y="60" width="36" height="26" rx="6" fill="#fff" opacity=".9"/><text x="30" y="79" font-size="16" text-anchor="middle">${e}</text>
+   <path d="M14 50 v40" stroke="#fff" stroke-width="4" opacity=".5" stroke-linecap="round"/></svg><div class="lbl">${fr}<small>${en}</small></div>`;
+  d.onclick=()=>{unlock();clearHint();idle();tapBottle(i,d);};$('shelf').appendChild(d);});
+function tapBottle(i,d){if(state==='pick'){if(used[i])return;cur=i;shake=0;state='shake';d.classList.add('active');$('meter').style.opacity=1;$('meterFill').style.width='0';
+    const [c,fr,en]=B[i];talk(`La mousse ${fr} ! Secoue le flacon : touche-le plein de fois !`,`The ${en} foam! Shake the bottle: tap it lots of times!`);setTimeout(hint,2400);shakeOnce(d);}
+  else if(state==='shake'&&i===cur)shakeOnce(d);}
+function shakeOnce(d){shake++;$('meterFill').style.width=Math.min(100,shake/8*100)+'%';noise(.12,.15,600+shake*80);tone(300+shake*40,.05,'sine',.05);
+  if(!RM)d.animate([{transform:'rotate(0)'},{transform:'rotate(-18deg) translateY(-6px)'},{transform:'rotate(18deg) translateY(-6px)'},{transform:'rotate(0)'}],{duration:260});
+  if(shake>=8)spray(d);}
+function foamBlob(x,y,c,size,delay){const f=document.createElement('div');f.className='foam';const col=c==='rainbow'?RB[Math.floor(Math.random()*RB.length)]:c;
+  f.style.width=f.style.height=size+'px';f.style.left=(x-size/2)+'px';f.style.top=(y-size/2)+'px';f.style.background=col;f.dataset.c=col;$('foamLayer').appendChild(f);
+  f.animate([{transform:'scale(0)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:RM?60:350,delay,fill:'backwards'});
+  f.addEventListener('pointerdown',ev=>{ev.stopPropagation();unlock();popFoam(f);});return f;}
+function spray(d){state='spray';$('meter').style.opacity=0;const [c,fr,en,e]=B[cur];used[cur]=1;d.classList.remove('active');d.classList.add('used');
+  noise(1.2,.25,2500,'highpass');tone(200,.6,'sine',.15,0,900);
+  const a=rel(d),tw=rel($('tubWrap')),bb=rel($('baby'));const cx=tw.x,top=tw.top;
+  const N=RM?8:22;for(let k=0;k<N;k++){let tx=cx+(Math.random()-.5)*tw.w*.9;const side=Math.abs(tx-cx)>tw.w*.2;const ty=top+tw.h*(side?(.30+Math.random()*.2)-n*.05:(.47+Math.random()*.08))-Math.random()*8;
+    const s=document.createElement('div');s.className='fx';s.textContent='🫧';s.style.left=a.x+'px';s.style.top=(a.top+10)+'px';stage.appendChild(s);
+    s.animate([{transform:'translate(0,0) scale(.5)'},{transform:`translate(${(tx-a.x)/2}px,${(ty-a.top)/2-80}px) scale(1)`},{transform:`translate(${tx-a.x}px,${ty-a.top}px) scale(.6)`,opacity:0}],{duration:RM?100:700,delay:k*35}).onfinish=()=>s.remove();
+    setTimeout(()=>foamBlob(tx,ty,c,24+Math.random()*26,0),(RM?100:700)+k*35);}
+  setTimeout(()=>{const m=$('bm');m.setAttribute('rx',6);m.setAttribute('ry',5);setTimeout(()=>{m.setAttribute('rx',0);m.setAttribute('ry',0);},900);
+    burst(bb.x,bb.top,[e,'🫧','✨'],8);for(let k=0;k<3;k++)tone([784,988,1175][k],.15,'sine',.1,k*.08);
+    n++;$('count').textContent=`🫧 ${n} / 4`;
+    if(n<4){state='pick';talk(`Pschhh ! De la mousse ${fr} partout ! Hihi ! Choisis un autre flacon !`,`Whoosh! ${en[0].toUpperCase()+en.slice(1)} foam everywhere! Hehe! Pick another bottle!`);setTimeout(hint,3000);}
+    else{state='pop';popped=0;talk('Bébé Lapin rose est toute couverte de mousse bleue, rose, arc-en-ciel et orange ! Fais éclater la mousse !','Baby Pink Bunny is covered in blue, pink, rainbow and orange foam! Pop the foam!');setTimeout(hint,3000);}},RM?300:1700);}
+function popFoam(f){if(state!=='pop'&&state!=='pick')return;const r=rel(f),c=f.dataset.c;f.remove();popped++;tone(900+Math.random()*600,.07,'sine',.12,0,1500);
+  for(let i=0;i<5;i++){const s=document.createElement('div');s.className='fx';s.style.cssText+=`width:8px;height:8px;border-radius:50%;background:${c}`;s.style.left=r.x+'px';s.style.top=r.y+'px';stage.appendChild(s);
+    const a=Math.random()*Math.PI*2,L=20+Math.random()*30;s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px)`,opacity:0}],{duration:400}).onfinish=()=>s.remove();}
+  if(state==='pop'&&!document.querySelector('.foam'))finish();}
+function finish(){state='end';const bb=rel($('baby'));for(let k=0;k<6;k++)tone([523,659,784,1047,784,1047][k],.2,'sine',.12,k*.15);
+  for(let k=0;k<3;k++)setTimeout(()=>burst(bb.x,bb.y,['💙','🩷','🌈','🧡','🫧','✨'],14),k*350);
+  talk('Toute la mousse a éclaté ! Bébé Lapin rose est toute propre et toute contente ! Bravo Evelyn !','All the foam is popped! Baby Pink Bunny is all clean and happy! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},3200);}
+function start(){used=[0,0,0,0];n=0;cur=-1;state='pick';$('foamLayer').innerHTML='';$('go').style.display='none';$('count').textContent='🫧 0 / 4';
+  document.querySelectorAll('.btl').forEach(b=>b.classList.remove('used','active'));
+  talk('C\'est l\'heure du bain de mousse de bébé Lapin rose ! Touche un flacon : bleu, rose, arc-en-ciel ou orange !','It\'s Baby Pink Bunny\'s foam bath time! Tap a bottle: blue, pink, rainbow or orange!');setTimeout(hint,3200);}
+/* ---------- main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let r=null;
+  if(state==='pick'){const i=used.indexOf(0);if(i>=0)r=rel(document.querySelector(`.btl[data-i="${i}"]`));}
+  else if(state==='shake')r=rel(document.querySelector(`.btl[data-i="${cur}"]`));
+  else if(state==='pop'){const f=document.querySelector('.foam');if(f)r=rel(f);}
+  if(!r)return;const h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:state==='shake'?500:900,iterations:RM?1:4});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

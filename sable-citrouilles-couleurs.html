@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Les couleurs en sable magique · Kinetic Sand Pumpkin Colors</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#3a2a4a;
+    background:linear-gradient(170deg,#2a1f40,#5a3a6a);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;z-index:1}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffe0;font-size:23px;box-shadow:0 4px 0 #8a6aa0;flex:none}
+  #word{margin-left:auto;background:#fff;border-radius:24px;padding:6px 16px;font-size:22px;font-weight:900;box-shadow:0 4px 0 #8a6aa0;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:64px;box-shadow:0 3px 0 #8a6aa0}
+  #fr{font-size:clamp(16px,4.2vw,24px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,17px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden;touch-action:none}
+  #tray{position:absolute;left:5%;right:5%;bottom:6%;height:24%;background:#c9a3e8;border-radius:28px;box-shadow:inset 0 -10px 0 #a77fd0,0 8px 0 #7a5aa0}
+  #sand{position:absolute;left:50%;bottom:12%;width:min(78%,330px);transform:translateX(-50%);cursor:pointer}
+  #sand svg{width:100%;display:block;overflow:visible}
+  #bar{position:absolute;left:20%;right:20%;top:4%;height:16px;background:#ffffff55;border-radius:10px;overflow:hidden;opacity:0;transition:opacity .3s}
+  #barFill{height:100%;width:0;background:linear-gradient(90deg,#ffd84a,#ff8c1a);border-radius:10px}
+  #dots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:8px 10px 2px}
+  .dot{width:24px;height:24px;border-radius:50%;border:3px solid #ffffff66;background:#ffffff22;font-size:14px;display:flex;align-items:center;justify-content:center}
+  .dot.on{border-color:#fff}
+  .crumb{position:absolute;border-radius:50%;pointer-events:none;z-index:6}
+  .fx{position:absolute;font-size:28px;pointer-events:none;z-index:12}
+  .deco{position:fixed;font-size:26px;opacity:.7;pointer-events:none;z-index:0}
+  #go{position:absolute;left:50%;top:40%;transform:translateX(-50%);background:#ff8c1a;color:#fff;font-size:21px;font-weight:800;border-radius:24px;padding:12px 24px;box-shadow:0 5px 0 #c25e00;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:54px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;color:#fff;opacity:.8;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div class="deco" style="left:4%;top:34%">🦇</div><div class="deco" style="right:5%;top:38%">🌙</div><div class="deco" style="left:44%;top:30%">⭐</div>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="word">🎃</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="bar"><div id="barFill"></div></div>
+    <div id="tray"></div>
+    <div id="sand"><svg viewBox="0 0 300 220">
+      <defs><pattern id="grain" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1.3" fill="#fff" opacity=".28"/><circle cx="10" cy="9" r="1.1" fill="#000" opacity=".12"/><circle cx="7" cy="1" r="1" fill="#000" opacity=".1"/><circle cx="12" cy="13" r="1.2" fill="#fff" opacity=".22"/></pattern></defs>
+      <g id="pile"><path id="pileP" d="M20 210 Q40 150 90 140 Q120 110 160 118 Q210 112 240 150 Q280 168 284 210Z" fill="#ef3b3b"/><path d="M20 210 Q40 150 90 140 Q120 110 160 118 Q210 112 240 150 Q280 168 284 210Z" fill="url(#grain)"/></g>
+      <g id="pump" opacity="0" style="transform-origin:150px 210px">
+        <rect x="142" y="38" width="16" height="30" rx="6" fill="#6b4a2a"/><path d="M158 48 q22 -14 34 2" stroke="#5ac85a" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <g id="lobes"><ellipse class="l0" cx="100" cy="140" rx="60" ry="72"/><ellipse class="l0" cx="200" cy="140" rx="60" ry="72"/><ellipse class="l1" cx="125" cy="140" rx="52" ry="76"/><ellipse class="l1" cx="175" cy="140" rx="52" ry="76"/><ellipse class="l2" cx="150" cy="140" rx="48" ry="78"/></g>
+        <g fill="url(#grain)"><ellipse cx="100" cy="140" rx="60" ry="72"/><ellipse cx="200" cy="140" rx="60" ry="72"/><ellipse cx="150" cy="140" rx="48" ry="78"/></g>
+        <g id="face"><path d="M104 120 l18 -22 l18 22z"/><path d="M160 120 l18 -22 l18 22z"/><path d="M140 140 l10 -12 l10 12z"/><path d="M96 158 q54 40 108 0 l-10 4 l-8 -8 l-10 10 l-10 -10 l-10 10 l-10 -10 l-10 10 l-10 -10 l-8 8z"/></g>
+      </g>
+    </svg></div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <div id="dots"></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C=[['#ef3b3b','rouge','red'],['#ff8c1a','orange','orange'],['#ffd84a','jaune','yellow'],['#5ac85a','vert','green'],['#3d8bfd','bleu','blue'],['#7a3fc4','violet','purple'],
+ ['#c49bf0','mauve','violet'],['#ff8fc0','rose','pink'],['#8a5a3c','marron','brown'],['#9aa3ad','gris','gray'],['#2a2730','noir','black'],['#ffffff','blanc','white']];
+let soundOn=true,line=['',''],ac=null,ci=0,state='',shape=0,lastPt=null,idleT=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+function sandNoise(d=.12,v=.08,f=1800){if(!soundOn||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(Math.random()<.3?1:.2)*(1-i/c.length);
+  const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=.8;g.gain.value=v;s.buffer=n;s.connect(fl).connect(g).connect(ac.destination);s.start();}
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.92;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function shade(hex,k){const n=parseInt(hex.slice(1),16);const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;}
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height,top:r.top-p.top};}
+C.forEach(([c])=>{const d=document.createElement('div');d.className='dot';$('dots').appendChild(d);});
+/* ---------- une couleur ---------- */
+function setColor(){const [c,fr,en]=C[ci];
+  $('pileP').setAttribute('fill',c);
+  document.querySelectorAll('.l0').forEach(e=>e.setAttribute('fill',shade(c,.8)));document.querySelectorAll('.l1').forEach(e=>e.setAttribute('fill',c));document.querySelectorAll('.l2').forEach(e=>e.setAttribute('fill',c==='#2a2730'?'#3a3640':shade(c,1.1)));
+  $('face').setAttribute('fill',c==='#2a2730'||c==='#8a5a3c'||c==='#7a3fc4'?'#ffd84a':'#3a2418');
+  $('word').textContent=`${fr} · ${en}`;$('word').style.background=c;$('word').style.color=(c==='#2a2730'||c==='#8a5a3c'||c==='#7a3fc4'||c==='#3d8bfd')?'#fff':'#3a2a4a';}
+function round(){state='shape';shape=0;setColor();const [c,fr,en]=C[ci];
+  $('pile').style.opacity=1;$('pump').setAttribute('opacity',0);$('pump').style.transform='scale(.4)';$('bar').style.opacity=1;$('barFill').style.width='0';
+  $('pile').animate([{transform:'translateY(40px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:RM?50:500});
+  talk(`Du sable magique ${fr} ! Frotte le sable avec ton doigt pour faire une citrouille ${fr==='blanc'?'blanche':fr==='vert'?'verte':fr==='gris'?'grise':fr==='noir'?'noire':fr==='violet'?'violette':fr} !`,`Magic ${en} sand! Rub the sand with your finger to make a ${en} pumpkin!`);
+  setTimeout(hint,2600);}
+function grow(dist){shape=Math.min(1,shape+dist/1400);$('barFill').style.width=(shape*100)+'%';
+  $('pile').style.opacity=1-shape;$('pump').setAttribute('opacity',Math.min(1,shape*1.4));$('pump').style.transform=`scale(${.4+.6*shape})`;
+  if(Math.random()<.35)sandNoise(.08,.06,1500+Math.random()*1500);
+  if(shape>=1){state='smash';$('bar').style.opacity=0;const [c,fr,en]=C[ci];for(let k=0;k<3;k++)tone([523,659,784][k],.18,'sine',.12,k*.1);
+    const r=rel($('sand'));crumbs(r.x,r.y,8,C[ci][0],true);
+    $('pump').animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:400});
+    talk(`Une citrouille d'Halloween ${fr==='blanc'?'blanche':fr==='vert'?'verte':fr==='gris'?'grise':fr==='noir'?'noire':fr==='violet'?'violette':fr} ! Maintenant, écrase-la : touche la citrouille !`,`A ${en} Halloween pumpkin! Now smash it: tap the pumpkin!`);setTimeout(hint,2600);}}
+function crumbs(x,y,n,c,soft){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='crumb';const z=6+Math.random()*10;s.style.width=s.style.height=z+'px';s.style.background=c;
+  if(c==='#ffffff')s.style.boxShadow='0 0 0 1px #ddd';s.style.left=x+'px';s.style.top=y+'px';stage.appendChild(s);
+  const a=-Math.PI*Math.random(),L=(soft?40:80)+Math.random()*(soft?40:120);
+  s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L*.7}px)`,offset:.6,opacity:1},{transform:`translate(${Math.cos(a)*L*1.1}px,${60+Math.random()*40}px)`,opacity:0}],{duration:RM?300:900+Math.random()*400,easing:'ease-out'}).onfinish=()=>s.remove();}}
+function smash(){state='busy';const [c,fr,en]=C[ci],r=rel($('sand'));
+  $('pump').animate([{transform:'scale(1,1)'},{transform:'scale(1.12,.88)',offset:.3},{transform:'scale(1.6,.22)'}],{duration:RM?80:380,fill:'forwards',easing:'ease-in'}).onfinish=()=>{
+    $('pump').getAnimations().forEach(a=>a.cancel());$('pump').setAttribute('opacity',0);$('pile').style.opacity=1;
+    $('pile').animate([{transform:'scale(1.2,.6)'},{transform:'scale(1,1)'}],{duration:RM?50:400,easing:'ease-out'});};
+  setTimeout(()=>{sandNoise(.5,.25,900);sandNoise(.35,.18,2600);tone(110,.25,'sine',.25,0,60);crumbs(r.x,r.y+r.h*.25,26,c,false);
+    const d=$('dots').children[ci];d.style.background=c;d.classList.add('on');d.textContent='🎃';
+    talk(`Splatch ! ${fr[0].toUpperCase()+fr.slice(1)} ! ${en[0].toUpperCase()+en.slice(1)}!`,``);
+    setTimeout(()=>{ci++;if(ci<C.length)round();else finish();},RM?600:2600);},RM?80:380);}
+function finish(){state='end';$('word').textContent='🌈 12 / 12';$('word').style.background='#fff';$('word').style.color='#3a2a4a';
+  for(let k=0;k<6;k++)tone([523,659,784,1047,784,1047][k],.22,'sine',.12,k*.15);
+  const sp=stage.getBoundingClientRect();C.forEach(([c],i)=>setTimeout(()=>crumbs(sp.width*(.08+.84*i/11),sp.height*.3,10,c,false),i*120));
+  talk('Bravo Evelyn ! Rouge, orange, jaune, vert, bleu, violet, mauve, rose, marron, gris, noir et blanc ! Toutes les couleurs !','Well done, Evelyn! Red, orange, yellow, green, blue, purple, violet, pink, brown, gray, black and white! All the colors!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();g.style.display='none';
+    [...$('dots').children].forEach(d=>{d.style.background='';d.classList.remove('on');d.textContent='';});ci=0;round();};},3500);}
+/* ---------- doigt ---------- */
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;unlock();clearHint();idle();
+  if(state==='shape'){lastPt={x:e.clientX,y:e.clientY};try{stage.setPointerCapture(e.pointerId)}catch(_){}}
+  else if(state==='smash'&&e.target.closest('#sand'))smash();});
+stage.addEventListener('pointermove',e=>{if(state!=='shape'||!lastPt)return;const sr=$('sand').getBoundingClientRect();
+  if(e.clientX>sr.left-30&&e.clientX<sr.right+30&&e.clientY>sr.top-30&&e.clientY<sr.bottom+30){grow(Math.hypot(e.clientX-lastPt.x,e.clientY-lastPt.y));}
+  lastPt={x:e.clientX,y:e.clientY};});
+stage.addEventListener('pointerup',()=>{lastPt=null;});
+/* ---------- main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,6000);}
+function hint(){clearHint();const r=rel($('sand')),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=(r.y)+'px';
+  if(state==='shape')h.animate([{opacity:1,transform:'translateX(-60px)'},{opacity:1,transform:'translateX(60px)'},{opacity:1,transform:'translateX(-60px)'}],{duration:1000,iterations:RM?1:3});
+  else if(state==='smash')h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:900,iterations:RM?1:3});
+  else return;idle();}
+talk('On apprend les couleurs avec des citrouilles d\'Halloween en sable magique ! Fais une citrouille, puis écrase-la !','Let\'s learn colors with magic sand Halloween pumpkins! Make a pumpkin, then smash it!');
+setTimeout(round,RM?500:4200);
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

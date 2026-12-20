@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Les squishies · Squishy Toys</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#5a3a4a;
+    background:linear-gradient(170deg,#fff0f6,#f0f8ff);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffe0;font-size:23px;box-shadow:0 4px 0 #f0c8d8;flex:none}
+  #count{margin-left:auto;background:#ffffffe0;border-radius:24px;padding:6px 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #f0c8d8;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:62px;box-shadow:0 3px 0 #f0c8d8}
+  #fr{font-size:clamp(16px,4.2vw,24px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,17px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden;touch-action:none}
+  #grid{position:absolute;left:3%;right:3%;top:2%;height:64%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:6px}
+  .sq{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer;touch-action:none;background:#ffffffaa;border-radius:22px;box-shadow:0 4px 0 #f0d6e2}
+  .sq svg{width:86%;display:block;overflow:visible;pointer-events:none}
+  .sq .lbl{font-weight:800;font-size:13px;text-align:center;line-height:1.05;padding-bottom:4px;pointer-events:none}
+  .sq .lbl small{display:block;font-weight:600;font-size:11px;opacity:.6}
+  #baby{position:absolute;left:50%;bottom:1%;width:min(32%,130px);transform:translateX(-50%)}
+  #baby svg{width:100%;display:block;overflow:visible}
+  .fx{position:absolute;font-size:24px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:68%;transform:translateX(-50%);background:#ff7fa6;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #d9507a;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🤲 0 / 6</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="grid"><div class="sq" data-i="0"><svg viewBox="0 0 100 112"><ellipse cx="50" cy="108" rx="30" ry="4" fill="#0002"/><g class="body" style="transform-origin:50px 104px"><path d="M50 18 C80 18 92 48 86 74 C80 98 58 104 40 98 C18 90 10 64 18 42 C24 26 36 18 50 18Z" fill="#ffb52e"/><path d="M28 34 C40 24 60 24 70 34 C56 30 40 30 28 34Z" fill="#ff8c3a" opacity=".6"/><path d="M50 18 q8 -12 22 -10 q-6 10 -22 10z" fill="#5ac85a"/><ellipse cx="34" cy="44" rx="7" ry="11" fill="#fff" opacity=".35"/><g class="open"><ellipse cx="40" cy="64" rx="5" ry="6" fill="#3a2418"/><ellipse cx="60" cy="64" rx="5" ry="6" fill="#3a2418"/><circle cx="42" cy="62" r="1.8" fill="#fff"/><circle cx="62" cy="62" r="1.8" fill="#fff"/></g>
+<g class="shut" opacity="0" stroke="#3a2418" stroke-width="3" fill="none" stroke-linecap="round"><path d="M34 61 l7 3 l-7 3 M66 61 l-7 3 l7 3"/></g>
+<path class="smile" d="M44 73 q6 6 12 0" stroke="#3a2418" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse class="oh" cx="50" cy="76" rx="4" ry="5" fill="#3a2418" opacity="0"/>
+<circle cx="32" cy="72" r="5" fill="#ff7fa6" opacity=".45"/><circle cx="68" cy="72" r="5" fill="#ff7fa6" opacity=".45"/></g></svg><div class="lbl">mangue<small>mango</small></div></div><div class="sq" data-i="1"><svg viewBox="0 0 100 112"><ellipse cx="50" cy="108" rx="30" ry="4" fill="#0002"/><g class="body" style="transform-origin:50px 104px"><path d="M50 100 C20 86 10 56 18 38 C24 26 40 26 50 32 C60 26 76 26 82 38 C90 56 80 86 50 100Z" fill="#ef3b4f"/><g fill="#ffe28a"><ellipse cx="30" cy="48" rx="1.6" ry="2.4"/><ellipse cx="70" cy="48" rx="1.6" ry="2.4"/><ellipse cx="26" cy="64" rx="1.6" ry="2.4"/><ellipse cx="74" cy="64" rx="1.6" ry="2.4"/><ellipse cx="36" cy="84" rx="1.6" ry="2.4"/><ellipse cx="64" cy="84" rx="1.6" ry="2.4"/><ellipse cx="50" cy="92" rx="1.6" ry="2.4"/><ellipse cx="30" cy="78" rx="1.6" ry="2.4"/><ellipse cx="70" cy="78" rx="1.6" ry="2.4"/></g><path d="M50 34 L34 22 L46 24 L42 12 L50 22 L58 12 L54 24 L66 22Z" fill="#5ac85a"/><g class="open"><ellipse cx="40" cy="60" rx="5" ry="6" fill="#3a2418"/><ellipse cx="60" cy="60" rx="5" ry="6" fill="#3a2418"/><circle cx="42" cy="58" r="1.8" fill="#fff"/><circle cx="62" cy="58" r="1.8" fill="#fff"/></g>
+<g class="shut" opacity="0" stroke="#3a2418" stroke-width="3" fill="none" stroke-linecap="round"><path d="M34 57 l7 3 l-7 3 M66 57 l-7 3 l7 3"/></g>
+<path class="smile" d="M44 69 q6 6 12 0" stroke="#3a2418" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse class="oh" cx="50" cy="72" rx="4" ry="5" fill="#3a2418" opacity="0"/>
+<circle cx="32" cy="68" r="5" fill="#ff7fa6" opacity=".45"/><circle cx="68" cy="68" r="5" fill="#ff7fa6" opacity=".45"/></g></svg><div class="lbl">fraise<small>strawberry</small></div></div><div class="sq" data-i="2"><svg viewBox="0 0 100 112"><ellipse cx="50" cy="108" rx="30" ry="4" fill="#0002"/><g class="body" style="transform-origin:50px 104px"><g fill="#9b5de5" stroke="#7a3fc4" stroke-width="2"><circle cx="30" cy="36" r="15"/><circle cx="50" cy="32" r="15"/><circle cx="70" cy="36" r="15"/><circle cx="24" cy="58" r="15"/><circle cx="44" cy="56" r="15"/><circle cx="64" cy="56" r="15"/><circle cx="80" cy="58" r="15"/><circle cx="34" cy="78" r="15"/><circle cx="54" cy="78" r="15"/><circle cx="72" cy="78" r="15"/><circle cx="44" cy="96" r="15"/><circle cx="62" cy="96" r="15"/></g><path d="M50 18 q-2 -10 6 -14 M56 16 q14 -8 24 0 q-10 8 -24 0z" stroke="#6b4a2a" stroke-width="3" fill="#5ac85a"/><g class="open"><ellipse cx="40" cy="60" rx="5" ry="6" fill="#2a1a3a"/><ellipse cx="60" cy="60" rx="5" ry="6" fill="#2a1a3a"/><circle cx="42" cy="58" r="1.8" fill="#fff"/><circle cx="62" cy="58" r="1.8" fill="#fff"/></g>
+<g class="shut" opacity="0" stroke="#2a1a3a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M34 57 l7 3 l-7 3 M66 57 l-7 3 l7 3"/></g>
+<path class="smile" d="M44 69 q6 6 12 0" stroke="#2a1a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse class="oh" cx="50" cy="72" rx="4" ry="5" fill="#2a1a3a" opacity="0"/>
+<circle cx="32" cy="68" r="5" fill="#ff7fa6" opacity=".45"/><circle cx="68" cy="68" r="5" fill="#ff7fa6" opacity=".45"/></g></svg><div class="lbl">raisin<small>grapes</small></div></div><div class="sq" data-i="3"><svg viewBox="0 0 100 112"><ellipse cx="50" cy="108" rx="30" ry="4" fill="#0002"/><g class="body" style="transform-origin:50px 104px"><circle cx="50" cy="60" r="40" fill="#ff8c1a"/><g fill="#e8781a" opacity=".5"><circle cx="26" cy="50" r="1.4"/><circle cx="74" cy="50" r="1.4"/><circle cx="30" cy="80" r="1.4"/><circle cx="70" cy="80" r="1.4"/><circle cx="50" cy="90" r="1.4"/><circle cx="20" cy="66" r="1.4"/><circle cx="80" cy="66" r="1.4"/></g><path d="M50 22 q10 -12 22 -6 q-10 10 -22 6z" fill="#5ac85a"/><rect x="48" y="16" width="4" height="8" rx="2" fill="#6b4a2a"/><ellipse cx="34" cy="42" rx="8" ry="6" fill="#fff" opacity=".35"/><g class="open"><ellipse cx="40" cy="58" rx="5" ry="6" fill="#3a2418"/><ellipse cx="60" cy="58" rx="5" ry="6" fill="#3a2418"/><circle cx="42" cy="56" r="1.8" fill="#fff"/><circle cx="62" cy="56" r="1.8" fill="#fff"/></g>
+<g class="shut" opacity="0" stroke="#3a2418" stroke-width="3" fill="none" stroke-linecap="round"><path d="M34 55 l7 3 l-7 3 M66 55 l-7 3 l7 3"/></g>
+<path class="smile" d="M44 67 q6 6 12 0" stroke="#3a2418" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse class="oh" cx="50" cy="70" rx="4" ry="5" fill="#3a2418" opacity="0"/>
+<circle cx="32" cy="66" r="5" fill="#ff7fa6" opacity=".45"/><circle cx="68" cy="66" r="5" fill="#ff7fa6" opacity=".45"/></g></svg><div class="lbl">orange<small>orange</small></div></div><div class="sq" data-i="4"><svg viewBox="0 0 100 112"><ellipse cx="50" cy="108" rx="30" ry="4" fill="#0002"/><g class="body" style="transform-origin:50px 104px"><path d="M30 30 Q50 20 70 30 Q64 70 52 104 Q50 108 48 104 Q36 70 30 30Z" fill="#ff8a24"/><path d="M36 50 h10 M54 62 h10 M40 78 h8" stroke="#e06a10" stroke-width="3" stroke-linecap="round"/><path d="M50 26 q-14 -16 -8 -24 q6 8 8 24 M50 26 q2 -18 12 -22 q0 12 -12 22 M50 26 q-20 -8 -22 -16 q12 2 22 16" fill="#5ac85a" stroke="#3f9e3f" stroke-width="2"/><g class="open"><ellipse cx="40" cy="44" rx="5" ry="6" fill="#3a2418"/><ellipse cx="60" cy="44" rx="5" ry="6" fill="#3a2418"/><circle cx="42" cy="42" r="1.8" fill="#fff"/><circle cx="62" cy="42" r="1.8" fill="#fff"/></g>
+<g class="shut" opacity="0" stroke="#3a2418" stroke-width="3" fill="none" stroke-linecap="round"><path d="M34 41 l7 3 l-7 3 M66 41 l-7 3 l7 3"/></g>
+<path class="smile" d="M44 53 q6 6 12 0" stroke="#3a2418" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse class="oh" cx="50" cy="56" rx="4" ry="5" fill="#3a2418" opacity="0"/>
+<circle cx="32" cy="52" r="5" fill="#ff7fa6" opacity=".45"/><circle cx="68" cy="52" r="5" fill="#ff7fa6" opacity=".45"/></g></svg><div class="lbl">carotte<small>carrot</small></div></div><div class="sq" data-i="5"><svg viewBox="0 0 100 112"><ellipse cx="50" cy="108" rx="30" ry="4" fill="#0002"/><g class="body" style="transform-origin:50px 104px"><ellipse cx="50" cy="62" rx="36" ry="40" fill="#ff4fa0"/><g fill="#7cd35a"><path d="M22 46 q-8 -10 -2 -18 q6 8 10 14z" transform="rotate(-30 22 46)"/><path d="M78 46 q-8 -10 -2 -18 q6 8 10 14z" transform="rotate(30 78 46)"/><path d="M18 72 q-8 -10 -2 -18 q6 8 10 14z" transform="rotate(-50 18 72)"/><path d="M82 72 q-8 -10 -2 -18 q6 8 10 14z" transform="rotate(50 82 72)"/><path d="M34 96 q-8 -10 -2 -18 q6 8 10 14z" transform="rotate(-10 34 96)"/><path d="M66 96 q-8 -10 -2 -18 q6 8 10 14z" transform="rotate(10 66 96)"/><path d="M50 24 q-8 -10 -2 -18 q6 8 10 14z" transform="rotate(0 50 24)"/></g><ellipse cx="36" cy="44" rx="7" ry="10" fill="#fff" opacity=".3"/><g class="open"><ellipse cx="40" cy="62" rx="5" ry="6" fill="#3a2418"/><ellipse cx="60" cy="62" rx="5" ry="6" fill="#3a2418"/><circle cx="42" cy="60" r="1.8" fill="#fff"/><circle cx="62" cy="60" r="1.8" fill="#fff"/></g>
+<g class="shut" opacity="0" stroke="#3a2418" stroke-width="3" fill="none" stroke-linecap="round"><path d="M34 59 l7 3 l-7 3 M66 59 l-7 3 l7 3"/></g>
+<path class="smile" d="M44 71 q6 6 12 0" stroke="#3a2418" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse class="oh" cx="50" cy="74" rx="4" ry="5" fill="#3a2418" opacity="0"/>
+<circle cx="32" cy="70" r="5" fill="#ff7fa6" opacity=".45"/><circle cx="68" cy="70" r="5" fill="#ff7fa6" opacity=".45"/></g></svg><div class="lbl">fruit du dragon<small>dragon fruit</small></div></div></div>
+    <div id="baby"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M64 106 q6 5 12 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <ellipse id="bm" cx="70" cy="112" rx="0" ry="0" fill="#7a3d3d"/></svg></div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SQ=[["mangue", "mango", "🥭"], ["fraise", "strawberry", "🍓"], ["raisin", "grapes", "🍇"], ["orange", "orange", "🍊"], ["carotte", "carrot", "🥕"], ["fruit du dragon", "dragon fruit", "🐉"]];
+let soundOn=true,line=['',''],ac=null,seen=[0,0,0,0,0,0],n=0,state='play',held=null,idleT=null,squishes=0;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+function squish(i){if(!soundOn||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate),c=n.getChannelData(0);for(let k=0;k<c.length;k++)c[k]=(Math.random()*2-1)*Math.sin(Math.PI*k/c.length)*.7;
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=500+i*60;g.gain.value=.35;s.buffer=n;s.connect(f).connect(g).connect(ac.destination);s.start();tone(260+i*30,.25,'sine',.08,0,180);}
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height,top:r.top-p.top};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-12)+'px';s.style.top=(y-12)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+function bunHappy(){const m=$('bm');m.setAttribute('rx',6);m.setAttribute('ry',5);setTimeout(()=>{m.setAttribute('rx',0);m.setAttribute('ry',0);},700);
+  if(!RM)$('baby').animate([{transform:'translateX(-50%) translateY(0)'},{transform:'translateX(-50%) translateY(-12px)'},{transform:'translateX(-50%) translateY(0)'}],{duration:420});}
+function face(card,pressed){card.querySelector('.open').setAttribute('opacity',pressed?0:1);card.querySelector('.shut').setAttribute('opacity',pressed?1:0);card.querySelector('.smile').setAttribute('opacity',pressed?0:1);card.querySelector('.oh').setAttribute('opacity',pressed?1:0);}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;unlock();clearHint();idle();const c=e.target.closest('.sq');if(!c||state==='end')return;
+  held=c;try{stage.setPointerCapture(e.pointerId)}catch(_){}const i=+c.dataset.i,body=c.querySelector('.body');body.getAnimations().forEach(a=>a.cancel());
+  body.animate([{transform:'scale(1,1)'},{transform:'scale(1.28,.62)'}],{duration:RM?40:180,easing:'ease-out',fill:'forwards'});face(c,true);squish(i);squishes++;
+  const r=rel(c);burst(r.x,r.y+r.h*.25,['💨'],2);
+  const [fr,en,em]=SQ[i];if(!seen[i]){seen[i]=1;n++;$('count').textContent=`🤲 ${n} / 6`;bunHappy();
+    talk(`Squiiish ! Le squishy ${fr} ! ${em}`,`Squish! The ${en} squishy! ${em}`);}
+  else if(squishes%4===0){bunHappy();talk(['Trop doux !','Encore !','Hihi, ça chatouille !'][squishes/4%3],['So soft!','Again!','Hehe, it tickles!'][squishes/4%3]);}});
+function release(){if(!held)return;const c=held;held=null;const body=c.querySelector('.body');body.getAnimations().forEach(a=>a.cancel());
+  body.animate([{transform:'scale(1.28,.62)'},{transform:'scale(.9,1.12)',offset:.45},{transform:'scale(1.04,.97)',offset:.75},{transform:'scale(1,1)'}],{duration:RM?60:1400,easing:'ease-out'});
+  setTimeout(()=>face(c,false),RM?50:500);
+  if(n===6&&state==='play'){state='hug';setTimeout(allDone,1400);}}
+stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
+function allDone(){const b=rel($('baby'));bunHappy();for(let k=0;k<6;k++)tone([523,659,784,1047,784,1047][k],.2,'sine',.12,k*.15);
+  for(let k=0;k<3;k++)setTimeout(()=>burst(b.x,b.y,['🥭','🍓','🍇','🍊','🥕','🐉','💖'],12),k*350);
+  talk('Tu as écrasé les six squishies : mangue, fraise, raisin, orange, carotte et fruit du dragon ! Bébé Lapin rose adore ! Tu peux continuer à les écraser !','You squished all six squishies: mango, strawberry, grapes, orange, carrot and dragon fruit! Baby Pink Bunny loves it! You can keep squishing!');
+  setTimeout(()=>{state='free';const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},3500);}
+function start(){seen=[0,0,0,0,0,0];n=0;squishes=0;state='play';$('go').style.display='none';$('count').textContent='🤲 0 / 6';
+  talk('Les squishies de bébé Lapin rose ! Appuie fort sur chaque squishy pour l\'écraser, puis lâche : il remonte tout doucement !','Baby Pink Bunny\'s squishies! Press hard on each squishy to squish it, then let go: it slowly rises back up!');setTimeout(hint,3500);}
+/* ---------- main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();if(state!=='play')return;const i=seen.indexOf(0);if(i<0)return;const r=rel(document.querySelector(`.sq[data-i="${i}"]`)),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.8)',offset:.4},{opacity:1,transform:'translateY(0) scale(.8)',offset:.7},{opacity:1,transform:'translateY(30px)'}],{duration:1300,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

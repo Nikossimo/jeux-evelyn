@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gray et Wenda adoptent</title>
+<style>
+  :root{
+    --bg1:#F2F4F8; --bg2:#F6EFF3; --ink:#454654; --cream:#FFFFFF;
+    --shadow:0 10px 24px rgba(80,80,100,.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 500px at 50% -8%,#FFFFFF,var(--bg1) 45%,var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:18px 16px 40px;text-align:center;}
+  h1{font-size:clamp(21px,5.2vw,34px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 8px;}
+
+  .view{display:none;} .view.show{display:block;}
+
+  .pets{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:10px 0 14px;}
+  @media(min-width:480px){ .pets{grid-template-columns:repeat(4,1fr);} }
+  .pet{border:none;cursor:pointer;border-radius:22px;padding:16px 8px 12px;background:var(--cream);
+    box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);
+    transition:transform .1s ease;}
+  .pet:active{transform:scale(.94);}
+  .pet:focus-visible,.care:focus-visible,.btn:focus-visible{outline:3px solid #9AA6C8;outline-offset:2px;}
+  .pet .emo{font-size:clamp(44px,12vw,58px);line-height:1;}
+  .pet .lbl{font-weight:800;font-size:clamp(13px,3.4vw,15px);}
+
+  .family{display:flex;align-items:flex-end;justify-content:center;gap:6px;min-height:150px;margin:6px 0 2px;}
+  .parent{width:clamp(56px,15vw,72px);}
+  .parent svg{width:100%;height:auto;display:block;animation:bob 2.8s ease-in-out infinite;}
+  .baby{font-size:clamp(70px,22vw,104px);line-height:1;}
+  .baby.react{animation:hop .5s ease;}
+  .reactEmo{font-size:clamp(28px,8vw,40px);min-height:1em;}
+
+  .hearts{font-size:clamp(22px,6vw,28px);letter-spacing:3px;margin:4px 0;}
+  .now{font-size:clamp(18px,4.8vw,24px);font-weight:900;min-height:1.2em;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .cares{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 14px;}
+  .care{border:none;cursor:pointer;border-radius:18px;padding:12px 6px 10px;background:var(--cream);
+    box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);
+    transition:transform .1s ease;}
+  .care:active{transform:scale(.93);}
+  .care .cemo{font-size:clamp(28px,7.5vw,36px);line-height:1;}
+  .care .clbl{font-weight:800;font-size:clamp(12px,3vw,14px);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(80,80,100,.16);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(80,80,100,.16);}
+  .btn.big{background:#B7E39A;color:#3f5030;}
+
+  footer{margin-top:22px;font-size:14px;opacity:.62;font-weight:700;}
+
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+  @keyframes hop{0%{transform:translateY(0) scale(1);}35%{transform:translateY(-16px) scale(1.08);}100%{transform:translateY(0) scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .parent svg,.baby.react{animation:none !important;} .pet,.care{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Gray et Wenda adoptent 🐾</h1>
+    <p class="subtitle" id="subtitle">Choisis un bébé à adopter</p>
+
+    <div class="view show" id="adopt"><div class="pets" id="pets"></div></div>
+
+    <div class="view" id="care">
+      <div class="family">
+        <div class="parent" id="parentGray"></div>
+        <div>
+          <div class="reactEmo" id="reactEmo"></div>
+          <div class="baby" id="baby">🐶</div>
+        </div>
+        <div class="parent" id="parentWenda"></div>
+      </div>
+      <div class="hearts" id="hearts"></div>
+      <div class="now" id="now">Prends soin de ton bébé 💕</div>
+      <div class="cares" id="cares"></div>
+      <div class="actions">
+        <button class="btn big" id="another">🐾 Adopter un autre</button>
+        <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+      </div>
+    </div>
+
+    <div class="actions" id="adoptActions" style="margin-top:8px">
+      <button class="btn" id="sound2" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const PETS=[
+    {emo:"🐶", fr:"Chiot",   en:"Puppy"},
+    {emo:"🐱", fr:"Chaton",  en:"Kitten"},
+    {emo:"🐰", fr:"Lapin",   en:"Bunny"},
+    {emo:"🐥", fr:"Poussin", en:"Chick"},
+  ];
+  const CARES=[
+    {emo:"🍼", fr:"Nourrir", en:"Feed",   react:"😋", sayFr:"Miam !",   sayEn:"Yummy!",   freq:330},
+    {emo:"🎾", fr:"Jouer",   en:"Play",   react:"🥳", sayFr:"Youpi !",  sayEn:"Wheee!",   freq:440},
+    {emo:"🛁", fr:"Bain",    en:"Bath",   react:"🫧", sayFr:"Splash !", sayEn:"Splash!",  freq:523},
+    {emo:"🤗", fr:"Câlin",   en:"Cuddle", react:"❤️", sayFr:"Un câlin !",sayEn:"A cuddle!",freq:392},
+    {emo:"💤", fr:"Dodo",    en:"Sleep",  react:"😴", sayFr:"Bonne nuit !",sayEn:"Good night!",freq:262},
+  ];
+  const CH={ gray:{color:"#9AA6B0",eye:"#3a3f47",cheek:"#7f8a95"}, wenda:{color:"#E0A878",eye:"#5a3c22",cheek:"#CE8E5E"} };
+
+  let pet=null, happy=2, soundOn=true;
+  const MAXH=5;
+
+  function blobSVG(c){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="12" ry="15" fill="#fff"/><ellipse cx="74" cy="60" rx="12" ry="15" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="4.8" fill="'+c.eye+'"/><circle cx="74" cy="64" r="4.8" fill="'+c.eye+'"/>'
+      + '<ellipse cx="60" cy="92" rx="8" ry="4" fill="#5a4048"/></svg>';
+  }
+  document.getElementById("parentGray").innerHTML=blobSVG(CH.gray);
+  document.getElementById("parentWenda").innerHTML=blobSVG(CH.wenda);
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    master=ctx.createGain(); master.gain.value=0.7; lp.connect(master); master.connect(ctx.destination); }
+  function blip(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=freq;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.18,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.4); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.45); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  const adopt=document.getElementById("adopt");
+  const careView=document.getElementById("care");
+  const adoptActions=document.getElementById("adoptActions");
+  const subtitle=document.getElementById("subtitle");
+  const baby=document.getElementById("baby");
+  const reactEmo=document.getElementById("reactEmo");
+  const heartsEl=document.getElementById("hearts");
+  const now=document.getElementById("now");
+
+  function renderHearts(){ let s=""; for(let i=0;i<MAXH;i++) s+= i<happy ? "❤️" : "🤍"; heartsEl.textContent=s; }
+
+  function adoptPet(p){
+    pet=p; happy=2; baby.textContent=p.emo; reactEmo.textContent=""; renderHearts();
+    adopt.classList.remove("show"); adoptActions.style.display="none"; careView.classList.add("show");
+    subtitle.textContent="Prends bien soin de ton "+p.fr+" !";
+    now.innerHTML="Tu as adopté un "+p.fr+" ! · a "+p.en+"<small>Gray et Wenda sont contents 💕</small>"; now.style.color="#7a8290";
+    blip(523); say("Tu as adopté un "+p.fr+" !", "You adopted a "+p.en+"!");
+  }
+
+  function doCare(c){
+    reactEmo.textContent=c.react;
+    baby.classList.remove("react"); void baby.offsetWidth; baby.classList.add("react");
+    if(c.fr!=="Dodo"){ happy=Math.min(MAXH,happy+1); }
+    renderHearts(); blip(c.freq);
+    const petFr = pet? pet.fr : "bébé";
+    now.innerHTML=c.fr+" "+c.react+"<small>"+c.sayFr+" · "+c.sayEn+"</small>"; now.style.color="#6f7bb0";
+    say(c.sayFr, c.sayEn);
+    if(happy>=MAXH){ setTimeout(()=>{ now.innerHTML="Ton "+petFr+" est très heureux ! 🥰<small>Bravo Neavah !</small>"; now.style.color="#E05a8a"; },700); }
+  }
+
+  const petsBox=document.getElementById("pets");
+  PETS.forEach(p=>{
+    const b=document.createElement("button");
+    b.className="pet"; b.setAttribute("aria-label","Adopter un "+p.fr);
+    b.innerHTML='<span class="emo">'+p.emo+'</span><span class="lbl">'+p.fr+'</span>';
+    b.addEventListener("click",()=>adoptPet(p));
+    petsBox.appendChild(b);
+  });
+  const caresBox=document.getElementById("cares");
+  CARES.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="care"; b.setAttribute("aria-label",c.fr);
+    b.innerHTML='<span class="cemo">'+c.emo+'</span><span class="clbl">'+c.fr+'</span>';
+    b.addEventListener("click",()=>doCare(c));
+    caresBox.appendChild(b);
+  });
+
+  document.getElementById("another").addEventListener("click",()=>{
+    pet=null; careView.classList.remove("show"); adopt.classList.add("show"); adoptActions.style.display="";
+    subtitle.textContent="Choisis un bébé à adopter"; reactEmo.textContent="";
+    if("speechSynthesis" in window) speechSynthesis.cancel();
+  });
+  function toggleSound(btn){ soundOn=!soundOn; btn.setAttribute("aria-pressed",soundOn?"true":"false");
+    btn.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel(); }
+  document.getElementById("sound").addEventListener("click",function(){ toggleSound(this); });
+  document.getElementById("sound2").addEventListener("click",function(){ toggleSound(this); });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

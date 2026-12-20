@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Je me sens…</title>
+<style>
+  :root{ --ink:#2E3A4E; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:#F4F6FA;min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:540px;margin:0 auto;padding:12px 10px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,26px);margin:4px 0 6px;}
+  .say{min-height:96px;border-radius:22px;background:#fff;box-shadow:0 6px 16px rgba(60,80,120,.14);display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;margin-bottom:10px;}
+  .say .e{font-size:54px;line-height:1;} .say .t{font-size:clamp(20px,5.6vw,30px);font-weight:900;text-align:left;}
+  .say .t small{display:block;font-size:14px;font-weight:800;opacity:.6;}
+  .sec{font-size:15px;font-weight:900;margin:10px 0 6px;text-align:left;padding-left:4px;}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .tile{cursor:pointer;border:none;border-radius:18px;padding:10px 2px 8px;box-shadow:0 4px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:900;font-size:12.5px;color:#2E3A4E;}
+  .tile .e{font-size:34px;line-height:1;}
+  .tile:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.12);}
+  .tile:focus-visible,.btn:focus-visible{outline:3px solid #4A78C8;outline-offset:2px;}
+  .row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:16px;padding:10px 14px;font-weight:800;font-size:14px;color:#2E3A4E;background:#fff;box-shadow:0 4px 0 rgba(60,80,120,.25);}
+  .btn.on{background:#D4E4FA;}
+  .note{font-size:12px;opacity:.7;margin-top:10px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🗣️ Je me sens… · J'ai besoin de…</h1>
+  <div class="say" id="say"><span class="e">💬</span><span class="t">Touche une image<small>Tap a picture</small></span></div>
+  <div class="sec">💭 Je me sens… <small style="opacity:.6">(I feel…)</small></div>
+  <div class="grid" id="feel"></div>
+  <div class="sec">🙋 J'ai besoin de… <small style="opacity:.6">(I need…)</small></div>
+  <div class="grid" id="need"></div>
+  <div class="row">
+    <button class="btn" id="repeat">🔁 Redire</button>
+    <button class="btn" id="en">🇬🇧 Aussi en anglais</button>
+    <button class="btn on" id="sound" aria-pressed="true">🔊 Voix</button>
+  </div>
+  <div class="note">Evelyn touche une image : le téléphone dit la phrase à voix haute pour elle. Pense à monter le volume 🔊</div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const FEEL=[
+    {e:"😊",l:"Contente",fr:"Je me sens contente.",en:"I feel happy.",bg:"#FBE8A8"},
+    {e:"😢",l:"Triste",fr:"Je me sens triste.",en:"I feel sad.",bg:"#C8DCF4"},
+    {e:"😠",l:"En colère",fr:"Je suis en colère.",en:"I feel angry.",bg:"#F8C4C0"},
+    {e:"😨",l:"J'ai peur",fr:"J'ai peur.",en:"I feel scared.",bg:"#DCDCEE"},
+    {e:"😴",l:"Fatiguée",fr:"Je suis fatiguée.",en:"I feel tired.",bg:"#D4D8F4"},
+    {e:"🤒",l:"Malade",fr:"Je ne me sens pas bien.",en:"I feel sick.",bg:"#DCF0D0"},
+    {e:"🤕",l:"J'ai mal",fr:"J'ai mal.",en:"It hurts.",bg:"#F8D8D8"},
+    {e:"😟",l:"Inquiète",fr:"Je suis inquiète.",en:"I feel worried.",bg:"#E0EAE4"}
+  ];
+  const NEED=[
+    {e:"🤗",l:"Un câlin",fr:"J'ai besoin d'un câlin.",en:"I need a hug.",bg:"#FCD8E6"},
+    {e:"⏸️",l:"Une pause",fr:"J'ai besoin d'une pause.",en:"I need a break.",bg:"#E4E8F0"},
+    {e:"💧",l:"De l'eau",fr:"J'ai soif, je voudrais de l'eau.",en:"I'm thirsty, I want water.",bg:"#D2ECFA"},
+    {e:"🍽️",l:"Manger",fr:"J'ai faim.",en:"I'm hungry.",bg:"#FAE0C4"},
+    {e:"🙋",l:"De l'aide",fr:"J'ai besoin d'aide, s'il te plaît.",en:"I need help, please.",bg:"#E8DCFA"},
+    {e:"🚽",l:"Toilettes",fr:"Je dois aller aux toilettes.",en:"I need the toilet.",bg:"#DCF0F0"},
+    {e:"🤫",l:"Du calme",fr:"C'est trop fort, j'ai besoin de calme.",en:"It's too loud, I need quiet.",bg:"#EAE6F4"},
+    {e:"🧸",l:"Mon doudou",fr:"Je veux mon doudou.",en:"I want my teddy.",bg:"#F2E4D4"}
+  ];
+  let last=null, withEn=false, soundOn=true;
+  const $=id=>document.getElementById(id);
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function speak(it){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(it.fr); x.lang="fr-FR"; x.rate=0.9; x.pitch=1.05; x.volume=1; if(frV)x.voice=frV; speechSynthesis.speak(x);
+    if(withEn){ const y=new SpeechSynthesisUtterance(it.en); y.lang="en-GB"; y.rate=0.9; y.volume=1; if(enV)y.voice=enV; speechSynthesis.speak(y); } }catch(e){} }
+  function show(it){ last=it; const s=$("say"); s.style.background=it.bg; s.innerHTML='<span class="e">'+it.e+'</span><span class="t">'+it.fr+'<small>'+it.en+'</small></span>'; speak(it); }
+  function build(list,box){ list.forEach(it=>{ const b=document.createElement("button"); b.className="tile"; b.style.background=it.bg; b.setAttribute("aria-label",it.fr);
+    b.innerHTML='<span class="e">'+it.e+'</span>'+it.l; b.addEventListener("click",()=>show(it)); $(box).appendChild(b); }); }
+  build(FEEL,"feel"); build(NEED,"need");
+  $("repeat").addEventListener("click",()=>{ if(last) speak(last); });
+  $("en").addEventListener("click",function(){ withEn=!withEn; this.classList.toggle("on",withEn); this.textContent=withEn?"🇬🇧 Anglais : oui":"🇬🇧 Aussi en anglais"; });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.classList.toggle("on",soundOn); this.textContent=soundOn?"🔊 Voix":"🔇 Voix coupée";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

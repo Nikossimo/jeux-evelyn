@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les lumières de couleur</title>
+<style>
+  :root{ --ink:#3A3A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#EEF2FF,#F6FBF2);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .scene{position:relative;height:220px;max-width:460px;margin:0 auto;border-radius:24px;background:#fff;overflow:hidden;box-shadow:0 6px 0 rgba(90,100,150,.15);}
+  .glow{position:absolute;inset:0;opacity:.18;transition:background .4s;}
+  .lamp{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:70px;}
+  .lamp svg{width:100%;height:auto;display:block;}
+  .road{position:absolute;left:0;right:0;bottom:0;height:46px;background:#D8DCE6;}
+  .road i{position:absolute;top:20px;width:30px;height:6px;border-radius:3px;background:#fff;}
+  .kid{position:absolute;bottom:30px;left:10px;width:80px;transition:left 1.2s linear,transform .3s;}
+  .kid svg{width:100%;height:auto;display:block;}
+  .kid.bounce svg{animation:bounce .5s ease 2;}
+  .kid.dance svg{animation:dance .6s ease 3;}
+  .btns{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:440px;margin:14px auto 0;}
+  .lb{cursor:pointer;border:none;border-radius:18px;padding:10px 2px 8px;font-weight:900;font-size:12px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);}
+  .lb b{display:block;width:34px;height:34px;border-radius:50%;margin:0 auto 4px;background:rgba(255,255,255,.35);border:3px solid rgba(255,255,255,.8);}
+  .lb:active{transform:translateY(3px);}
+  .lb:focus-visible,.btn:focus-visible{outline:3px solid #3A3A5A;outline-offset:2px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,100,150,.3);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
+  @keyframes dance{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+  @media (prefers-reduced-motion: reduce){ .kid{transition:none;} .kid.bounce svg,.kid.dance svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les lumières de couleur 🚦✨</h1>
+  <div class="now" id="now">Touche une lumière !<small>Tap a light!</small></div>
+  <div class="scene" id="scene">
+    <div class="glow" id="glow"></div>
+    <div class="lamp" id="lamp"></div>
+    <div class="road"><i style="left:20px"></i><i style="left:110px"></i><i style="left:200px"></i><i style="left:290px"></i><i style="left:380px"></i></div>
+    <div class="kid" id="kid"></div>
+  </div>
+  <div class="btns" id="btns"></div>
+  <div class="row"><button class="btn" id="back">🏠 Au départ</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const L=[
+    {fr:"rouge",en:"red",c:"#E8303A",act:"stop",sfr:"Rouge : stop ! On s'arrête.",sen:"Red: stop!",e:"✋"},
+    {fr:"vert",en:"green",c:"#3EB84A",act:"go",sfr:"Vert : on avance !",sen:"Green: go!",e:"🚶"},
+    {fr:"bleu",en:"blue",c:"#2A6AD8",act:"jump",sfr:"Bleu : on saute !",sen:"Blue: jump!",e:"🦘"},
+    {fr:"rouge clair",en:"light red",c:"#FF7F86",act:"dance",sfr:"Rouge clair : on danse !",sen:"Light red: dance!",e:"💃"},
+    {fr:"orange",en:"orange",c:"#F39A3E",act:"slow",sfr:"Orange : on va tout doucement…",sen:"Orange: slow down…",e:"🐢"}];
+  let pos=10, soundOn=true, cur=null;
+  const $=id=>document.getElementById(id), now=$("now");
+  function lamp(c){ return '<svg viewBox="0 0 70 110" xmlns="http://www.w3.org/2000/svg"><rect x="31" y="80" width="8" height="30" fill="#8A8EA0"/><rect x="6" y="4" width="58" height="80" rx="14" fill="#3A3A48"/>'
+    +'<circle cx="35" cy="44" r="22" fill="'+(c||'#5A5A68')+'"/>'+(c?'<circle cx="35" cy="44" r="30" fill="'+c+'" opacity=".25"/><circle cx="28" cy="37" r="6" fill="#fff" opacity=".5"/>':'')+'</svg>'; }
+  function kid(happy){ return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg"><ellipse cx="45" cy="128" rx="14" ry="8" fill="#F58FBE"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="#F58FBE"/>'
+    +'<path d="M60 22 L46 12 L46 30 Z" fill="#E85AA0"/><path d="M60 22 L74 12 L74 30 Z" fill="#E85AA0"/><circle cx="60" cy="22" r="5" fill="#D0407E"/>'
+    +'<rect x="24" y="24" width="72" height="98" rx="34" fill="#F58FBE"/><ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+    +'<circle cx="48" cy="64" r="5.2" fill="#5a2440"/><circle cx="74" cy="64" r="5.2" fill="#5a2440"/><circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+    +'<circle cx="34" cy="80" r="6" fill="#F27DAF" opacity=".6"/><circle cx="86" cy="80" r="6" fill="#F27DAF" opacity=".6"/>'
+    +(happy?'<path d="M50 90 Q60 102 70 90" stroke="#3a2030" stroke-width="3.5" fill="#E8607A" stroke-linecap="round"/>':'<ellipse cx="60" cy="94" rx="6" ry="5" fill="#3a2030"/>')+'</svg>'; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function maxX(){ return $("scene").clientWidth-90; }
+  function anim(c){ const k=$("kid"); k.classList.remove("bounce","dance"); void k.offsetWidth; if(c) k.classList.add(c); }
+  function setPos(p,dur){ pos=Math.max(10,Math.min(maxX(),p)); const k=$("kid"); k.style.transitionDuration=dur+"s"; k.style.left=pos+"px"; }
+  function light(l){ cur=l; $("lamp").innerHTML=lamp(l.c); $("glow").style.background=l.c; now.innerHTML=l.e+" "+l.sfr+"<small>"+l.sen+"</small>"; now.style.color=l.c==="#FF7F86"?"#E0505A":l.c; say(l.sfr,l.sen);
+    if(l.act==="stop"){ tone(440,440,0.25,0.12,0,"square"); setPos(pos,0.2); $("kid").innerHTML=kid(false); anim(null); }
+    else { $("kid").innerHTML=kid(true);
+      if(l.act==="go"){ [0,.15,.3].forEach(t=>tone(660,880,0.1,0.08,t,"triangle")); if(pos>=maxX()-5){ setPos(10,0.01); setTimeout(()=>setPos(140,1.2),50); } else setPos(pos+140,1.2); anim(null); }
+      if(l.act==="slow"){ tone(330,300,0.8,0.08); if(pos>=maxX()-5) setPos(10,0.01); else setPos(pos+50,2.4); anim(null); }
+      if(l.act==="jump"){ tone(400,900,0.3,0.1); tone(400,900,0.3,0.1,0.5); anim("bounce"); }
+      if(l.act==="dance"){ [523,659,784,659,523].forEach((f,i)=>tone(f,f,0.15,0.08,i*0.15,"triangle")); anim("dance"); } } }
+  const btns=$("btns"); L.forEach(l=>{ const b=document.createElement("button"); b.className="lb"; b.style.background=l.c; b.innerHTML="<b></b>"+l.fr; b.setAttribute("aria-label","Lumière "+l.fr);
+    b.addEventListener("click",()=>light(l)); btns.appendChild(b); });
+  $("back").addEventListener("click",()=>{ setPos(10,0.6); $("lamp").innerHTML=lamp(null); $("glow").style.background="transparent"; now.innerHTML="Retour au départ ! 🏠<small>Back to the start!</small>"; now.style.color="var(--ink)"; say("Retour au départ !","Back to the start!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  $("lamp").innerHTML=lamp(null); $("kid").innerHTML=kid(true);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

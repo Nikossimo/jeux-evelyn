@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dix dans le lit</title>
+<style>
+  :root{
+    --bg1:#1E2140; --bg2:#33396A; --bg3:#454C82;
+    --ink:#F3F6FF;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:18px 16px 40px;text-align:center;}
+  h1{font-size:clamp(21px,5.2vw,34px);margin:6px 0 2px;text-shadow:0 0 18px rgba(180,180,255,.4);}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.9;font-weight:700;margin:0 0 4px;}
+
+  .count{font-size:clamp(44px,13vw,80px);font-weight:900;line-height:1;margin:6px 0 0;transition:color .3s ease;
+    text-shadow:0 3px 16px rgba(0,0,0,.3);}
+  .now{font-size:clamp(15px,4vw,20px);font-weight:900;min-height:1.3em;margin:2px 0 6px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.72;}
+
+  .bedwrap{position:relative;max-width:520px;margin:6px auto 8px;}
+  .bed{position:relative;background:#5A4A78;border-radius:20px;padding:10px 12px 16px;box-shadow:0 12px 26px rgba(0,0,0,.3);}
+  .pillows{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;min-height:60px;align-items:flex-end;}
+  .sleeper{width:clamp(34px,9vw,48px);transition:transform .5s ease, opacity .5s ease;}
+  .sleeper svg{width:100%;height:auto;display:block;}
+  .sleeper.wiggle{animation:wig .5s ease;}
+  .sleeper.fall{transform:translate(60px,120px) rotate(40deg);opacity:0;}
+  .blanket{margin-top:8px;height:46px;border-radius:14px;
+    background:repeating-linear-gradient(45deg,#7E6BB0,#7E6BB0 14px,#8E7BC0 14px,#8E7BC0 28px);
+    box-shadow:inset 0 3px 8px rgba(255,255,255,.15);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:13px 20px;font-weight:800;font-size:16px;
+    color:#33396A;background:rgba(255,255,255,.92);box-shadow:0 5px 0 rgba(0,0,0,.24);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.24);}
+  .btn.roll{background:#FBD46A;color:#5a4520;}
+  .btn:focus-visible{outline:3px solid #FBD46A;outline-offset:3px;}
+
+  footer{margin-top:20px;font-size:14px;opacity:.66;font-weight:700;}
+
+  @keyframes wig{0%,100%{transform:translateY(0) rotate(0);}25%{transform:translateY(-6px) rotate(-8deg);}
+    75%{transform:translateY(-6px) rotate(8deg);}}
+  @media (prefers-reduced-motion: reduce){ .sleeper.wiggle{animation:none;} .sleeper{transition:opacity .3s ease;} .sleeper.fall{transform:none;opacity:0;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Dix dans le lit 🛏️🌈</h1>
+    <p class="subtitle">« Roulez, roulez ! » — et un petit tombe !</p>
+
+    <div class="count" id="count">10</div>
+    <div class="now" id="now">Touche « Roulez ! » pour commencer</div>
+
+    <div class="bedwrap">
+      <div class="bed">
+        <div class="pillows" id="pillows"></div>
+        <div class="blanket"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn roll" id="roll">🔄 Roulez, roulez !</button>
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {fr:"Rouge", en:"Red",    css:"#E8484A", eye:"#5a1a1c"},
+    {fr:"Orange",en:"Orange", css:"#F39A3E", eye:"#6a3d16"},
+    {fr:"Jaune", en:"Yellow", css:"#F4CE2E", eye:"#6a5810"},
+    {fr:"Vert",  en:"Green",  css:"#6DBE5A", eye:"#2a4a24"},
+    {fr:"Bleu",  en:"Blue",   css:"#3B82D6", eye:"#12294a"},
+    {fr:"Violet",en:"Purple", css:"#7B4FD0", eye:"#2a2450"},
+    {fr:"Rose",  en:"Pink",   css:"#F58FBE", eye:"#5a2440"},
+    {fr:"Marron",en:"Brown",  css:"#8A5A2B", eye:"#3a2410"},
+    {fr:"Noir",  en:"Black",  css:"#3A3A42", eye:"#c9c9d2"},
+    {fr:"Blanc", en:"White",  css:"#F2F2F5", eye:"#4a4f57", stroke:"#D6D9E0"},
+  ];
+  const NUM_FR=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix"];
+  const NUM_EN=["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
+  let inBed=[], soundOn=true, busy=false;
+
+  const pillows=document.getElementById("pillows");
+  const countEl=document.getElementById("count");
+  const now=document.getElementById("now");
+
+  function headSVG(c){
+    const stroke = c.stroke ? ' stroke="'+c.stroke+'" stroke-width="2"' : '';
+    return '<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" style="color:'+c.css+'">'
+      + '<circle cx="30" cy="32" r="24" fill="currentColor"'+stroke+'/>'
+      // yeux endormis (arcs)
+      + '<path d="M18 30 Q24 34 30 30" stroke="'+c.eye+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+      + '<path d="M30 30 Q36 34 42 30" stroke="'+c.eye+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+      // petite bouche
+      + '<path d="M26 42 Q30 45 34 42" stroke="'+c.eye+'" stroke-width="2" fill="none" stroke-linecap="round"/>'
+      + '</svg>';
+  }
+
+  function render(){
+    pillows.innerHTML="";
+    inBed.forEach((c,i)=>{
+      const d=document.createElement("div");
+      d.className="sleeper"; d.id="sl-"+i; d.innerHTML=headSVG(c);
+      pillows.appendChild(d);
+    });
+    countEl.textContent=inBed.length;
+    countEl.style.color = inBed.length? "var(--ink)" : "#FBD46A";
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    master=ctx.createGain(); master.gain.value=0.6; lp.connect(master); master.connect(ctx.destination); }
+  function roll(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(300,t); o.frequency.linearRampToValueAtTime(500,t+0.2);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.3); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); }
+  function boing(){ if(!soundOn) return; if(!ctx) initAudio(); const t=ctx.currentTime; const o=ctx.createOscillator();
+    o.type="triangle"; o.frequency.setValueAtTime(400,t); o.frequency.exponentialRampToValueAtTime(150,t+0.25);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.2,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.3); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); }
+  function chime(){ if(!soundOn) return; if(!ctx) initAudio(); const seq=[523,659,784]; const t0=ctx.currentTime;
+    seq.forEach((f,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f; const g=ctx.createGain();
+      const t=t0+i*0.14; g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.5); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.55); }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.95; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.95; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function doRoll(){
+    if(busy) return;
+    if(inBed.length<=1){
+      now.innerHTML="Un seul dans le lit… 🌙<small>Bonne nuit ! · Good night!</small>"; now.style.color="#FBD46A";
+      chime(); say("Un dans le lit. Bonne nuit !", "One in the bed. Good night!"); return;
+    }
+    busy=true;
+    roll();
+    // tout le monde se tortille
+    document.querySelectorAll(".sleeper").forEach(el=>{ el.classList.remove("wiggle"); void el.offsetWidth; el.classList.add("wiggle"); });
+    const n=inBed.length;
+    now.innerHTML=n+" dans le lit… roulez, roulez ! 🔄<small>"+NUM_FR[n]+" · "+NUM_EN[n]+"</small>"; now.style.color="var(--ink)";
+    // après le roulé, le dernier tombe
+    setTimeout(()=>{
+      const idx=inBed.length-1;
+      const el=document.getElementById("sl-"+idx);
+      const fell=inBed[idx];
+      if(el) el.classList.add("fall");
+      boing();
+      setTimeout(()=>{
+        inBed.pop(); render();
+        const left=inBed.length;
+        if(left>=1){
+          now.innerHTML="Le "+fell.fr+" est tombé ! 😴<small>Il reste "+left+" · "+NUM_EN[left]+" left</small>";
+          now.style.color=fell.css==="#F2F2F5"?"#DDE0E6":fell.css;
+          say("Le "+fell.fr+" est tombé. Il reste "+NUM_FR[left]+".", "The "+fell.en+" one fell out. "+NUM_EN[left]+" left.");
+        }
+        if(left===1){
+          setTimeout(()=>{ now.innerHTML="Un seul dans le lit 🌙<small>Bonne nuit ! · Good night!</small>"; now.style.color="#FBD46A"; chime(); }, 1400);
+        }
+        busy=false;
+      }, 520);
+    }, 520);
+  }
+
+  function reset(){ inBed=COLORS.slice(); render(); busy=false;
+    now.innerHTML="Dix dans le lit ! 🛏️<small>touche « Roulez ! »</small>"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); }
+
+  document.getElementById("roll").addEventListener("click",doRoll);
+  document.getElementById("reset").addEventListener("click",reset);
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  reset();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

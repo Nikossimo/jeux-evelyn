@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vineria a le hoquet</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#F4EEFF,#FFF4F8);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0;color:#7A50C0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+#v svg{width:min(62vw,240px);display:block;margin:0 auto}#v.hic svg{animation:hic .35s ease}@keyframes hic{40%{transform:translateY(-14px) scale(1.04,.96)}}#v.big svg{animation:big 1.4s ease}@keyframes big{50%{transform:scale(1.12)}}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.t{font:inherit;font-weight:800;font-size:13px;border:none;border-radius:16px;padding:8px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #E2D6EA;cursor:pointer}
+.t .e{font-size:32px;display:block}.t.next{outline:4px solid #C8A8F0}.t:disabled{opacity:.35}.cnt{font-size:34px;font-weight:900;color:#7A50C0;min-height:44px}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){#v.hic svg,#v.big svg{animation:none}}</style></head><body>
+<div class="wrap"><h1>Vineria a le hoquet 💜 Hiccups!</h1>
+<div class="now" id="now">Hic ! Oh non, Vineria a le hoquet ! On l'aide ?<small>Hic! Oh no, Vineria has the hiccups! Let's help!</small></div>
+<div id="v"></div><div class="cnt" id="cnt"></div>
+<div class="tools" id="tools"></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const S=[{e:"🥛",fr:"un verre d'eau",en:"a glass of water"},{e:"🌬️",fr:"une grande respiration",en:"a big breath"},{e:"👻",fr:"une petite surprise",en:"a little surprise"}];
+const $=id=>document.getElementById(id); let step=0, soundOn=true, hicT=null, busy=false, mood="hic";
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en){ $("now").innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function draw(extra){ let s='<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="212" rx="56" ry="6" fill="rgba(0,0,0,.08)"/>'
+ +'<path d="M100 40 q16 -22 -2 -26" stroke="#7A50C0" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="44" y="38" width="112" height="170" rx="56" fill="#B48AE8"/>'
+ +'<circle cx="64" cy="118" r="10" fill="#F8A8D0" opacity=".6"/><circle cx="136" cy="118" r="10" fill="#F8A8D0" opacity=".6"/>';
+ if(mood==="happy") s+='<path d="M70 96 Q80 84 90 96 M110 96 Q120 84 130 96" stroke="#2A1A40" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M80 126 Q100 148 120 126" stroke="#2A1A40" stroke-width="5" fill="#7A2A4A" stroke-linejoin="round"/>';
+ else if(mood==="puff") s+='<path d="M70 96 h20 M110 96 h20" stroke="#2A1A40" stroke-width="5" stroke-linecap="round"/><ellipse cx="100" cy="130" rx="22" ry="16" fill="#C8A8F0"/><circle cx="58" cy="128" r="12" fill="#C8A0F0"/><circle cx="142" cy="128" r="12" fill="#C8A0F0"/>';
+ else if(mood==="wow") s+='<circle cx="80" cy="96" r="12" fill="#fff"/><circle cx="120" cy="96" r="12" fill="#fff"/><circle cx="80" cy="96" r="6" fill="#2A1A40"/><circle cx="120" cy="96" r="6" fill="#2A1A40"/><ellipse cx="100" cy="134" rx="9" ry="12" fill="#7A2A4A"/>';
+ else s+='<circle cx="80" cy="96" r="8" fill="#2A1A40"/><circle cx="120" cy="96" r="8" fill="#2A1A40"/><circle cx="77" cy="93" r="2.5" fill="#fff"/><circle cx="117" cy="93" r="2.5" fill="#fff"/><ellipse cx="100" cy="132" rx="8" ry="6" fill="#7A2A4A"/>';
+ if(mood==="hic"&&extra) s+='<g transform="translate(150,40)"><rect x="-22" y="-16" width="48" height="28" rx="12" fill="#fff" stroke="#C8A8F0" stroke-width="2"/><text x="2" y="4" font-size="16" font-weight="900" text-anchor="middle" fill="#7A50C0">Hic !</text></g>';
+ if(mood==="drink") s+='<circle cx="80" cy="96" r="8" fill="#2A1A40"/><circle cx="120" cy="96" r="8" fill="#2A1A40"/><g transform="translate(100,140)"><path d="M-14 -24 L14 -24 L11 22 L-11 22 Z" fill="#E8F4FF" stroke="#A8C8E8" stroke-width="2"/><path d="M-13 -10 L13 -10 L11 22 L-11 22 Z" fill="#A8D8FF"/></g>';
+ if(mood==="happy") s+='<text x="30" y="40" font-size="20">✨</text><text x="160" y="60" font-size="20">✨</text>';
+ $("v").innerHTML=s+'</svg>'; }
+function tools(){ $("tools").innerHTML=S.map((t,i)=>'<button class="t'+(i===step?' next':'')+'" data-i="'+i+'"'+(i!==step||busy?' disabled':'')+'><span class="e">'+t.e+'</span>'+t.fr+'</button>').join(''); }
+function hic(){ if(mood!=="hic") return; draw(true); const e=$("v"); e.classList.remove("hic"); void e.offsetWidth; e.classList.add("hic"); tone(500,900,0.08,0.09,0,"triangle"); setTimeout(()=>{ if(mood==="hic") draw(false); },700); }
+function startHic(){ clearInterval(hicT); hicT=setInterval(hic,2600); }
+$("tools").addEventListener("click",e=>{ const b=e.target.closest(".t"); if(!b||busy) return; const i=+b.dataset.i; if(i!==step) return; busy=true; tools();
+ if(i===0){ mood="drink"; draw(); [0,.25,.5].forEach(d=>tone(300,200,0.15,0.08,d)); msg("Glou glou glou… Vineria boit un verre d'eau.","Glug glug… Vineria drinks a glass of water.");
+  setTimeout(()=>{ mood="hic"; hic(); step=1; busy=false; tools(); msg("Hic ! Encore un peu de hoquet… Maintenant, une grande respiration !","Hic! Still hiccups… Now, a big breath!"); },3500); }
+ else if(i===1){ mood="puff"; draw(); const e=$("v"); e.classList.remove("big"); void e.offsetWidth; e.classList.add("big"); tone(200,400,1.2,0.05); msg("On inspire très fort et on compte jusqu'à cinq !","Breathe in and count to five!");
+  let n=0; const c=setInterval(()=>{ n++; $("cnt").textContent=n; tone(400+n*80,400+n*80,0.15,0.08,0,"triangle"); say(["un","deux","trois","quatre","cinq"][n-1],["one","two","three","four","five"][n-1]);
+   if(n>=5){ clearInterval(c); setTimeout(()=>{ $("cnt").textContent=""; tone(400,150,0.8,0.05); mood="hic"; hic(); step=2; busy=false; tools(); msg("Pfff ! Hic… Presque fini ! Et maintenant… une petite surprise !","Phew! Hic… Almost gone! Now… a little surprise!"); },900); } },1300); }
+ else { mood="wow"; draw(); tone(200,800,0.25,0.12,0,"square"); msg("Bouh ! … Oh ! Vineria est surprise !","Boo! … Oh! Vineria is surprised!"); clearInterval(hicT);
+  setTimeout(()=>{ mood="happy"; draw(); step=3; busy=false; tools(); [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.09,k*0.1,"triangle")); msg("Ça y est ! Plus de hoquet ! Merci de m'avoir aidée ! 💜","Hooray! No more hiccups! Thank you for helping me!"); },2200); } });
+$("v").addEventListener("click",()=>{ if(mood==="hic") hic(); else if(mood==="happy"){ tone(700,900,0.15,0.08); msg("Hi hi ! Je vais bien maintenant !","Hee hee! I feel fine now!"); } });
+$("reset").addEventListener("click",()=>{ step=0; busy=false; mood="hic"; $("cnt").textContent=""; draw(); tools(); startHic(); hic(); msg("Hic ! Oh non, Vineria a le hoquet ! On l'aide ?","Hic! Oh no, Vineria has the hiccups! Let's help!"); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw(); tools(); startHic();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

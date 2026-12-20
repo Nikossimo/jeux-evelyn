@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le bac à sable</title>
+<style>
+  :root{ --ink:#3A3A50; }
+  *{box-sizing:border-box;} html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(180deg,#EAF4FF,#FFF4EA);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:560px;margin:0 auto;padding:12px 10px 30px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,27px);margin:6px 0 2px;}
+  .now{font-size:clamp(16px,4.4vw,22px);font-weight:900;min-height:2.3em;margin:4px 0 6px;color:#4A6AB0;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,14px);font-weight:800;opacity:.7;color:var(--ink);}
+  canvas{width:100%;height:auto;display:block;border-radius:22px;background:linear-gradient(180deg,#DDEEFF,#F6FAFF);box-shadow:0 6px 0 rgba(90,110,150,.15);touch-action:none;}
+  .tools{display:flex;justify-content:center;gap:6px;margin-top:10px;flex-wrap:wrap;}
+  .tool{border:none;cursor:pointer;border-radius:16px;padding:8px 10px;font-weight:900;font-size:13px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,110,150,.2);min-width:64px;}
+  .tool b{display:block;font-size:24px;}
+  .tool:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:12px;font-size:14px;opacity:.6;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Le bac à sable des copains 🧱⚽⭐</h1>
+  <div class="now" id="now">Fais apparaître des objets ! Touche-les pour les faire sauter.<small>Make things appear! Tap them to make them jump.</small></div>
+  <canvas id="cv" width="520" height="420" aria-label="Bac à sable"></canvas>
+  <div class="tools">
+    <button class="tool" data-t="ball"><b>⚽</b>ballon</button><button class="tool" data-t="box"><b>🧱</b>cube</button><button class="tool" data-t="star"><b>⭐</b>étoile</button><button class="tool" data-t="pal"><b>🙂</b>copain</button>
+    <button class="tool" id="grav"><b>🪐</b>gravité</button><button class="tool" id="clear"><b>🧹</b>ranger</button><button class="tool" id="sound" aria-pressed="true"><b>🔊</b>son</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const cv=document.getElementById("cv"), g=cv.getContext("2d"), W=cv.width, H=cv.height, now=document.getElementById("now");
+  const NAMES={ball:["un ballon","a ball"],box:["un cube","a cube"],star:["une étoile","a star"],pal:["un copain","a friend"]};
+  const COLS=["#F28A8A","#F8AE5E","#F8DC50","#86CC70","#6A9EE8","#AA80E0","#FF9AC8"];
+  const PALS=[["Raddy","#F28A8A"],["Oren","#F8AE5E"],["Simon","#F8DC50"],["Vinéria","#86CC70"],["Bloo","#6A9EE8"],["Durple","#AA80E0"],["Pinki","#F58FBE"]];
+  let objs=[], grav=true, soundOn=true, pi=0;
+  const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // ---- audio
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+
+
+  function msg(fr,en){ now.innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+  function spawn(t){ if(objs.length>=24) objs.shift(); const r=t==="box"?26:t==="pal"?30:24; const o={t,x:60+Math.random()*(W-120),y:40,vx:(Math.random()-.5)*4,vy:0,r,c:COLS[Math.floor(Math.random()*COLS.length)],rot:0};
+    if(t==="pal"){ const p=PALS[pi%PALS.length]; pi++; o.name=p[0]; o.c=p[1]; } objs.push(o); tone(400,900,0.15,0.08,0,"triangle");
+    msg("Pop ! "+(t==="pal"?o.name:NAMES[t][0])+" apparaît !","Pop! "+(t==="pal"?(o.name==="Vinéria"?"Vineria":o.name):NAMES[t][1])+" appears!"); }
+  function drawO(o){ g.save(); g.translate(o.x,o.y); g.rotate(o.rot); g.fillStyle=o.c; g.strokeStyle="rgba(0,0,0,.15)"; g.lineWidth=2;
+    if(o.t==="ball"){ g.beginPath(); g.arc(0,0,o.r,0,7); g.fill(); g.stroke(); g.fillStyle="rgba(255,255,255,.5)"; g.beginPath(); g.arc(-8,-8,6,0,7); g.fill(); }
+    else if(o.t==="box"){ g.fillRect(-o.r,-o.r,o.r*2,o.r*2); g.strokeRect(-o.r,-o.r,o.r*2,o.r*2); g.fillStyle="rgba(255,255,255,.35)"; g.fillRect(-o.r+5,-o.r+5,10,10); }
+    else if(o.t==="star"){ g.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?o.r*.45:o.r; g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);} g.closePath(); g.fill(); g.stroke(); }
+    else { g.beginPath(); g.ellipse(0,0,o.r*.85,o.r,0,0,7); g.fill(); g.fillStyle="#fff"; g.beginPath(); g.arc(-9,-6,6,0,7); g.arc(9,-6,6,0,7); g.fill(); g.fillStyle="#2a2a3a"; g.beginPath(); g.arc(-9,-5,3,0,7); g.arc(9,-5,3,0,7); g.fill(); g.strokeStyle="#2a2a3a"; g.lineWidth=2.5; g.beginPath(); g.arc(0,6,7,0.2,Math.PI-0.2); g.stroke(); }
+    if(o.t!=="pal"){ g.fillStyle="#2a2a3a"; g.beginPath(); g.arc(-6,-2,2.4,0,7); g.arc(6,-2,2.4,0,7); g.fill(); g.strokeStyle="#2a2a3a"; g.lineWidth=2; g.beginPath(); g.arc(0,3,5,0.2,Math.PI-0.2); g.stroke(); }
+    g.restore(); }
+  function step(){ const gv=grav?0.45:0;
+    objs.forEach(o=>{ o.vy+=gv; o.x+=o.vx; o.y+=o.vy; o.rot+=o.vx*0.02; if(!grav){ o.vx*=0.995; o.vy*=0.995; }
+      if(o.y>H-o.r){ o.y=H-o.r; if(Math.abs(o.vy)>3) tone(200+o.r*3,120,0.06,0.05); o.vy*=-0.55; o.vx*=0.9; if(Math.abs(o.vy)<0.8) o.vy=0; }
+      if(o.y<o.r){ o.y=o.r; o.vy*=-0.6; } if(o.x<o.r){ o.x=o.r; o.vx*=-0.7; } if(o.x>W-o.r){ o.x=W-o.r; o.vx*=-0.7; } });
+    for(let i=0;i<objs.length;i++) for(let j=i+1;j<objs.length;j++){ const a=objs[i], b=objs[j], dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||1, m=a.r+b.r; if(d<m){ const nx=dx/d, ny=dy/d, p=(m-d)/2; a.x-=nx*p; a.y-=ny*p; b.x+=nx*p; b.y+=ny*p; const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny; if(rv<0){ const k=-rv*0.8; a.vx-=nx*k; a.vy-=ny*k; b.vx+=nx*k; b.vy+=ny*k; } } }
+    g.clearRect(0,0,W,H); g.fillStyle="#F4E2C0"; g.fillRect(0,H-8,W,8); objs.forEach(drawO); requestAnimationFrame(step); }
+  cv.addEventListener("pointerdown",e=>{ const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, y=(e.clientY-r.top)*H/r.height;
+    let hit=null; objs.forEach(o=>{ if(Math.hypot(o.x-x,o.y-y)<o.r+8) hit=o; });
+    if(hit){ hit.vy=-11-Math.random()*3; hit.vx+=(Math.random()-.5)*6; tone(500,1100,0.15,0.08,0,"triangle"); if(hit.t==="pal") msg("Boing ! "+hit.name+" saute !","Boing! "+(hit.name==="Vinéria"?"Vineria":hit.name)+" jumps!"); }
+    else { objs.forEach(o=>{ const d=Math.hypot(o.x-x,o.y-y); if(d<140){ o.vx+=(o.x-x)/d*5; o.vy+=(o.y-y)/d*5-2; } }); tone(150,80,0.2,0.08); } });
+  document.querySelectorAll(".tool[data-t]").forEach(b=>b.addEventListener("click",()=>spawn(b.dataset.t)));
+  document.getElementById("grav").addEventListener("click",()=>{ grav=!grav; tone(grav?400:800,grav?200:1200,0.3,0.07); msg(grav?"La gravité revient : tout retombe !":"Plus de gravité : tout flotte comme dans l'espace !",grav?"Gravity is back: everything falls!":"No gravity: everything floats like in space!"); if(!grav) objs.forEach(o=>{ o.vy-=3; }); });
+  document.getElementById("clear").addEventListener("click",()=>{ objs=[]; tone(800,400,0.2,0.07); msg("On range tout !","Let's tidy up!"); });
+  document.getElementById("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.innerHTML=soundOn?"<b>🔊</b>son":"<b>🔇</b>silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  step();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

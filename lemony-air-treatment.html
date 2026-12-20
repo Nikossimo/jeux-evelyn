@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le traitement en aérosol de Lemony</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFFBE0,#EEF8FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0;color:#A88A10}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.dots span{display:inline-block;width:14px;height:14px;border-radius:7px;background:#F0ECD8;margin:0 3px}.dots span.on{background:#F4CE2E}
+#l svg{width:min(66vw,260px);display:block;margin:0 auto}.mist{animation:mist 2s ease-in-out infinite}@keyframes mist{0%{opacity:.2;transform:translateY(4px)}50%{opacity:.9;transform:translateY(-6px)}100%{opacity:.2;transform:translateY(4px)}}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.t{font:inherit;font-weight:800;font-size:12px;border:none;border-radius:16px;padding:8px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #EAE2C8;cursor:pointer}
+.t .e{font-size:30px;display:block}.t.next{outline:4px solid #F4CE2E}.t:disabled{opacity:.35}.cnt{font-size:30px;font-weight:900;color:#A88A10;min-height:40px}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #EAE2C8;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.mist{animation:none;opacity:.7}}</style></head><body>
+<div class="wrap"><h1>Le traitement en aérosol de Lemony 🍋💨</h1>
+<div class="now" id="now"></div><div class="dots" id="dots"></div>
+<div id="l"></div><div class="cnt" id="cnt"></div><div class="tools" id="tools"></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const S=[{e:"🩺",fr:"Stéthoscope",s:"Le docteur écoute… sifflement ! Lemony respire mal.",se:"The doctor listens… wheeze! Lemony can't breathe well."},
+{e:"💧",fr:"Médicament",s:"Un grand verse le médicament dans la petite machine.",se:"A grown-up puts the medicine in the little machine."},
+{e:"😷",fr:"Masque",s:"On met le masque doux sur le nez et la bouche.",se:"The soft mask goes on the nose and mouth."},
+{e:"🔌",fr:"Allumer",s:"Vrrr ! La machine fait un petit nuage. On respire doucement : inspire, souffle !",se:"Whirr! The machine makes a little cloud. Breathe gently: in, out!"},
+{e:"🧸",fr:"Repos",s:"Fini ! On enlève le masque et on se repose avec son doudou.",se:"All done! Mask off, rest with a teddy."},
+{e:"🩺",fr:"Stéthoscope",s:"Le docteur écoute encore… plus de sifflement ! Lemony respire bien !",se:"The doctor listens again… no more wheeze! Lemony breathes well!"}];
+const $=id=>document.getElementById(id); let step=0, soundOn=true, busy=false;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.9; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.9; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en){ $("now").innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function draw(){ const well=step>=6, mask=step>=3&&step<5, on=step===4; let s='<svg viewBox="0 0 220 190" xmlns="http://www.w3.org/2000/svg"><ellipse cx="90" cy="182" rx="46" ry="5" fill="rgba(0,0,0,.08)"/>';
+ // machine
+ if(step>=2&&step<6) s+='<rect x="160" y="128" width="50" height="40" rx="10" fill="#E8F2FF" stroke="#9AB8E0" stroke-width="2"/><circle cx="185" cy="148" r="8" fill="'+(on?"#7AD07A":"#C8D0E0")+'"/><rect x="176" y="112" width="18" height="18" rx="5" fill="#fff" stroke="#9AB8E0" stroke-width="2"/>'+(step>=2?'<rect x="179" y="120" width="12" height="8" rx="2" fill="#A8E0F0"/>':'');
+ if(mask) s+='<path d="M176 128 Q150 172 108 120" stroke="#B8D0F0" stroke-width="5" fill="none"/>';
+ s+='<ellipse cx="90" cy="26" rx="20" ry="13" fill="#F8E040" stroke="#D8B820" stroke-width="2"/><path d="M90 13 Q96 4 104 10 Q98 16 90 14 Z" fill="#6DBE5A"/>'
+ +'<rect x="54" y="36" width="72" height="140" rx="36" fill="#F4CE2E"/>';
+ if(step===5) s+='<g transform="translate(118,138)"><circle r="14" fill="#C8A078"/><circle cx="-10" cy="-12" r="6" fill="#C8A078"/><circle cx="10" cy="-12" r="6" fill="#C8A078"/><circle cx="-4" cy="-2" r="1.6" fill="#3A2A20"/><circle cx="4" cy="-2" r="1.6" fill="#3A2A20"/></g>';
+ if(well||step===5) s+='<path d="M66 70 Q76 62 86 70 M94 70 Q104 62 114 70" stroke="#5a4a10" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+ else s+='<ellipse cx="77" cy="70" rx="11" ry="13" fill="#fff"/><ellipse cx="103" cy="70" rx="11" ry="13" fill="#fff"/><circle cx="77" cy="74" r="5.5" fill="#5a4a10"/><circle cx="103" cy="74" r="5.5" fill="#5a4a10"/><circle cx="75" cy="71" r="2" fill="#fff"/><circle cx="101" cy="71" r="2" fill="#fff"/>';
+ s+='<circle cx="66" cy="92" r="6" fill="#fff" opacity=".35"/><circle cx="114" cy="92" r="6" fill="#fff" opacity=".35"/>';
+ if(mask){ s+='<path d="M70 96 Q90 84 110 96 L106 122 Q90 132 74 122 Z" fill="rgba(220,240,255,.85)" stroke="#9AB8E0" stroke-width="2"/><path d="M70 100 L56 92 M110 100 L124 92" stroke="#9AB8E0" stroke-width="2"/>';
+  if(on) s+='<g class="mist" style="transform-box:fill-box"><circle cx="82" cy="104" r="6" fill="#fff" opacity=".9"/><circle cx="94" cy="100" r="7" fill="#fff" opacity=".9"/><circle cx="100" cy="110" r="5" fill="#fff" opacity=".9"/></g>'; }
+ else s+= (well||step===5)?'<path d="M80 104 Q90 114 100 104" stroke="#5a4a10" stroke-width="3.5" fill="none" stroke-linecap="round"/>':'<path d="M82 108 Q90 102 98 108" stroke="#5a4a10" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+ if(step<3&&!well) s+='<text x="20" y="96" font-size="13" font-weight="900" fill="#A0A8C8">fiii…</text>';
+ if(step===1||step===6) s+='<path d="M30 150 Q20 110 60 100" stroke="#6A7A9A" stroke-width="3" fill="none"/><circle cx="62" cy="100" r="7" fill="#C8D0E0" stroke="#6A7A9A" stroke-width="2"/>';
+ if(well) s+='<text x="20" y="40" font-size="20">✨</text><text x="150" y="40" font-size="20">✨</text>';
+ $("l").innerHTML=s+'<text x="90" y="160" font-size="11" text-anchor="middle" font-weight="900" fill="#fff">Lemony</text></svg>';
+ $("dots").innerHTML=S.map((t,i)=>'<span class="'+(i<step?'on':'')+'"></span>').join(''); }
+function tools(){ $("tools").innerHTML=S.map((t,i)=>'<button class="t'+(i===step&&!busy?' next':'')+'" data-i="'+i+'"'+(i!==step||busy?' disabled':'')+'><span class="e">'+t.e+'</span>'+t.fr+'</button>').join(''); }
+$("tools").addEventListener("click",e=>{ const b=e.target.closest(".t"); if(!b||busy||+b.dataset.i!==step) return; const t=S[step]; step++;
+ if(step===4){ busy=true; draw(); tools(); msg(t.s,t.se); let n=0; const words=[["Inspire","Breathe in"],["Souffle","Breathe out"]];
+  const it=setInterval(()=>{ n++; for(let k=0;k<6;k++) tone(1800+Math.random()*400,1600,0.08,0.015,k*0.08); $("cnt").textContent=n%2?"⬆️ inspire":"⬇️ souffle"; say(words[(n+1)%2][0],words[(n+1)%2][1]);
+   if(n>=6){ clearInterval(it); $("cnt").textContent=""; busy=false; tools(); } },2200); return; }
+ draw(); tools(); if(step===1||step===6) tone(300,260,0.6,0.04); if(step===2) tone(800,500,0.3,0.06); if(step===3) tone(500,700,0.15,0.06);
+ if(step>=6){ [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.09,0.4+k*0.1,"triangle")); msg(t.s+" Bravo, tu as bien aidé Lemony ! 💛",t.se+" Well done, you helped Lemony!"); } else msg(t.s,t.se); });
+function start(){ step=0; busy=false; $("cnt").textContent=""; draw(); tools(); msg("Lemony tousse et respire mal. Il faut un traitement en aérosol. Tu es le docteur !","Lemony is coughing and wheezy. Time for a breathing treatment. You are the doctor!"); }
+$("reset").addEventListener("click",()=>{ tone(600,900,0.2,0.08); start(); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+start();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

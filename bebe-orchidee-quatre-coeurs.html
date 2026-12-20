@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bébé Orchidée · Baby Orchid Swap Hearts</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#4a3b3b;
+    background:linear-gradient(170deg,#fff0f6,#f0ecff);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffd9;font-size:23px;box-shadow:0 4px 0 #e6d6c6;flex:none}
+  #eq{margin-left:auto;background:#ffffffd9;border-radius:24px;padding:6px 10px;display:flex;align-items:center;gap:3px;font-size:16px;font-weight:800;box-shadow:0 4px 0 #e6d6c6}
+  #eq i{width:20px;height:20px;border-radius:50%;display:inline-block}
+  #msg{text-align:center;padding:8px 12px 0;min-height:74px}
+  #fr{font-size:clamp(17px,4.2vw,25px);font-weight:800}
+  #en{font-size:clamp(13px,3.2vw,18px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  .pal{position:absolute;width:clamp(90px,25vw,130px);transform:translate(-50%,-50%);text-align:center}
+  .pal svg{width:100%;display:block}
+  .pal .name{font-weight:800;font-size:15px}
+  .pal.over{filter:drop-shadow(0 0 14px #fff) brightness(1.06)}
+  .heart{position:absolute;width:clamp(46px,12vw,66px);transform:translate(-50%,-50%);z-index:5;filter:drop-shadow(0 5px 4px #0002)}
+  .heart.beat{animation:beat 1.1s ease-in-out infinite}
+  #baby{position:absolute;left:50%;top:50%;width:clamp(130px,36vmin,210px);transform:translate(-50%,-50%) scale(0);z-index:8;cursor:pointer}
+  #go{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);background:#e08ac0;color:#fff;font-size:21px;font-weight:800;border-radius:24px;padding:12px 24px;box-shadow:0 5px 0 #b05a90;z-index:20;display:none;white-space:nowrap}
+  .fx{position:absolute;font-size:28px;pointer-events:none;z-index:12}
+  #hand{position:absolute;font-size:54px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.7;padding:4px 0 8px}
+  @keyframes beat{0%,100%{transform:translate(-50%,-50%) scale(1)}15%{transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(1)}}
+  @media (prefers-reduced-motion:reduce){.heart.beat{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button>
+    <div id="eq"><i style="background:#ffa3c6"></i>+<i style="background:#ef3b3b"></i>+<i style="background:#9b6fe0"></i>+<i style="background:#fff;box-shadow:inset 0 0 0 2px #e3d6c6"></i>=<i id="eqRes" style="background:#e08ac0;opacity:.25;transition:opacity .4s"></i></div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div class="pal" id="p0"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      </svg><div class="name">Lapine rose</div></div>
+    <div class="pal" id="p1"><svg viewBox="0 0 140 150">
+      <path d="M22 66 L18 8 L62 40Z" fill="#e8552a"/><path d="M118 66 L122 8 L78 40Z" fill="#e8552a"/>
+      <path d="M28 52 L26 22 L50 40Z" fill="#3a2a2a"/><path d="M112 52 L114 22 L90 40Z" fill="#3a2a2a"/>
+      <path d="M14 70 Q20 36 70 34 Q120 36 126 70 Q128 104 100 120 L70 138 L40 120 Q12 104 14 70Z" fill="#f2682e"/>
+      <path d="M14 76 Q40 92 58 110 L70 138 L40 120 Q16 104 14 76Z" fill="#fff4ea"/>
+      <path d="M126 76 Q100 92 82 110 L70 138 L100 120 Q124 104 126 76Z" fill="#fff4ea"/>
+      <g><ellipse cx="50" cy="74" rx="7" ry="9" fill="#2a1f1a"/><ellipse cx="90" cy="74" rx="7" ry="9" fill="#2a1f1a"/><circle cx="52" cy="70" r="2.5" fill="#fff"/><circle cx="92" cy="70" r="2.5" fill="#fff"/></g>
+      <ellipse cx="70" cy="114" rx="8" ry="6" fill="#2a1f1a"/>
+      <ellipse cx="70" cy="127" rx="5" ry="2.5" fill="#9a3d3d"/>
+      <circle cx="38" cy="92" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="102" cy="92" r="7" fill="#ff8fb8" opacity=".5"/>
+    </svg><div class="name">Roux</div></div>
+    <div class="pal" id="p2"><svg viewBox="0 0 140 150">
+      <path d="M26 40 L34 8 L52 34Z" fill="#7a4fc4"/><path d="M114 40 L106 8 L88 34Z" fill="#7a4fc4"/>
+      <ellipse cx="70" cy="86" rx="56" ry="58" fill="#9b6fe0"/>
+      <ellipse cx="70" cy="108" rx="34" ry="30" fill="#d9c8f6"/>
+      <g fill="#b99be9"><path d="M56 102 q4 5 8 0"/><path d="M70 110 q4 5 8 0"/><path d="M62 118 q4 5 8 0"/></g>
+      <ellipse cx="14" cy="96" rx="12" ry="28" fill="#7a4fc4" transform="rotate(14 14 96)"/><ellipse cx="126" cy="96" rx="12" ry="28" fill="#7a4fc4" transform="rotate(-14 126 96)"/>
+      <circle cx="48" cy="66" r="20" fill="#fff"/><circle cx="92" cy="66" r="20" fill="#fff"/>
+      <g><circle cx="50" cy="68" r="10" fill="#2a1f3a"/><circle cx="90" cy="68" r="10" fill="#2a1f3a"/><circle cx="53" cy="64" r="3.5" fill="#fff"/><circle cx="93" cy="64" r="3.5" fill="#fff"/></g>
+      <path d="M62 82 L78 82 L70 94Z" fill="#ffb84d"/>
+      <ellipse cx="70" cy="96" rx="5" ry="2.5" fill="#d98a1f"/>
+      <circle cx="30" cy="86" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="110" cy="86" r="7" fill="#ff8fb8" opacity=".5"/>
+    </svg><div class="name">Lilas</div></div>
+    <div class="pal" id="p3"><svg viewBox="0 0 140 150">
+        <g fill="#ffffff" stroke="#d6e2ee" stroke-width="3">
+          <circle cx="40" cy="80" r="28"/><circle cx="70" cy="62" r="34"/><circle cx="102" cy="78" r="28"/>
+          <rect x="22" y="78" width="96" height="44" rx="22"/></g>
+        <rect x="25" y="80" width="90" height="40" rx="20" fill="#fff"/>
+        <circle cx="70" cy="62" r="31" fill="#fff"/>
+        <g><ellipse cx="56" cy="84" rx="6.5" ry="8.5" fill="#2e3440"/><ellipse cx="84" cy="84" rx="6.5" ry="8.5" fill="#2e3440"/><circle cx="58" cy="80" r="2.5" fill="#fff"/><circle cx="86" cy="80" r="2.5" fill="#fff"/></g>
+        <path d="M62 98 q8 7 16 0" stroke="#2e3440" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="44" cy="96" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="96" cy="96" r="7" fill="#ff8fb8" opacity=".5"/>
+        <g fill="#9fd3f2"><path d="M44 132 q-4 8 0 10 q4 -2 0 -10z"/><path d="M70 136 q-4 8 0 10 q4 -2 0 -10z"/><path d="M96 132 q-4 8 0 10 q4 -2 0 -10z"/></g>
+      </svg><div class="name">Nuage</div></div>
+    <svg class="heart beat" id="h0" viewBox="0 0 100 90"><path d="M50 86 C20 64 4 46 4 28 C4 14 15 4 28 4 C38 4 46 10 50 18 C54 10 62 4 72 4 C85 4 96 14 96 28 C96 46 80 64 50 86Z" fill="#ffa3c6" stroke="#fff" stroke-width="5"/></svg>
+    <svg class="heart beat" id="h1" viewBox="0 0 100 90"><path d="M50 86 C20 64 4 46 4 28 C4 14 15 4 28 4 C38 4 46 10 50 18 C54 10 62 4 72 4 C85 4 96 14 96 28 C96 46 80 64 50 86Z" fill="#ef3b3b" stroke="#fff" stroke-width="5"/></svg>
+    <svg class="heart beat" id="h2" viewBox="0 0 100 90"><path d="M50 86 C20 64 4 46 4 28 C4 14 15 4 28 4 C38 4 46 10 50 18 C54 10 62 4 72 4 C85 4 96 14 96 28 C96 46 80 64 50 86Z" fill="#9b6fe0" stroke="#fff" stroke-width="5"/></svg>
+    <svg class="heart beat" id="h3" viewBox="0 0 100 90"><path d="M50 86 C20 64 4 46 4 28 C4 14 15 4 28 4 C38 4 46 10 50 18 C54 10 62 4 72 4 C85 4 96 14 96 28 C96 46 80 64 50 86Z" fill="#ffffff" stroke="#e3d6c6" stroke-width="5"/></svg>
+    <svg id="baby" viewBox="0 0 140 150"><path d="M30 60 L22 18 L58 42Z" fill="#d94a4a"/><path d="M36 50 L32 34 L46 44Z" fill="#ffd0c0"/>
+<ellipse cx="102" cy="30" rx="11" ry="28" fill="#ffa3c6" transform="rotate(14 102 30)"/><ellipse cx="102" cy="32" rx="5" ry="19" fill="#ffd6e6" transform="rotate(14 102 32)"/>
+<ellipse cx="70" cy="92" rx="50" ry="46" fill="#e08ac0"/>
+<g fill="#fff" stroke="#f0dcea" stroke-width="2"><circle cx="58" cy="52" r="9"/><circle cx="72" cy="47" r="10"/><circle cx="85" cy="52" r="8"/></g>
+<ellipse cx="18" cy="100" rx="10" ry="20" fill="#9b6fe0" transform="rotate(20 18 100)"/><ellipse cx="122" cy="100" rx="10" ry="20" fill="#9b6fe0" transform="rotate(-20 122 100)"/>
+<ellipse cx="70" cy="110" rx="26" ry="20" fill="#fbe6f2"/>
+<g id="bEyes"><circle cx="50" cy="84" r="13" fill="#fff"/><circle cx="90" cy="84" r="13" fill="#fff"/><circle cx="51" cy="86" r="7" fill="#2a1f3a"/><circle cx="89" cy="86" r="7" fill="#2a1f3a"/><circle cx="53" cy="83" r="2.5" fill="#fff"/><circle cx="91" cy="83" r="2.5" fill="#fff"/></g>
+<ellipse cx="70" cy="103" rx="5" ry="3.5" fill="#c0507a"/>
+<ellipse id="bMouth" cx="70" cy="115" rx="4" ry="2" fill="#7a3d5a"/>
+<circle cx="36" cy="104" r="7" fill="#ff5f8f" opacity=".45"/><circle cx="104" cy="104" r="7" fill="#ff5f8f" opacity=".45"/></svg>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const P=[{n:['Lapine rose','la lapine rose','the pink bunny'],h:['le cœur rose','the pink heart'],e:'🩷'},{n:['Roux','le renard roux','the red fox'],h:['le cœur rouge','the red heart'],e:'❤️'},
+         {n:['Lilas','le hibou violet','the purple owl'],h:['le cœur violet','the purple heart'],e:'💜'},{n:['Nuage','le nuage blanc','the white cloud'],h:['le cœur blanc','the white heart'],e:'🤍'}];
+const N=4,POS=[[26,26],[74,26],[74,70],[26,70]];
+let soundOn=true,line=['',''],step=0,state='swap',drag=null,hugs=0,idleT=null;
+let ac=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const sBeat=()=>{tone(110,.12,'sine',.3);tone(95,.14,'sine',.25,.18);};
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.15,i*.09));
+const sBaby=()=>[880,990,1180].forEach((f,i)=>tone(f,.12,'triangle',.1,i*.1,f*1.1));
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.92;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height};}
+function over(el,x,y){const r=el.getBoundingClientRect();return x>r.left-10&&x<r.right+10&&y>r.top-10&&y<r.bottom+10;}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-14)+'px';s.style.top=(y-14)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=50+Math.random()*100;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}}
+function heartHome(i,owner){const p=rel($('p'+owner));return{x:p.x,y:p.y+p.h*.55+18};}
+function place(i,x,y){const h=$('h'+i);h.style.left=x+'px';h.style.top=y+'px';h.dataset.x=x;h.dataset.y=y;}
+function intro(){const i=step,t=(i+1)%N;
+  talk(`Donne ${P[i].h[0]} de ${P[i].n[0]} à ${P[t].n[0]} !`,`Give ${P[i].n[0]}'s ${P[i].h[1].replace('the ','')} to ${P[t].n[0]}!`);setTimeout(hint,1800);}
+function start(){
+  state='swap';step=0;hugs=0;$('go').style.display='none';$('eqRes').style.opacity=.25;
+  const b=$('baby');b.getAnimations().forEach(a=>a.cancel());b.style.transform='translate(-50%,-50%) scale(0)';
+  POS.forEach((p,i)=>{const e=$('p'+i);e.style.left=p[0]+'%';e.style.top=p[1]+'%';});
+  requestAnimationFrame(()=>{for(let i=0;i<N;i++){const h=$('h'+i);h.getAnimations().forEach(a=>a.cancel());h.style.opacity=1;h.style.display='block';h.classList.add('beat');const o=heartHome(i,i);place(i,o.x,o.y);}
+    talk('Lapine rose, Roux le renard roux, Lilas le hibou violet et Nuage le nuage blanc veulent échanger leurs cœurs, chacun avec son voisin !','Pink Bunny, Roux the red fox, Lilas the purple owl and Nuage the white cloud want to swap hearts, each with the next friend!');
+    setTimeout(intro,3200);});
+}
+stage.addEventListener('pointerdown',e=>{unlock();clearHint();idle();
+  if(state==='swap'){const h=$('h'+step);if(!over(h,e.clientX,e.clientY))return;try{stage.setPointerCapture(e.pointerId)}catch(_){}
+    h.classList.remove('beat');drag={id:e.pointerId,dx:e.clientX,dy:e.clientY,x0:+h.dataset.x,y0:+h.dataset.y};tone(600,.08,'sine',.12,0,800);}
+  else if(state==='merge'&&e.target.closest('.heart'))merge();
+  else if(state==='baby'&&e.target.closest('#baby'))hug(e);
+});
+stage.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const h=$('h'+step);
+  h.style.left=(drag.x0+e.clientX-drag.dx)+'px';h.style.top=(drag.y0+e.clientY-drag.dy)+'px';
+  const t=$('p'+((step+1)%N));t.classList.toggle('over',over(t,e.clientX,e.clientY));});
+function endP(e){if(!drag||e.pointerId!==drag.id)return;const D=drag;drag=null;const h=$('h'+step),t=$('p'+((step+1)%N));t.classList.remove('over');
+  if(over(t,e.clientX,e.clientY)){const o=heartHome(step,(step+1)%N);place(step,o.x+(POS[(step+1)%N][0]>50?-26:26),o.y);h.classList.add('beat');sBeat();
+    const r=rel(t);burst(r.x,r.y,[P[step].e,'✨'],8);t.animate([{transform:'translate(-50%,-50%)'},{transform:'translate(-50%,-62%)'},{transform:'translate(-50%,-50%)'}],{duration:500});
+    step++;if(step<N)intro();else{state='merge';talk('Tout le monde a échangé son cœur ! Touche un cœur pour les réunir !','Everyone swapped hearts! Tap a heart to bring them together!');setTimeout(hint,2200);}}
+  else{h.style.left=D.x0+'px';h.style.top=D.y0+'px';h.classList.add('beat');}}
+stage.addEventListener('pointerup',endP);stage.addEventListener('pointercancel',endP);
+function merge(){
+  state='busy';clearHint();const cx=stage.clientWidth/2,cy=stage.clientHeight*.49;
+  for(let i=0;i<N;i++){const h=$('h'+i);h.classList.remove('beat');h.animate([{left:h.style.left,top:h.style.top},{left:cx+'px',top:cy+'px'}],{duration:RM?150:800,fill:'forwards'});}
+  sBeat();setTimeout(sBeat,500);
+  setTimeout(()=>{for(let i=0;i<N;i++)$('h'+i).style.opacity=0;burst(cx,cy,['🩷','❤️','💜','🤍','✨'],24);sWin();sBaby();$('eqRes').style.opacity=1;
+    $('baby').animate([{transform:'translate(-50%,-50%) scale(0) rotate(-20deg)'},{transform:'translate(-50%,-50%) scale(1.15) rotate(6deg)',offset:.7},{transform:'translate(-50%,-50%) scale(1)'}],{duration:RM?200:900,fill:'forwards'});
+    talk('Coucou bébé Orchidée ! Rose, rouge, violet et blanc, tous ensemble, ça fait rose orchidée ! Une oreille de renard, une oreille de lapine, des ailes violettes et un petit nuage sur la tête !','Hello baby Orchid! Pink, red, purple and white all together make orchid pink! A fox ear, a bunny ear, purple wings and a little cloud on its head!');
+    state='baby';setTimeout(hint,5000);},RM?200:850);
+}
+function hug(e){hugs++;sBaby();const m=$('bMouth');m.setAttribute('ry',8);m.setAttribute('rx',8);setTimeout(()=>{m.setAttribute('ry',2);m.setAttribute('rx',4)},400);
+  const p=stage.getBoundingClientRect();burst(e.clientX-p.left,e.clientY-p.top,['🩷','❤️','💜','🤍'],6);
+  const l=[['Hihi !','Hehe!'],['Bébé Orchidée a quatre amis !','Baby Orchid has four friends!'],['Un gros câlin !','A big hug!']][Math.min(hugs-1,2)];talk(l[0],l[1]);
+  if(hugs>=3){state='end';clearHint();setTimeout(()=>{talk('Bravo Evelyn !','Well done, Evelyn!');const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},1500);}}
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,6000);}
+function hint(){clearHint();const H=$('hand');let from,k,o={duration:2000,iterations:RM?1:2,easing:'ease-in-out'};const T=(x,y,s=1)=>`translate(${x}px,${y}px) scale(${s})`;
+  if(state==='swap'){from=rel($('h'+step));const t=rel($('p'+((step+1)%N)));
+    k=[{opacity:0,transform:T(0,0)},{opacity:1,transform:T(0,0,.9),offset:.15},{opacity:1,transform:T(t.x-from.x,t.y-from.y,.9),offset:.8},{opacity:0,transform:T(t.x-from.x,t.y-from.y)}];}
+  else if(state==='merge'||state==='baby'){from=rel(state==='merge'?$('h0'):$('baby'));k=[{opacity:1,transform:T(0,30)},{opacity:1,transform:T(0,0,.85)},{opacity:1,transform:T(0,30)}];o.duration=900;o.iterations=RM?1:3;}
+  else return;H.style.left=(from.x-18)+'px';H.style.top=(from.y+6)+'px';H.animate(k,o);idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

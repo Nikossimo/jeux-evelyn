@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le voyage en bus</title>
+<style>
+  :root{ --ink:#3A4A6A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:#EAF4FB;min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:560px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;}
+  .scene{position:relative;height:190px;border-radius:20px;overflow:hidden;max-width:470px;margin:0 auto;
+    background:linear-gradient(180deg,#BFE4F5 0%,#DDF1E6 60%,#9A9AA8 60%,#9A9AA8 78%,#BFE0A4 78%);}
+  .road{position:absolute;left:0;right:0;top:67%;height:3px;background:repeating-linear-gradient(90deg,#fff 0 18px,transparent 18px 36px);}
+  .dest{position:absolute;right:12px;top:26px;font-size:44px;transition:opacity .4s;}
+  .sun{position:absolute;left:14px;top:10px;font-size:28px;}
+  .bus{position:absolute;left:4%;top:34%;width:clamp(210px,58vw,260px);transition:left 2.2s ease-in-out;}
+  .bus svg{width:100%;height:auto;display:block;overflow:visible;}
+  .bus.bump{animation:bump .3s ease-in-out infinite;}
+  .dests{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px;margin:10px auto;}
+  .d{cursor:pointer;border:none;background:#fff;border-radius:16px;padding:10px 3px;box-shadow:0 4px 0 rgba(90,120,160,.22);display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s;}
+  .d:active{transform:translateY(3px) scale(.95);box-shadow:0 1px 0 rgba(90,120,160,.22);}
+  .d:disabled{opacity:.5;}
+  .d .de{font-size:28px;line-height:1;}
+  .d .dn{font-weight:800;font-size:10.5px;}
+  .d:focus-visible,.btn:focus-visible{outline:3px solid #F4CE2E;outline-offset:2px;}
+  .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#3A4A6A;background:#fff;box-shadow:0 5px 0 rgba(90,120,160,.3);}
+  .btn.horn{background:#E8484A;color:#fff;box-shadow:0 5px 0 #B0393B;}
+  .btn:active{transform:translateY(3px);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes bump{0%,100%{transform:translateY(0);}50%{transform:translateY(-3px);}}
+  @media (prefers-reduced-motion: reduce){ .bus{transition:none;} .bus.bump{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Le voyage en bus 🚌</h1>
+  <p class="subtitle">Choisis où va le bus avec les copains !</p>
+  <div class="now" id="now">Tout le monde est monté ! Où va-t-on ? 👇</div>
+  <div class="scene">
+    <div class="sun">☀️</div>
+    <div class="road"></div>
+    <div class="dest" id="dest"></div>
+    <div class="bus" id="bus"></div>
+  </div>
+  <div class="dests" id="dests"></div>
+  <div class="actions">
+    <button class="btn horn" id="horn">📣 Klaxon</button>
+    <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const PALS=[
+    {color:"#F7A6C8",eye:"#5a2440",top:"#E85AA0"},
+    {color:"#9CC4F0",eye:"#1e3a5a",top:"#3B82D6"},
+    {color:"#F4CE2E",eye:"#6a5810",top:"star"},
+    {color:"#7B8FD8",eye:"#1e2a5a",top:"moon"}
+  ];
+  const DESTS=[
+    {emo:"🌳",fr:"Le parc",en:"The park",msg:"On joue au parc !",msgEn:"Let's play at the park!"},
+    {emo:"🏖️",fr:"La plage",en:"The beach",msg:"Châteaux de sable à la plage !",msgEn:"Sandcastles at the beach!"},
+    {emo:"🦁",fr:"Le zoo",en:"The zoo",msg:"On regarde les animaux !",msgEn:"Let's see the animals!"},
+    {emo:"🐄",fr:"La ferme",en:"The farm",msg:"Bonjour les vaches, meuh !",msgEn:"Hello cows, moo!"},
+    {emo:"📚",fr:"La bibliothèque",en:"The library",msg:"Chut… on lit des histoires.",msgEn:"Shh… story time."},
+    {emo:"🏠",fr:"La maison",en:"Home",msg:"On est rentrés à la maison !",msgEn:"We're home!"}
+  ];
+  let soundOn=true, busy=false;
+  const $=id=>document.getElementById(id), bus=$("bus"), now=$("now"), dest=$("dest");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function face(p,x){ let top="";
+    if(p.top==="star") top='<text x="'+(x+8)+'" y="30" font-size="11">⭐</text>';
+    else if(p.top==="moon") top='<text x="'+(x+8)+'" y="30" font-size="10">🌙</text>';
+    else top='<circle cx="'+(x+13)+'" cy="27" r="3" fill="'+p.top+'"/>';
+    return top+'<rect x="'+x+'" y="30" width="26" height="26" rx="11" fill="'+p.color+'"/>'
+      +'<circle cx="'+(x+9)+'" cy="40" r="3.4" fill="#fff"/><circle cx="'+(x+17)+'" cy="40" r="3.4" fill="#fff"/>'
+      +'<circle cx="'+(x+9)+'" cy="41" r="1.7" fill="'+p.eye+'"/><circle cx="'+(x+17)+'" cy="41" r="1.7" fill="'+p.eye+'"/>'
+      +'<path d="M'+(x+9)+' 48 q4 4 8 0" stroke="'+p.eye+'" stroke-width="1.5" fill="none" stroke-linecap="round"/>'; }
+  function busSVG(){ let s='<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">'
+    +'<rect x="6" y="14" width="208" height="64" rx="14" fill="#F6CC3A"/><rect x="6" y="62" width="208" height="8" fill="#E0A820"/>'
+    +'<rect x="190" y="24" width="18" height="26" rx="4" fill="#CDEBFB"/>';
+    for(let i=0;i<4;i++){ s+='<rect x="'+(16+i*43)+'" y="24" width="36" height="34" rx="6" fill="#CDEBFB"/>'; s+=face(PALS[i],21+i*43); }
+    s+='<circle cx="48" cy="80" r="13" fill="#3a3a42"/><circle cx="48" cy="80" r="5" fill="#9AA0AA"/>'
+     +'<circle cx="172" cy="80" r="13" fill="#3a3a42"/><circle cx="172" cy="80" r="5" fill="#9AA0AA"/>'
+     +'<circle cx="212" cy="66" r="4" fill="#FFF3A0"/></svg>'; return s; }
+  bus.innerHTML=busSVG();
+
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(type,f0,f1,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type;
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.04); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  const vroom=()=>tone("sawtooth",90,150,2.0,0.07);
+  const honk=()=>[0,0.3].forEach(d=>{ tone("square",196,196,0.22,0.08,d); tone("square",262,262,0.22,0.06,d); });
+  const arrive=()=>[523,659,784].forEach((f,i)=>tone("triangle",f,f,0.3,0.11,i*0.1));
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=0.93; a.pitch=1.1; if(frV)a.voice=frV;
+    const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=0.93; b.pitch=1.1; if(enV)b.voice=enV;
+    speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+
+  function go(d){
+    if(busy) return; busy=true; document.querySelectorAll(".d").forEach(b=>b.disabled=true);
+    dest.style.opacity=0; now.innerHTML="En route vers "+d.fr.toLowerCase()+" ! 🚌<small>Off to "+d.en.toLowerCase()+"!</small>"; now.style.color="#E0A820";
+    say("En route vers "+d.fr.toLowerCase()+" !","Off to "+d.en.toLowerCase()+"!"); vroom();
+    bus.style.transition="none"; bus.style.left="-60%"; void bus.offsetWidth;
+    bus.style.transition=RM()?"none":"left 2.2s ease-in-out"; bus.classList.add("bump"); bus.style.left="4%";
+    setTimeout(()=>{ bus.classList.remove("bump"); dest.textContent=d.emo; dest.style.opacity=1; arrive();
+      now.innerHTML="On est arrivés : "+d.fr.toLowerCase()+" ! "+d.emo+"<small>"+d.msg+" · "+d.msgEn+"</small>"; now.style.color="#3A8A3A";
+      say("On est arrivés ! "+d.msg, "We're here! "+d.msgEn);
+      busy=false; document.querySelectorAll(".d").forEach(b=>b.disabled=false); }, RM()?300:2300);
+  }
+  DESTS.forEach(d=>{ const b=document.createElement("button"); b.className="d"; b.setAttribute("aria-label",d.fr);
+    b.innerHTML='<span class="de">'+d.emo+'</span><span class="dn">'+d.fr+'</span>'; b.addEventListener("click",()=>go(d)); $("dests").appendChild(b); });
+  $("horn").addEventListener("click",()=>{ honk(); now.innerHTML="Tut tut ! 📣<small>Beep beep!</small>"; now.style.color="#E8484A"; });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

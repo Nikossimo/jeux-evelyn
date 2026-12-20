@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le bonbon mou cerise sauvage</title>
+<style>
+  :root{ --ink:#5A1E34; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFF8FA,#F8E6EE 50%,#EEDCE8);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:480px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,27px);margin:6px 0 2px;}
+  .now{font-size:clamp(16px,4.4vw,23px);font-weight:900;min-height:1.15em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,14px);font-weight:800;opacity:.7;}
+  .toy{width:100%;max-width:400px;margin:0 auto;height:170px;display:flex;align-items:center;justify-content:center;}
+  .toy svg{width:100%;height:auto;display:block;overflow:visible;}
+  .row{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 12px;font-weight:900;font-size:14px;color:#5A1E34;background:#fff;box-shadow:0 5px 0 rgba(150,70,100,.3);}
+  .btn:disabled{opacity:.4;}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible{outline:3px solid #B8183A;outline-offset:2px;}
+  .count{font-weight:800;font-size:13px;min-height:1.2em;margin-top:6px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Le bonbon mou cerise sauvage 🍒🫐</h1>
+  <div class="now" id="now">Déballe le bonbon ! 🎁<small>Unwrap the taffy!</small></div>
+  <div class="toy" id="toy"></div>
+  <div class="row">
+    <button class="btn" id="unwrap">🎁 Déballer</button>
+    <button class="btn" id="gel" disabled>💧 Gel</button>
+    <button class="btn" id="stretch" disabled>↔️ Étirer</button>
+    <button class="btn" id="chew" disabled>😋 Mâcher</button>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="row"><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  let wrapped=true, gel=0, len=1, left=4, total=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  function svg(){ let s='<svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">';
+    if(wrapped){ s+='<path d="M90 80 L50 50 L56 80 L50 110 Z" fill="#F4E8F0" stroke="#C8A8C0" stroke-width="2"/><path d="M310 80 L350 50 L344 80 L350 110 Z" fill="#F4E8F0" stroke="#C8A8C0" stroke-width="2"/>';
+      s+='<rect x="90" y="50" width="220" height="60" rx="16" fill="#F4E8F0" stroke="#C8A8C0" stroke-width="2"/><text x="200" y="88" font-size="22" text-anchor="middle">🍒🫐</text>'; }
+    else if(left>0){ const w=(60+left*30)*len, x=200-w/2, h=Math.max(22,50/len);
+      s+='<rect x="'+x+'" y="'+(80-h/2)+'" width="'+w+'" height="'+h+'" rx="'+(h/2)+'" fill="#B8183A"/>';
+      s+='<path d="M'+(x+10)+' '+(80-h/4)+' Q'+(x+w/2)+' '+(80-h/2.5)+' '+(x+w-10)+' '+(80-h/4)+'" stroke="#E86A8A" stroke-width="'+Math.max(2,6/len)+'" fill="none" stroke-linecap="round"/>';
+      s+='<path d="M'+(x+16)+' '+(80+h/5)+' Q'+(x+w/2)+' '+(80+h/3)+' '+(x+w-16)+' '+(80+h/5)+'" stroke="#7A1E4A" stroke-width="'+Math.max(2,5/len)+'" fill="none" stroke-linecap="round"/>';
+      for(let i=0;i<gel;i++){ const gx=x+20+((i*47)%Math.max(30,w-40)); s+='<path d="M'+gx+' '+(80-h/2-10)+' Q'+(gx+8)+' '+(80-h/2)+' '+gx+' '+(80-h/2+6)+' Q'+(gx-8)+' '+(80-h/2)+' '+gx+' '+(80-h/2-10)+' Z" fill="#8A3AB8"/>'; } }
+    return s+'</svg>'; }
+  function render(){ $("toy").innerHTML=svg(); $("unwrap").disabled=!wrapped; $("gel").disabled=wrapped; $("stretch").disabled=wrapped||len>=2.2; $("chew").disabled=wrapped; $("count").textContent=total?("Bonbons mâchés : "+total+" 🍬"):""; }
+  let ctx=null,lp=null,nb=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);
+    const n=Math.floor(ctx.sampleRate*0.5); nb=ctx.createBuffer(1,n,ctx.sampleRate); const d=nb.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(Math.random()<0.2?1:0.2); } if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(f1,40),t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  function rustle(){ if(!soundOn) return; ac(); const s=ctx.createBufferSource(); s.buffer=nb; const hp=ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=3000; const g=ctx.createGain(); g.gain.value=0.12; s.connect(hp); hp.connect(g); g.connect(lp); s.start(); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.95; x.pitch=1.15; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.95; y.pitch=1.15; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  $("unwrap").addEventListener("click",()=>{ wrapped=false; render(); rustle(); now.innerHTML="Crrr ! Le bonbon est déballé ! 🍬<small>Unwrapped!</small>"; say("Crrr ! Le bonbon est déballé !","Unwrapped!"); });
+  $("gel").addEventListener("click",()=>{ gel=Math.min(gel+1,6); render(); tone(900,300,0.12,0.14); now.innerHTML="Ploc ! Du gel fruits des bois ! 💧<small>Plop! Berry gel!</small>"; say("Ploc ! Du gel fruits des bois !","Plop! Berry gel!"); });
+  $("stretch").addEventListener("click",()=>{ len=Math.min(2.2,len+0.4); render(); tone(200,600,0.45,0.1,0,"triangle"); now.innerHTML="Boiiing ! Ça s'étire ! ↔️<small>Stretchy!</small>"; say("Boiiing ! Ça s'étire tout long !","Stretchy!"); });
+  $("chew").addEventListener("click",()=>{ left--; gel=Math.max(0,gel-2); len=Math.max(1,len-0.3); [0,0.2,0.4].forEach(d=>tone(200,110,0.16,0.16,d));
+    if(left<=0){ total++; wrapped=true; left=4; gel=0; len=1; render(); [523,659,784,1047].forEach((f,i)=>tone(f,f,0.25,0.1,i*0.1,"triangle"));
+      now.innerHTML="Tout mâché ! Un nouveau bonbon ! 🎁<small>All gone! A new one!</small>"; say("Miam, tout mâché ! Voilà un nouveau bonbon !","All gone! A new one!"); return; }
+    render(); now.innerHTML="Miam miam, tout mou ! Cerise sauvage ! 😋<small>Chewy wild cherry berry!</small>"; say("Miam miam, tout mou ! Cerise sauvage et fruits des bois !","Chewy wild cherry berry!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

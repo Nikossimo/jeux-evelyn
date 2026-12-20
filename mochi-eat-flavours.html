@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les mochis</title>
+<style>
+  :root{ --ink:#3A4A6A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FDEFF4,#F4FBF2);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px;margin:0 auto;}
+  .ic{cursor:pointer;border:none;background:rgba(255,255,255,.6);border-radius:16px;padding:4px 2px;font-weight:800;font-size:12px;color:var(--ink);}
+  .ic svg{width:60%;height:auto;display:block;margin:0 auto;}
+  .stage{display:none;} .big{width:110px;margin:0 auto;} .big svg{width:100%;height:auto;display:block;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,110,150,.3);}
+  .btn:active{transform:translateY(3px);} .btn:disabled{opacity:.4;}
+  .btn:focus-visible,.ic:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les mochis 🍡💗</h1>
+  <div class="now" id="now">Choisis un mochi !<small>Pick a mochi!</small></div>
+  <div class="grid" id="grid"></div>
+  <div class="stage" id="stage">
+    <div class="big" id="big"></div>
+    <div class="row"><button class="btn" id="open">🍃 Déballer</button><button class="btn" id="bite" disabled>😋 Croquer</button></div>
+  </div>
+  <div class="row"><button class="btn" id="back">🔙 Tous les mochis</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const C=[
+    {fr:"rose",en:"pink",f:"fraise",fe:"strawberry",e:"🍓",c:"#F8B4CC",fill:"#E8484A"},
+    {fr:"vert",en:"green",f:"thé matcha",fe:"matcha tea",e:"🍵",c:"#A8D08A",fill:"#5A9A3A"},
+    {fr:"jaune",en:"yellow",f:"mangue",fe:"mango",e:"🥭",c:"#F8DC80",fill:"#F39A3E"},
+    {fr:"violet",en:"purple",f:"ube",fe:"ube",e:"🍠",c:"#C8A8E8",fill:"#7B4FD0"},
+    {fr:"blanc",en:"white",f:"haricot rouge",fe:"red bean",e:"🫘",c:"#F6F2EA",fill:"#7A3A3A"},
+    {fr:"marron",en:"brown",f:"chocolat",fe:"chocolate",e:"🍫",c:"#B88A60",fill:"#5A3A1A"},
+    {fr:"bleu",en:"blue",f:"myrtille",fe:"blueberry",e:"🫐",c:"#A8C4F0",fill:"#3B5AB6"},
+    {fr:"orange",en:"orange",f:"pêche",fe:"peach",e:"🍑",c:"#F8C49A",fill:"#F39A3E"}];
+  const $=id=>document.getElementById(id), now=$("now");
+  let cur=null, open=false, left=4, soundOn=true;
+  function candy(d,n,opened){
+    let s='<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">';
+    if(!opened) s+='<path d="M12 90 Q60 70 108 90 L100 104 Q60 92 20 104 Z" fill="#F4E8C8"/>';
+    s+='<ellipse cx="60" cy="98" rx="44" ry="6" fill="rgba(0,0,0,.08)"/>';
+    if(n>0){ s+='<path d="M16 80 Q14 30 60 28 Q106 30 104 80 Q104 96 60 96 Q16 96 16 80 Z" fill="'+d.c+'" stroke="rgba(0,0,0,.08)" stroke-width="2"/><ellipse cx="44" cy="44" rx="10" ry="6" fill="#fff" opacity=".4"/>';
+      s+='<circle cx="48" cy="66" r="3" fill="#3A3A50"/><circle cx="72" cy="66" r="3" fill="#3A3A50"/><path d="M55 72 Q60 77 65 72" stroke="#3A3A50" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="40" cy="74" r="4" fill="#F4A0B0" opacity=".6"/><circle cx="80" cy="74" r="4" fill="#F4A0B0" opacity=".6"/>';
+      for(let b=0;b<4-n;b++){ const x=104-b*22; s+='<circle cx="'+x+'" cy="'+(36+b*4)+'" r="18" fill="#FDEFF4"/><circle cx="'+(x-6)+'" cy="'+(44+b*4)+'" r="8" fill="'+d.fill+'"/>'; } }
+    if(!opened) s+='<path d="M8 96 Q60 60 112 96" stroke="#E8DAB8" stroke-width="3" fill="none" opacity=".8"/><path d="M20 102 L100 102" stroke="#E8DAB8" stroke-width="10" stroke-linecap="round" opacity=".6"/>';
+    return s+'</svg>'; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  const txt=c=>c==="#F6F2EA"?"#A89A80":c==="#F8DC80"?"#B89A10":c;
+  function menu(){ $("grid").style.display=""; $("stage").style.display="none"; const g=$("grid"); g.innerHTML="";
+    C.forEach(d=>{ const b=document.createElement("button"); b.className="ic"; b.setAttribute("aria-label",d.f);
+      b.innerHTML=candy(d,4,true)+d.e+" "+d.f; b.addEventListener("click",()=>pick(d)); g.appendChild(b); });
+    now.innerHTML="Choisis un mochi !<small>Pick a mochi!</small>"; now.style.color="var(--ink)"; }
+  function pick(d){ cur=d; open=false; left=4; $("grid").style.display="none"; $("stage").style.display=""; $("big").innerHTML=candy(d,4,false);
+    $("open").disabled=false; $("bite").disabled=true; tone(600,800,0.15,0.1);
+    now.innerHTML="Mochi "+d.fr+" · "+d.f+" "+d.e+"<small>"+d.en+" · "+d.fe+" mochi</small>"; now.style.color=txt(d.c);
+    say("Mochi "+d.fr+". Goût "+d.f+" !", d.en+" mochi. "+d.fe+" flavour!"); }
+  $("open").addEventListener("click",()=>{ if(!cur||open) return; open=true; $("big").innerHTML=candy(cur,left,true); $("open").disabled=true; $("bite").disabled=false;
+    tone(800,1200,0.15,0.06); now.innerHTML="Tout doux, tout moelleux ! ☁️<small>So soft and squishy!</small>"; say("Le mochi est tout doux, tout moelleux !","The mochi is so soft and squishy!"); });
+  $("bite").addEventListener("click",()=>{ if(!open||left<=0) return; left--; $("big").innerHTML=candy(cur,left,true); [0,.18].forEach(t=>tone(220,160,0.12,0.13,t,"triangle"));
+    if(left>0){ now.innerHTML="Miam ! Goût "+cur.f+" ! "+cur.e+"<small>Chewy! Yummy "+cur.fe+"!</small>"; say("Miam ! Ça colle, c'est moelleux !","Yummy! So chewy!"); }
+    else { $("bite").disabled=true; [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.12,0.3+k*0.1,"triangle")); now.innerHTML="Tout mangé ! Bravo ! 🎉<small>All gone!</small>"; say("Tout mangé ! Bravo !","All gone! Well done!"); } });
+  $("back").addEventListener("click",menu);
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  menu();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>On habille Pinki</title>
+<style>
+  :root{ --ink:#6A2F5E; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFAFD,#FBEAF4 50%,#F2DEEE);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:1.15em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;}
+  .stage{display:flex;justify-content:center;}
+  .pinki{width:clamp(160px,46vw,210px);}
+  .pinki svg{width:100%;height:auto;display:block;overflow:visible;}
+  .pinki.twirl{animation:twirl 1s ease;}
+  .pinki.pop{animation:pop .4s ease;}
+  .cats{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0 4px;}
+  .cat{cursor:pointer;border:none;border-radius:14px;padding:8px 12px;font-weight:900;font-size:13px;color:#6A2F5E;background:rgba(255,255,255,.7);}
+  .cat.active{background:#F9C3DC;box-shadow:inset 0 0 0 3px #E06AA0;}
+  .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:400px;margin:8px auto;}
+  .opt{cursor:pointer;border:none;background:#fff;border-radius:16px;padding:8px 2px;box-shadow:0 4px 0 rgba(170,100,140,.22);display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .opt.on{box-shadow:inset 0 0 0 3px #E06AA0, 0 4px 0 rgba(170,100,140,.22);}
+  .opt .oe{font-size:28px;line-height:1;} .opt .on2{font-weight:800;font-size:10px;}
+  .opt:active{transform:translateY(2px);}
+  .opt:focus-visible,.cat:focus-visible,.btn:focus-visible{outline:3px solid #E06AA0;outline-offset:2px;}
+  .clap{position:fixed;pointer-events:none;z-index:20;font-size:22px;}
+  .actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 14px;font-weight:900;font-size:15px;color:#6A2F5E;background:#fff;box-shadow:0 5px 0 rgba(170,100,140,.3);}
+  .btn.show{background:linear-gradient(180deg,#F9C3DC,#F09AC0);color:#fff;box-shadow:0 5px 0 #C8588E;}
+  .btn:active{transform:translateY(3px);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes twirl{0%{transform:rotateY(0);}50%{transform:rotateY(180deg) translateY(-8px);}100%{transform:rotateY(360deg);}}
+  @keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.06);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .pinki.twirl,.pinki.pop{animation:none;} .clap{display:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>On habille Pinki 👗🩷</h1>
+  <div class="now" id="now">Choisis une tenue pour Pinki 👇</div>
+  <div class="stage"><div class="pinki" id="pinki"></div></div>
+  <div class="cats" id="cats"></div>
+  <div class="opts" id="opts"></div>
+  <div class="actions">
+    <button class="btn show" id="show">✨ Le défilé !</button>
+    <button class="btn" id="rand">🎲 Surprise</button>
+    <button class="btn" id="none">🔁 Enlever tout</button>
+    <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const CATS={
+    outfit:{fr:"Tenue",emo:"👗",items:[
+      {id:"none",fr:"Rien",en:"Nothing",emo:"🚫"},{id:"dress",fr:"Robe à fleurs",en:"Flower dress",emo:"👗"},
+      {id:"tutu",fr:"Tutu",en:"Tutu",emo:"🩰"},{id:"overall",fr:"Salopette",en:"Overalls",emo:"👖"},
+      {id:"raincoat",fr:"Imperméable",en:"Raincoat",emo:"🧥"},{id:"pyjama",fr:"Pyjama",en:"Pyjamas",emo:"🌙"},
+      {id:"princess",fr:"Robe de princesse",en:"Princess dress",emo:"👑"},{id:"sport",fr:"Tenue de sport",en:"Sportswear",emo:"⚽"}]},
+    hat:{fr:"Chapeau",emo:"🎩",items:[
+      {id:"none",fr:"Rien",en:"Nothing",emo:"🚫"},{id:"bow",fr:"Nœud",en:"Bow",emo:"🎀"},{id:"crown",fr:"Couronne",en:"Crown",emo:"👑"},
+      {id:"cap",fr:"Casquette",en:"Cap",emo:"🧢"},{id:"beanie",fr:"Bonnet",en:"Beanie",emo:"🧶"},{id:"flower",fr:"Fleur",en:"Flower",emo:"🌸"},
+      {id:"sunhat",fr:"Chapeau de soleil",en:"Sun hat",emo:"👒"},{id:"ears",fr:"Oreilles de lapin",en:"Bunny ears",emo:"🐰"}]},
+    shoes:{fr:"Chaussures",emo:"👟",items:[
+      {id:"none",fr:"Rien",en:"Nothing",emo:"🚫"},{id:"sneakers",fr:"Baskets",en:"Sneakers",emo:"👟"},{id:"boots",fr:"Bottes",en:"Boots",emo:"👢"},
+      {id:"ballet",fr:"Ballerines",en:"Ballet flats",emo:"🩰"},{id:"slippers",fr:"Chaussons",en:"Slippers",emo:"🧸"},{id:"sandals",fr:"Sandales",en:"Sandals",emo:"🩴"}]},
+    acc:{fr:"Accessoire",emo:"👜",items:[
+      {id:"none",fr:"Rien",en:"Nothing",emo:"🚫"},{id:"bag",fr:"Sac",en:"Bag",emo:"👜"},{id:"glasses",fr:"Lunettes",en:"Glasses",emo:"🕶️"},
+      {id:"wand",fr:"Baguette magique",en:"Magic wand",emo:"🪄"},{id:"umbrella",fr:"Parapluie",en:"Umbrella",emo:"☂️"},{id:"balloon",fr:"Ballon",en:"Balloon",emo:"🎈"},
+      {id:"necklace",fr:"Collier",en:"Necklace",emo:"📿"},{id:"teddy",fr:"Doudou",en:"Teddy",emo:"🧸"}]}
+  };
+  const look={outfit:"none",hat:"bow",shoes:"none",acc:"none"};
+  let cat="outfit", soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now"), pk=$("pinki");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function outfitSVG(id){
+    switch(id){
+      case "dress": return '<path d="M34 98 L86 98 L100 150 Q60 158 20 150 Z" fill="#FFF3A0"/><circle cx="40" cy="130" r="4" fill="#F58FBE"/><circle cx="60" cy="118" r="4" fill="#7B4FD0"/><circle cx="78" cy="136" r="4" fill="#3B82D6"/><circle cx="52" cy="144" r="4" fill="#E8484A"/><circle cx="84" cy="114" r="3" fill="#6DBE5A"/>';
+      case "tutu": return '<rect x="34" y="96" width="52" height="22" rx="8" fill="#fff"/><path d="M22 116 Q60 104 98 116 L104 138 Q60 150 16 138 Z" fill="#FBD6E8" opacity=".95"/><path d="M26 124 Q60 114 94 124" stroke="#F58FBE" stroke-width="2" fill="none"/>';
+      case "overall": return '<rect x="34" y="96" width="52" height="56" rx="10" fill="#4A78C8"/><rect x="44" y="100" width="32" height="20" rx="4" fill="#5A88D8"/><circle cx="44" cy="100" r="3" fill="#FBD46A"/><circle cx="76" cy="100" r="3" fill="#FBD46A"/><rect x="58" y="128" width="4" height="24" fill="#3A68B8"/>';
+      case "raincoat": return '<path d="M30 94 L90 94 L96 154 L24 154 Z" fill="#F4CE2E"/><path d="M60 94 L60 154" stroke="#D8B020" stroke-width="2"/><circle cx="54" cy="110" r="3" fill="#fff"/><circle cx="54" cy="126" r="3" fill="#fff"/><circle cx="54" cy="142" r="3" fill="#fff"/>';
+      case "pyjama": return '<rect x="32" y="94" width="56" height="60" rx="12" fill="#C9D4F4"/><text x="40" y="118" font-size="10">⭐</text><text x="66" y="134" font-size="10">🌙</text><text x="44" y="148" font-size="9">⭐</text>';
+      case "princess": return '<path d="M38 94 L82 94 L108 156 Q60 164 12 156 Z" fill="#E8B0F0"/><path d="M38 94 L82 94 L84 112 L36 112 Z" fill="#D890E8"/><path d="M20 150 Q60 158 100 150" stroke="#FBD46A" stroke-width="3" fill="none"/><text x="54" y="108" font-size="9">✨</text>';
+      case "sport": return '<rect x="32" y="94" width="56" height="32" rx="10" fill="#E8484A"/><text x="52" y="116" font-size="14" fill="#fff" font-weight="900">7</text><rect x="36" y="124" width="48" height="28" rx="6" fill="#fff"/>';
+      default: return '';
+    }}
+  function hatSVG(id){
+    switch(id){
+      case "bow": return '<path d="M60 22 L46 14 L46 30 Z" fill="#E85AA0"/><path d="M60 22 L74 14 L74 30 Z" fill="#E85AA0"/><circle cx="60" cy="22" r="5" fill="#D0407E"/>';
+      case "crown": return '<path d="M40 30 L44 10 L52 22 L60 6 L68 22 L76 10 L80 30 Z" fill="#FBD46A" stroke="#E0B030" stroke-width="2"/><circle cx="60" cy="18" r="3" fill="#E8484A"/>';
+      case "cap": return '<path d="M34 34 Q34 12 60 12 Q86 12 86 34 Z" fill="#3B82D6"/><path d="M80 32 L104 36 L80 38 Z" fill="#2A6AC0"/>';
+      case "beanie": return '<path d="M32 36 Q32 8 60 8 Q88 8 88 36 Z" fill="#7B4FD0"/><rect x="30" y="30" width="60" height="10" rx="5" fill="#9A70E0"/><circle cx="60" cy="6" r="7" fill="#fff"/>';
+      case "flower": return '<g transform="translate(80 26)"><circle r="6" cx="0" cy="-7" fill="#F9C3DC"/><circle r="6" cx="7" cy="0" fill="#F9C3DC"/><circle r="6" cx="0" cy="7" fill="#F9C3DC"/><circle r="6" cx="-7" cy="0" fill="#F9C3DC"/><circle r="4" fill="#FBD46A"/></g>';
+      case "sunhat": return '<ellipse cx="60" cy="30" rx="44" ry="10" fill="#F4E2B0"/><path d="M40 30 Q40 8 60 8 Q80 8 80 30 Z" fill="#F4E2B0"/><rect x="40" y="24" width="40" height="6" fill="#F58FBE"/>';
+      case "ears": return '<ellipse cx="46" cy="6" rx="8" ry="20" fill="#fff" stroke="#EADCE4" stroke-width="2"/><ellipse cx="74" cy="6" rx="8" ry="20" fill="#fff" stroke="#EADCE4" stroke-width="2"/><ellipse cx="46" cy="8" rx="4" ry="13" fill="#F9C3DC"/><ellipse cx="74" cy="8" rx="4" ry="13" fill="#F9C3DC"/>';
+      default: return '';
+    }}
+  function shoesSVG(id){
+    const pair=(fill,extra)=>'<ellipse cx="44" cy="160" rx="16" ry="8" fill="'+fill+'"/><ellipse cx="76" cy="160" rx="16" ry="8" fill="'+fill+'"/>'+(extra||'');
+    switch(id){
+      case "sneakers": return pair("#fff",'<path d="M34 158 l14 0 M66 158 l14 0" stroke="#E8484A" stroke-width="2"/>');
+      case "boots": return '<rect x="32" y="140" width="22" height="22" rx="6" fill="#E8484A"/><rect x="66" y="140" width="22" height="22" rx="6" fill="#E8484A"/>';
+      case "ballet": return pair("#F9C3DC",'<circle cx="44" cy="156" r="2.5" fill="#E85AA0"/><circle cx="76" cy="156" r="2.5" fill="#E85AA0"/>');
+      case "slippers": return pair("#D8B8A0",'<circle cx="38" cy="154" r="3" fill="#C09880"/><circle cx="50" cy="154" r="3" fill="#C09880"/><circle cx="70" cy="154" r="3" fill="#C09880"/><circle cx="82" cy="154" r="3" fill="#C09880"/>');
+      case "sandals": return pair("#F4CE2E");
+      default: return '';
+    }}
+  function accSVG(id){
+    switch(id){
+      case "bag": return '<path d="M96 110 Q104 96 112 110" stroke="#8A5A2B" stroke-width="3" fill="none"/><rect x="94" y="110" width="22" height="18" rx="4" fill="#E06AA0"/>';
+      case "glasses": return '<circle cx="48" cy="60" r="12" fill="rgba(60,60,80,.55)" stroke="#2a2a3a" stroke-width="3"/><circle cx="74" cy="60" r="12" fill="rgba(60,60,80,.55)" stroke="#2a2a3a" stroke-width="3"/><path d="M60 60 L62 60" stroke="#2a2a3a" stroke-width="3"/>';
+      case "wand": return '<rect x="100" y="84" width="4" height="40" rx="2" fill="#8A5A2B" transform="rotate(20 102 104)"/><text x="100" y="86" font-size="18">⭐</text>';
+      case "umbrella": return '<path d="M84 60 Q106 38 128 60 Z" fill="#3B82D6"/><rect x="105" y="58" width="3" height="46" fill="#555"/><path d="M106 104 q0 6 -5 6" stroke="#555" stroke-width="3" fill="none"/>';
+      case "balloon": return '<path d="M108 112 Q104 80 110 56" stroke="#999" stroke-width="1.5" fill="none"/><ellipse cx="110" cy="42" rx="12" ry="15" fill="#E8484A"/>';
+      case "necklace": return '<path d="M40 96 Q60 110 80 96" stroke="#fff" stroke-width="4" stroke-dasharray="1 6" stroke-linecap="round" fill="none"/>';
+      case "teddy": return '<text x="92" y="130" font-size="26">🧸</text>';
+      default: return '';
+    }}
+  function pinkiSVG(){ const c="#F58FBE", eye="#5a2440";
+    return '<svg viewBox="0 0 120 170" xmlns="http://www.w3.org/2000/svg">'
+      +'<ellipse cx="44" cy="160" rx="14" ry="8" fill="'+c+'"/><ellipse cx="76" cy="160" rx="14" ry="8" fill="'+c+'"/>'
+      +'<rect x="24" y="24" width="72" height="130" rx="36" fill="'+c+'"/>'
+      +outfitSVG(look.outfit)+shoesSVG(look.shoes)
+      +'<ellipse cx="48" cy="60" rx="12" ry="15" fill="#fff"/><ellipse cx="74" cy="60" rx="12" ry="15" fill="#fff"/>'
+      +'<circle cx="48" cy="63" r="5" fill="'+eye+'"/><circle cx="74" cy="63" r="5" fill="'+eye+'"/><circle cx="46" cy="61" r="1.6" fill="#fff"/><circle cx="72" cy="61" r="1.6" fill="#fff"/>'
+      +'<circle cx="34" cy="78" r="6" fill="#F27DAF" opacity=".6"/><circle cx="86" cy="78" r="6" fill="#F27DAF" opacity=".6"/>'
+      +'<path d="M50 84 Q60 94 70 84" stroke="'+eye+'" stroke-width="3" fill="none" stroke-linecap="round"/>'
+      +hatSVG(look.hat)+accSVG(look.acc)+'</svg>'; }
+  function render(){ pk.innerHTML=pinkiSVG(); }
+  function renderCats(){ const box=$("cats"); box.innerHTML="";
+    Object.keys(CATS).forEach(k=>{ const b=document.createElement("button"); b.className="cat"+(k===cat?" active":""); b.textContent=CATS[k].emo+" "+CATS[k].fr;
+      b.addEventListener("click",()=>{ cat=k; renderCats(); renderOpts(); tone("sine",600,760,0.12,0.08); }); box.appendChild(b); }); }
+  function renderOpts(){ const box=$("opts"); box.innerHTML="";
+    CATS[cat].items.forEach(it=>{ const b=document.createElement("button"); b.className="opt"+(look[cat]===it.id?" on":""); b.setAttribute("aria-label",it.fr);
+      b.innerHTML='<span class="oe">'+it.emo+'</span><span class="on2">'+it.fr+'</span>'; b.addEventListener("click",()=>choose(cat,it)); box.appendChild(b); }); }
+
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(type,f0,f1,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type;
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  const shimmer=()=>[659,880,1175].forEach((f,i)=>tone("sine",f,f,0.25,0.09,i*0.06));
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.12; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.12; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function bump(){ pk.classList.remove("pop"); void pk.offsetWidth; pk.classList.add("pop"); }
+
+  function choose(k,it){ look[k]=it.id; render(); renderOpts(); bump(); shimmer();
+    if(it.id==="none"){ now.innerHTML="Pas de "+CATS[k].fr.toLowerCase()+" 🚫<small>nothing</small>"; say("Rien !","Nothing!"); }
+    else { now.innerHTML=it.fr+" ! "+it.emo+"<small>"+it.en+"</small>"; say(it.fr+" !", it.en+"!"); } }
+  $("show").addEventListener("click",()=>{ pk.classList.remove("twirl"); void pk.offsetWidth; pk.classList.add("twirl");
+    [523,659,784,1047].forEach((f,i)=>tone("triangle",f,f,0.3,0.11,i*0.12));
+    if(!RM()){ const r=pk.getBoundingClientRect(); for(let i=0;i<10;i++){ const c=document.createElement("div"); c.className="clap"; c.textContent=i%2?"👏":"✨";
+      c.style.left=(r.left+Math.random()*r.width)+"px"; c.style.top=(r.top+r.height*0.6)+"px"; document.body.appendChild(c);
+      c.animate([{transform:"translateY(0) scale(.6)",opacity:0},{transform:"translateY(-40px) scale(1)",opacity:1,offset:.4},{transform:"translateY(-90px)",opacity:0}],{duration:1300,delay:i*80}).onfinish=()=>c.remove(); } }
+    now.innerHTML="Pinki fait son défilé ! Bravo ! 👏✨<small>Fashion show! Bravo!</small>"; say("Pinki fait son défilé ! Qu'elle est jolie ! Bravo !","Fashion show! Bravo, Pinki!"); });
+  $("rand").addEventListener("click",()=>{ Object.keys(CATS).forEach(k=>{ const it=CATS[k].items.filter(x=>x.id!=="none"); look[k]=it[Math.floor(Math.random()*it.length)].id; });
+    render(); renderOpts(); bump(); shimmer(); now.innerHTML="Tenue surprise ! 🎲<small>surprise outfit!</small>"; say("Tenue surprise !","Surprise outfit!"); });
+  $("none").addEventListener("click",()=>{ look.outfit="none"; look.hat="bow"; look.shoes="none"; look.acc="none"; render(); renderOpts(); bump();
+    now.innerHTML="Choisis une tenue pour Pinki 👇"; tone("sine",700,400,0.2,0.08); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  render(); renderCats(); renderOpts();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

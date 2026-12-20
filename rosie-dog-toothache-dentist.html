@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rosie chez la dentiste</title>
+<style>
+  :root{ --ink:#5A3A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFEEF6,#F4F0FF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .basket{width:min(70vw,280px);margin:8px auto 0;}.basket svg{width:100%;height:auto;display:block;}
+  .pk svg{width:100%;height:auto;display:block;}
+  .pk.sour svg{animation:sour .5s ease 2;}
+  .tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:440px;margin:10px auto 0;}
+  .c{cursor:pointer;border:none;background:rgba(255,255,255,.7);border-radius:16px;padding:4px 2px;font-weight:800;font-size:11px;color:var(--ink);}
+  .c svg{width:100%;height:auto;display:block;}
+  .c:disabled{opacity:.3;}
+  .count{font-weight:900;margin-top:6px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,150,.3);}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible,.c:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes sq{0%,100%{transform:scale(1)}35%{transform:scale(1.25,.7)}65%{transform:scale(.9,1.1)}}
+  .c.sq svg{animation:sq .45s ease;}
+  @keyframes sour{0%,100%{transform:scale(1)}30%{transform:scale(.92,1.08) rotate(-4deg)}60%{transform:scale(1.06,.94) rotate(4deg)}}
+  @media (prefers-reduced-motion: reduce){ .pk.sour svg,.c.sq svg{animation:none;} }
+  .pb{width:min(58vw,230px);margin:4px auto 0;}.pb svg{width:100%;height:auto;display:block;}
+  .tools{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .tool{border:none;cursor:pointer;border-radius:18px;padding:8px 10px;font-weight:900;font-size:14px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,150,.25);min-width:84px;}
+  .tool b{display:block;font-size:30px;}
+  .tool.on{outline:4px solid #F58FBE;}
+  .tool:disabled{opacity:.3;}
+  .steps{display:flex;justify-content:center;gap:6px;margin-top:8px;}.steps span{width:14px;height:14px;border-radius:50%;background:#EAD6E6;}.steps span.done{background:#F58FBE;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Rosie chez la dentiste 🦷🐶</h1>
+  <div class="now" id="now">Aïe ! Rosie la petite chienne a mal à une dent. Tu es la dentiste !<small>Rosie the puppy has a toothache. You are the dentist!</small></div>
+  <div class="steps" id="steps"></div>
+  <button class="pb" id="pb" aria-label="Rosie la petite chienne" style="border:none;background:none;padding:0;cursor:pointer"></button>
+  <div class="tools" id="tools"></div>
+  <div class="row"><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  let soundOn=true; const $=id=>document.getElementById(id), now=$("now");
+  const S=[{k:"wash",e:"🧼",fr:"Savon",en:"Soap",ask:["D'abord, la dentiste se lave les mains ! Touche le savon.","First, the dentist washes her hands! Tap the soap."],done:["Frotte frotte ! Les mains sont toutes propres.","Scrub scrub! Clean hands!"]},
+    {k:"open",e:"😮",fr:"Ouvre",en:"Open",ask:["Rosie a mal à une dent. On lui demande d'ouvrir grand la bouche !","Rosie has a toothache. Ask her to open wide!"],done:["Aaaah ! Bien grand ouvert. Oh, je vois la petite dent qui fait mal !","Aaah! Wide open. I can see the sore tooth!"]},
+    {k:"clean",e:"🪥",fr:"Brosse",en:"Brush",ask:["On brosse la petite dent tout doucement. Touche la dent 3 fois !","Gently brush the little tooth. Tap it 3 times!"],done:["Tout propre ! La dent brille !","All clean! The tooth sparkles!"]},
+    {k:"plaster",e:"🦷",fr:"Soin",en:"Fix",ask:["La dentiste répare la dent. Touche la dent !","The dentist fixes the tooth. Tap the tooth!"],done:["Bzzz… Voilà, la dent est réparée !","Bzzz… There, the tooth is fixed!"]},
+    {k:"kiss",e:"🧊",fr:"Froid",en:"Cold pack",ask:["Un petit coussin froid sur la joue. Touche le bouton !","A little cold pack on the cheek. Tap it!"],done:["Ahhh, c'est tout frais. Ça ne fait plus mal !","Ahhh, nice and cool. It doesn't hurt anymore!"]},
+    {k:"sticker",e:"⭐",fr:"Autocollant",en:"Sticker",ask:["Rosie a été très courageuse. Donne-lui un autocollant !","Rosie was so brave. Give her a sticker!"],done:["Bravo la dentiste ! Rosie a un joli sourire ! Ouaf !","Well done dentist! Rosie has a lovely smile! Woof!"]}];
+  let cot=0, step=0, open=false, clean=false, plaster=false, kiss=false, star=false;
+  function pinkberry(){ const happy=kiss, mouth=open&&!kiss;
+    let s='<svg viewBox="0 0 170 200" xmlns="http://www.w3.org/2000/svg"><ellipse cx="85" cy="194" rx="46" ry="6" fill="rgba(0,0,0,.1)"/>'
+    +'<path d="M50 120 L120 120 L140 182 L30 182 Z" fill="#9A5AD8"/><path d="M40 160 Q85 172 130 160" stroke="#C8A0F0" stroke-width="4" fill="none"/><circle cx="85" cy="134" r="4" fill="#fff"/><circle cx="85" cy="148" r="4" fill="#fff"/>'
+    +'<ellipse cx="66" cy="188" rx="12" ry="6" fill="#E890B8"/><ellipse cx="104" cy="188" rx="12" ry="6" fill="#E890B8"/>'
+    +'<path d="M36 52 Q14 66 24 112 Q42 104 50 74 Z M134 52 Q156 66 146 112 Q128 104 120 74 Z" fill="#E87AAE"/>'
+    +'<ellipse cx="85" cy="76" rx="48" ry="46" fill="#F7A6C8"/>'
+    +'<path d="M85 30 L66 18 L66 42 Z M85 30 L104 18 L104 42 Z" fill="#9A5AD8"/><circle cx="85" cy="30" r="6" fill="#7A3AB8"/>'
+    +'<ellipse cx="85" cy="98" rx="26" ry="20" fill="#FFE4EE"/><ellipse cx="85" cy="86" rx="8" ry="5.5" fill="#5a2440"/>'
+    +'<ellipse cx="66" cy="66" rx="10" ry="12" fill="#fff"/><ellipse cx="104" cy="66" rx="10" ry="12" fill="#fff"/><circle cx="66" cy="69" r="5.5" fill="#5a2440"/><circle cx="104" cy="69" r="5.5" fill="#5a2440"/><circle cx="64" cy="66" r="1.8" fill="#fff"/><circle cx="102" cy="66" r="1.8" fill="#fff"/>'
+    +(happy?'':'<path d="M54 52 Q66 48 76 54 M116 52 Q104 48 94 54" stroke="#5a2440" stroke-width="2.5" fill="none"/>')
+    +'<circle cx="'+(kiss||star?50:50)+'" cy="88" r="'+(happy?6:9)+'" fill="'+(happy?'#F98AB0':'#F0607A')+'" opacity=".6"/><circle cx="120" cy="88" r="6" fill="#F98AB0" opacity=".6"/>';
+    if(mouth){ s+='<ellipse cx="85" cy="106" rx="16" ry="12" fill="#7A2A3A"/><ellipse cx="85" cy="112" rx="9" ry="4" fill="#F07A9A"/>'+[74,80,90,96].map(x=>'<rect x="'+(x-2.5)+'" y="95" width="5" height="6" rx="1.5" fill="#fff"/>').join('')
+      +'<rect x="82" y="95" width="6" height="7" rx="2" fill="'+(plaster?'#fff':clean?'#FFF4D0':'#F4D890')+'" stroke="'+(plaster?'#fff':'#E0B060')+'" stroke-width="1"/>'+(plaster?'<text x="98" y="94" font-size="10">✨</text>':''); }
+    else if(happy) s+='<path d="M72 104 Q85 116 98 104" stroke="#5a2440" stroke-width="3" fill="#fff" stroke-linecap="round"/>';
+    else s+='<path d="M76 108 Q85 102 94 108" stroke="#5a2440" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M42 82 q-6 -4 -8 -10" stroke="#F0607A" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+    for(let k=0;k<cot&&!plaster;k++) s+='<text x="'+(118+k*12)+'" y="118" font-size="12">✨</text>';
+    if(kiss&&!star) s+='<rect x="30" y="80" width="22" height="16" rx="6" fill="#A8E0FF" stroke="#fff" stroke-width="2"/>';
+    s+='<g data-eye="0"><rect x="64" y="90" width="42" height="30" rx="8" fill="#fff" opacity="0"/></g>'
+    +(star?'<text x="126" y="34" font-size="24">⭐</text>':'')+'<text x="85" y="176" font-size="11" text-anchor="middle" font-weight="900" fill="#fff">Rosie</text></svg>'; return s; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.2; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.2; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function draw(){ $("pb").innerHTML=pinkberry(); const t=$("tools"); t.innerHTML="";
+    S.forEach((st,i)=>{ const b=document.createElement("button"); b.className="tool"+(i===step?" on":""); b.disabled=i!==step; b.innerHTML="<b>"+st.e+"</b>"+st.fr; b.setAttribute("aria-label",st.fr);
+      b.addEventListener("click",()=>useTool(i)); t.appendChild(b); });
+    $("steps").innerHTML=S.map((_,i)=>'<span class="'+(i<step?"done":"")+'"></span>').join(''); }
+  function msg(a,c){ now.innerHTML=a[0]+"<small>"+a[1]+"</small>"; if(c) now.style.color=c; say(a[0],a[1]); }
+  function next(){ step++; draw(); if(step<S.length){ const k=step; setTimeout(()=>{ if(step===k) msg(S[k].ask); },1700); } else { [523,659,784,1047,1319].forEach((n,k)=>tone(n,n,0.3,0.1,k*0.1,"triangle")); } }
+  function useTool(i){ if(i!==step) return; const st=S[i];
+    if(st.k==="wash"){ [0,.15,.3,.45].forEach(t=>tone(300,500,0.12,0.06,t)); msg(st.done,"#5A9AC8"); next(); }
+    else if(st.k==="open"){ open=true; tone(300,500,0.4,0.06,0,"sine"); msg(st.done,"#9A5AD8"); next(); }
+    else if(st.k==="kiss"){ kiss=true; tone(900,600,0.3,0.06,0,"sine"); msg(st.done,"#3A9AD0"); next(); }
+    else if(st.k==="sticker"){ star=true; [523,659,784,1047].forEach((n,k)=>tone(n,n,0.25,0.09,k*0.1,"triangle")); msg(st.done,"#E0508A"); next(); }
+    else msg(st.ask); }
+  function tapEye(i){ const st=S[step]; if(!st) return;
+    if(st.k==="clean"&&!clean){ cot++; [0,.08,.16].forEach(t=>tone(1500,1300,0.05,0.05,t,"square")); say(["Frotti…","Frotta…","Tout propre !"][cot-1],["Brush…","Brush…","Clean!"][cot-1]); draw(); if(cot<3) return; clean=true; setTimeout(()=>{ msg(st.done,"#9A5AD8"); next(); },700); }
+    else if(st.k==="plaster"&&!plaster){ plaster=true; tone(200,220,0.6,0.05,0,"sawtooth"); tone(880,1320,0.2,0.08,0.7,"triangle"); setTimeout(()=>{ msg(st.done,"#9A5AD8"); next(); },700); draw(); } }
+  $("pb").addEventListener("click",e=>{ const g=e.target.closest("[data-eye]"); if(g) tapEye(+g.getAttribute("data-eye")); });
+  $("reset").addEventListener("click",()=>{ cot=0; step=0; open=false; clean=false; plaster=false; kiss=false; star=false; draw(); msg(["Aïe ! Rosie la petite chienne a mal à une dent. Tu es la dentiste !","Rosie the puppy has a toothache. You are the dentist!"],"var(--ink)"); setTimeout(()=>{ if(step===0) msg(S[0].ask); },2200); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw(); setTimeout(()=>{ if(step===0) now.innerHTML=S[0].ask[0]+"<small>"+S[0].ask[1]+"</small>"; },2500);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

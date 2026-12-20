@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La chanson de la glace</title>
+<style>
+  :root{ --ink:#5A3A2A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFBF4,#FBEEF4 50%,#F6E2EC);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:540px;margin:0 auto;padding:16px 14px 40px;text-align:center;}
+  h1{font-size:clamp(20px,5vw,32px);margin:6px 0 0;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.8;font-weight:700;margin:0 0 6px;}
+
+  .bigname{font-size:clamp(24px,7vw,44px);font-weight:900;line-height:1;min-height:1.05em;margin:4px 0;transition:color .3s ease;}
+  .bigname .en{display:block;font-size:clamp(13px,3.6vw,18px);font-weight:800;opacity:.55;}
+
+  .coneWrap{display:flex;justify-content:center;margin:2px 0 8px;}
+  .cone{width:clamp(110px,30vw,150px);}
+  .cone svg{width:100%;height:auto;display:block;overflow:visible;}
+  .cone.pop{animation:pop .4s ease;}
+
+  .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px;margin:8px auto;}
+  .pad{cursor:pointer;border:none;border-radius:16px;aspect-ratio:1;box-shadow:0 6px 0 rgba(0,0,0,.14), inset -4px -6px 0 rgba(0,0,0,.1);transition:transform .08s ease;
+    display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-weight:800;font-size:9.5px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);}
+  .pad:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.14), inset -4px -6px 0 rgba(0,0,0,.1);}
+  .pad.play{transform:translateY(4px) scale(1.04);filter:brightness(1.15);}
+  .pad:focus-visible,.btn:focus-visible{outline:3px solid #E88AB8;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;}
+  .btn{border:none;cursor:pointer;border-radius:20px;padding:13px 22px;font-weight:900;font-size:17px;
+    color:#fff;background:linear-gradient(180deg,#F58FBE,#E06AA0);box-shadow:0 6px 0 #C04E82;}
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 #C04E82;}
+  .btn.small{padding:11px 16px;font-size:15px;color:#5A3A2A;background:#fff;box-shadow:0 5px 0 rgba(160,120,140,.3);}
+  .btn.small:active{box-shadow:0 2px 0 rgba(160,120,140,.3);}
+  .btn:disabled{opacity:.6;}
+
+  footer{margin-top:16px;font-size:14px;opacity:.62;font-weight:700;}
+  @keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.08) rotate(-3deg);}70%{transform:rotate(3deg);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .cone.pop{animation:none;} .pad.play{filter:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La chanson de la glace 🍦🎵</h1>
+    <p class="subtitle">Touche un parfum pour jouer une note !</p>
+
+    <div class="bigname" id="bigname">Touche un parfum 👇<span class="en">Tap a flavour</span></div>
+
+    <div class="coneWrap"><div class="cone" id="cone"></div></div>
+
+    <div class="pads" id="pads"></div>
+
+    <div class="actions">
+      <button class="btn" id="sing">🎵 Chante la chanson</button>
+      <button class="btn small" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FLAVOURS=[
+    {fr:"Fraise",en:"Strawberry",css:"#F58FBE",f:262},
+    {fr:"Citron",en:"Lemon",css:"#F4CE2E",f:294},
+    {fr:"Orange",en:"Orange",css:"#F39A3E",f:330},
+    {fr:"Menthe",en:"Mint",css:"#7FD6A0",f:349},
+    {fr:"Myrtille",en:"Blueberry",css:"#5A78D0",f:392},
+    {fr:"Raisin",en:"Grape",css:"#7B4FD0",f:440},
+    {fr:"Chocolat",en:"Chocolate",css:"#7A4A28",f:494},
+    {fr:"Vanille",en:"Vanilla",css:"#F3E4C4",f:523}
+  ];
+  let cur="#F58FBE", soundOn=true, singing=false;
+  const cone=document.getElementById("cone");
+  const bigname=document.getElementById("bigname");
+  const pads=document.getElementById("pads");
+  const singBtn=document.getElementById("sing");
+
+  function coneSVG(coat){
+    const stroke=(coat==="#F3E4C4")?' stroke="#E0D2B8" stroke-width="1"':'';
+    return '<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">'
+      + '<path d="M40 82 L80 82 L60 144 Z" fill="#E3A857"/>'
+      + '<path d="M46 88 L74 88 M50 104 L70 104" stroke="#C68A3E" stroke-width="2" opacity=".6"/>'
+      + '<circle cx="60" cy="58" r="32" fill="'+coat+'"'+stroke+'/>'
+      + '<circle cx="44" cy="66" r="15" fill="'+coat+'"'+stroke+'/><circle cx="76" cy="66" r="15" fill="'+coat+'"'+stroke+'/>'
+      + '<ellipse cx="50" cy="46" rx="10" ry="7" fill="#fff" opacity=".3"/>'
+      + '<circle cx="60" cy="30" r="6" fill="#E8484A"/>'
+      + '</svg>';
+  }
+  function render(){ cone.innerHTML=coneSVG(cur); }
+  render();
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function note(freq,dur){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const d=dur||0.5; const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.03); g.gain.setValueAtTime(0.16,t+d-0.1); g.gain.exponentialRampToValueAtTime(0.0001,t+d); g.connect(lp);
+    [1,2,3].forEach((h,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=freq*h; const gg=ctx.createGain(); gg.gain.value=[1,0.4,0.2][i]; o.connect(gg); gg.connect(g); o.start(t); o.stop(t+d+0.05); }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.95; u1.pitch=1.1; if(frVoice)u1.voice=frVoice;
+      if(en){ const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.95; u2.pitch=1.12; if(enVoice)u2.voice=enVoice; speechSynthesis.speak(u1); speechSynthesis.speak(u2);} else speechSynthesis.speak(u1);
+    }catch(e){} }
+
+  function flash(idx){ const p=pads.children[idx]; if(!p) return; p.classList.add("play"); setTimeout(()=>p.classList.remove("play"),300); }
+  function pick(c,idx,sung){
+    cur=c.css; render(); cone.classList.remove("pop"); void cone.offsetWidth; cone.classList.add("pop");
+    flash(idx); note(c.f,0.5);
+    const nameColor=(c.css==="#F3E4C4")?"#C0A870":c.css;
+    bigname.innerHTML=c.fr+'<span class="en">'+c.en+'</span>'; bigname.style.color=nameColor;
+    if(!sung) say(c.fr, c.en);
+  }
+
+  FLAVOURS.forEach((c,i)=>{ const b=document.createElement("button"); b.className="pad"; b.style.background=c.css; b.setAttribute("aria-label",c.fr);
+    if(c.css==="#F3E4C4"||c.css==="#F4CE2E"||c.css==="#7FD6A0") b.style.color="#5a4a30";
+    b.textContent=c.fr; b.addEventListener("click",()=>pick(c,i,false)); pads.appendChild(b); });
+
+  function sing(){
+    if(singing) return; singing=true; singBtn.disabled=true;
+    if(!ctx) initAudio(); if(ctx && ctx.state==="suspended") ctx.resume();
+    if("speechSynthesis" in window) speechSynthesis.cancel();
+    // petite mélodie originale
+    const melody=[0,2,4,3,1,5,6,7];
+    let step=0;
+    (function go(){
+      if(step>=melody.length){ singing=false; singBtn.disabled=false;
+        bigname.innerHTML="On aime la glace ! 🍦🎉<span class=\"en\">We love ice cream!</span>"; bigname.style.color="#E06AA0";
+        say("On aime la glace !","We love ice cream!"); return; }
+      const c=FLAVOURS[melody[step]]; cur=c.css; render(); cone.classList.remove("pop"); void cone.offsetWidth; cone.classList.add("pop");
+      flash(melody[step]); note(c.f,0.5);
+      const nameColor=(c.css==="#F3E4C4")?"#C0A870":c.css;
+      bigname.innerHTML=c.fr+'<span class="en">'+c.en+'</span>'; bigname.style.color=nameColor;
+      say(c.fr,"");
+      step++; setTimeout(go,620);
+    })();
+  }
+  singBtn.addEventListener("click",sing);
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les culbutos</title>
+<style>
+  :root{ --ink:#4A4A74; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#EAF4FC,#FDF1F6);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:2.3em;margin:4px 0 8px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;max-width:440px;margin:0 auto;}
+  .rp{cursor:pointer;border:none;background:none;padding:0;font-weight:900;font-size:13px;color:var(--ink);}
+  .rp svg{width:100%;height:auto;display:block;transform-origin:50% 92%;}
+  .rp.wob svg{animation:wob 1.6s ease-out;}
+  .rp:focus-visible,.btn:focus-visible{outline:3px solid #A868D0;outline-offset:2px;border-radius:12px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:14px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:#4A4A74;background:#fff;box-shadow:0 5px 0 rgba(100,110,160,.3);}
+  .btn:active{transform:translateY(3px);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes wob{0%{transform:rotate(0)}12%{transform:rotate(-28deg)}30%{transform:rotate(20deg)}46%{transform:rotate(-13deg)}62%{transform:rotate(8deg)}78%{transform:rotate(-4deg)}90%{transform:rotate(2deg)}100%{transform:rotate(0)}}
+  @media (prefers-reduced-motion: reduce){ .rp.wob svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les culbutos 🪀🔔</h1>
+  <div class="now" id="now">Pousse un culbuto ! Il revient toujours debout.<small>Push a roly-poly! It always stands back up.</small></div>
+  <div class="shelf" id="shelf"></div>
+  <div class="row"><button class="btn" id="all">🌈 Tous ensemble</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const R=[{fr:"rouge",en:"red",c:"#E8484A",n:523},{fr:"bleu",en:"blue",c:"#3B82D6",n:587},{fr:"vert",en:"green",c:"#6DBE5A",n:659},{fr:"rose",en:"pink",c:"#F58FBE",n:698},
+    {fr:"jaune",en:"yellow",c:"#F4CE2E",n:784},{fr:"marron",en:"brown",c:"#8A5A2B",n:880},{fr:"noir",en:"black",c:"#3A3A42",n:988},{fr:"blanc",en:"white",c:"#F2F2F5",n:1047}];
+  R.length=7; // the 7 asked colours
+  const $=id=>document.getElementById(id), now=$("now");
+  function svg(r){ return '<svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">'
+    +'<ellipse cx="50" cy="124" rx="30" ry="4" fill="rgba(0,0,0,.1)"/>'
+    +'<circle cx="50" cy="84" r="38" fill="'+r.c+'"/><ellipse cx="50" cy="92" rx="20" ry="16" fill="#fff" opacity=".85"/><text x="50" y="99" font-size="16" text-anchor="middle">🔔</text>'
+    +'<circle cx="50" cy="38" r="26" fill="'+r.c+'"/><circle cx="50" cy="40" r="19" fill="#FBE3D2"/>'
+    +'<circle cx="43" cy="38" r="3" fill="#3A3A50"/><circle cx="57" cy="38" r="3" fill="#3A3A50"/><circle cx="42" cy="37" r="1" fill="#fff"/><circle cx="56" cy="37" r="1" fill="#fff"/>'
+    +'<circle cx="38" cy="46" r="3.5" fill="#F4A0B0" opacity=".7"/><circle cx="62" cy="46" r="3.5" fill="#F4A0B0" opacity=".7"/><path d="M45 47 Q50 52 55 47" stroke="#3A3A50" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    +'<circle cx="50" cy="12" r="5" fill="'+r.c+'" stroke="#fff" stroke-width="2"/></svg>'; }
+  let ctx=null,lp=null,soundOn=true;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4500;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  function chime(f,d){ [0,.35,.7,1.0].forEach((t,i)=>{ tone(f,f,0.6,0.1/(i+1),(d||0)+t); tone(f*2.01,f*2.01,0.4,0.03/(i+1),(d||0)+t); }); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  const txt=c=>c==="#F4CE2E"?"#B89A10":c;
+  function wob(i){ const el=$("rp"+i); el.classList.remove("wob"); void el.offsetWidth; el.classList.add("wob"); }
+  const shelf=$("shelf");
+  R.forEach((r,i)=>{ const b=document.createElement("button"); b.className="rp"; b.id="rp"+i; b.setAttribute("aria-label","Culbuto "+r.fr);
+    b.innerHTML=svg(r)+r.fr; b.addEventListener("click",()=>{ wob(i); chime(r.n);
+      now.innerHTML="Le culbuto "+r.fr+" ! 🔔<small>the "+r.en+" roly-poly · ding ding!</small>"; now.style.color=txt(r.c);
+      say("Le culbuto "+r.fr+" ! Ding ding !","The "+r.en+" roly-poly!"); }); shelf.appendChild(b); });
+  $("all").addEventListener("click",()=>{ R.forEach((r,i)=>setTimeout(()=>{ wob(i); chime(r.n); },i*220));
+    now.innerHTML="Tous ensemble ! 🌈<small>All together!</small>"; now.style.color="#A868D0"; say("Tous ensemble ! Ils reviennent tous debout !","All together! They all stand back up!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

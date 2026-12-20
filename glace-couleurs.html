@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Les boules de glace des couleurs · Ice Cream Scoop Colors</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#5a3a4a;
+    background:linear-gradient(170deg,#e8f7ff,#fff0f6);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffe0;font-size:23px;box-shadow:0 4px 0 #f0c8d8;flex:none}
+  #count{margin-left:auto;background:#ffffffe0;border-radius:24px;padding:6px 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #f0c8d8;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:62px;box-shadow:0 3px 0 #f0c8d8}
+  #fr{font-size:clamp(16px,4.2vw,24px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,17px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  #awning{position:absolute;left:0;right:0;top:0;height:26px;background:repeating-linear-gradient(90deg,#ff8fb8 0 30px,#fff 30px 60px);border-radius:0 0 50% 50%/0 0 14px 14px}
+  #cone{position:absolute;left:50%;bottom:43%;width:min(22%,86px);transform:translateX(-50%);cursor:pointer}
+  #cone svg{width:100%;display:block;overflow:visible}
+  #counter{position:absolute;left:0;right:0;bottom:0;height:42%;background:#fff;border-top:8px solid #ffc2d6}
+  #tubs{position:absolute;left:3%;right:3%;bottom:3%;height:37%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:8px}
+  .tub{position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  .tub svg{width:90%;display:block}
+  .tub .lbl{font-weight:800;font-size:13px;text-align:center;line-height:1.05}
+  .tub .lbl small{display:block;font-size:11px;font-weight:600;opacity:.65}
+  .tub.used{opacity:.4}
+  #scoop{position:absolute;width:64px;left:0;top:0;pointer-events:none;z-index:9;opacity:0}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:#ff7fa6;color:#fff;font-size:20px;font-weight:800;border-radius:24px;padding:12px 22px;box-shadow:0 5px 0 #d9507a;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🍦 0 / 6</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="awning"></div>
+    <div id="cone"><svg viewBox="0 30 120 370"><g id="scoops"></g><g id="licks"></g>
+      <path d="M22 300 L60 398 L98 300Z" fill="#e8b46a" stroke="#c98f45" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M32 316 L84 330 M28 304 L92 322 M40 342 L78 352 M46 362 L72 370 M88 316 L36 330 M92 304 L28 322 M80 342 L42 352 M74 362 L48 370" stroke="#c98f45" stroke-width="2"/>
+      <rect x="18" y="292" width="84" height="14" rx="7" fill="#f2c88a" stroke="#c98f45" stroke-width="3"/></svg></div>
+    <svg id="scoop" viewBox="0 0 64 90"><rect x="28" y="40" width="8" height="48" rx="4" fill="#9aa3ad"/><path d="M8 30 a24 24 0 0 0 48 0z" fill="#c9d2da" stroke="#9aa3ad" stroke-width="3"/><circle id="scoopBall" cx="32" cy="24" r="20" fill="#fff"/></svg>
+    <div id="counter"></div>
+    <div id="tubs"></div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const F=[['#ef3b3b','rouge','red','fraise','strawberry','🍓'],['#ffd84a','jaune','yellow','banane','banana','🍌'],['#7cd35a','vert','green','pomme verte','green apple','🍏'],
+ ['#3d6fe0','bleu','blue','myrtille','blueberry','🫐'],['#9b5de5','violet','purple','raisin','grape','🍇'],['#ff9cc8','rose','pink','fraise rose','pink strawberry','🍓']];
+let soundOn=true,line=['',''],ac=null,used=[0,0,0,0,0,0],n=0,state='scoop',licks=0,busy=false,idleT=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+function swish(){if(!soundOn||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*.25,ac.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/c.length);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=900;g.gain.value=.25;s.buffer=n;s.connect(f).connect(g).connect(ac.destination);s.start();}
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function shade(hex,k){const n=parseInt(hex.slice(1),16);const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;}
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height,top:r.top-p.top};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=40+Math.random()*80;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+/* ---------- bacs ---------- */
+F.forEach(([c,fr,en,ffr,fen,e],i)=>{const t=document.createElement('div');t.className='tub';t.dataset.i=i;
+  t.innerHTML=`<svg viewBox="0 0 100 62"><path d="M6 14 L14 58 Q15 61 18 61 H82 Q85 61 86 58 L94 14Z" fill="#dfe6ee" stroke="#b8c2cc" stroke-width="3"/><path d="M8 16 Q20 0 34 10 Q50 -2 64 10 Q80 0 92 16Z" fill="${c}" stroke="${shade(c,.85)}" stroke-width="2"/><text x="50" y="44" font-size="22" text-anchor="middle">${e}</text></svg><div class="lbl">${fr} · ${ffr}<small>${en} · ${fen}</small></div>`;
+  t.onclick=()=>{unlock();clearHint();idle();scoop(i,t);};$('tubs').appendChild(t);});
+function ns(tag,attrs){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+function scoop(i,t){if(state!=='scoop'||busy||used[i])return;busy=true;used[i]=1;t.classList.add('used');const [c,fr,en,ffr,fen,e]=F[i];
+  const sc=$('scoop'),a=rel(t),cone=$('cone').getBoundingClientRect(),sp=stage.getBoundingClientRect();
+  const k=n,coneW=cone.width,yTop=cone.top-sp.top+coneW*(292-30-18-k*40)/120-40,xTop=cone.left-sp.left+coneW/2-32;
+  $('scoopBall').setAttribute('fill',c);sc.style.opacity=1;swish();
+  talk(`${fr[0].toUpperCase()+fr.slice(1)}, comme la ${ffr} ! ${e}`,`${en[0].toUpperCase()+en.slice(1)}, like ${fen}! ${e}`);
+  sc.animate([{transform:`translate(${a.x-32}px,${a.y-20}px) rotate(20deg)`},{transform:`translate(${a.x-32}px,${a.y-46}px) rotate(-30deg)`,offset:.3},{transform:`translate(${xTop}px,${yTop-50}px) rotate(0)`,offset:.75},{transform:`translate(${xTop}px,${yTop}px) rotate(160deg)`}],{duration:RM?200:1100,easing:'ease-in-out'}).onfinish=()=>{
+    sc.style.opacity=0;const cy=272-k*40,g=ns('g',{});
+    g.appendChild(ns('path',{d:`M24 ${cy+16} q6 10 12 2 q6 10 12 0 q6 10 12 0 q6 10 12 2 q6 10 12 -2 l0 -8 l-60 0z`,fill:shade(c,.9)}));
+    g.appendChild(ns('circle',{cx:60,cy,r:34,fill:c}));g.appendChild(ns('ellipse',{cx:48,cy:cy-14,rx:10,ry:6,fill:'#fff',opacity:.45}));
+    const ft=ns('text',{x:60,y:cy+8,'font-size':22,'text-anchor':'middle'});ft.textContent=e;g.appendChild(ft);
+    $('scoops').appendChild(g);if(!RM)g.animate([{transform:`translate(0,-30px)`},{transform:'translate(0,0)'}],{duration:250,easing:'ease-in'});
+    tone(500+k*90,.12,'sine',.15,0,300);burst(cone.left-sp.left+coneW/2,yTop+30,[e,'✨'],5);
+    n++;$('count').textContent=`🍦 ${n} / 6`;busy=false;
+    if(n<6)setTimeout(()=>{if(state==='scoop'&&!busy)talk('Encore une boule ! Choisis une couleur !','One more scoop! Pick a color!');},2200);
+    else{state='lick';setTimeout(()=>{talk('Une glace géante avec six couleurs ! Touche la glace pour la lécher : miam !','A giant ice cream with six colors! Tap the ice cream to lick it: yum!');setTimeout(hint,2500);},900);}};
+}
+/* ---------- lécher ---------- */
+$('cone').onclick=()=>{unlock();clearHint();idle();if(state!=='lick')return;licks++;const g=$('scoops').lastElementChild;if(!g)return;
+  tone(400,.15,'sine',.12,0,250);tone(300,.15,'sine',.1,.15,200);
+  g.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate(0,10px) scale(.6)',opacity:0}],{duration:RM?80:400,fill:'forwards'}).onfinish=()=>g.remove();
+  const r=rel($('cone'));burst(r.x,r.top+40,['😋','💖'],3);
+  const left=$('scoops').children.length-1;
+  if(left>0)talk(['Miam !','Slurp !','Trop bon !','Miam miam !','Encore !'][licks%5],['Yum!','Slurp!','So good!','Yum yum!','More!'][licks%5]);
+  else{state='end';setTimeout(()=>{for(let k=0;k<6;k++)tone([523,659,784,1047,784,1047][k],.2,'sine',.12,k*.15);const r=rel($('cone'));for(let k=0;k<3;k++)setTimeout(()=>burst(r.x,r.top+60,['🍓','🍌','🍏','🫐','🍇','💖'],12),k*350);
+    talk('Tout mangé ! Rouge fraise, jaune banane, vert pomme, bleu myrtille, violet raisin et rose fraise ! Bravo Evelyn !','All eaten! Red strawberry, yellow banana, green apple, blue blueberry, purple grape and pink strawberry! Well done, Evelyn!');
+    setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},3500);},500);}};
+function start(){used=[0,0,0,0,0,0];n=0;licks=0;state='scoop';busy=false;$('scoops').innerHTML='';$('count').textContent='🍦 0 / 6';$('go').style.display='none';
+  document.querySelectorAll('.tub').forEach(t=>t.classList.remove('used'));
+  talk('Bienvenue chez le marchand de glaces ! Touche un bac pour mettre une boule de glace sur le cornet. Six couleurs !','Welcome to the ice cream shop! Tap a tub to put a scoop on the cone. Six colors!');setTimeout(hint,3000);}
+/* ---------- main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let r=null;if(state==='scoop'){const i=used.indexOf(0);if(i>=0)r=rel(document.querySelector(`.tub[data-i="${i}"]`));}else if(state==='lick'){const c=rel($('cone'));r={x:c.x,y:c.top+c.h*.4};}
+  if(!r)return;const h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:900,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

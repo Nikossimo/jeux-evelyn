@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La machine à cake pops — Pinki et bébé Sky</title>
+<style>
+  :root{ --ink:#F3EEFA; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#2A2450,#3E3670 55%,#4E4886);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;text-shadow:0 0 18px rgba(200,180,255,.4);}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.9;font-weight:700;margin:0 0 8px;}
+
+  .now{font-size:clamp(22px,6vw,34px);font-weight:900;min-height:1.15em;margin:4px 0 8px;transition:color .3s ease;
+    text-shadow:0 2px 10px rgba(0,0,0,.3);}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.75;color:var(--ink);text-shadow:none;}
+
+  .machine{background:linear-gradient(180deg,#F26BA8,#D94E90);border-radius:22px;padding:12px;box-shadow:0 12px 26px rgba(0,0,0,.35), inset 0 3px 8px rgba(255,255,255,.25);
+    max-width:360px;margin:0 auto;}
+  .window{position:relative;background:linear-gradient(180deg,#2a2a3a,#3a3a52);border-radius:14px;height:130px;display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 3px 10px rgba(0,0,0,.5);overflow:hidden;}
+  .window .disp{width:76px;}
+  .window .disp svg{width:100%;height:auto;display:block;overflow:visible;}
+  .window .empty{opacity:.5;font-weight:800;font-size:14px;}
+  .waft{position:absolute;font-size:24px;pointer-events:none;z-index:5;}
+  .dropAnim{animation:drop .5s cubic-bezier(.5,0,.7,1);}
+  .keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0 8px;}
+  .key{border:none;cursor:pointer;border-radius:12px;aspect-ratio:1;box-shadow:0 4px 0 rgba(0,0,0,.25), inset 0 2px 4px rgba(255,255,255,.3);
+    transition:transform .08s ease;}
+  .key:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25), inset 0 2px 4px rgba(255,255,255,.3);}
+  .key:focus-visible,.friend:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+  .tray{background:#B03E78;border-radius:10px;height:18px;box-shadow:inset 0 4px 8px rgba(0,0,0,.4);}
+
+  .friends{display:flex;justify-content:center;align-items:flex-end;gap:24px;margin:14px 0 6px;}
+  .friend{position:relative;cursor:pointer;border:none;background:none;padding:6px;border-radius:16px;transition:transform .1s ease;}
+  .friend:active{transform:scale(.96);}
+  .fw{width:clamp(80px,22vw,104px);}
+  .fw.baby{width:clamp(62px,16vw,82px);}
+  .char{width:100%;}
+  .char svg{width:100%;height:auto;display:block;overflow:visible;}
+  .fname{font-weight:800;font-size:13px;margin-top:2px;}
+  .fcount{font-size:12px;opacity:.8;}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .char.chomp .mouth{transform:scaleY(2.1);}
+  .falling{position:fixed;pointer-events:none;z-index:20;font-size:30px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#3a2f5e;background:rgba(255,255,255,.9);box-shadow:0 5px 0 rgba(0,0,0,.24);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.24);}
+
+  footer{margin-top:16px;font-size:14px;opacity:.66;font-weight:700;}
+  @keyframes drop{0%{transform:translateY(-90px);opacity:0;}60%{opacity:1;}100%{transform:translateY(0);}}
+  @media (prefers-reduced-motion: reduce){ .char.chomp .mouth{transform:none;} .falling,.waft{display:none;} .dropAnim{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La machine à cake pops 🎰🍭</h1>
+    <p class="subtitle">Appuie sur une couleur… puis donne le cake pop !</p>
+
+    <div class="now" id="now">Choisis une couleur 👇</div>
+
+    <div class="machine">
+      <div class="window" id="window"><span class="empty" id="empty">Appuie sur une couleur 🍭</span><div class="disp" id="disp" style="display:none"></div></div>
+      <div class="keypad" id="keypad"></div>
+      <div class="tray"></div>
+    </div>
+
+    <div class="friends" id="friends"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FLAVOURS=[
+    {fr:"Rouge",en:"Red",   css:"#E8484A", scentFr:"Fraise",     scentEn:"Strawberry",  emo:"🍓"},
+    {fr:"Orange",en:"Orange",css:"#F39A3E", scentFr:"Orange",     scentEn:"Orange",      emo:"🍊"},
+    {fr:"Jaune",en:"Yellow",css:"#F4CE2E", scentFr:"Citron",     scentEn:"Lemon",       emo:"🍋"},
+    {fr:"Vert",en:"Green",  css:"#6DBE5A", scentFr:"Pomme verte",scentEn:"Green apple", emo:"🍏"},
+    {fr:"Bleu",en:"Blue",   css:"#3B82D6", scentFr:"Myrtille",   scentEn:"Blueberry",   emo:"🫐"},
+    {fr:"Violet",en:"Purple",css:"#7B4FD0", scentFr:"Raisin",     scentEn:"Grape",       emo:"🍇"},
+    {fr:"Rose",en:"Pink",   css:"#F58FBE", scentFr:"Barbe à papa",scentEn:"Cotton candy",emo:"🍭"},
+    {fr:"Marron",en:"Brown",css:"#8A5A2B", scentFr:"Chocolat",   scentEn:"Chocolate",   emo:"🍫"}
+  ];
+  const FRIENDS=[
+    {id:"pinki", name:"Pinki", baby:false, color:"#F58FBE", eye:"#5a2440", cheek:"#F27DAF"},
+    {id:"sky",   name:"bébé Sky", baby:true, color:"#4FD6E0", eye:"#0e4a52", cheek:"#38C0CA"}
+  ];
+  FRIENDS.forEach(f=>f.count=0);
+  const F={}; FRIENDS.forEach(f=>F[f.id]=f);
+  const SPR=["#E8484A","#F4CE2E","#3B82D6","#6DBE5A","#F58FBE","#FFFFFF"];
+
+  let tray=null, soundOn=true;
+  const now=document.getElementById("now");
+  const windowEl=document.getElementById("window");
+  const disp=document.getElementById("disp");
+  const emptyEl=document.getElementById("empty");
+  const keypad=document.getElementById("keypad");
+  const friendsBox=document.getElementById("friends");
+
+  function popSVG(coat){
+    let sprinkles="";
+    const pts=[[60,44,20],[74,52,-40],[48,54,15],[66,64,60],[52,66,-25],[76,60,10]];
+    pts.forEach((p,i)=>{ const col=SPR[i%SPR.length]; const st=col==="#FFFFFF"?' stroke="#e6e6ee" stroke-width="0.5"':'';
+      sprinkles+='<rect x="'+(p[0]-3)+'" y="'+(p[1]-1.2)+'" width="6" height="2.6" rx="1.3" fill="'+col+'"'+st+' transform="rotate('+p[2]+' '+p[0]+' '+p[1]+')"/>'; });
+    return '<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="57" y="56" width="6" height="86" rx="3" fill="#F3E7D0"/>'
+      + '<circle cx="60" cy="52" r="34" fill="'+coat+'"/>'
+      + '<ellipse cx="49" cy="41" rx="11" ry="7" fill="#fff" opacity=".28"/>'
+      + sprinkles + '</svg>';
+  }
+  function blobSVG(c){
+    const baby=c.baby; const h=baby?128:140;
+    return '<svg viewBox="0 0 120 '+h+'" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="'+(h-12)+'" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="'+(h-12)+'" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="'+(baby?28:24)+'" width="72" height="'+(baby?84:98)+'" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="94" rx="9" ry="5" fill="#3a2030"/></svg>';
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    master=ctx.createGain(); master.gain.value=0.62; lp.connect(master); master.connect(ctx.destination); }
+  function whirr(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="triangle";
+    o.frequency.setValueAtTime(120,t); o.frequency.linearRampToValueAtTime(200,t+0.3); o.frequency.linearRampToValueAtTime(90,t+0.5);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.14,t+0.05);
+    g.gain.setValueAtTime(0.14,t+0.4); g.gain.exponentialRampToValueAtTime(0.0001,t+0.55); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.58);
+    // petit "toc" à la chute
+    const t2=t+0.5; const o2=ctx.createOscillator(); o2.type="sine"; o2.frequency.setValueAtTime(180,t2); o2.frequency.exponentialRampToValueAtTime(90,t2+0.12);
+    const g2=ctx.createGain(); g2.gain.setValueAtTime(0.0001,t2); g2.gain.linearRampToValueAtTime(0.2,t2+0.02); g2.gain.exponentialRampToValueAtTime(0.0001,t2+0.2);
+    o2.connect(g2); g2.connect(lp); o2.start(t2); o2.stop(t2+0.22); }
+  function chompSound(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(90,t+0.16);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.22,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.2); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function waft(emo){
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for(let i=0;i<3;i++){ const s=document.createElement("div"); s.className="waft"; s.textContent=emo;
+      s.style.left=(42+i*6)+"%"; s.style.top="20%"; windowEl.appendChild(s);
+      s.animate([{transform:"translate(0,0) scale(.6)",opacity:0},{transform:"translate(-6px,-24px) scale(1)",opacity:.9,offset:.4},
+                 {transform:"translate(6px,-50px) scale(1.1)",opacity:0}],{duration:1200,delay:i*150,easing:"ease-out"}).onfinish=()=>s.remove(); }
+  }
+  function textColor(c){ return (c.fr==="Marron") ? "#c98a4a" : c.css; }
+
+  function dispense(fl){
+    tray=fl;
+    emptyEl.style.display="none"; disp.style.display="block";
+    disp.innerHTML=popSVG(fl.css);
+    disp.classList.remove("dropAnim"); void disp.offsetWidth; disp.classList.add("dropAnim");
+    whirr();
+    setTimeout(()=>waft(fl.emo), 480);
+    now.innerHTML=fl.fr+" · "+fl.en+"<small>cake pop "+fl.scentFr+" "+fl.emo+" · donne-le à Pinki ou bébé Sky 👇</small>";
+    now.style.color=textColor(fl);
+    say(fl.fr+", parfum "+fl.scentFr, fl.en+", "+fl.scentEn);
+  }
+
+  FLAVOURS.forEach(fl=>{
+    const b=document.createElement("button");
+    b.className="key"; b.style.background=fl.css; b.setAttribute("aria-label",fl.fr+", "+fl.scentFr);
+    if(fl.fr==="Jaune") b.style.color="#000";
+    b.addEventListener("click",()=>dispense(fl));
+    keypad.appendChild(b);
+  });
+
+  function renderFriends(){
+    friendsBox.innerHTML="";
+    FRIENDS.forEach(f=>{
+      const btn=document.createElement("button");
+      btn.className="friend"; btn.id="friend-"+f.id; btn.setAttribute("aria-label","Donner à "+f.name);
+      btn.innerHTML='<div class="fw'+(f.baby?" baby":"")+'"><div class="char" id="char-'+f.id+'">'+blobSVG(f)+'</div></div>'
+        +'<div class="fname">'+f.name+'</div><div class="fcount" id="c-'+f.id+'">'+f.count+' 😋</div>';
+      btn.addEventListener("click",()=>feed(f.id));
+      friendsBox.appendChild(btn);
+    });
+  }
+  function fly(targetChar, emo){
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r1=windowEl.getBoundingClientRect(); const r2=targetChar.getBoundingClientRect();
+    const el=document.createElement("div"); el.className="falling"; el.textContent=emo;
+    el.style.left=(r1.left+r1.width/2-15)+"px"; el.style.top=(r1.top+r1.height/2-15)+"px"; document.body.appendChild(el);
+    const dx=(r2.left+r2.width/2)-(r1.left+r1.width/2); const dy=(r2.top+r2.height*0.68)-(r1.top+r1.height/2);
+    el.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale(.4)",opacity:0}],
+      {duration:520,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove();
+  }
+  function feed(id){
+    const f=F[id];
+    if(!tray){ now.innerHTML="La machine est vide 🍭<small>appuie d'abord sur une couleur 👇</small>"; now.style.color="#FBD46A"; return; }
+    const fl=tray; const char=document.getElementById("char-"+f.id);
+    fly(char, fl.emo);
+    setTimeout(()=>{
+      char.classList.remove("chomp"); void char.offsetWidth; char.classList.add("chomp");
+      chompSound(); f.count++; document.getElementById("c-"+f.id).textContent=f.count+" 😋";
+      now.innerHTML=f.name+" mange le cake pop "+fl.fr+" ! "+fl.emo+"<small>Miam, "+fl.scentFr+" ! · "+fl.en+"</small>";
+      now.style.color=f.color;
+      say("Miam ! "+fl.scentFr, f.name+" eats the "+fl.en+" one!");
+      setTimeout(()=>char.classList.remove("chomp"),200);
+    },460);
+    tray=null; disp.style.display="none"; emptyEl.style.display="block"; emptyEl.textContent="Appuie sur une couleur 🍭";
+  }
+
+  document.getElementById("reset").addEventListener("click",()=>{ tray=null; disp.style.display="none"; emptyEl.style.display="block";
+    FRIENDS.forEach(f=>f.count=0); renderFriends(); now.innerHTML="Choisis une couleur 👇"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderFriends();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

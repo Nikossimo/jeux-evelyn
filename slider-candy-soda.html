@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La sucette coulissante soda</title>
+<style>
+  :root{ --ink:#4A2A18; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFCF8,#F6EEE6 50%,#ECE0D4);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:460px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(16px,4.4vw,24px);font-weight:900;min-height:1.15em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,14px);font-weight:800;opacity:.7;}
+  .toy{width:clamp(120px,34vw,150px);margin:0 auto;}
+  .toy svg{width:100%;height:auto;display:block;overflow:visible;}
+  .row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 14px;font-weight:900;font-size:15px;color:#3A2A54;background:#fff;box-shadow:0 5px 0 rgba(140,100,70,.3);}
+  .btn:disabled{opacity:.45;}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible{outline:3px solid #5A3018;outline-offset:2px;}
+  .count{font-weight:800;font-size:13px;min-height:1.2em;margin-top:6px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>La sucette coulissante soda 🥤🫧</h1>
+  <div class="now" id="now">Ouvre le couvercle ! 🔓<small>Flip the cap open!</small></div>
+  <div class="toy" id="toy"></div>
+  <div class="row">
+    <button class="btn" id="flip">🔓 Ouvrir</button>
+    <button class="btn" id="push" disabled>⬆️ Faire glisser</button>
+    <button class="btn" id="lick" disabled>👅 Lécher</button>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="row"><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  let open=false, up=0, left=100, total=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  function svg(){ const tubeTop=110, candyH=Math.max(0,left*0.9), candyTop=tubeTop+40-up*28-(candyH-90);
+    let s='<svg viewBox="0 0 120 260" xmlns="http://www.w3.org/2000/svg">';
+    if(left>0){ s+='<clipPath id="cut"><rect x="0" y="0" width="120" height="'+(tubeTop+6)+'"/></clipPath>';
+      s+='<g clip-path="url(#cut)"><rect x="38" y="'+candyTop+'" width="44" height="'+(candyH+60)+'" rx="22" fill="#7A4A28"/><rect x="46" y="'+(candyTop+8)+'" width="8" height="'+(candyH+40)+'" rx="4" fill="#fff" opacity=".35"/></g>'; }
+    s+='<rect x="32" y="'+tubeTop+'" width="56" height="120" rx="10" fill="#E8D0B8" stroke="#5A3018" stroke-width="3"/><rect x="32" y="'+(tubeTop+40)+'" width="56" height="30" fill="#fff" opacity=".7"/><text x="60" y="'+(tubeTop+62)+'" font-size="18" text-anchor="middle">🥤</text>';
+    s+='<rect x="40" y="'+(tubeTop+118)+'" width="40" height="18" rx="6" fill="#5A3018"/><text x="60" y="'+(tubeTop+132)+'" font-size="11" text-anchor="middle" fill="#fff">⬆</text>';
+    if(open) s+='<path d="M88 '+tubeTop+' L112 '+(tubeTop-30)+' L120 '+(tubeTop-24)+' L96 '+(tubeTop+4)+' Z" fill="#C83A3A" stroke="#5A3018" stroke-width="2"/>';
+    else s+='<rect x="28" y="'+(tubeTop-26)+'" width="64" height="30" rx="12" fill="#C83A3A" stroke="#5A3018" stroke-width="3"/><circle cx="92" cy="'+(tubeTop-4)+'" r="4" fill="#5A3018"/>';
+    return s+'</svg>'; }
+  function render(){ $("toy").innerHTML=svg(); $("push").disabled=!open||up>=3||left<=0; $("lick").disabled=!open||up===0; $("flip").textContent=open?"🔒 Fermer":"🔓 Ouvrir"; $("count").textContent=total?("Sucettes finies : "+total+" 🍭"):""; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(f1,40),t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.95; x.pitch=1.15; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.95; y.pitch=1.15; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  $("flip").addEventListener("click",()=>{ open=!open; render(); tone(1400,900,0.05,0.12,0,"square"); tone(700,500,0.06,0.08,0.05,"square");
+    if(open){ now.innerHTML="Clic ! C'est ouvert ! 🔓<small>Click! Now slide it up ⬆️</small>"; say("Clic ! C'est ouvert ! Fais glisser la sucette !","Click! Slide it up!"); }
+    else { now.innerHTML="Clic ! C'est fermé ! 🔒<small>Click! Closed</small>"; say("Clic ! C'est fermé !","Click! Closed!"); } });
+  $("push").addEventListener("click",()=>{ up++; render(); tone(200,320,0.18,0.1,0,"triangle");
+    now.innerHTML="Ça glisse ! ⬆️<small>Slide it up! · "+up+"/3</small>"; say("Ça glisse !","Slide!"); });
+  $("lick").addEventListener("click",()=>{ left-=20; [0,0.22].forEach(d=>tone(500,300,0.18,0.05,d,"triangle"));
+    if(left<=0){ total++; left=100; up=0; open=false; render(); [523,659,784,1047].forEach((f,i)=>tone(f,f,0.25,0.1,i*0.1,"triangle"));
+      now.innerHTML="Toute finie ! En voilà une nouvelle ! 🍭<small>All gone! Here's a new one!</small>"; say("Miam, toute finie ! En voilà une nouvelle !","All gone! New one!"); return; }
+    up=Math.max(0,up-1); render(); now.innerHTML="Slurp ! Soda, ça pétille ! 🫧😋<small>Slurp! Fizzy soda!</small>"; say("Slurp ! Soda, ça pétille !","Slurp! Fizzy soda!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

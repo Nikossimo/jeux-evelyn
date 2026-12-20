@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les bébés arc-en-ciel</title>
+<style>
+  :root{ --ink:#3A3A50; }
+  *{box-sizing:border-box;} html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(180deg,#F0F4FF,#FFF0F6);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,27px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,23px);font-weight:900;min-height:2.3em;margin:4px 0 6px;color:#7A5AC8;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .tools{display:flex;justify-content:center;gap:8px;margin:6px 0;flex-wrap:wrap;}
+  .tool{border:none;cursor:pointer;border-radius:18px;padding:8px 12px;font-weight:900;font-size:14px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(120,100,180,.22);}
+  .tool b{display:block;font-size:28px;} .tool.on{outline:4px solid #A868D0;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;}
+  .bb{border:none;background:#fff;border-radius:20px;padding:4px;cursor:pointer;box-shadow:0 5px 0 rgba(120,100,180,.18);}
+  .bb svg{width:100%;height:auto;display:block;} .bb.hop svg{animation:hop .5s ease;}
+  .bb:focus-visible,.tool:focus-visible,.btn:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(120,100,180,.22);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-8px) rotate(-3deg)}}
+  @media (prefers-reduced-motion: reduce){ .bb.hop svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les bébés arc-en-ciel 👶🌈</h1>
+  <div class="now" id="now">Choisis : biberon, câlin ou dodo, puis touche un bébé !<small>Pick: bottle, hug or nap, then tap a baby!</small></div>
+  <div class="tools" id="tools"></div>
+  <div class="grid" id="grid"></div>
+  <div class="row"><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const B=[{n:"bébé Raddy",en:"Baby Raddy",c:"#F28A8A",d:"#C04A4A"},{n:"bébé Oren",en:"Baby Oren",c:"#F8AE5E",d:"#C87A20"},{n:"bébé Simon",en:"Baby Simon",c:"#F8DC50",d:"#B89A10"},
+           {n:"bébé Vinéria",en:"Baby Vineria",c:"#86CC70",d:"#4A9A3A"},{n:"bébé Bloo",en:"Baby Bloo",c:"#6A9EE8",d:"#2A58A8"},{n:"bébé Durple",en:"Baby Durple",c:"#AA80E0",d:"#6A3AA8"}];
+  const T=[{k:"milk",e:"🍼",fr:"Biberon",en:"Bottle"},{k:"hug",e:"🤗",fr:"Câlin",en:"Hug"},{k:"nap",e:"🌙",fr:"Dodo",en:"Nap"}];
+  let tool="milk", soundOn=true; const st=B.map(()=>({milk:false,hug:false,nap:false}));
+  const $=id=>document.getElementById(id), now=$("now");
+  // ---- audio
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const z=new SpeechSynthesisUtterance(en); z.lang="en-GB"; z.rate=0.93; z.pitch=1.1; if(enV)z.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(z);}catch(e){} }
+
+
+  function baby(i){ const b=B[i], s=st[i], sleep=s.nap, happy=s.milk||s.hug;
+    let v='<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="94" rx="26" ry="4" fill="rgba(0,0,0,.08)"/><ellipse cx="50" cy="58" rx="32" ry="34" fill="'+b.c+'"/><path d="M22 44 Q24 16 50 14 Q76 16 78 44 Q64 34 50 34 Q36 34 22 44 Z" fill="#fff" opacity=".85"/><circle cx="50" cy="13" r="5" fill="#fff"/>';
+    if(sleep) v+='<path d="M34 58 Q40 63 46 58 M54 58 Q60 63 66 58" stroke="#2a2a3a" stroke-width="3" fill="none" stroke-linecap="round"/><text x="78" y="30" font-size="12" font-weight="900" fill="#7A5AC8">z z</text>';
+    else v+='<circle cx="40" cy="58" r="5" fill="#fff"/><circle cx="60" cy="58" r="5" fill="#fff"/><circle cx="40" cy="59" r="3" fill="#2a2a3a"/><circle cx="60" cy="59" r="3" fill="#2a2a3a"/>';
+    v+='<circle cx="30" cy="70" r="5" fill="#FF9AB8" opacity=".55"/><circle cx="70" cy="70" r="5" fill="#FF9AB8" opacity=".55"/>';
+    if(s.milk&&!sleep) v+='<text x="62" y="88" font-size="18">🍼</text>';
+    v+=(happy||sleep)?'<path d="M44 72 Q50 78 56 72" stroke="#2a2a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>':'<path d="M44 76 Q50 70 56 76" stroke="#2a2a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M36 64 q-2 5 0 8" stroke="#8AD0F8" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+    if(s.hug&&!sleep) v+='<text x="12" y="30" font-size="14">💗</text>';
+    if(sleep) v+='<path d="M14 76 Q50 64 86 76 L86 94 Q50 100 14 94 Z" fill="#FFF0F8" stroke="#F0C8D8"/>';
+    return v+'</svg>'; }
+  function draw(){ $("tools").innerHTML=T.map(t=>'<button class="tool'+(t.k===tool?' on':'')+'" data-k="'+t.k+'"><b>'+t.e+'</b>'+t.fr+'</button>').join('');
+    $("grid").innerHTML=B.map((b,i)=>'<button class="bb" data-i="'+i+'" aria-label="'+b.n+'">'+baby(i)+'<div style="font-weight:900;font-size:12px;color:'+b.d+'">'+b.n+'</div></button>').join(''); }
+  function msg(fr,en,c){ now.innerHTML=fr+"<small>"+en+"</small>"; now.style.color=c||"#7A5AC8"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+  $("tools").addEventListener("click",e=>{ const b=e.target.closest(".tool"); if(!b) return; tool=b.dataset.k; draw(); const t=T.find(x=>x.k===tool); tone(660,880,0.15,0.07,0,"triangle"); msg(t.fr+" ! "+t.e,t.en+"!"); });
+  $("grid").addEventListener("click",e=>{ const el=e.target.closest(".bb"); if(!el) return; const i=+el.dataset.i, b=B[i], s=st[i];
+    if(tool==="milk"){ s.milk=true; s.nap=false; [0,.3,.6].forEach(t=>tone(500,320,0.15,0.08,t)); msg("Glou glou ! "+b.n.charAt(0).toUpperCase()+b.n.slice(1)+" boit son biberon ! 🍼",b.en+" drinks the bottle!",b.d); }
+    else if(tool==="hug"){ s.hug=true; s.nap=false; [523,659,784].forEach((f,k)=>tone(f,f,0.25,0.07,k*0.12,"sine")); msg("Un gros câlin pour "+b.n+" ! 🤗","A big hug for "+b.en+"!",b.d); }
+    else { s.nap=true; [784,659,523,659,523].forEach((f,k)=>tone(f,f,0.4,0.06,k*0.4,"sine")); msg("Chut… "+b.n+" fait dodo. 🌙","Shh… "+b.en+" is sleeping.",b.d); }
+    draw(); const nel=$("grid").children[i]; nel.classList.add("hop");
+    if(st.every(x=>x.nap)) setTimeout(()=>msg("Tous les bébés arc-en-ciel font dodo ! Bonne nuit ! 🌈🌙","All the rainbow babies are asleep! Good night!"),1600); });
+  $("reset").addEventListener("click",()=>{ st.forEach(x=>{x.milk=x.hug=x.nap=false;}); draw(); tone(600,900,0.2,0.08); msg("Les bébés sont réveillés !","The babies are awake!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

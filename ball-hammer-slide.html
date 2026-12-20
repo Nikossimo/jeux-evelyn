@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Marteau et boules</title>
+<style>
+  :root{ --ink:#3A3550; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF6,#EFEEF8 50%,#E6E4F2);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:14px 14px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(20px,5.4vw,30px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .toy{position:relative;max-width:420px;margin:6px auto;height:320px;}
+  .top{position:absolute;top:10px;left:6%;right:6%;height:64px;border-radius:16px;
+    background:linear-gradient(180deg,#F0A24E,#D9822E);box-shadow:0 8px 0 #B0641E, inset 0 3px 6px rgba(255,255,255,.3);
+    display:flex;justify-content:space-around;align-items:center;padding:0 10px;}
+  .hole{width:44px;height:20px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#3A2A1A 60%,#5A4228 100%);box-shadow:inset 0 3px 6px rgba(0,0,0,.6);}
+  .ball{position:absolute;width:46px;height:46px;border-radius:50%;box-shadow:inset -6px -6px 0 rgba(0,0,0,.14), 0 4px 6px rgba(0,0,0,.2);
+    z-index:4;cursor:pointer;transition:transform .1s ease;}
+  .ball:active{transform:scale(.92);}
+  .ball:focus-visible,.btn:focus-visible{outline:3px solid #9C7AD8;outline-offset:2px;}
+  .ramp{position:absolute;top:96px;left:8%;width:84%;height:150px;pointer-events:none;}
+  .ramp svg{width:100%;height:100%;display:block;}
+  .tray{position:absolute;bottom:6px;left:10%;width:80%;height:56px;border-radius:0 0 18px 18px;
+    background:linear-gradient(180deg,#B7D0E8,#9CB8DA);box-shadow:inset 0 4px 8px rgba(80,110,150,.4);
+    display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:6px;}
+  .tray .tb{width:34px;height:34px;border-radius:50%;box-shadow:inset -4px -4px 0 rgba(0,0,0,.14);}
+  .hammer{position:absolute;font-size:40px;pointer-events:none;z-index:6;opacity:0;}
+  .flyball{position:fixed;width:46px;height:46px;border-radius:50%;pointer-events:none;z-index:20;box-shadow:inset -6px -6px 0 rgba(0,0,0,.14);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:#3A3550;background:#fff;box-shadow:0 5px 0 rgba(120,100,150,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(120,100,150,.3);}
+  .btn.reset{background:#C6B0F0;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .flyball,.hammer{display:none !important;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Marteau et boules 🔨🎡</h1>
+    <p class="subtitle">Tape une boule : elle descend la glissière !</p>
+
+    <div class="now" id="now">Tape une boule 👇</div>
+
+    <div class="toy" id="toy">
+      <div class="top" id="top"></div>
+      <div class="ramp">
+        <svg viewBox="0 0 300 150" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 6 L280 6 L250 60 L60 60 L90 110 L280 110" fill="none" stroke="#C9B3E8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+          <path d="M20 6 L280 6 L250 60 L60 60 L90 110 L280 110" fill="none" stroke="#E3D6F4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="tray" id="tray"></div>
+      <div class="hammer" id="hammer">🔨</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn reset" id="reset">🔁 Remettre les boules</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const BALLS=[
+    {fr:"Rose",en:"Pink",css:"#F58FBE"},
+    {fr:"Orange",en:"Orange",css:"#F39A3E"},
+    {fr:"Jaune",en:"Yellow",css:"#F4CE2E"},
+    {fr:"Vert",en:"Green",css:"#6DBE5A"}
+  ];
+  BALLS.forEach((b,i)=>{ b.idx=i; b.down=false; });
+  let soundOn=true, busy=false;
+  const toy=document.getElementById("toy");
+  const top=document.getElementById("top");
+  const tray=document.getElementById("tray");
+  const hammer=document.getElementById("hammer");
+  const now=document.getElementById("now");
+
+  function render(){
+    top.innerHTML="";
+    BALLS.forEach(b=>{
+      const hole=document.createElement("div"); hole.className="hole"; top.appendChild(hole);
+    });
+    // place balls over holes (not-down ones)
+    document.querySelectorAll(".ball").forEach(e=>e.remove());
+    const holes=top.querySelectorAll(".hole");
+    BALLS.forEach((b,i)=>{ if(b.down) return;
+      const ball=document.createElement("button"); ball.className="ball"; ball.id="ball-"+b.idx; ball.style.background=b.css;
+      ball.setAttribute("aria-label","Boule "+b.fr);
+      ball.addEventListener("click",()=>hit(b.idx));
+      toy.appendChild(ball);
+      // position over hole i
+      requestAnimationFrame(()=>{ const hr=holes[i].getBoundingClientRect(); const tr=toy.getBoundingClientRect();
+        ball.style.left=(hr.left-tr.left+hr.width/2-23)+"px"; ball.style.top=(hr.top-tr.top-30)+"px"; });
+    });
+    tray.innerHTML="";
+    BALLS.forEach(b=>{ if(b.down){ const t=document.createElement("div"); t.className="tb"; t.style.background=b.css; tray.appendChild(t); } });
+  }
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.55; lp.connect(m); m.connect(ctx.destination); }
+  function bonk(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(180,t); o.frequency.exponentialRampToValueAtTime(80,t+0.14);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.24,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.18); }
+  function roll(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(300,t); o.frequency.linearRampToValueAtTime(500,t+0.4); o.frequency.linearRampToValueAtTime(300,t+0.8);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.08,t+0.05); g.gain.setValueAtTime(0.08,t+0.7); g.gain.exponentialRampToValueAtTime(0.0001,t+0.85);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.88); }
+  function plop(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(400,t); o.frequency.exponentialRampToValueAtTime(200,t+0.14);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.18); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function hit(i){
+    if(busy) return; const b=BALLS[i]; if(b.down) return; busy=true;
+    const ball=document.getElementById("ball-"+i); if(!ball){ busy=false; return; }
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const br=ball.getBoundingClientRect(); const tr=toy.getBoundingClientRect();
+    // marteau
+    if(!reduce){ hammer.style.left=(br.left-tr.left+6)+"px"; hammer.style.top=(br.top-tr.top-40)+"px"; hammer.style.opacity="1";
+      hammer.animate([{transform:"rotate(-30deg) translateY(-6px)"},{transform:"rotate(10deg) translateY(6px)"},{transform:"rotate(-30deg) translateY(-6px)"}],{duration:300,easing:"ease-in-out"}); }
+    setTimeout(()=>{ bonk(); }, 160);
+
+    setTimeout(()=>{
+      hammer.style.opacity="0";
+      // trajectoire glissière
+      const trayR=tray.getBoundingClientRect();
+      const targetX=trayR.left+trayR.width*0.5, targetY=trayR.top+trayR.height*0.4;
+      if(!reduce){
+        const fly=document.createElement("div"); fly.className="flyball"; fly.style.background=b.css;
+        fly.style.left=br.left+"px"; fly.style.top=br.top+"px"; document.body.appendChild(fly);
+        ball.style.visibility="hidden";
+        const dx=targetX-(br.left+23), dy=targetY-(br.top+23);
+        roll();
+        fly.animate([
+          {transform:"translate(0,0) rotate(0)"},
+          {transform:"translate("+(dx*0.15)+"px,40px) rotate(120deg)",offset:.2},
+          {transform:"translate("+(dx*0.55)+"px,"+(dy*0.55)+"px) rotate(360deg)",offset:.55},
+          {transform:"translate("+dx+"px,"+dy+"px) rotate(600deg)"}
+        ],{duration:900,easing:"cubic-bezier(.4,0,.6,1)"}).onfinish=()=>{ fly.remove(); finish(); };
+      } else { roll(); setTimeout(finish,200); }
+      function finish(){ b.down=true; render(); plop();
+        now.innerHTML="Boule "+b.fr+" ! 🎡<small>elle est dans le bac ! · "+b.en+"</small>"; now.style.color=b.css;
+        say("Boule "+b.fr, b.en+" ball");
+        if(BALLS.every(x=>x.down)){ now.innerHTML="Toutes les boules sont en bas ! 🎉<small>touche « Remettre »</small>"; now.style.color="#3A3550"; }
+        busy=false;
+      }
+    }, 320);
+  }
+
+  document.getElementById("reset").addEventListener("click",()=>{ BALLS.forEach(b=>b.down=false); render();
+    now.innerHTML="Tape une boule 👇"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render();
+  addEventListener("resize",()=>render());
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

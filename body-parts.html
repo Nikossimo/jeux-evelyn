@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les parties du corps</title>
+<style>
+  :root{ --ink:#33355A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF6,#EAF2FA 50%,#DEEAF6);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 4px;}
+
+  .modes{display:flex;justify-content:center;gap:8px;margin:4px 0;}
+  .mode{cursor:pointer;border:none;border-radius:14px;padding:8px 14px;font-weight:800;font-size:14px;color:#33355A;
+    background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 2px transparent;transition:transform .08s ease;}
+  .mode.active{background:#B7D0E8;box-shadow:inset 0 0 0 3px #8FB0D8;}
+  .mode:active{transform:scale(.95);}
+
+  .now{font-size:clamp(20px,5.4vw,30px);font-weight:900;min-height:1.2em;margin:4px 0 4px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+  .stars{font-size:clamp(16px,4.4vw,22px);min-height:1.1em;letter-spacing:2px;}
+
+  .figWrap{display:flex;justify-content:center;margin:2px 0;}
+  .fig{width:min(66%,240px);}
+  .fig svg{width:100%;height:auto;display:block;overflow:visible;}
+  .part{cursor:pointer;transition:stroke .15s;}
+  .part.hi{stroke:#FBB03B;stroke-width:6;paint-order:stroke;animation:wig .5s ease;}
+  .part:focus-visible{outline:none;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#33355A;background:#fff;box-shadow:0 5px 0 rgba(100,120,160,.25);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(100,120,160,.25);}
+  .btn:focus-visible,.mode:focus-visible{outline:3px solid #8FB0D8;outline-offset:2px;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes wig{0%,100%{transform:rotate(0);}25%{transform:rotate(-3deg);}75%{transform:rotate(3deg);}}
+  @media (prefers-reduced-motion: reduce){ .part.hi{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les parties du corps 👦🎶</h1>
+    <p class="subtitle">Touche une partie du corps !</p>
+
+    <div class="modes">
+      <button class="mode active" id="mLearn">🔎 Découvrir</button>
+      <button class="mode" id="mFind">🎯 Trouve !</button>
+    </div>
+
+    <div class="stars" id="stars"></div>
+    <div class="now" id="now">Touche une partie 👇</div>
+
+    <div class="figWrap"><div class="fig" id="fig"></div></div>
+
+    <div class="actions">
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const PARTS={
+    tete:   {fr:"la tête",     big:"La tête",     en:"head"},
+    cou:    {fr:"le cou",      big:"Le cou",      en:"neck"},
+    epaules:{fr:"les épaules", big:"Les épaules", en:"shoulders"},
+    bras:   {fr:"les bras",    big:"Les bras",    en:"arms"},
+    mains:  {fr:"les mains",   big:"Les mains",   en:"hands"},
+    ventre: {fr:"le ventre",   big:"Le ventre",   en:"tummy"},
+    jambes: {fr:"les jambes",  big:"Les jambes",  en:"legs"},
+    genoux: {fr:"les genoux",  big:"Les genoux",  en:"knees"},
+    pieds:  {fr:"les pieds",   big:"Les pieds",   en:"feet"}
+  };
+  const ORDER=["tete","cou","epaules","bras","mains","ventre","jambes","genoux","pieds"];
+  let mode="learn", target=null, score=0, soundOn=true;
+  const fig=document.getElementById("fig");
+  const now=document.getElementById("now");
+  const starsEl=document.getElementById("stars");
+  const B="#7FB0E8", Bd="#6699D8";
+
+  function figSVG(){
+    return '<svg viewBox="0 0 200 350" xmlns="http://www.w3.org/2000/svg">'
+      // jambes
+      + '<rect class="part" data-part="jambes" x="72" y="196" width="22" height="104" rx="11" fill="'+B+'"/>'
+      + '<rect class="part" data-part="jambes" x="106" y="196" width="22" height="104" rx="11" fill="'+B+'"/>'
+      // genoux
+      + '<circle class="part" data-part="genoux" cx="83" cy="252" r="12" fill="'+Bd+'"/>'
+      + '<circle class="part" data-part="genoux" cx="117" cy="252" r="12" fill="'+Bd+'"/>'
+      // pieds
+      + '<ellipse class="part" data-part="pieds" cx="78" cy="306" rx="20" ry="10" fill="'+Bd+'"/>'
+      + '<ellipse class="part" data-part="pieds" cx="122" cy="306" rx="20" ry="10" fill="'+Bd+'"/>'
+      // bras
+      + '<rect class="part" data-part="bras" x="38" y="118" width="20" height="82" rx="10" fill="'+B+'"/>'
+      + '<rect class="part" data-part="bras" x="142" y="118" width="20" height="82" rx="10" fill="'+B+'"/>'
+      // mains
+      + '<circle class="part" data-part="mains" cx="48" cy="204" r="13" fill="'+Bd+'"/>'
+      + '<circle class="part" data-part="mains" cx="152" cy="204" r="13" fill="'+Bd+'"/>'
+      // torse / ventre
+      + '<rect class="part" data-part="ventre" x="60" y="116" width="80" height="90" rx="26" fill="'+B+'"/>'
+      + '<circle cx="100" cy="165" r="6" fill="'+Bd+'" opacity=".5"/>'
+      // épaules
+      + '<rect class="part" data-part="epaules" x="56" y="106" width="88" height="18" rx="9" fill="'+Bd+'"/>'
+      // cou
+      + '<rect class="part" data-part="cou" x="86" y="90" width="28" height="18" rx="6" fill="'+Bd+'"/>'
+      // tête
+      + '<g class="part" data-part="tete"><circle cx="100" cy="54" r="40" fill="'+B+'"/>'
+      + '<ellipse cx="86" cy="50" rx="9" ry="12" fill="#fff"/><ellipse cx="114" cy="50" rx="9" ry="12" fill="#fff"/>'
+      + '<circle cx="86" cy="53" r="4" fill="#2b2030"/><circle cx="114" cy="53" r="4" fill="#2b2030"/>'
+      + '<circle cx="84" cy="51" r="1.4" fill="#fff"/><circle cx="112" cy="51" r="1.4" fill="#fff"/>'
+      + '<circle cx="74" cy="66" r="5" fill="#F291B0" opacity=".55"/><circle cx="126" cy="66" r="5" fill="#F291B0" opacity=".55"/>'
+      + '<path d="M86 72 Q100 82 114 72" stroke="#2b2030" stroke-width="3" fill="none" stroke-linecap="round"/></g>'
+      + '</svg>';
+  }
+  function render(){ fig.innerHTML=figSVG();
+    fig.querySelectorAll(".part").forEach(el=>el.addEventListener("click",()=>tap(el.dataset.part)));
+  }
+  render();
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function ding(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=740;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.13,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); }
+  function cheer(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[523,659,784,1047]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.13,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); t+=0.09; }); }
+  function buzz(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(300,t); o.frequency.linearRampToValueAtTime(200,t+0.18);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.1,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.24); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function highlight(part){ fig.querySelectorAll(".part").forEach(el=>el.classList.remove("hi"));
+    fig.querySelectorAll('.part[data-part="'+part+'"]').forEach(el=>el.classList.add("hi")); }
+  function updateStars(){ starsEl.textContent = mode==="find" ? "⭐".repeat(Math.min(score,9)) : ""; }
+  function nextTarget(){ target=ORDER[Math.floor(Math.random()*ORDER.length)];
+    now.innerHTML="Montre-moi "+PARTS[target].fr+" ! 🎯<small>Show me the "+PARTS[target].en+"</small>"; now.style.color="#3B82D6";
+    say("Montre-moi "+PARTS[target].fr+" !","Show me the "+PARTS[target].en+"!"); }
+
+  function tap(part){
+    const p=PARTS[part];
+    if(mode==="learn"){
+      highlight(part); ding();
+      now.innerHTML=p.big+" ! 👆<small>"+p.en+"</small>"; now.style.color="#3B82D6";
+      say(p.fr, p.en);
+    } else {
+      if(part===target){ highlight(part); cheer(); score++; updateStars();
+        now.innerHTML="Bravo ! C'est "+p.fr+" ! 🎉<small>⭐ "+score+"</small>"; now.style.color="#2E8A4A";
+        say("Bravo ! "+p.fr+" !","Well done!"); setTimeout(nextTarget,1400);
+      } else { buzz();
+        now.innerHTML="Essaie encore ! 🙂<small>trouve "+PARTS[target].fr+"</small>"; now.style.color="#E8484A"; }
+    }
+  }
+
+  function setMode(m){ mode=m; document.getElementById("mLearn").classList.toggle("active",m==="learn");
+    document.getElementById("mFind").classList.toggle("active",m==="find");
+    fig.querySelectorAll(".part").forEach(el=>el.classList.remove("hi")); score=0; updateStars();
+    if(m==="learn"){ now.innerHTML="Touche une partie 👇"; now.style.color="var(--ink)"; } else nextTarget();
+  }
+  document.getElementById("mLearn").addEventListener("click",()=>setMode("learn"));
+  document.getElementById("mFind").addEventListener("click",()=>setMode("find"));
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

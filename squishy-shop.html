@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le magasin des squishies</title>
+<style>
+  :root{ --ink:#5A3A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFEEF6,#F4F0FF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .basket{width:min(70vw,280px);margin:8px auto 0;}.basket svg{width:100%;height:auto;display:block;}
+  .pk svg{width:100%;height:auto;display:block;}
+  .pk.sour svg{animation:sour .5s ease 2;}
+  .tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:440px;margin:10px auto 0;}
+  .c{cursor:pointer;border:none;background:rgba(255,255,255,.7);border-radius:16px;padding:4px 2px;font-weight:800;font-size:11px;color:var(--ink);}
+  .c svg{width:100%;height:auto;display:block;}
+  .c:disabled{opacity:.3;}
+  .count{font-weight:900;margin-top:6px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,150,.3);}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible,.c:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes sq{0%,100%{transform:scale(1)}35%{transform:scale(1.25,.7)}65%{transform:scale(.9,1.1)}}
+  .c.sq svg{animation:sq .45s ease;}
+  @keyframes sour{0%,100%{transform:scale(1)}30%{transform:scale(.92,1.08) rotate(-4deg)}60%{transform:scale(1.06,.94) rotate(4deg)}}
+  @media (prefers-reduced-motion: reduce){ .pk.sour svg,.c.sq svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Le magasin des squishies 🛒🍡</h1>
+  <div class="now" id="now">Choisis 5 squishies pour ton panier !<small>Pick 5 squishies for your basket!</small></div>
+  <div class="tray" id="tray"></div>
+  <div class="basket" id="basket"></div>
+  <div class="count" id="count"></div>
+  <div class="row"><button class="btn" id="reset">🔁 Nouveau panier</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const F=[{fr:"donut",en:"donut",c:"#F7A6C4",k:"donut"},{fr:"fraise",en:"strawberry",c:"#E8485A",k:"straw"},{fr:"pain",en:"bread",c:"#F2C27A",k:"bread"},{fr:"nuage",en:"cloud",c:"#A8D8FF",k:"cloud"},{fr:"pêche",en:"peach",c:"#FFB48A",k:"peach"},
+    {fr:"mochi",en:"mochi",c:"#C8F0B8",k:"mochi"},{fr:"cupcake",en:"cupcake",c:"#D8B8F4",k:"cup"},{fr:"chat",en:"cat",c:"#FBE07A",k:"cat"},{fr:"avocat",en:"avocado",c:"#9ED870",k:"avo"},{fr:"guimauve",en:"marshmallow",c:"#FFF0F6",k:"marsh"}];
+  let soundOn=true, bag=[], squished=0; const $=id=>document.getElementById(id), now=$("now");
+  function face(x,y){ return '<circle cx="'+(x-6)+'" cy="'+y+'" r="2.6" fill="#3A2A30"/><circle cx="'+(x+6)+'" cy="'+y+'" r="2.6" fill="#3A2A30"/><path d="M'+(x-3)+' '+(y+5)+' Q'+x+' '+(y+8)+' '+(x+3)+' '+(y+5)+'" stroke="#3A2A30" stroke-width="1.8" fill="none"/><circle cx="'+(x-11)+'" cy="'+(y+4)+'" r="3" fill="#F98AA8" opacity=".5"/><circle cx="'+(x+11)+'" cy="'+(y+4)+'" r="3" fill="#F98AA8" opacity=".5"/>'; }
+  function sq(f){ let s='<svg viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg">';
+    if(f.k==="donut") s+='<circle cx="50" cy="48" r="34" fill="#E8B878"/><path d="M18 44 Q22 16 50 14 Q78 16 82 44 Q70 52 60 46 Q50 56 40 46 Q30 52 18 44 Z" fill="'+f.c+'"/><circle cx="50" cy="48" r="9" fill="#fff"/>'+face(50,64);
+    else if(f.k==="straw") s+='<path d="M50 84 Q14 60 18 34 Q24 16 50 20 Q76 16 82 34 Q86 60 50 84 Z" fill="'+f.c+'"/><path d="M36 20 L50 10 L64 20 L50 26 Z" fill="#6DBE5A"/>'+face(50,46);
+    else if(f.k==="bread") s+='<path d="M16 80 L16 40 Q16 14 50 14 Q84 14 84 40 L84 80 Z" fill="'+f.c+'" stroke="#C8904A" stroke-width="3"/>'+face(50,50);
+    else if(f.k==="cloud") s+='<circle cx="32" cy="50" r="18" fill="'+f.c+'"/><circle cx="52" cy="38" r="22" fill="'+f.c+'"/><circle cx="70" cy="52" r="16" fill="'+f.c+'"/><rect x="28" y="50" width="46" height="20" rx="10" fill="'+f.c+'"/>'+face(52,52);
+    else if(f.k==="peach") s+='<circle cx="50" cy="50" r="32" fill="'+f.c+'"/><path d="M50 20 Q44 40 50 80" stroke="#F09070" stroke-width="2" fill="none"/><ellipse cx="62" cy="16" rx="10" ry="5" fill="#6DBE5A"/>'+face(50,52);
+    else if(f.k==="mochi") s+='<ellipse cx="50" cy="56" rx="36" ry="26" fill="'+f.c+'" stroke="#A8D898" stroke-width="2"/>'+face(50,56);
+    else if(f.k==="cup") s+='<path d="M24 50 L32 84 L68 84 L76 50 Z" fill="#F7A6C4"/><circle cx="36" cy="44" r="14" fill="'+f.c+'"/><circle cx="64" cy="44" r="14" fill="'+f.c+'"/><circle cx="50" cy="32" r="16" fill="'+f.c+'"/><circle cx="50" cy="16" r="5" fill="#E8304A"/>'+face(50,64);
+    else if(f.k==="cat") s+='<path d="M22 30 L28 10 L42 24 Z M78 30 L72 10 L58 24 Z" fill="'+f.c+'"/><ellipse cx="50" cy="52" rx="32" ry="28" fill="'+f.c+'"/>'+face(50,52);
+    else if(f.k==="avo") s+='<path d="M50 10 Q80 30 78 58 Q74 84 50 84 Q26 84 22 58 Q20 30 50 10 Z" fill="#4E8A2A"/><path d="M50 16 Q74 34 72 58 Q68 78 50 78 Q32 78 28 58 Q26 34 50 16 Z" fill="'+f.c+'"/><circle cx="50" cy="60" r="11" fill="#8A5A2A"/>'+face(50,38);
+    else s+='<rect x="22" y="22" width="56" height="56" rx="22" fill="'+f.c+'" stroke="#F0C8D8" stroke-width="3"/>'+face(50,50);
+    return s+'</svg>'; }
+  function basket(){ let s='<svg viewBox="0 0 280 130" xmlns="http://www.w3.org/2000/svg"><path d="M60 40 Q140 -10 220 40" stroke="#C8904A" stroke-width="6" fill="none"/>';
+    bag.forEach((i,n)=>{ s+='<g transform="translate('+(22+n*48)+' 14) scale(.55)">'+sq(F[i]).replace(/<\/?svg[^>]*>/g,'')+'</g>'; });
+    s+='<path d="M14 60 L36 124 L244 124 L266 60 Z" fill="#F2C27A" stroke="#C8904A" stroke-width="3"/><path d="M30 80 H250 M36 100 H244" stroke="#C8904A" stroke-width="2" opacity=".6"/></svg>'; return s; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.2; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.2; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  let phase="shop";
+  function draw(){ const t=$("tray"); t.innerHTML="";
+    const list=phase==="shop"?F.map((f,i)=>i):bag;
+    list.forEach((i,n)=>{ const f=F[i]; const b=document.createElement("button"); b.className="c"; b.setAttribute("aria-label",f.fr); b.innerHTML=sq(f)+f.fr;
+      if(phase==="shop"&&bag.includes(i)) b.disabled=true;
+      b.addEventListener("click",()=>phase==="shop"?buy(i):squish(b,f)); t.appendChild(b); });
+    $("basket").innerHTML=phase==="shop"?basket():"";
+    $("count").textContent=phase==="shop"?("Panier : "+bag.length+" / 5 🛒"):("Squishs : "+squished+" 🤲"); }
+  function buy(i){ if(bag.length>=5) return; bag.push(i); const f=F[i]; tone(880,1320,0.12,0.1,0,"triangle"); tone(1320,1320,0.1,0.06,0.12,"triangle");
+    now.innerHTML="Bip ! Le squishy "+f.fr+" dans le panier ! 🛒<small>Beep! The "+f.en+" squishy!</small>"; say("Bip ! Le squishy "+f.fr+" !","Beep! The "+f.en+" squishy!"); draw();
+    if(bag.length===5) setTimeout(()=>{ phase="play"; draw(); [523,659,784,1047].forEach((n,k)=>tone(n,n,0.25,0.1,k*0.1,"triangle"));
+      now.innerHTML="Panier plein ! Maintenant, écrase tes squishies ! 🤲<small>Basket full! Now squish them!</small>"; say("Panier plein ! Maintenant, écrase tes squishies !","Basket full! Now squish your squishies!"); },1400); }
+  function squish(b,f){ squished++; b.classList.remove("sq"); void b.offsetWidth; b.classList.add("sq"); tone(220,90,0.3,0.15); tone(600,900,0.12,0.04,0.22);
+    const fr=["Squish !","Tout doux !","Squishy squishy !","Hi hi, ça chatouille !"][squished%4], en=["Squish!","So soft!","Squishy squishy!","Hee hee, that tickles!"][squished%4];
+    now.innerHTML=fr+" Le "+f.fr+" ! 🤲<small>"+en+"</small>"; say(fr+" Le "+f.fr+" !",en); $("count").textContent="Squishs : "+squished+" 🤲"; }
+  $("reset").addEventListener("click",()=>{ bag=[]; squished=0; phase="shop"; draw(); now.innerHTML="Choisis 5 squishies pour ton panier !<small>Pick 5 squishies for your basket!</small>"; tone(600,900,0.2,0.08); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

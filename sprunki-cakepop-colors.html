@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les Sprunki mangent leur cake pop</title>
+<style>
+  :root{ --ink:#FFF3F8; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#3A2E64,#54468A 55%,#6E5EA6);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:660px;margin:0 auto;padding:14px 8px 40px;text-align:center;}
+  h1{font-size:clamp(17px,4.2vw,27px);margin:6px 0 2px;text-shadow:0 0 16px rgba(255,220,255,.35);}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.92;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(18px,4.8vw,26px);font-weight:900;min-height:1.15em;margin:6px 0 8px;transition:color .3s ease;text-shadow:0 2px 8px rgba(0,0,0,.2);}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.82;color:var(--ink);text-shadow:none;}
+
+  .grid{display:flex;justify-content:center;align-items:flex-end;gap:5px;flex-wrap:wrap;margin:6px 0;}
+  .cell{cursor:pointer;border:none;background:rgba(255,255,255,.08);border-radius:14px;padding:5px 3px 3px;
+    display:flex;flex-direction:column;align-items:center;flex:1;min-width:82px;max-width:104px;transition:transform .1s ease;}
+  .cell:active{transform:scale(.96);}
+  .cell:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+  .pop{width:44px;height:74px;}
+  .pop svg{width:100%;height:100%;display:block;overflow:visible;}
+  .pop.bite{animation:wob .3s ease;}
+  .char{width:70px;margin-top:-4px;}
+  .char svg{width:100%;height:auto;display:block;overflow:visible;}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .char.chomp .mouth{transform:scaleY(2.1);}
+  .name{font-weight:800;font-size:11px;margin-top:1px;}
+  .crumb{position:fixed;pointer-events:none;z-index:20;width:8px;height:8px;border-radius:50%;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin-top:10px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 15px;font-weight:800;font-size:15px;
+    color:#54468a;background:rgba(255,255,255,.92);box-shadow:0 5px 0 rgba(0,0,0,.2);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2);}
+  .btn.all{background:#FBD46A;}
+
+  footer{margin-top:14px;font-size:14px;opacity:.72;font-weight:700;}
+  @keyframes wob{0%,100%{transform:rotate(0);}30%{transform:rotate(-6deg);}70%{transform:rotate(6deg);}}
+  @media (prefers-reduced-motion: reduce){ .pop.bite{animation:none;} .char.chomp .mouth{transform:none;} .crumb{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les Sprunki mangent leur cake pop 🍭🌈</h1>
+    <p class="subtitle">Touche un copain pour qu'il mange SA couleur !</p>
+
+    <div class="now" id="now">Touche un copain 👇</div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="actions">
+      <button class="btn all" id="all">🍭 Tout le monde mange</button>
+      <button class="btn" id="reset">🔁 Nouveaux cake pops</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FRIENDS=[
+    {id:"raddy", name:"Raddy", color:"#E8484A", eye:"#5a1a1c", cheek:"#C0393B", popCss:"#E8484A", cFr:"rouge", cEn:"red", flFr:"fraise", flEn:"strawberry"},
+    {id:"oren", name:"Oren", color:"#F39A3E", eye:"#6a3d16", cheek:"#E07C2A", popCss:"#F39A3E", cFr:"orange", cEn:"orange", flFr:"orange", flEn:"orange"},
+    {id:"simon", name:"Simon", color:"#F4CE2E", eye:"#6a5810", cheek:"#DDB81E", popCss:"#F4CE2E", cFr:"jaune", cEn:"yellow", flFr:"citron", flEn:"lemon"},
+    {id:"vineria", name:"Vineria", color:"#6DBE5A", eye:"#2a4a24", cheek:"#57A346", popCss:"#6DBE5A", cFr:"vert", cEn:"green", flFr:"pomme", flEn:"apple"},
+    {id:"bloo", name:"Bloo", color:"#3B82D6", eye:"#12294a", cheek:"#2A6DC0", popCss:"#3B9AE0", cFr:"bleu", cEn:"blue", flFr:"myrtille", flEn:"blueberry"},
+    {id:"durple", name:"Durple", color:"#7B4FD0", eye:"#2e1a52", cheek:"#6A3EBE", popCss:"#7B4FD0", cFr:"violet", cEn:"purple", flFr:"raisin", flEn:"grape"},
+    {id:"pinki", name:"Pinki", color:"#F58FBE", eye:"#5a2440", cheek:"#F27DAF", popCss:"#F58FBE", cFr:"rose", cEn:"pink", flFr:"barbe à papa", flEn:"cotton candy"}
+  ];
+  FRIENDS.forEach(f=>{ f.bites=0; f.done=false; });
+  const F={}; FRIENDS.forEach(f=>F[f.id]=f);
+  const MAX=3;
+  const SPR=["#fff","#F4CE2E","#E8484A","#3B82D6","#6DBE5A","#F58FBE"];
+  let soundOn=true, busy=false;
+  const now=document.getElementById("now");
+  const grid=document.getElementById("grid");
+
+  function cakePopSVG(col, bites){
+    const Rs=[29,21,13]; const R=Rs[Math.min(bites,2)]; const cx=40, cy=38;
+    let spr="";
+    const pts=[[-10,-6,20],[8,-11,-30],[-5,9,10],[12,3,60],[-12,5,-20],[3,-2,40],[6,10,-50]];
+    pts.forEach((p,i)=>{ if(Math.hypot(p[0],p[1])<R-5){ const col2=SPR[i%SPR.length];
+      spr+='<rect x="'+(cx+p[0]-3).toFixed(1)+'" y="'+(cy+p[1]-1.1).toFixed(1)+'" width="6" height="2.4" rx="1.2" fill="'+col2+'" transform="rotate('+p[2]+' '+(cx+p[0])+' '+(cy+p[1])+')"/>'; } });
+    return '<svg viewBox="0 0 80 150" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="36" y="'+cy+'" width="8" height="'+(146-cy)+'" rx="4" fill="#F0E7D2"/><rect x="36" y="'+cy+'" width="8" height="'+(146-cy)+'" rx="4" fill="none" stroke="#D9C9A6" stroke-width="1.2"/>'
+      + '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="'+col+'"/>'
+      + '<ellipse cx="'+(cx-R*0.34).toFixed(1)+'" cy="'+(cy-R*0.36).toFixed(1)+'" rx="'+(R*0.3).toFixed(1)+'" ry="'+(R*0.18).toFixed(1)+'" fill="#fff" opacity=".28"/>'
+      + spr
+      + '</svg>';
+  }
+  function stickSVG(){ return '<svg viewBox="0 0 80 150" xmlns="http://www.w3.org/2000/svg"><rect x="36" y="38" width="8" height="108" rx="4" fill="#F0E7D2"/><rect x="36" y="38" width="8" height="108" rx="4" fill="none" stroke="#D9C9A6" stroke-width="1.2"/></svg>'; }
+  function blobSVG(c){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="94" rx="9" ry="5" fill="#3a2030"/></svg>';
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5000;
+    master=ctx.createGain(); master.gain.value=0.6; lp.connect(master); master.connect(ctx.destination); }
+  function chompSound(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(210,t); o.frequency.exponentialRampToValueAtTime(90,t+0.15);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.22,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.2); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+  function ding(f){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f||620;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.3); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function renderPop(f){ const el=document.getElementById("pop-"+f.id);
+    el.innerHTML = f.done ? stickSVG() : cakePopSVG(f.popCss, f.bites); }
+  function crumbs(f){
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r=document.getElementById("pop-"+f.id).getBoundingClientRect();
+    for(let i=0;i<3;i++){ const el=document.createElement("div"); el.className="crumb"; el.style.background=f.popCss;
+      el.style.left=(r.left+r.width/2-4)+"px"; el.style.top=(r.top+r.height*0.2)+"px"; document.body.appendChild(el);
+      const dx=(Math.random()-0.5)*46, dy=22+Math.random()*28;
+      el.animate([{transform:"translate(0,0)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px)",opacity:0}],{duration:540,easing:"ease-out"}).onfinish=()=>el.remove(); }
+  }
+
+  function bite(id, silent){
+    const f=F[id];
+    if(f.done){ f.done=false; f.bites=0; renderPop(f);
+      if(!silent){ now.innerHTML="Un nouveau cake pop "+f.cFr+" pour "+f.name+" ! 🍭<small>touche pour manger 👆</small>"; now.style.color=f.popCss;
+        say("Un cake pop "+f.cFr+" pour "+f.name, "A "+f.cEn+" cake pop for "+f.name); ding(620); }
+      return;
+    }
+    f.bites++;
+    const popEl=document.getElementById("pop-"+f.id); const charEl=document.getElementById("char-"+f.id);
+    popEl.classList.remove("bite"); void popEl.offsetWidth; popEl.classList.add("bite");
+    charEl.classList.remove("chomp"); void charEl.offsetWidth; charEl.classList.add("chomp");
+    chompSound(); crumbs(f);
+    setTimeout(()=>charEl.classList.remove("chomp"),200);
+    if(f.bites>=MAX){
+      f.done=true; renderPop(f);
+      if(!silent){ now.innerHTML=f.name+" a fini son cake pop "+f.cFr+" ! 😋<small>miam, "+f.flFr+" ! · "+f.cEn+"</small>"; now.style.color=f.popCss;
+        say(f.name+" a fini son cake pop "+f.cFr+" !", f.name+" finished the "+f.cEn+" cake pop!"); }
+      return;
+    }
+    renderPop(f);
+    if(!silent){ now.innerHTML=f.name+" mange son cake pop "+f.cFr+" ! 😋<small>encore une bouchée 👆 · "+f.cEn+"</small>"; now.style.color=f.popCss;
+      if(f.bites===1) say(f.name+" mange son cake pop "+f.cFr, f.cEn+" cake pop); "); }
+  }
+
+  function render(){
+    grid.innerHTML="";
+    FRIENDS.forEach(f=>{
+      const b=document.createElement("button"); b.className="cell"; b.id="cell-"+f.id; b.setAttribute("aria-label",f.name+" mange son cake pop");
+      b.innerHTML='<div class="pop" id="pop-'+f.id+'">'+cakePopSVG(f.popCss,f.bites)+'</div>'
+        +'<div class="char" id="char-'+f.id+'">'+blobSVG(f)+'</div>'
+        +'<div class="name">'+f.name+'</div>';
+      b.addEventListener("click",()=>bite(f.id));
+      grid.appendChild(b);
+    });
+  }
+
+  document.getElementById("all").addEventListener("click",()=>{
+    if(busy) return; busy=true;
+    let i=0; (function step(){ if(i>=FRIENDS.length){ busy=false;
+        now.innerHTML="Tout le monde mange ! 😋🍭<small>chacun sa couleur, tout l'arc-en-ciel 🌈</small>"; now.style.color="#FBD46A"; return; }
+      bite(FRIENDS[i].id, true); i++; setTimeout(step,200); })();
+  });
+  document.getElementById("reset").addEventListener("click",()=>{ FRIENDS.forEach(f=>{ f.bites=0; f.done=false; }); render();
+    now.innerHTML="Touche un copain 👇"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

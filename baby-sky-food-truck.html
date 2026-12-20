@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le food truck de Baby Sky</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#E6F8FF,#FFF6EC);color:var(--ink);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+#sc svg{width:100%;display:block}.menu{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}.m{font:inherit;font-weight:800;font-size:11px;border:none;border-radius:16px;padding:6px 2px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #E2D6CA;cursor:pointer}
+.m svg{width:100%;height:56px;display:block}.m:disabled{opacity:.3}.done{font-size:15px;font-weight:800;min-height:24px}
+.cu{transition:transform .8s ease}.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:10px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6CA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.cu{transition:none}}</style></head><body>
+<div class="wrap"><h1>Le food truck de Baby Sky 🚚🍦</h1>
+<div class="now" id="now"></div>
+<div id="sc"></div><div class="done" id="done"></div><div class="menu" id="menu"></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const I=[{k:"ic",fr:"une glace à la fraise",en:"a strawberry ice cream",sh:"glace fraise",c:"#FFA8C0"},{k:"aj",fr:"un jus de pomme",en:"an apple juice",sh:"jus de pomme",c:"#E8E070"},
+{k:"cup",fr:"une coupe de glace à la pistache",en:"a pistachio ice cream cup",sh:"coupe pistache",c:"#B8E0A0"},{k:"oj",fr:"un jus d'orange",en:"an orange juice",sh:"jus d'orange",c:"#FFB860"},
+{k:"bar",fr:"un bâtonnet glacé à la mangue",en:"a mango ice cream bar",sh:"bâtonnet mangue",c:"#FFD060"}];
+const C=[{n:"Pinki",c:"#FFA8CC",d:"#E0609A",want:0,x:"bow"},{n:"Bloo",c:"#7AA8F4",d:"#3A6AC8",want:1,x:""},{n:"Vineria",c:"#B48AE8",d:"#7A50C0",want:2,x:"curl"},{n:"Lime",c:"#B8E86A",d:"#6AA82A",want:3,x:""},{n:"Oren",c:"#FFB066",d:"#D8802A",want:4,x:""}];
+const $=id=>document.getElementById(id); let q=0, served=[], soundOn=true, busy=false;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en,c){ $("now").innerHTML=fr+"<small>"+en+"</small>"; $("now").style.color=c||"var(--ink)"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function item(k){ const it=I[k];
+ if(it.k==="ic") return '<path d="M-10 0 L0 26 L10 0 Z" fill="#F4C88A" stroke="#D8A060" stroke-width="1.5"/><circle cy="-6" r="12" fill="'+it.c+'"/><circle cx="0" cy="-19" r="3" fill="#E8304A"/>';
+ if(it.k==="aj"||it.k==="oj") return '<rect x="-10" y="-14" width="20" height="36" rx="3" fill="'+it.c+'" stroke="#fff" stroke-width="2"/><path d="M-10 -14 L0 -24 L10 -14 Z" fill="#fff"/><rect x="2" y="-32" width="3" height="14" fill="#FF8AB0"/><text x="0" y="10" font-size="12" text-anchor="middle">'+(it.k==="aj"?"🍏":"🍊")+'</text>';
+ if(it.k==="cup") return '<path d="M-16 4 L16 4 L10 22 L-10 22 Z" fill="#fff" stroke="#C8D0E0" stroke-width="2"/><circle cx="-7" cy="0" r="9" fill="'+it.c+'"/><circle cx="7" cy="0" r="9" fill="'+it.c+'"/><circle cx="0" cy="-9" r="9" fill="'+it.c+'"/><circle cx="-3" cy="-12" r="1.5" fill="#7AA84A"/><circle cx="5" cy="-4" r="1.5" fill="#7AA84A"/>';
+ return '<rect x="-2.5" y="8" width="5" height="18" rx="2" fill="#E8C898"/><rect x="-10" y="-22" width="20" height="34" rx="9" fill="'+it.c+'"/><path d="M-10 -6 Q0 -12 10 -6" stroke="#FFA040" stroke-width="3" fill="none"/>'; }
+function blob(c,s,happy){ return '<g transform="scale('+s+')">'+(c.x==="bow"?'<path d="M-14 -46 l-12 -8 v16 Z M14 -46 l12 -8 v16 Z" fill="#E0609A"/><circle cx="0" cy="-46" r="5" fill="#E0609A"/>':'')
+ +(c.x==="curl"?'<path d="M0 -44 q10 -14 -2 -16" stroke="'+c.d+'" stroke-width="4" fill="none" stroke-linecap="round"/>':'')
+ +'<rect x="-28" y="-46" width="56" height="86" rx="28" fill="'+c.c+'"/><circle cx="-10" cy="-18" r="5" fill="#2A2A3A"/><circle cx="10" cy="-18" r="5" fill="#2A2A3A"/><circle cx="-11.5" cy="-20" r="1.7" fill="#fff"/><circle cx="8.5" cy="-20" r="1.7" fill="#fff"/>'
+ +'<circle cx="-18" cy="-6" r="4.5" fill="#fff" opacity=".4"/><circle cx="18" cy="-6" r="4.5" fill="#fff" opacity=".4"/>'+(happy?'<path d="M-9 -4 Q0 8 9 -4" stroke="#5A2A3A" stroke-width="3" fill="#7A2A4A" stroke-linejoin="round"/>':'<path d="M-6 -2 Q0 3 6 -2" stroke="#5A2A3A" stroke-width="3" fill="none" stroke-linecap="round"/>')+'</g>'; }
+function scene(happy){ let s='<svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="190" width="400" height="30" fill="#E8E0D8"/><path d="M0 196 H400" stroke="#fff" stroke-width="3" stroke-dasharray="20 14"/>'
+ +'<rect x="20" y="70" width="210" height="110" rx="16" fill="#9AE6F4" stroke="#4AB8D0" stroke-width="3"/><path d="M230 110 L280 110 Q296 110 300 128 L306 180 L230 180 Z" fill="#9AE6F4" stroke="#4AB8D0" stroke-width="3"/><path d="M240 118 L278 118 Q288 118 290 132 L292 146 L240 146 Z" fill="#E8FAFF"/>'
+ +'<path d="M14 72 L236 72 L226 52 L24 52 Z" fill="#FFB8D0"/>'+[0,1,2,3,4,5,6].map(i=>'<path d="M'+(24+i*30)+' 72 q15 14 30 0" fill="'+(i%2?'#FFB8D0':'#fff')+'"/>').join('')
+ +'<text x="125" y="67" font-size="13" font-weight="900" text-anchor="middle" fill="#B83A6A">FOOD TRUCK 🍦</text><rect x="50" y="88" width="130" height="62" rx="8" fill="#FFF8EC"/>'
+ +'<g transform="translate(115,138)">'+blob({c:"#7FE0F0",d:"#2AA8C0",x:""},.62,happy)+'</g><rect x="44" y="146" width="142" height="10" rx="4" fill="#F4C27A"/>'
+ +'<circle cx="80" cy="182" r="18" fill="#5A5A6A"/><circle cx="80" cy="182" r="7" fill="#D8D8E0"/><circle cx="260" cy="182" r="18" fill="#5A5A6A"/><circle cx="260" cy="182" r="7" fill="#D8D8E0"/>';
+ if(q<C.length){ const c=C[q]; s+='<g class="cu" id="cu" transform="translate(350,140)">'+blob(c,.75,happy)+'<g transform="translate(0,-74)"><rect x="-26" y="-22" width="52" height="40" rx="12" fill="#fff" stroke="#E2D6EA" stroke-width="2"/><g transform="scale(.75)">'+item(c.want)+'</g></g></g>'; }
+ return s+'</svg>'; }
+function draw(h){ $("sc").innerHTML=scene(h); $("menu").innerHTML=I.map((it,i)=>'<button class="m" data-i="'+i+'"'+(q>=C.length?' disabled':'')+'><svg viewBox="-24 -36 48 66">'+item(i)+'</svg>'+it.sh+'</button>').join('');
+ $("done").textContent=served.length?"Servis / Served : "+served.join(" · "):" "; }
+function greet(){ if(q>=C.length) return; const c=C[q], it=I[c.want]; msg(c.n+" arrive ! « Bonjour Baby Sky ! Je voudrais "+it.fr+", s'il te plaît ! »",c.n+": “Hello Baby Sky! I would like "+it.en+", please!”",c.d); }
+$("menu").addEventListener("click",e=>{ const b=e.target.closest(".m"); if(!b||busy||q>=C.length) return; const i=+b.dataset.i, c=C[q];
+ if(i!==c.want){ tone(330,260,0.25,0.06); msg("Oups, pas ça ! "+c.n+" voudrait "+I[c.want].fr+".","Oops, not that! "+c.n+" wants "+I[c.want].en+".",c.d); return; }
+ busy=true; draw(true); [0,.1,.2].forEach((d,k)=>tone(700+k*200,700+k*200,0.12,0.07,d)); tone(1500,1500,0.08,0.05,0.4,"sine");
+ msg("Voilà "+I[i].fr+" ! « Merci Baby Sky ! Miam ! »","Here you go, "+I[i].en+"! “Thank you Baby Sky! Yum!”",c.d);
+ setTimeout(()=>{ const g=$("cu"); if(g) g.setAttribute("transform","translate(460,140)"); tone(400,700,0.4,0.05,0,"sine"); },1600);
+ setTimeout(()=>{ served.push(c.n+" "+["🍦","🧃","🍨","🧃","🍡"][c.want].replace("🍡","🍦")); q++; busy=false; draw(false);
+  if(q>=C.length){ [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.09,k*0.1)); msg("Bravo ! Baby Sky a servi tous ses amis ! Le food truck a fini sa journée ! 🎉","Well done! Baby Sky served all the friends!"); } else greet(); },2600); });
+$("reset").addEventListener("click",()=>{ q=0; served=[]; busy=false; draw(false); tone(600,900,0.2,0.08); greet(); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw(false); $("now").innerHTML="Pinki arrive au food truck de Baby Sky !<small>Pinki comes to Baby Sky's food truck!</small>"; setTimeout(()=>{ $("now").innerHTML=""; greet(); },0);
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

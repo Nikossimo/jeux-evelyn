@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bébé Lila · Baby Lila</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#5a3b4c;background:#fde9ef;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0;z-index:5}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffd9;font-size:23px;box-shadow:0 4px 0 #e3c6d9;flex:none}
+  .room-btn{margin-left:auto;background:#ffffffd9;border-radius:22px;padding:10px 14px;font-size:17px;font-weight:800;box-shadow:0 4px 0 #e3c6d9}
+  #msg{text-align:center;padding:6px 12px 0;min-height:64px;z-index:5}
+  #fr{font-size:clamp(17px,4.2vw,25px);font-weight:800}
+  #en{font-size:clamp(13px,3.2vw,18px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  .room{position:absolute;inset:0;display:none}.room.on{display:block}
+  #bedroom{background:linear-gradient(#e9e0fb 0 70%,#d9b98f 70%)}
+  #living{background:linear-gradient(#fff1d6 0 70%,#c9a678 70%)}
+  .win{position:absolute;left:6%;top:6%;width:26%;height:22%;background:linear-gradient(#bfe3fa,#e3f1fc);border:6px solid #fff;border-radius:12px}
+  .rug{position:absolute;left:15%;right:15%;bottom:6%;height:10%;border-radius:50%;background:#ffc2dc;opacity:.8}
+  .who{position:absolute;width:clamp(86px,24vw,130px);cursor:pointer;transform-origin:50% 100%}
+  .who svg{width:100%;display:block}
+  #machine{position:absolute;right:4%;bottom:26%;width:clamp(110px,30vw,170px)}
+  #crib{position:absolute;left:4%;bottom:26%;width:clamp(120px,32vw,180px)}
+  #tv{position:absolute;left:50%;top:6%;transform:translateX(-50%);width:clamp(220px,64vw,360px);aspect-ratio:16/11;background:#3a3550;border-radius:18px;padding:12px;box-shadow:0 8px 0 #2a2540;cursor:pointer}
+  #screen{width:100%;height:100%;border-radius:10px;background:#1e1b2e;overflow:hidden;position:relative}
+  #screen.on{background:linear-gradient(160deg,#ff8fb8,#b48ee6,#5fb8e6)}
+  .light{position:absolute;bottom:-20%;width:18%;height:140%;background:linear-gradient(#fff0,#fff9);transform-origin:50% 100%;opacity:0}
+  #screen.on .light{opacity:.6;animation:sweep 1.25s ease-in-out infinite alternate}
+  .dancer{position:absolute;bottom:6%;width:16%;height:46%;border-radius:40% 40% 10% 10%;opacity:0}
+  #screen.on .dancer{opacity:1;animation:dance .5s ease-in-out infinite alternate}
+  .note{position:absolute;font-size:22px;opacity:0}
+  #screen.on .note{animation:float 2s linear infinite}
+  #tvLabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;opacity:.7}
+  #screen.on #tvLabel{display:none}
+  #sofa{position:absolute;left:4%;right:4%;bottom:14%;height:20%;background:#ff9cc4;border-radius:30px 30px 14px 14px;box-shadow:inset 0 -14px 0 #ff7fb0}
+  #go{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);background:#ff8fb8;color:#fff;font-size:20px;font-weight:800;border-radius:24px;padding:12px 24px;box-shadow:0 5px 0 #d1668f;z-index:10;white-space:nowrap;display:none}
+  .fx{position:absolute;font-size:28px;pointer-events:none;z-index:12}
+  #hand{position:absolute;font-size:54px;z-index:20;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.7;padding:4px 0 8px}
+  @keyframes sweep{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
+  @keyframes dance{from{transform:translateY(0) scaleY(1)}to{transform:translateY(-8px) scaleY(1.06)}}
+  @keyframes float{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-120px);opacity:0}}
+  @media (prefers-reduced-motion:reduce){#screen.on .light,#screen.on .dancer,#screen.on .note{animation:none}}
+  #machine{bottom:24%!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button>
+    <div style="margin-left:auto;background:#ffffffd9;border-radius:24px;padding:6px 12px;display:flex;align-items:center;gap:5px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #e3c6d9">
+      <i style="width:22px;height:22px;border-radius:50%;background:#9fd3f2;display:inline-block"></i>+<i style="width:22px;height:22px;border-radius:50%;background:#ff8fb8;display:inline-block"></i>+<i style="width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #e3d6ef;display:inline-block"></i>=<i id="eqRes" style="width:22px;height:22px;border-radius:50%;background:#ddd0f5;display:inline-block;opacity:.25;transition:opacity .4s"></i></div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div class="room on" id="bedroom">
+      <div class="win"></div><div class="rug"></div>
+      <svg id="crib" viewBox="0 0 130 96"><rect x="6" y="20" width="10" height="70" rx="4" fill="#d9a066"/><rect x="114" y="20" width="10" height="70" rx="4" fill="#d9a066"/>
+        <rect x="10" y="74" width="110" height="10" rx="4" fill="#c98a50"/><g fill="#e8b67c"><rect x="25" y="30" width="6" height="46" rx="3"/><rect x="41" y="30" width="6" height="46" rx="3"/><rect x="57" y="30" width="6" height="46" rx="3"/><rect x="73" y="30" width="6" height="46" rx="3"/><rect x="89" y="30" width="6" height="46" rx="3"/><rect x="105" y="30" width="6" height="46" rx="3"/></g>
+        <rect x="10" y="26" width="110" height="8" rx="4" fill="#c98a50"/><path d="M14 64 q51 -14 102 0 v12 h-102z" fill="#ffc8dc" opacity=".85"/></svg>
+      <svg id="machine" viewBox="0 0 200 240">
+        <path d="M40 10 L160 10 L132 70 L68 70Z" fill="#ffd6e6" stroke="#fff" stroke-width="5"/>
+        <rect x="30" y="66" width="140" height="160" rx="24" fill="#c9b6f2"/>
+        <rect x="40" y="84" width="120" height="70" rx="16" fill="#f6f1ff"/>
+        <g id="w1" opacity="0"><svg x="42" y="94" width="38" height="44" viewBox="0 0 140 150">
+      <ellipse cx="70" cy="90" rx="58" ry="52" fill="#9fd3f2"/>
+      <ellipse cx="14" cy="112" rx="10" ry="22" fill="#7fbfe8" transform="rotate(30 14 112)"/><ellipse cx="126" cy="112" rx="10" ry="22" fill="#7fbfe8" transform="rotate(-30 126 112)"/>
+      <ellipse cx="70" cy="106" rx="30" ry="22" fill="#e6f5fd"/>
+      <g><circle cx="48" cy="80" r="11" fill="#1e2a3a"/><circle cx="92" cy="80" r="11" fill="#1e2a3a"/><circle cx="51" cy="76" r="4" fill="#fff"/><circle cx="95" cy="76" r="4" fill="#fff"/></g>
+      <ellipse cx="70" cy="96" rx="8" ry="6" fill="#2a3a4a"/>
+      <path d="M40 104 h18 M40 112 l18 -4 M100 104 h-18 M100 112 l-18 -4" stroke="#6a8fa8" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="70" cy="110" rx="6" ry="3" fill="#9a3d5a"/>
+      <circle cx="34" cy="94" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="106" cy="94" r="7" fill="#ff8fb8" opacity=".5"/>
+      <path d="M58 38 q12 -12 24 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+    </svg></g>
+        <g id="w2" opacity="0"><svg x="81" y="90" width="38" height="48" viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      </svg></g>
+        <g id="w3" opacity="0"><svg x="120" y="94" width="38" height="44" viewBox="0 0 140 150">
+        <g fill="#ffffff" stroke="#d6e2ee" stroke-width="3">
+          <circle cx="40" cy="80" r="28"/><circle cx="70" cy="62" r="34"/><circle cx="102" cy="78" r="28"/>
+          <rect x="22" y="78" width="96" height="44" rx="22"/></g>
+        <rect x="25" y="80" width="90" height="40" rx="20" fill="#fff"/>
+        <circle cx="70" cy="62" r="31" fill="#fff"/>
+        <g><ellipse cx="56" cy="84" rx="6.5" ry="8.5" fill="#2e3440"/><ellipse cx="84" cy="84" rx="6.5" ry="8.5" fill="#2e3440"/><circle cx="58" cy="80" r="2.5" fill="#fff"/><circle cx="86" cy="80" r="2.5" fill="#fff"/></g>
+        <path d="M62 98 q8 7 16 0" stroke="#2e3440" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="44" cy="96" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="96" cy="96" r="7" fill="#ff8fb8" opacity=".5"/>
+        <g fill="#9fd3f2"><path d="M44 132 q-4 8 0 10 q4 -2 0 -10z"/><path d="M70 136 q-4 8 0 10 q4 -2 0 -10z"/><path d="M96 132 q-4 8 0 10 q4 -2 0 -10z"/></g>
+      </svg></g>
+        <g id="lights"><circle cx="54" cy="174" r="7" fill="#ffd66b"/><circle cx="76" cy="174" r="7" fill="#8fd3f2"/><circle cx="98" cy="174" r="7" fill="#ff8fb8"/></g>
+        <circle cx="140" cy="186" r="18" fill="#ff7f6e" stroke="#fff" stroke-width="4"/><text x="140" y="193" font-size="18" text-anchor="middle">👶</text>
+      </svg>
+    </div>
+    <div class="who" id="seal" style="left:2%;bottom:6%"><svg viewBox="0 0 140 150">
+      <ellipse cx="70" cy="90" rx="58" ry="52" fill="#9fd3f2"/>
+      <ellipse cx="14" cy="112" rx="10" ry="22" fill="#7fbfe8" transform="rotate(30 14 112)"/><ellipse cx="126" cy="112" rx="10" ry="22" fill="#7fbfe8" transform="rotate(-30 126 112)"/>
+      <ellipse cx="70" cy="106" rx="30" ry="22" fill="#e6f5fd"/>
+      <g><circle cx="48" cy="80" r="11" fill="#1e2a3a"/><circle cx="92" cy="80" r="11" fill="#1e2a3a"/><circle cx="51" cy="76" r="4" fill="#fff"/><circle cx="95" cy="76" r="4" fill="#fff"/></g>
+      <ellipse cx="70" cy="96" rx="8" ry="6" fill="#2a3a4a"/>
+      <path d="M40 104 h18 M40 112 l18 -4 M100 104 h-18 M100 112 l-18 -4" stroke="#6a8fa8" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="70" cy="110" rx="6" ry="3" fill="#9a3d5a"/>
+      <circle cx="34" cy="94" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="106" cy="94" r="7" fill="#ff8fb8" opacity=".5"/>
+      <path d="M58 38 q12 -12 24 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+    </svg></div>
+    <div class="who" id="bun" style="left:34%;bottom:6%"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      </svg></div>
+    <div class="who" id="cloud" style="left:66%;bottom:6%"><svg viewBox="0 0 140 150">
+        <g fill="#ffffff" stroke="#d6e2ee" stroke-width="3">
+          <circle cx="40" cy="80" r="28"/><circle cx="70" cy="62" r="34"/><circle cx="102" cy="78" r="28"/>
+          <rect x="22" y="78" width="96" height="44" rx="22"/></g>
+        <rect x="25" y="80" width="90" height="40" rx="20" fill="#fff"/>
+        <circle cx="70" cy="62" r="31" fill="#fff"/>
+        <g><ellipse cx="56" cy="84" rx="6.5" ry="8.5" fill="#2e3440"/><ellipse cx="84" cy="84" rx="6.5" ry="8.5" fill="#2e3440"/><circle cx="58" cy="80" r="2.5" fill="#fff"/><circle cx="86" cy="80" r="2.5" fill="#fff"/></g>
+        <path d="M62 98 q8 7 16 0" stroke="#2e3440" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="44" cy="96" r="7" fill="#ff8fb8" opacity=".5"/><circle cx="96" cy="96" r="7" fill="#ff8fb8" opacity=".5"/>
+        <g fill="#9fd3f2"><path d="M44 132 q-4 8 0 10 q4 -2 0 -10z"/><path d="M70 136 q-4 8 0 10 q4 -2 0 -10z"/><path d="M96 132 q-4 8 0 10 q4 -2 0 -10z"/></g>
+      </svg></div>
+    <div class="who" id="baby" style="display:none;left:38%;bottom:30%;width:clamp(78px,21vw,118px)"><svg viewBox="0 0 140 150"><g fill="#fff" stroke="#e6dff0" stroke-width="2"><circle cx="56" cy="40" r="11"/><circle cx="72" cy="34" r="13"/><circle cx="88" cy="40" r="11"/></g>
+<ellipse cx="48" cy="26" rx="9" ry="22" fill="#e6d6f7" transform="rotate(-14 48 26)"/><ellipse cx="96" cy="26" rx="9" ry="22" fill="#e6d6f7" transform="rotate(14 96 26)"/>
+<ellipse cx="48" cy="28" rx="4" ry="14" fill="#ffe3ee" transform="rotate(-14 48 28)"/><ellipse cx="96" cy="28" rx="4" ry="14" fill="#ffe3ee" transform="rotate(14 96 28)"/>
+<ellipse cx="70" cy="94" rx="52" ry="46" fill="#ddd0f5"/>
+<ellipse cx="18" cy="116" rx="9" ry="18" fill="#c9b6f2" transform="rotate(30 18 116)"/><ellipse cx="122" cy="116" rx="9" ry="18" fill="#c9b6f2" transform="rotate(-30 122 116)"/>
+<ellipse cx="70" cy="110" rx="28" ry="20" fill="#f6f1ff"/>
+<circle cx="50" cy="88" r="10" fill="#2e2a3a"/><circle cx="90" cy="88" r="10" fill="#2e2a3a"/><circle cx="53" cy="84" r="3.5" fill="#fff"/><circle cx="93" cy="84" r="3.5" fill="#fff"/>
+<ellipse cx="70" cy="100" rx="6" ry="4.5" fill="#e8667a"/><path d="M62 110 q8 7 16 0" stroke="#7a4a6a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="36" cy="102" r="7" fill="#ff8fb8" opacity=".55"/><circle cx="104" cy="102" r="7" fill="#ff8fb8" opacity=".55"/></svg></div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NAMES={seal:['le phoque bleu ciel','the light blue seal'],bun:['la lapine rose','the pink bunny'],cloud:['le nuage blanc','the white cloud']};
+let soundOn=true,line=['',''],state='intro',inM={},idleT=null;
+let ac=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.15,i*.09));
+const sMachine=()=>{for(let i=0;i<10;i++)tone(300+((i*137)%400),.09,'square',.04,i*.12);};
+const sBaby=()=>[880,990,1180].forEach((f,i)=>tone(f,.12,'triangle',.1,i*.1,f*1.1));
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.92;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-14)+'px';s.style.top=(y-14)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=50+Math.random()*100;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}}
+function intoMachine(id){
+  const el=$(id),a=rel(el),mm=rel($('machine'));inM[id]=true;
+  el.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${(mm.x-a.x)/2}px,-150px) scale(.8)`},{transform:`translate(${mm.x-a.x}px,${mm.y-a.y-mm.h*.35}px) scale(.3)`,opacity:0}],{duration:RM?150:800,easing:'ease-in'}).onfinish=()=>{el.style.visibility='hidden';};
+  $({seal:'w1',bun:'w2',cloud:'w3'}[id]).setAttribute('opacity',1);tone(300,.2,'sine',.2,0,120);
+  const left=['seal','bun','cloud'].filter(k=>!inM[k]);
+  if(!left.length){state='busy';setTimeout(makeBaby,900);}
+  else{const n=NAMES[left[0]];talk(`Dans la machine ! Maintenant ${n[0]} !`,`In the machine! Now ${n[1]}!`);}
+}
+function makeBaby(){
+  sMachine();$('machine').animate([{transform:'rotate(0)'},{transform:'rotate(-3deg)'},{transform:'rotate(3deg)'},{transform:'rotate(0)'}],{duration:200,iterations:8});
+  $('lights').animate([{opacity:1},{opacity:.2},{opacity:1}],{duration:250,iterations:8});
+  talk('Bip bip ! La machine mélange les trois…','Beep beep! The machine mixes all three…');
+  setTimeout(()=>{
+    ['w1','w2','w3'].forEach(w=>$(w).setAttribute('opacity',0));
+    ['seal','bun','cloud'].forEach(id=>{const e=$(id);e.getAnimations().forEach(a=>a.cancel());e.style.visibility='visible';e.animate([{transform:'scale(0)'},{transform:'scale(1)'}],{duration:500});});
+    const b=$('baby');b.style.display='block';b.animate([{transform:'scale(0)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:600});
+    $('eqRes').style.opacity=1;const r=rel(b);burst(r.x,r.y,['🩵','🩷','🤍','☁️','✨'],20);sWin();sBaby();
+    talk('Coucou bébé Lila ! Bleu ciel, rose et blanc, ça fait lilas tout doux ! Elle a des oreilles de lapine et un petit nuage sur la tête !','Hello baby Lila! Light blue, pink and white make soft lilac! She has bunny ears and a little cloud on her head!');
+    setTimeout(()=>{state='sleep0';talk("C'est l'heure de dormir ! Touche bébé Lila pour la mettre dans le berceau !",'Time to sleep! Tap baby Lila to put her in the crib!');setTimeout(hint,1800);},5200);
+  },2000);
+}
+function sleep(){
+  state='dream';const b=$('baby'),c=rel($('crib')),r=rel(b);
+  b.animate([{transform:'translate(0,0)'},{transform:`translate(${(c.x-r.x)/2}px,-60px)`},{transform:`translate(${c.x-r.x}px,${c.y-r.y-c.h*.25}px) scale(.9)`}],{duration:RM?150:900,fill:'forwards'});
+  tone(523,.3,'sine',.08,.9);tone(392,.4,'sine',.08,1.2);
+  setTimeout(zzz,1000);
+  talk('Chut… bébé Lila fait dodo dans son berceau. Bonne nuit, bébé Lila ! Bravo Evelyn !','Shh… baby Lila is sleeping in her crib. Good night, baby Lila! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{location.reload();};},3500);
+}
+function zzz(){if(state!=='dream')return;const b=rel($('baby'));const z=document.createElement('div');z.className='fx';z.textContent='💤';z.style.fontSize='22px';
+  z.style.left=(b.x+b.w*.3)+'px';z.style.top=(b.y-b.h*.6)+'px';stage.appendChild(z);
+  z.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate(16px,-40px)',opacity:0}],{duration:1800}).onfinish=()=>z.remove();setTimeout(zzz,1600);}
+stage.addEventListener('pointerdown',e=>{unlock();clearHint();idle();const t=e.target;
+  if(state==='intro'){for(const id of ['seal','bun','cloud'])if(t.closest('#'+id)&&!inM[id]){intoMachine(id);return;}}
+  if(state==='sleep0'&&t.closest('#baby')){sleep();return;}
+});
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let el=null;
+  if(state==='intro'){const k=['seal','bun','cloud'].find(k=>!inM[k]);if(k)el=$(k);}else if(state==='sleep0')el=$('baby');
+  if(!el)return;const r=rel(el),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=(r.y)+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:900,iterations:RM?1:3});idle();}
+talk('Le phoque bleu ciel, la lapine rose et le nuage blanc vont faire un bébé ! Touche-les pour les mettre dans la machine à bébés !','The light blue seal, the pink bunny and the white cloud will make a baby! Tap them to put them in the baby machine!');
+setTimeout(hint,1600);
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

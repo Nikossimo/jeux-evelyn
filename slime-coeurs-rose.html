@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Slime rose aux cœurs · Pink Heart Slime</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#6a2040;
+    background:linear-gradient(180deg,#fff0f6 0%,#ffe2ee 100%);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#fff;font-size:23px;box-shadow:0 4px 0 #f3a6c8;flex:none}
+  #count{margin-left:auto;background:#fff;border-radius:24px;padding:6px 14px;font-size:18px;font-weight:800;box-shadow:0 4px 0 #f3a6c8;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:104px;box-shadow:0 3px 0 #f3a6c8}
+  #fr{font-size:clamp(16px,4.2vw,23px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,16px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  svg{display:block;overflow:visible;width:100%}
+  #bun{position:absolute;left:2%;top:1%;width:min(28%,110px);cursor:pointer;text-align:center;font-size:12px;font-weight:800}
+  #eq{position:absolute;right:3%;top:4%;display:flex;align-items:center;gap:4px;font-size:22px;font-weight:900}
+  #eq .b{width:50px;height:50px;border-radius:14px;background:#fff;box-shadow:0 3px 0 #f3a6c8;display:flex;align-items:center;justify-content:center;opacity:.35}
+  #eq .b.on{opacity:1}#eq .b svg{width:40px}
+  #bowl{position:absolute;left:50%;top:30%;width:min(76%,300px);transform:translateX(-50%);cursor:pointer}
+  #ings{position:absolute;left:8%;right:8%;bottom:3%;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .ing{background:#fff;border-radius:16px;padding:6px 2px;box-shadow:0 4px 0 #f3a6c8;display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:13px;line-height:1.1;text-align:center;opacity:.35;pointer-events:none}
+  .ing.next{opacity:1;pointer-events:auto}.ing.used{opacity:.3}
+  .ing svg{width:46px;height:42px}.ing small{font-weight:600;opacity:.6;font-size:11px}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:#ff5fa0;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #d23f80;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">💗 0 / 4</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="bun"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M64 106 q6 5 12 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <ellipse id="bm" cx="70" cy="112" rx="0" ry="0" fill="#7a3d3d"/></svg>Bébé Lapin rose</div>
+    <div id="eq"><div class="b" id="eqM"><svg viewBox="0 0 40 40"><path d="M12 12 h16 v20 q0 5 -5 5 h-6 q-5 0 -5 -5z" fill="#fff" stroke="#e3d8e8" stroke-width="2"/><path d="M14 4 h12 l2 8 h-16z" fill="#8fd3f4"/><path d="M13 24 q7 -4 14 0 v8 q0 3 -3 3 h-8 q-3 0 -3 -3z" fill="#fff6ee"/></svg></div>+<div class="b" id="eqH"><svg viewBox="0 0 40 40"><rect x="6" y="18" width="28" height="18" rx="5" fill="#ffe0ea" stroke="#f3a6c8" stroke-width="2"/><path d="M20 14 C14 4 2 10 10 20 L20 30 L30 20 C38 10 26 4 20 14Z" fill="#e0243c" transform="translate(4 2) scale(.8)"/></svg></div>=<div class="b" id="eqP"><svg viewBox="0 0 40 40"><ellipse cx="20" cy="24" rx="17" ry="12" fill="#ff9cc4"/><path d="M14 20 c-3 -3 -6 0 -3 3 l3 3 3 -3 c3 -3 0 -6 -3 -3z" fill="#e0243c"/><path d="M26 25 c-2 -2 -5 0 -2 2 l2 2 2 -2 c3 -2 0 -4 -2 -2z" fill="#e0243c"/></svg></div></div>
+    <div id="bowl"><svg viewBox="0 0 240 170">
+      <defs><clipPath id="bc"><path d="M14 60 Q14 160 120 160 Q226 160 226 60Z"/></clipPath>
+        <radialGradient id="gS" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f2ece6"/></radialGradient></defs>
+      <path d="M14 60 Q14 160 120 160 Q226 160 226 60Z" fill="#c9b6f2"/>
+      <g clip-path="url(#bc)"><g id="slime" opacity="0">
+        <path id="sl" d="M10 170 L10 96 Q40 70 80 84 Q120 66 160 82 Q200 70 230 92 L230 170Z" fill="url(#gS)"/>
+        <g id="hearts"></g><g id="dents"></g>
+        <ellipse cx="70" cy="96" rx="22" ry="7" fill="#fff" opacity=".55"/></g></g>
+      <ellipse cx="120" cy="60" rx="106" ry="16" fill="none" stroke="#b39ce8" stroke-width="6"/>
+      <path d="M40 110 Q60 140 100 148" stroke="#ffffff88" stroke-width="7" fill="none" stroke-linecap="round"/>
+    </svg></div>
+    <div id="ings">
+      <button class="ing" data-i="0"><svg viewBox="0 0 40 40"><path d="M12 12 h16 v20 q0 5 -5 5 h-6 q-5 0 -5 -5z" fill="#fff" stroke="#e3d8e8" stroke-width="2"/><path d="M14 4 h12 l2 8 h-16z" fill="#8fd3f4"/><path d="M13 24 q7 -4 14 0 v8 q0 3 -3 3 h-8 q-3 0 -3 -3z" fill="#fff6ee"/></svg>Slime au lait<small>milk slime</small></button>
+      <button class="ing" data-i="1"><svg viewBox="0 0 40 40"><rect x="6" y="18" width="28" height="18" rx="5" fill="#ffe0ea" stroke="#f3a6c8" stroke-width="2"/><path d="M20 14 C14 4 2 10 10 20 L20 30 L30 20 C38 10 26 4 20 14Z" fill="#e0243c" transform="translate(4 2) scale(.8)"/></svg>Pâte cœurs rouges<small>red heart clay</small></button>
+    </div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HP=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 4 C-6 -4 -14 2 -8 9 L0 16 L8 9 C14 2 6 -4 0 4Z" fill="#e0243c" stroke="#a8102a" stroke-width="1"/>`;
+const HS=[[50,110,.9],[92,100,1],[130,116,.85],[170,104,1],[200,120,.8],[110,134,.9]];
+let soundOn=true,line=['',''],ac=null,state='milk',taps=0,step=0,pokes=0,idleT=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const sSquish=()=>{tone(180,.18,'sine',.16,0,90);tone(420,.08,'triangle',.05,.08,200);};
+const sHeart=()=>tone(700+Math.random()*300,.1,'sine',.12,0,1100);
+const sYay=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.2,'sine',.12,k*.13));};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+function happy(){const m=$('bm');m.setAttribute('rx',7);m.setAttribute('ry',6);setTimeout(()=>{m.setAttribute('rx',0);m.setAttribute('ry',0);},600);
+  if(!RM)$('bun').animate([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:400});}
+function wob(){if(!RM)$('slime').animate([{transform:'scale(1,1)'},{transform:'scale(1.05,.93)'},{transform:'scale(.97,1.04)'},{transform:'scale(1,1)'}],{duration:420,transformOrigin:'120px 160px'});}
+function setNext(i){document.querySelectorAll('.ing').forEach((b,k)=>{b.classList.toggle('next',k===i);b.classList.toggle('used',k<i);});}
+function setCount(n){$('count').textContent=`💗 ${n} / 4`;}
+function mix(p){const a=[255,255,255],b=[255,156,196];return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*p)).join(',')})`;}
+document.querySelectorAll('.ing').forEach(b=>b.onclick=()=>{unlock();clearHint();idle();const i=+b.dataset.i;if(i!==step||state==='busy')return;const c=rel($('bowl'));
+  if(i===0){taps++;sSquish();$('slime').setAttribute('opacity',1);$('slime').setAttribute('transform',`translate(0,${(4-taps)*16})`);wob();burst(c.x,c.y,['🤍','✨'],3);
+    if(taps<4)talk(['Splotch ! Le slime au lait, tout blanc !','Encore !','Squish squish !'][taps-1],['Splotch! The milk slime, all white!','More!','Squish squish!'][taps-1]);
+    else{step=1;taps=0;setNext(1);setCount(1);$('eqM').classList.add('on');happy();state='heart';talk('Le slime au lait est prêt ! Maintenant, la pâte à modeler en cœurs rouges ! Touche six fois !','The milk slime is ready! Now the red heart clay! Tap six times!');hint();}}
+  else if(i===1){taps++;sHeart();const [x,y,s]=HS[taps-1];$('hearts').insertAdjacentHTML('beforeend',HP(x,y,s));const h=$('hearts').lastChild;
+    if(!RM)h.animate([{transform:`translate(${x}px,${y-120}px) scale(${s})`},{transform:`translate(${x}px,${y}px) scale(${s})`}],{duration:450,easing:'ease-in'});
+    burst(c.x,c.y,['❤️'],2);
+    if(taps<6)talk(`${['Un','Deux','Trois','Quatre','Cinq'][taps-1]} petit cœur !`.replace('Un petit','Un petit').replace(/^(Deux|Trois|Quatre|Cinq) petit cœur/,'$1 petits cœurs'),`${['One','Two','Three','Four','Five'][taps-1]} little heart${taps>1?'s':''}!`);
+    else{step=2;setNext(2);setCount(2);$('eqH').classList.add('on');happy();state='knead';pokes=0;talk('Six cœurs rouges ! Maintenant, touche le slime pour le malaxer !','Six red hearts! Now tap the slime to squish it all together!');hint();}}});
+$('bowl').onclick=e=>{unlock();clearHint();idle();const c=rel($('bowl'));
+  if(state==='knead'){pokes++;sSquish();wob();$('sl').setAttribute('fill',mix(pokes/6));if(pokes===1)$('sl').removeAttribute('stroke');
+    $('hearts').querySelectorAll('path').forEach((h,k)=>{const [x,y,s]=HS[k],dx=Math.sin(pokes+k)*8,dy=Math.cos(pokes*2+k)*5;h.setAttribute('transform',`translate(${x+dx} ${y+dy}) scale(${s}) rotate(${(pokes*25+k*40)%60-30})`);});
+    dent(e);burst(c.x,c.y,['💗','✨'],3);
+    if(pokes<6)talk(['Malaxe, malaxe !','Ça devient rose !','Squish !','Les cœurs se mélangent !','Encore un peu !'][pokes-1],['Knead, knead!','It\'s turning pink!','Squish!','The hearts are mixing in!','A little more!'][pokes-1]);
+    else{state='play';pokes=0;setCount(3);$('eqP').classList.add('on');happy();burst(c.x,c.y,['💗','❤️','✨'],10);
+      talk('Ta-da ! Un slime rose avec des petits cœurs rouges ! Touche-le pour jouer !','Ta-da! Pink slime with little red hearts! Tap it to play!');hint();}}
+  else if(state==='play'){pokes++;sSquish();wob();dent(e);burst(c.x,c.y,['🫧','💗'],3);happy();
+    if(pokes<4)talk(['Pouic ! Tout mou !','Ça colle un peu ! Hihi !','Squish squish !'][pokes-1],['Squeak! So soft!','It\'s a little sticky! Hehe!','Squish squish!'][pokes-1]);
+    else{state='end';setCount(4);setTimeout(finish,600);}}};
+function dent(e){const sv=$('bowl').querySelector('svg'),r=sv.getBoundingClientRect();const x=((e.clientX-r.left)/r.width*240)||120,y=Math.max(100,Math.min(150,((e.clientY-r.top)/r.width*240)||125));
+  $('dents').insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="14" fill="#d97aa6" opacity=".45"/>`);const d=$('dents').lastChild;d.animate([{opacity:.5},{opacity:0}],{duration:RM?200:1300,fill:'forwards'}).onfinish=()=>d.remove();}
+$('bun').onclick=()=>{unlock();happy();tone(800,.1,'sine',.1);};
+function finish(){sYay();happy();const c=rel($('bowl'));for(let k=0;k<3;k++)setTimeout(()=>burst(c.x,c.y,['💗','❤️','✨','🫧'],12),k*350);
+  talk('Slime au lait plus pâte à modeler en cœurs rouges égale slime rose aux cœurs rouges ! Bébé Lapin rose adore ! Bravo Evelyn !','Milk slime plus red heart clay equals pink slime with red hearts! Baby Pink Bunny loves it! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},3800);}
+function start(){state='milk';step=0;taps=0;pokes=0;setCount(0);setNext(0);$('go').style.display='none';$('slime').setAttribute('opacity',0);$('sl').setAttribute('fill','url(#gS)');
+  $('hearts').innerHTML='';$('dents').innerHTML='';['eqM','eqH','eqP'].forEach(k=>$(k).classList.remove('on'));
+  talk('Bébé Lapin rose fait du slime ! Touche le slime au lait quatre fois pour remplir le bol !','Baby Pink Bunny is making slime! Tap the milk slime four times to fill the bowl!');setTimeout(hint,3800);}
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let el=null;if(state==='knead'||state==='play')el=$('bowl');else if(state==='milk'||state==='heart')el=document.querySelector('.ing.next');if(!el)return;
+  const r=rel(el),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:800,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

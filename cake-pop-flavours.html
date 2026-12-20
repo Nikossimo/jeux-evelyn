@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les cake pops</title>
+<style>
+  :root{ --bg1:#42294A; --bg2:#5E3A62; --ink:#FFF3F8; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--bg1),var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:16px 14px 40px;text-align:center;}
+  h1{font-size:clamp(20px,5vw,32px);margin:6px 0 2px;text-shadow:0 0 18px rgba(255,180,220,.5);}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.9;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(19px,5vw,27px);font-weight:900;min-height:1.15em;margin:6px 0 6px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(13px,3.3vw,16px);font-weight:800;opacity:.75;color:var(--ink);}
+
+  .standArea{position:relative;min-height:170px;display:flex;justify-content:center;align-items:flex-end;margin:6px 0;}
+  .stand{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:2px;min-height:150px;
+    padding:0 12px 0;}
+  .base{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(92%,360px);height:26px;border-radius:10px;
+    background:linear-gradient(180deg,#E8B978,#D89B58);box-shadow:0 6px 14px rgba(0,0,0,.3);}
+  .slot{width:clamp(40px,11vw,54px);cursor:pointer;position:relative;z-index:2;}
+  .slot svg{width:100%;height:auto;display:block;overflow:visible;}
+  .hint{font-size:13px;opacity:.7;font-weight:800;}
+
+  .flavours{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 10px;}
+  .fl{border:none;cursor:pointer;border-radius:14px;padding:8px 4px 6px;background:rgba(255,255,255,.1);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);
+    transition:transform .1s ease;}
+  .fl:active{transform:scale(.92);}
+  .fl:focus-visible,.btn:focus-visible,.slot:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+  .fl .sw{width:22px;height:22px;border-radius:50%;box-shadow:inset -3px -3px 0 rgba(0,0,0,.12);}
+  .fl .fn{font-weight:800;font-size:10.5px;line-height:1.05;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:#5a2f4e;background:rgba(255,255,255,.92);box-shadow:0 5px 0 rgba(0,0,0,.24);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.24);}
+
+  footer{margin-top:18px;font-size:14px;opacity:.66;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .slot{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les cake pops 🍭</h1>
+    <p class="subtitle">Choisis des parfums… puis croque-les !</p>
+
+    <div class="now" id="now">Choisis un parfum 👇</div>
+
+    <div class="standArea">
+      <div class="stand" id="stand"><div class="base"></div></div>
+    </div>
+    <div class="hint" id="hint">Touche un cake pop pour le manger 😋</div>
+
+    <div class="flavours" id="flavours"></div>
+
+    <div class="actions">
+      <button class="btn" id="eatAll">😋 Tout manger</button>
+      <button class="btn" id="reset">🔁 Vider</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FLAVOURS=[
+    {fr:"Fraise",en:"Strawberry",css:"#F58FBE",emo:"🍓"},
+    {fr:"Vanille",en:"Vanilla",css:"#FBEBD0",emo:"🍦"},
+    {fr:"Chocolat",en:"Chocolate",css:"#8A5A2B",emo:"🍫"},
+    {fr:"Citron",en:"Lemon",css:"#F4CE2E",emo:"🍋"},
+    {fr:"Myrtille",en:"Blueberry",css:"#5A78D0",emo:"🫐"},
+    {fr:"Pomme",en:"Apple",css:"#8FC44E",emo:"🍏"},
+    {fr:"Raisin",en:"Grape",css:"#9B5FD0",emo:"🍇"},
+    {fr:"Orange",en:"Orange",css:"#F39A3E",emo:"🍊"},
+    {fr:"Barbe à papa",en:"Cotton candy",css:"#F5A9D0",emo:"🍭"},
+    {fr:"Menthe",en:"Mint",css:"#5AD0B0",emo:"🌿"},
+    {fr:"Cerise",en:"Cherry",css:"#E8484A",emo:"🍒"},
+    {fr:"Caramel",en:"Caramel",css:"#D6A martial",emo:"🍯"}
+  ];
+  // fix caramel css typo
+  FLAVOURS[11].css="#D6A24E";
+  const MAX=6;
+  const SPR=["#E8484A","#F4CE2E","#3B82D6","#6DBE5A","#F58FBE","#FFFFFF"];
+
+  let placed=[], soundOn=true;
+  const stand=document.getElementById("stand");
+  const now=document.getElementById("now");
+
+  function popSVG(coat){
+    let sprinkles="";
+    const pts=[[60,44,20],[74,52,-40],[48,54,15],[66,64,60],[52,66,-25],[76,60,10]];
+    pts.forEach((p,i)=>{ const col=SPR[i%SPR.length]; const st=col==="#FFFFFF"?' stroke="#e6e6ee" stroke-width="0.5"':'';
+      sprinkles+='<rect x="'+(p[0]-3)+'" y="'+(p[1]-1.2)+'" width="6" height="2.6" rx="1.3" fill="'+col+'"'+st+' transform="rotate('+p[2]+' '+p[0]+' '+p[1]+')"/>'; });
+    return '<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="57" y="56" width="6" height="86" rx="3" fill="#F3E7D0"/>'
+      + '<circle cx="60" cy="52" r="34" fill="'+coat+'"/>'
+      + '<ellipse cx="49" cy="41" rx="11" ry="7" fill="#fff" opacity=".28"/>'
+      + sprinkles + '</svg>';
+  }
+  function render(){
+    // garde la base, retire les slots
+    stand.querySelectorAll(".slot").forEach(s=>s.remove());
+    placed.forEach((fl,i)=>{
+      const d=document.createElement("button");
+      d.className="slot"; d.setAttribute("aria-label","Manger le cake pop "+fl.fr);
+      d.innerHTML=popSVG(fl.css);
+      d.addEventListener("click",()=>eat(i,d));
+      stand.insertBefore(d, stand.querySelector(".base"));
+    });
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4800;
+    master=ctx.createGain(); master.gain.value=0.65; lp.connect(master); master.connect(ctx.destination); }
+  function plop(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime((freq||500)*1.4,t); o.frequency.exponentialRampToValueAtTime((freq||500)*0.8,t+0.15);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.2,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.25); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.28); }
+  function chomp(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(90,t+0.16);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.22,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.2); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function add(fl){
+    if(placed.length>=MAX){ now.innerHTML="Le présentoir est plein ! 🍭<small>mange-en un ou touche « Vider »</small>"; now.style.color="#FBD46A"; return; }
+    placed.push(fl); render(); plop(500+placed.length*40);
+    now.innerHTML="Cake pop "+fl.fr+" ! "+fl.emo+"<small>"+fl.en+" · touche-le pour le manger 😋</small>"; now.style.color=fl.css;
+    say("Cake pop "+fl.fr, fl.en+" cake pop");
+  }
+  function eat(i, el){
+    const fl=placed[i];
+    chomp();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      el.animate([{transform:"scale(1)",opacity:1},{transform:"scale(.3) translateY(-10px)",opacity:0}],{duration:300,easing:"ease-in"});
+    }
+    setTimeout(()=>{ placed.splice(i,1); render(); },260);
+    now.innerHTML="Miam, "+fl.fr+" ! 😋<small>"+fl.en+"</small>"; now.style.color=fl.css;
+    say("Miam ! "+fl.fr, fl.en);
+  }
+  function eatAll(){
+    if(placed.length===0){ now.innerHTML="Ajoute d'abord des cake pops 👇"; return; }
+    chomp(); let n=placed.length; placed=[]; render();
+    now.innerHTML="Miam miam ! Tout mangé ! 😋<small>"+n+" cake pops · bravo !</small>"; now.style.color="#FBD46A";
+    say("Miam ! Tout mangé !","Yum! All eaten!");
+  }
+
+  const flavours=document.getElementById("flavours");
+  FLAVOURS.forEach(fl=>{
+    const b=document.createElement("button");
+    b.className="fl"; b.setAttribute("aria-label","Parfum "+fl.fr);
+    const border = (fl.fr==="Vanille") ? "border:1px solid #E0D2B8;" : "";
+    b.innerHTML='<span class="sw" style="background:'+fl.css+';'+border+'"></span><span class="fn">'+fl.fr+'</span>';
+    b.addEventListener("click",()=>add(fl));
+    flavours.appendChild(b);
+  });
+  document.getElementById("eatAll").addEventListener("click",eatAll);
+  document.getElementById("reset").addEventListener("click",()=>{ placed=[]; render(); now.innerHTML="Choisis un parfum 👇"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

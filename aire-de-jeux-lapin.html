@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>L'aire de jeux du Burger Rigolo · Indoor Playground</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#4a3020;
+    background:#fff4dc;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#fff;font-size:23px;box-shadow:0 4px 0 #f0b44a;flex:none}
+  #count{margin-left:auto;background:#fff;border-radius:24px;padding:6px 14px;font-size:18px;font-weight:800;box-shadow:0 4px 0 #f0b44a;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:84px;box-shadow:0 3px 0 #f0b44a}
+  #fr{font-size:clamp(16px,4.2vw,23px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,16px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  #play{position:absolute;inset:0;width:100%;height:100%}
+  .tap{cursor:pointer}
+  #snack{position:absolute;inset:0;display:none;background:linear-gradient(180deg,#fff4dc,#ffe0a8)}
+  #snackBun{position:absolute;left:50%;top:4%;width:min(40%,160px);transform:translateX(-50%)}
+  #snackBun svg{width:100%;display:block;overflow:visible}
+  #tray{position:absolute;left:5%;right:5%;bottom:6%;height:42%;background:#e8483c;border-radius:24px;box-shadow:0 6px 0 #b8302a;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px}
+  .food{background:#fff8ec;border-radius:18px;font-size:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1.1}
+  .food small{font-size:13px}.food small i{font-style:normal;opacity:.6;font-weight:600}
+  .food.eaten{opacity:.25;pointer-events:none}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:40%;transform:translateX(-50%);background:#e8483c;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #b8302a;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">⭐ 0 / 5</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <svg id="play" viewBox="0 0 360 440" preserveAspectRatio="xMidYMid meet">
+      <rect x="0" y="0" width="360" height="400" fill="#fff4dc"/>
+      <g opacity=".5"><circle cx="20" cy="40" r="8" fill="#ffd84a"/><circle cx="170" cy="70" r="10" fill="#ff8fc0"/><circle cx="330" cy="110" r="9" fill="#7ec8ff"/><circle cx="200" cy="140" r="7" fill="#9be37b"/><circle cx="300" cy="230" r="9" fill="#ffd84a"/><circle cx="250" cy="180" r="6" fill="#ff8fc0"/></g>
+      <!-- enseigne -->
+      <g transform="translate(250 30)"><rect x="-86" y="-20" width="176" height="44" rx="14" fill="#e8483c"/>
+        <g transform="translate(-66 2)"><ellipse cx="0" cy="-6" rx="13" ry="8" fill="#f0a63c"/><rect x="-13" y="-3" width="26" height="4" fill="#5ac85a"/><rect x="-13" y="1" width="26" height="5" rx="2" fill="#8a4a2a"/><ellipse cx="0" cy="9" rx="13" ry="4" fill="#f0a63c"/><circle cx="-4" cy="-8" r="1.5" fill="#3a2a1a"/><circle cx="4" cy="-8" r="1.5" fill="#3a2a1a"/></g>
+        <text x="16" y="8" font-size="17" font-weight="900" fill="#ffd84a" text-anchor="middle" font-family="Nunito,Trebuchet MS,sans-serif">Burger Rigolo</text></g>
+      <rect x="0" y="400" width="360" height="40" fill="#5ac8c8"/>
+      <g fill="#ffd84a" opacity=".6"><rect x="10" y="404" width="30" height="30" rx="4"/><rect x="90" y="404" width="30" height="30" rx="4"/><rect x="170" y="404" width="30" height="30" rx="4"/><rect x="250" y="404" width="30" height="30" rx="4"/><rect x="330" y="404" width="30" height="30" rx="4"/></g>
+      <!-- tour -->
+      <rect x="30" y="170" width="110" height="12" rx="4" fill="#3d8bfd"/>
+      <path d="M26 172 L85 120 L144 172Z" fill="#e8483c"/><path d="M85 120 v-16" stroke="#8a5a3c" stroke-width="3"/><path d="M85 104 l14 6 -14 6z" fill="#ffd84a"/>
+      <rect x="34" y="182" width="8" height="218" fill="#ff8c1a"/><rect x="128" y="182" width="8" height="160" fill="#ff8c1a"/>
+      <!-- échelle -->
+      <g id="ladder" class="tap"><rect x="14" y="176" width="6" height="226" fill="#9b5de5"/><rect x="56" y="176" width="6" height="226" fill="#9b5de5"/>
+        <g fill="#c49bff"><rect x="20" y="190" width="36" height="6" rx="3"/><rect x="20" y="220" width="36" height="6" rx="3"/><rect x="20" y="250" width="36" height="6" rx="3"/><rect x="20" y="280" width="36" height="6" rx="3"/><rect x="20" y="310" width="36" height="6" rx="3"/><rect x="20" y="340" width="36" height="6" rx="3"/><rect x="20" y="370" width="36" height="6" rx="3"/></g><rect x="10" y="176" width="56" height="226" fill="#0000"/></g>
+      <!-- toboggan -->
+      <path id="slide" class="tap" d="M138 176 C200 190 220 300 300 360" stroke="#ffd84a" stroke-width="30" fill="none" stroke-linecap="round"/>
+      <path d="M138 176 C200 190 220 300 300 360" stroke="#ffb703" stroke-width="6" fill="none" stroke-linecap="round" pointer-events="none" transform="translate(0,-12)"/>
+      <!-- piscine à balles -->
+      <rect x="196" y="330" width="160" height="72" rx="14" fill="#3d8bfd"/>
+      <g id="pitBalls"><circle cx="238" cy="356" r="10" fill="#ffd84a"/><circle cx="336" cy="353" r="10" fill="#3d8bfd"/><circle cx="213" cy="335" r="10" fill="#ff6fae"/><circle cx="272" cy="356" r="10" fill="#ff8c1a"/><circle cx="347" cy="353" r="10" fill="#ff6fae"/><circle cx="283" cy="350" r="10" fill="#ff6fae"/><circle cx="226" cy="359" r="10" fill="#ff6fae"/><circle cx="337" cy="350" r="10" fill="#ef3b3b"/><circle cx="301" cy="337" r="10" fill="#ff6fae"/><circle cx="342" cy="336" r="10" fill="#ff6fae"/><circle cx="208" cy="369" r="10" fill="#4cbf4c"/><circle cx="290" cy="371" r="10" fill="#4cbf4c"/><circle cx="307" cy="371" r="10" fill="#4cbf4c"/><circle cx="309" cy="357" r="10" fill="#ff8c1a"/><circle cx="331" cy="338" r="10" fill="#ff8c1a"/><circle cx="275" cy="344" r="10" fill="#9b5de5"/><circle cx="267" cy="359" r="10" fill="#ffd84a"/><circle cx="265" cy="367" r="10" fill="#3d8bfd"/><circle cx="255" cy="357" r="10" fill="#3d8bfd"/><circle cx="237" cy="347" r="10" fill="#ef3b3b"/><circle cx="327" cy="374" r="10" fill="#9b5de5"/><circle cx="304" cy="362" r="10" fill="#ffd84a"/><circle cx="343" cy="370" r="10" fill="#3d8bfd"/><circle cx="219" cy="360" r="10" fill="#9b5de5"/><circle cx="324" cy="357" r="10" fill="#ffd84a"/><circle cx="222" cy="353" r="10" fill="#9b5de5"/><circle cx="347" cy="338" r="10" fill="#ff6fae"/><circle cx="214" cy="370" r="10" fill="#ef3b3b"/><circle cx="246" cy="365" r="10" fill="#ff6fae"/><circle cx="221" cy="358" r="10" fill="#ff6fae"/><circle cx="210" cy="363" r="10" fill="#ffd84a"/><circle cx="283" cy="371" r="10" fill="#ffd84a"/><circle cx="277" cy="374" r="10" fill="#ffd84a"/><circle cx="205" cy="338" r="10" fill="#3d8bfd"/></g>
+      <g id="balls"></g>
+      <rect x="196" y="380" width="160" height="22" rx="8" fill="#2f6fd8"/>
+      <!-- tunnel -->
+      <g id="tunnel" class="tap"><rect x="76" y="352" width="104" height="48" fill="#4cbf4c"/>
+        <g stroke="#3a9e3a" stroke-width="4"><line x1="88" y1="352" x2="88" y2="400"/><line x1="106" y1="352" x2="106" y2="400"/><line x1="124" y1="352" x2="124" y2="400"/><line x1="142" y1="352" x2="142" y2="400"/><line x1="160" y1="352" x2="160" y2="400"/></g>
+        <ellipse cx="76" cy="376" rx="14" ry="24" fill="#2a6a2a"/><ellipse cx="180" cy="376" rx="14" ry="24" fill="#3a9e3a"/><ellipse cx="180" cy="376" rx="9" ry="18" fill="#1f4a1f"/></g>
+      <!-- bébé lapin -->
+      <g id="bun" class="tap"><svg width="80" height="86" viewBox="0 0 140 150" overflow="visible">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M64 106 q6 5 12 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      </svg></g>
+    </svg>
+    <div id="snack"><div id="snackBun"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M64 106 q6 5 12 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      </svg></div>
+      <div id="tray">
+        <button class="food" data-i="0">🍔<small>Burger<br><i>burger</i></small></button>
+        <button class="food" data-i="1">🍟<small>Frites<br><i>fries</i></small></button>
+        <button class="food" data-i="2">🧃<small>Jus de pomme<br><i>apple juice</i></small></button>
+        <button class="food" data-i="3">🍦<small>Glace<br><i>ice cream</i></small></button>
+      </div></div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COLS=[['rouge','red','#ef3b3b'],['orange','orange','#ff8c1a'],['jaune','yellow','#ffd84a'],['vert','green','#4cbf4c'],['violet','purple','#9b5de5'],['rose','pink','#ff6fae']];
+const FOOD=[['Un burger','A burger'],['Des frites','Some fries'],['Du jus de pomme','Some apple juice'],['Une petite glace','A little ice cream']];
+let soundOn=true,line=['',''],ac=null,state='ladder',climb=0,thrown=0,tun=0,eaten=0,pos={x:40,y:400},idleT=null,stars=0;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const sStep=n=>tone(400+n*120,.12,'triangle',.12);
+const sWhee=()=>tone(1200,1,'sine',.12,0,300);
+const sBall=i=>tone(500+i*90,.12,'sine',.12,0,900+i*90);
+const sPeek=()=>{tone(700,.1,'sine',.12);tone(1000,.15,'sine',.12,.12);};
+const sNom=()=>{tone(330,.08,'square',.06);tone(250,.08,'square',.06,.12);};
+const sYay=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.2,'sine',.12,k*.13));};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};}
+function svgPt(x,y){const sv=$('play'),m=sv.getScreenCTM(),p=stage.getBoundingClientRect();return{x:m.a*x+m.e-p.left,y:m.d*y+m.f-p.top};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+function star(){stars++;$('count').textContent=`⭐ ${stars} / 5`;}
+function place(x,y){pos={x,y};$('bun').setAttribute('transform',`translate(${x-40},${y-86})`);}
+function moveTo(x,y,ms,cb,path){const x0=pos.x,y0=pos.y,t0=performance.now();ms=RM?60:ms;
+  (function f(now){const k=Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;let p;
+    if(path){const L=path.getTotalLength(),q=path.getPointAtLength(L*k);p={x:q.x,y:q.y+12};}else p={x:x0+(x-x0)*e,y:y0+(y-y0)*e};
+    place(p.x,p.y);if(k<1)requestAnimationFrame(f);else cb&&cb();})(t0);}
+function bunJump(){if(!RM)$('bun').animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'},{transform:'translateY(0)'}],{duration:350,composite:'add'});}
+/* 1. échelle */
+function onTap(e){unlock();clearHint();idle();const t=e.target;
+  if(state==='ladder'&&(t.closest('#ladder')||t.closest('#bun'))){climb++;sStep(climb);const ys=[330,260,180];
+    state='busy';moveTo(38,ys[climb-1],500,()=>{
+      if(climb<3){state='ladder';talk(['Un barreau ! Encore !','Encore un ! Plus haut !'][climb-1],['One step! Again!','One more! Higher!'][climb-1]);hint();}
+      else moveTo(120,172,500,()=>{star();state='slide';bunJump();talk('Tout en haut ! Touche le toboggan pour glisser !','All the way up! Tap the slide to slide down!');hint();});});}
+  else if(state==='slide'&&(t.closest('#slide')||t.closest('#bun'))){state='busy';sWhee();talk('Wiiiiii ! Le toboggan !','Wheeeee! The slide!');
+    moveTo(0,0,1400,()=>{const p=svgPt(280,360);burst(p.x,p.y,['💦','🔴','🟡','🔵'],10);star();state='balls';buildBalls();
+      talk('Plouf ! La piscine à balles ! Touche les balles pour les lancer !','Splash! The ball pit! Tap the balls to throw them!');hint();},$('slide'));}
+  else if(state==='balls'){const b=t.closest('.ball');if(b)throwBall(b);}
+  else if(state==='tunnel'&&(t.closest('#tunnel')||t.closest('#bun'))){tun++;
+    if(tun===1){state='busy';tone(300,.3,'triangle',.1,0,200);$('bun').setAttribute('opacity',0);talk('Dans le tunnel ! Où est bébé Lapin rose ? Touche le tunnel !','Into the tunnel! Where is baby Pink Bunny? Tap the tunnel!');setTimeout(()=>{state='tunnel';hint();},1200);}
+    else if(tun===2){tone(260,.3,'triangle',.1,0,180);talk('Elle avance… toc toc… Encore !','She\'s crawling… knock knock… Again!');hint();}
+    else{state='busy';sPeek();place(205,400);$('bun').setAttribute('opacity',1);bunJump();const p=svgPt(205,370);burst(p.x,p.y,['✨','💖'],8);star();
+      talk('Coucou ! La voilà ! Bébé Lapin rose a faim maintenant. Allons manger !','Peekaboo! Here she is! Baby Pink Bunny is hungry now. Let\'s eat!');setTimeout(toSnack,RM?800:3500);}}
+  else if(t.closest('#bun')){bunJump();tone(800,.1,'sine',.1);}}
+$('play').addEventListener('click',onTap);
+/* 2. balles */
+function buildBalls(){$('balls').innerHTML=COLS.map((c,i)=>`<circle class="ball tap" data-i="${i}" cx="${214+i*25}" cy="${346+(i%2)*14}" r="12" fill="${c[2]}" stroke="#fff" stroke-width="2"/>`).join('');}
+function throwBall(b){if(b.dataset.done)return;b.dataset.done=1;const i=+b.dataset.i;thrown++;sBall(i);const cx=+b.getAttribute('cx'),cy=+b.getAttribute('cy');
+  b.animate([{transform:'translate(0,0)'},{transform:`translate(${(i-2.5)*14}px,-140px)`},{transform:`translate(${(i-2.5)*24}px,-20px)`,opacity:0}],{duration:RM?100:1100,fill:'forwards'});
+  bunJump();const p=svgPt(cx,cy);burst(p.x,p.y,['✨'],3);
+  if(thrown<6)talk(`${COLS[i][0][0].toUpperCase()+COLS[i][0].slice(1)} ! Hop !`,`${COLS[i][1][0].toUpperCase()+COLS[i][1].slice(1)}! Whee!`);
+  else{state='busy';star();setTimeout(()=>{talk('Six balles : rouge, orange, jaune, vert, violet et rose ! Maintenant, le tunnel !','Six balls: red, orange, yellow, green, purple and pink! Now the tunnel!');
+    moveTo(62,400,1200,()=>{state='tunnel';hint();});},RM?100:1200);}}
+/* 3. le goûter */
+function toSnack(){$('snack').style.display='block';state='eat';if(!RM)$('snack').animate([{opacity:0},{opacity:1}],{duration:500});
+  talk('Au Burger Rigolo ! Touche chaque chose pour que bébé Lapin rose la mange !','At Burger Rigolo! Tap each thing so baby Pink Bunny can eat it!');hint();}
+document.querySelectorAll('.food').forEach(f=>f.onclick=()=>{unlock();clearHint();idle();if(state!=='eat'||f.classList.contains('eaten'))return;const i=+f.dataset.i;f.classList.add('eaten');eaten++;sNom();
+  const a=rel(f),t=rel($('snackBun')),fl=document.createElement('div');fl.className='fx';fl.style.fontSize='54px';fl.textContent=f.firstChild.textContent;fl.style.left=(a.x-27)+'px';fl.style.top=(a.y-27)+'px';stage.appendChild(fl);
+  fl.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${t.x-a.x}px,${t.y-a.y+20}px) scale(.3)`,opacity:.3}],{duration:RM?100:600}).onfinish=()=>{fl.remove();burst(t.x,t.y,['😋','💖'],4);
+    if(!RM)$('snackBun').animate([{transform:'translateX(-50%) scale(1)'},{transform:'translateX(-50%) scale(1.08,.94)'},{transform:'translateX(-50%) scale(1)'}],{duration:350});};
+  if(eaten<4)talk(`${FOOD[i][0]} ! Miam miam !`,`${FOOD[i][1]}! Yum yum!`);else{state='end';star();setTimeout(finish,700);}hint();});
+function finish(){sYay();const t=rel($('snackBun'));for(let k=0;k<3;k++)setTimeout(()=>burst(t.x,t.y,['⭐','💖','🎈','✨'],12),k*350);
+  talk('Quelle belle journée ! L\'échelle, le toboggan, la piscine à balles, le tunnel et un bon goûter ! Bébé Lapin rose est toute contente ! Bravo Evelyn !','What a great day! The ladder, the slide, the ball pit, the tunnel and a yummy snack! Baby Pink Bunny is so happy! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},4000);}
+function start(){state='ladder';climb=0;thrown=0;tun=0;eaten=0;stars=0;$('count').textContent='⭐ 0 / 5';$('go').style.display='none';$('snack').style.display='none';
+  $('balls').innerHTML='';$('bun').setAttribute('opacity',1);place(38,400);document.querySelectorAll('.food').forEach(f=>f.classList.remove('eaten'));
+  talk('Bébé Lapin rose va à l\'aire de jeux du Burger Rigolo ! Touche l\'échelle pour grimper !','Baby Pink Bunny is going to the Burger Rigolo playground! Tap the ladder to climb!');setTimeout(hint,3500);}
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let p=null;
+  if(state==='ladder')p=svgPt(38,[330,260,180][climb]||200);else if(state==='slide')p=svgPt(220,270);else if(state==='balls'){const b=document.querySelector('.ball:not([data-done])');if(b)p=rel(b);}
+  else if(state==='tunnel')p=svgPt(128,376);else if(state==='eat'){const f=document.querySelector('.food:not(.eaten)');if(f)p=rel(f);}
+  if(!p)return;const h=$('hand');h.style.left=(p.x-18)+'px';h.style.top=p.y+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:800,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

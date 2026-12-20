@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Les boules et les baguettes · Chopsticks Color Sorting</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#4a3a2a;
+    background:linear-gradient(170deg,#fff4e0,#f3e3c8);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffe0;font-size:23px;box-shadow:0 4px 0 #d9b98a;flex:none}
+  #count{margin-left:auto;background:#ffffffe0;border-radius:24px;padding:6px 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #d9b98a;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:62px;box-shadow:0 3px 0 #d9b98a}
+  #fr{font-size:clamp(16px,4.2vw,24px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,17px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden;touch-action:none}
+  #tray{position:absolute;left:5%;right:5%;top:3%;height:36%;background:#d9a066;border-radius:24px;box-shadow:inset 0 0 0 8px #c4874c,0 6px 0 #a8703c}
+  #tray::after{content:"";position:absolute;inset:8px;border-radius:18px;background:repeating-linear-gradient(90deg,#d9a066 0 18px,#cf9659 18px 20px)}
+  .ball{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;z-index:3;cursor:grab;box-shadow:inset -6px -8px 0 #0002,0 4px 6px #0003}
+  .ball::after{content:"";position:absolute;left:9px;top:7px;width:12px;height:8px;border-radius:50%;background:#fff;opacity:.55}
+  #bowls{position:absolute;left:3%;right:3%;bottom:2%;height:52%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:4px}
+  .bowl{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  .bowl svg{width:92%;display:block;overflow:visible}
+  .bowl .lbl{font-size:11.5px;font-weight:800;line-height:1.05;text-align:center}
+  .bowl .lbl small{display:block;font-weight:600;opacity:.6;font-size:10px}
+  .bowl.glow svg{filter:drop-shadow(0 0 8px #ffd84a)}
+  #sticks{position:absolute;left:0;top:0;width:150px;height:150px;pointer-events:none;z-index:9;opacity:0}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:#c4874c;color:#fff;font-size:21px;font-weight:800;border-radius:24px;padding:12px 24px;box-shadow:0 5px 0 #8a5a2a;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🥢 0 / 12</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="tray"></div>
+    <div id="bowls"></div>
+    <svg id="sticks" viewBox="0 0 150 150"><g stroke-linecap="round"><path d="M22 32 L140 2" stroke="#b07a42" stroke-width="7"/><path d="M22 32 L140 2" stroke="#d9a066" stroke-width="4"/><path d="M24 50 L146 30" stroke="#b07a42" stroke-width="7"/><path d="M24 50 L146 30" stroke="#d9a066" stroke-width="4"/>
+      <path d="M118 8 L140 2 M124 26 L146 30" stroke="#8a5a2a" stroke-width="7"/></g></svg>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C=[['#ef3b3b','rouge','red'],['#ff8c1a','orange','orange'],['#ffd84a','jaune','yellow'],['#5ac85a','vert','green'],['#8fd3ff','bleu clair','light blue'],['#1f3a8a','bleu foncé','dark blue'],
+ ['#9b5de5','violet','purple'],['#ff8fc0','rose','pink'],['#ffffff','blanc','white'],['#9aa3ad','gris','grey'],['#2a2730','noir','black'],['#8a5a3c','marron','brown']];
+let soundOn=true,line=['',''],ac=null,done=0,state='play',held=null,idleT=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const sClack=()=>{tone(1800,.03,'square',.06);tone(1500,.03,'square',.05,.05);};
+const sPlink=i=>{tone(700+i*70,.2,'sine',.14);tone(1400+i*140,.15,'sine',.06,.06);};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{if(!t)return;const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function shade(hex,k){const n=parseInt(hex.slice(1),16);const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;}
+function sp(){return stage.getBoundingClientRect();}
+/* ---------- bols ---------- */
+C.forEach(([c,fr,en],i)=>{const d=document.createElement('div');d.className='bowl';d.dataset.i=i;
+  const rim=c==='#ffffff'?'#e3d8c8':shade(c,.8);
+  d.innerHTML=`<svg viewBox="0 0 100 56"><ellipse cx="50" cy="14" rx="46" ry="9" fill="${shade(c==='#2a2730'?'#4a4552':c,.75)}" stroke="${rim}" stroke-width="3"/><g class="in"></g><path d="M4 14 Q8 52 50 52 Q92 52 96 14 Q50 30 4 14Z" fill="${c}" stroke="${rim}" stroke-width="3" stroke-linejoin="round"/><path d="M20 30 Q24 42 36 46" stroke="#fff" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/></svg><div class="lbl">${fr}<small>${en}</small></div>`;
+  $('bowls').appendChild(d);});
+/* ---------- boules ---------- */
+function deal(){document.querySelectorAll('.ball').forEach(b=>b.remove());const tr=$('tray').getBoundingClientRect(),s=sp();
+  const order=C.map((_,i)=>i).sort(()=>Math.random()-.5);
+  order.forEach((i,k)=>{const b=document.createElement('div');b.className='ball';b.dataset.i=i;const c=C[i][0];b.style.background=c;if(c==='#ffffff')b.style.boxShadow='inset -6px -8px 0 #0001,0 0 0 2px #e3d8c8,0 4px 6px #0003';
+    const col=k%4,row=Math.floor(k/4);const x=tr.left-s.left+tr.width*(.15+col*.233)+(Math.random()-.5)*14,y=tr.top-s.top+tr.height*(.22+row*.28)+(Math.random()-.5)*10;
+    b.style.left=x+'px';b.style.top=y+'px';b.dataset.hx=x;b.dataset.hy=y;stage.appendChild(b);
+    if(!RM)b.animate([{transform:'scale(0)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:400,delay:k*60,fill:'backwards'});});}
+function start(){done=0;state='play';$('count').textContent='🥢 0 / 12';$('go').style.display='none';document.querySelectorAll('.bowl .in').forEach(g=>g.innerHTML='');deal();
+  talk('Prends une boule avec les baguettes et mets-la dans le bol de la même couleur !','Pick up a ball with the chopsticks and put it in the bowl of the same color!');setTimeout(hint,3000);}
+/* ---------- baguettes ---------- */
+function sticksAt(x,y,pinch){const s=$('sticks');s.style.opacity=1;s.style.transform=`translate(${x-24}px,${y-44}px)`;
+  s.querySelectorAll('path').forEach((p,k)=>{});}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;unlock();clearHint();idle();
+  if(state!=='play')return;const b=e.target.closest('.ball');if(!b||b.dataset.done)return;
+  held=b;b.style.zIndex=8;b.style.cursor='grabbing';try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  const [c,fr,en]=C[+b.dataset.i];sClack();talk(`${fr[0].toUpperCase()+fr.slice(1)} ! Trouve le bol ${fr} !`,`${en[0].toUpperCase()+en.slice(1)}! Find the ${en} bowl!`);
+  move(e);document.querySelectorAll('.bowl').forEach(w=>w.classList.toggle('glow',w.dataset.i===b.dataset.i));});
+function move(e){if(!held)return;const s=sp(),x=e.clientX-s.left,y=e.clientY-s.top-30;held.style.left=x+'px';held.style.top=y+'px';sticksAt(x,y);}
+stage.addEventListener('pointermove',move);
+function overBowl(x,y){for(const w of document.querySelectorAll('.bowl')){const r=w.getBoundingClientRect();if(x>r.left&&x<r.right&&y>r.top-10&&y<r.bottom)return w;}return null;}
+function release(e){if(!held)return;const b=held;held=null;$('sticks').style.opacity=0;document.querySelectorAll('.bowl').forEach(w=>w.classList.remove('glow'));
+  const r=b.getBoundingClientRect(),w=overBowl(r.left+r.width/2,r.top+r.height/2),i=+b.dataset.i,[c,fr,en]=C[i];
+  if(w&&+w.dataset.i===i){b.dataset.done=1;const wr=w.querySelector('svg').getBoundingClientRect(),s=sp();
+    const tx=wr.left-s.left+wr.width/2,ty=wr.top-s.top+wr.height*.3;b.animate([{left:b.style.left,top:b.style.top},{left:tx+'px',top:ty+'px'}],{duration:RM?50:250,fill:'forwards'}).onfinish=()=>{b.remove();
+      const g=w.querySelector('.in');g.innerHTML=`<circle cx="50" cy="12" r="13" fill="${c}" stroke="${c==='#ffffff'?'#e3d8c8':shade(c,.75)}" stroke-width="2"/><ellipse cx="45" cy="7" rx="4" ry="2.5" fill="#fff" opacity=".55"/>`;
+      w.animate([{transform:'translateY(0)'},{transform:'translateY(6px)'},{transform:'translateY(0)'}],{duration:300});};
+    sPlink(i);burst(tx,ty,['✨','⭐'],6);done++;$('count').textContent=`🥢 ${done} / 12`;
+    if(done<12)talk(`Bravo ! La boule ${fr} dans le bol ${fr} !`,`Well done! The ${en} ball in the ${en} bowl!`);else finish();}
+  else{if(w){const [,wfr,wen]=C[+w.dataset.i];talk(`Oups, c'est le bol ${wfr}. Cherche le bol ${fr} !`,`Oops, that's the ${wen} bowl. Look for the ${en} bowl!`);tone(300,.15,'sine',.08,0,250);}
+    b.animate([{left:b.style.left,top:b.style.top},{left:b.dataset.hx+'px',top:b.dataset.hy+'px'}],{duration:RM?50:350,easing:'ease-out',fill:'forwards'}).onfinish=()=>{b.getAnimations().forEach(a=>a.cancel());b.style.left=b.dataset.hx+'px';b.style.top=b.dataset.hy+'px';};
+    b.style.zIndex=3;b.style.cursor='grab';}
+}
+stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:900}).onfinish=()=>s.remove();}}
+function finish(){state='end';for(let k=0;k<6;k++)tone([523,659,784,1047,784,1047][k],.22,'sine',.12,k*.15);
+  const s=sp();for(let k=0;k<4;k++)setTimeout(()=>burst(s.width/2,s.height*.2,['🥢','✨','🎉','⭐','🌈'],14),k*350);
+  talk('Bravo Evelyn ! Toutes les boules sont dans leur bol ! Rouge, orange, jaune, vert, bleu clair, bleu foncé, violet, rose, blanc, gris, noir et marron !','Well done, Evelyn! All the balls are in their bowls! Red, orange, yellow, green, light blue, dark blue, purple, pink, white, grey, black and brown!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},3000);}
+/* ---------- main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();if(state!=='play')return;const b=[...document.querySelectorAll('.ball')].find(b=>!b.dataset.done);if(!b)return;
+  const w=document.querySelector(`.bowl[data-i="${b.dataset.i}"]`),s=sp(),wr=w.getBoundingClientRect(),h=$('hand');
+  const x0=+b.dataset.hx,y0=+b.dataset.hy,x1=wr.left-s.left+wr.width/2,y1=wr.top-s.top+wr.height*.3;h.style.left=(x0-18)+'px';h.style.top=y0+'px';
+  h.animate([{opacity:1,transform:'translate(0,0)'},{opacity:1,transform:'translate(0,0) scale(.85)',offset:.2},{opacity:1,transform:`translate(${x1-x0}px,${y1-y0}px) scale(.85)`,offset:.8},{opacity:0,transform:`translate(${x1-x0}px,${y1-y0}px)`}],{duration:1600,iterations:RM?1:2});
+  w.classList.add('glow');setTimeout(()=>w.classList.remove('glow'),3200);idle();}
+addEventListener('resize',()=>{if(state==='play'&&!held){const s=sp(),tr=$('tray').getBoundingClientRect();}});
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

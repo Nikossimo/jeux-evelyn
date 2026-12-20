@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les fruits</title>
+<style>
+  :root{
+    --bg1:#F3FBEF; --bg2:#E4F3DA; --ink:#4B5A3E; --cream:#FFFFFF;
+    --shadow:0 10px 24px rgba(90,110,70,.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 480px at 50% -8%,#FFFFFF,var(--bg1) 45%,var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:18px 16px 40px;text-align:center;}
+  h1{font-size:clamp(24px,6.2vw,42px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 8px;}
+
+  .stage{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 4px;}
+  .bigfruit{font-size:clamp(90px,30vw,150px);line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.12));
+    animation:idle 3s ease-in-out infinite;}
+  .bigfruit.pop{animation:pop .5s ease;}
+  .now{font-size:clamp(22px,6vw,30px);font-weight:900;min-height:1.3em;}
+  .now small{display:block;font-size:clamp(13px,3.4vw,16px);font-weight:800;opacity:.65;margin-top:2px;}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 16px;}
+  @media(min-width:520px){ .grid{grid-template-columns:repeat(3,1fr);} }
+  .fruit{border:none;cursor:pointer;border-radius:22px;padding:14px 6px 10px;
+    background:var(--cream);box-shadow:var(--shadow);
+    display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);
+    transition:transform .1s ease;}
+  .fruit:active{transform:scale(.93);}
+  .fruit:focus-visible{outline:3px solid #9AC77E;outline-offset:2px;}
+  .fruit .emo{font-size:clamp(40px,11vw,54px);line-height:1;}
+  .fruit .lbl{font-weight:800;font-size:clamp(13px,3.4vw,16px);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,110,70,.16);
+    transition:transform .1s ease, box-shadow .1s ease;}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(90,110,70,.16);}
+  .btn.big{background:#B7E39A;color:#3f5030;}
+  .btn:focus-visible{outline:3px solid #9AC77E;outline-offset:3px;}
+
+  footer{margin-top:22px;font-size:14px;opacity:.62;font-weight:700;}
+
+  @keyframes idle{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-6px) rotate(2deg);}}
+  @keyframes pop{0%{transform:scale(1);}35%{transform:scale(1.18) rotate(-4deg);}70%{transform:scale(1.08) rotate(3deg);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){
+    .bigfruit,.bigfruit.pop{animation:none !important;} .fruit{transition:none;}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les fruits 🍓</h1>
+    <p class="subtitle">Touche un fruit pour apprendre son nom</p>
+
+    <div class="stage">
+      <div class="bigfruit" id="bigfruit">🍎</div>
+      <div class="now" id="now">Touche un fruit 👇</div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="actions">
+      <button class="btn big" id="surprise">🎲 Surprise !</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FRUITS=[
+    {emo:"🍎", fr:"Pomme",   en:"Apple",       freq:261.63},
+    {emo:"🍌", fr:"Banane",  en:"Banana",      freq:293.66},
+    {emo:"🍊", fr:"Orange",  en:"Orange",      freq:329.63},
+    {emo:"🍓", fr:"Fraise",  en:"Strawberry",  freq:392.00},
+    {emo:"🍇", fr:"Raisin",  en:"Grapes",      freq:440.00},
+    {emo:"🍉", fr:"Pastèque",en:"Watermelon",  freq:523.25},
+    {emo:"🍋", fr:"Citron",  en:"Lemon",       freq:587.33},
+    {emo:"🍒", fr:"Cerises", en:"Cherries",    freq:659.25},
+    {emo:"🍍", fr:"Ananas",  en:"Pineapple",   freq:783.99},
+  ];
+
+  let soundOn=true;
+  const bigfruit=document.getElementById("bigfruit");
+  const now=document.getElementById("now");
+  const grid=document.getElementById("grid");
+
+  /* audio doux */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    master=ctx.createGain(); master.gain.value=0.7; lp.connect(master); master.connect(ctx.destination); }
+  function blip(freq){
+    if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=freq;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(0.18,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.45);
+  }
+
+  /* voix bilingue */
+  let frVoice=null, enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(f){
+    if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(f.fr); u1.lang="fr-FR"; u1.rate=0.9; u1.pitch=1.05; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(f.en); u2.lang="en-GB"; u2.rate=0.9; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){}
+  }
+
+  function pick(f){
+    bigfruit.textContent=f.emo;
+    bigfruit.classList.remove("pop"); void bigfruit.offsetWidth; bigfruit.classList.add("pop");
+    now.innerHTML=f.fr+" · "+f.en+"<small>miam ! 😋</small>";
+    blip(f.freq); say(f);
+  }
+
+  FRUITS.forEach(f=>{
+    const b=document.createElement("button");
+    b.className="fruit"; b.setAttribute("aria-label",f.fr);
+    b.innerHTML='<span class="emo">'+f.emo+'</span><span class="lbl">'+f.fr+'</span>';
+    b.addEventListener("click",()=>pick(f));
+    grid.appendChild(b);
+  });
+
+  document.getElementById("surprise").addEventListener("click",()=>pick(FRUITS[Math.floor(Math.random()*FRUITS.length)]));
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>C'est l'heure des bonbons</title>
+<style>
+  :root{ --ink:#5A2E60; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFF6FB,#FBE0F0 50%,#F4CCE6);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(20px,5vw,32px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 4px;}
+
+  .top{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 6px;}
+  .pinki{width:clamp(70px,18vw,96px);}
+  .pinki svg{width:100%;height:auto;display:block;overflow:visible;}
+  .pinki.happy{animation:hop .4s ease;}
+  .now{font-size:clamp(18px,4.8vw,25px);font-weight:900;min-height:1.2em;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .count{font-size:15px;font-weight:900;opacity:.85;min-height:1.1em;margin-bottom:4px;}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:420px;margin:6px auto;}
+  .cell{cursor:pointer;border:none;border-radius:18px;aspect-ratio:1;font-size:40px;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.12);transition:transform .08s ease;}
+  .cell:active{transform:scale(.9);}
+  .cell.pop{animation:pop .4s cubic-bezier(.34,1.6,.6,1);}
+  .cell:focus-visible,.btn:focus-visible{outline:3px solid #E88AB8;outline-offset:2px;}
+  .spark{position:fixed;pointer-events:none;z-index:20;font-size:20px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#5A2E60;background:#fff;box-shadow:0 5px 0 rgba(160,110,150,.28);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(160,110,150,.28);}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(1);}45%{transform:scale(1.35) rotate(-8deg);}100%{transform:scale(1);}}
+  @keyframes hop{0%,100%{transform:translateY(0);}40%{transform:translateY(-9px);}}
+  @media (prefers-reduced-motion: reduce){ .cell.pop{animation:none;} .pinki.happy{animation:none;} .spark{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>C'est l'heure des bonbons ! 🍭🍬</h1>
+    <p class="subtitle">Touche les bonbons — miam miam !</p>
+
+    <div class="top">
+      <div class="pinki" id="pinki"></div>
+      <div class="now" id="now">Touche un bonbon ! 👇<small>Tap a candy!</small></div>
+    </div>
+    <div class="count" id="count"></div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const CANDIES=[
+    ["🍭","sucette","lollipop"],["🍬","bonbon","candy"],["🧁","cupcake","cupcake"],["🍰","gâteau","cake"],
+    ["🍫","chocolat","chocolate"],["🍩","donut","donut"],["🍪","cookie","cookie"],["🐻","ourson","gummy bear"],
+    ["🍡","brochette","dango"],["🧇","gaufre","waffle"],["🍮","flan","pudding"],["🍦","glace","ice cream"]
+  ];
+  const BGS=["#F58FBE","#F4CE2E","#6DBE5A","#4FD6E0","#7B4FD0","#F39A3E","#E8484A","#3B82D6"];
+  const PINKI={color:"#F58FBE",eye:"#5a2440",cheek:"#F27DAF"};
+  const N=12; let count=0, soundOn=true, mi=0;
+  const grid=document.getElementById("grid");
+  const now=document.getElementById("now");
+  const countEl=document.getElementById("count");
+  const pinki=document.getElementById("pinki");
+
+  function pinkiSVG(c){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<path d="M50 90 Q60 100 70 90" stroke="#2b2030" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+  }
+  pinki.innerHTML=pinkiSVG(PINKI);
+
+  function randCandy(){ return CANDIES[Math.floor(Math.random()*CANDIES.length)]; }
+  function randBg(){ return BGS[Math.floor(Math.random()*BGS.length)]; }
+  function render(){
+    grid.innerHTML="";
+    for(let i=0;i<N;i++){ const cd=randCandy(); const b=document.createElement("button"); b.className="cell"; b.textContent=cd[0]; b.dataset.i=i;
+      b.style.background="rgba(255,255,255,.7)"; b.style.boxShadow="0 5px 0 "+randBg()+"55";
+      b.setAttribute("aria-label",cd[1]); b._cd=cd;
+      b.addEventListener("click",(ev)=>tap(b,ev)); grid.appendChild(b); }
+  }
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function yum(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const f=[523,587,659,698,784][Math.floor(Math.random()*5)];
+    const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*1.3,t+0.08);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.14,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.24); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.98; u1.pitch=1.12; if(frVoice)u1.voice=frVoice;
+      if(en){ const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.98; u2.pitch=1.14; if(enVoice)u2.voice=enVoice; speechSynthesis.speak(u1); speechSynthesis.speak(u2);} else speechSynthesis.speak(u1);
+    }catch(e){} }
+
+  const MSG=["Miam ! 😋","Trop bon ! 🤤","Hmmm ! 😍","Encore ! 🎉","Délicieux ! ✨"];
+  function sparkle(x,y){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for(let i=0;i<5;i++){ const s=document.createElement("div"); s.className="spark"; s.textContent="✨";
+      s.style.left=x+"px"; s.style.top=y+"px"; document.body.appendChild(s);
+      const a=Math.random()*Math.PI*2, d=20+Math.random()*40;
+      s.animate([{transform:"translate(0,0) scale(0)",opacity:1},{transform:"translate("+(Math.cos(a)*d)+"px,"+(Math.sin(a)*d-20)+"px) scale(1)",opacity:0}],{duration:700,delay:i*40,easing:"ease-out"}).onfinish=()=>s.remove(); } }
+
+  function tap(b, ev){
+    const cd=b._cd; const r=b.getBoundingClientRect();
+    b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    yum(); sparkle(r.left+r.width/2, r.top+r.height/2);
+    pinki.classList.remove("happy"); void pinki.offsetWidth; pinki.classList.add("happy");
+    count++; countEl.textContent="Bonbons : "+count+" 🍬";
+    now.innerHTML=MSG[(mi++)%MSG.length]+'<small>'+cd[1]+' · '+cd[2]+'</small>'; now.style.color="#C93E82";
+    say(cd[1], "");
+    setTimeout(()=>{ const nc=randCandy(); b.textContent=nc[0]; b._cd=nc; b.setAttribute("aria-label",nc[1]); b.style.boxShadow="0 5px 0 "+randBg()+"55"; }, 260);
+  }
+
+  document.getElementById("reset").addEventListener("click",()=>{ count=0; countEl.textContent=""; render();
+    now.innerHTML="Touche un bonbon ! 👇<small>Tap a candy!</small>"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

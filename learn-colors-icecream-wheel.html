@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La roue des glaces</title>
+<style>
+  :root{ --ink:#33305A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF6,#F1EEF8 50%,#E6E2F4);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:16px 14px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(22px,6vw,34px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .stage{position:relative;display:flex;justify-content:center;align-items:center;gap:6px;margin:2px 0;}
+  .wheelBox{position:relative;width:clamp(220px,66vw,320px);}
+  .wheelBox svg{width:100%;height:auto;display:block;}
+  .wheel{transition:transform 2.6s cubic-bezier(.17,.67,.24,1);transform-origin:50% 50%;}
+  .pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:30px;z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));}
+  .cone{position:absolute;right:-6px;bottom:0;width:clamp(64px,18vw,88px);}
+  .cone svg{width:100%;height:auto;display:block;overflow:visible;}
+  .cone.pop{animation:pop .5s cubic-bezier(.34,1.5,.6,1);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:20px;padding:14px 26px;font-weight:900;font-size:18px;
+    color:#fff;background:linear-gradient(180deg,#9C7AD8,#7B4FD0);box-shadow:0 6px 0 #5A3AA0;}
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 #5A3AA0;}
+  .btn.small{padding:11px 16px;font-size:15px;color:#33305A;background:#fff;box-shadow:0 5px 0 rgba(120,100,150,.3);}
+  .btn.small:active{box-shadow:0 2px 0 rgba(120,100,150,.3);}
+  .btn:disabled{opacity:.6;}
+  .btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+
+  footer{margin-top:16px;font-size:14px;opacity:.62;font-weight:700;}
+  @keyframes pop{0%{transform:scale(0) translateY(8px);}60%{transform:scale(1.15);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .wheel{transition:transform .3s ease;} .cone.pop{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La roue des glaces 🎡🍦</h1>
+    <p class="subtitle">Tourne la roue et découvre la couleur !</p>
+
+    <div class="now" id="now">Appuie sur TOURNE ! 👇</div>
+
+    <div class="stage">
+      <div class="wheelBox">
+        <div class="pointer">🔻</div>
+        <div id="wheelSvg"></div>
+        <div class="cone" id="cone" style="display:none"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="spin">🎡 TOURNE !</button>
+      <button class="btn small" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {fr:"Vert",en:"Green",css:"#6DBE5A"},
+    {fr:"Rouge",en:"Red",css:"#E8484A"},
+    {fr:"Bleu",en:"Blue",css:"#3B82D6"},
+    {fr:"Jaune",en:"Yellow",css:"#F4CE2E"},
+    {fr:"Violet",en:"Purple",css:"#7B4FD0"},
+    {fr:"Rose",en:"Pink",css:"#F58FBE"},
+    {fr:"Orange",en:"Orange",css:"#F39A3E"},
+    {fr:"Marron",en:"Brown",css:"#8A5A2B"},
+    {fr:"Olive",en:"Olive",css:"#8A8A3A"},
+    {fr:"Cyan",en:"Cyan",css:"#4FD6E0"},
+    {fr:"Noir",en:"Black",css:"#3A3A42"},
+    {fr:"Blanc",en:"White",css:"#F2F2F5"}
+  ];
+  const N=COLORS.length, SEG=360/N;
+  let rot=0, spinning=false, soundOn=true;
+  const wheelSvgBox=document.getElementById("wheelSvg");
+  const cone=document.getElementById("cone");
+  const now=document.getElementById("now");
+  const spinBtn=document.getElementById("spin");
+
+  function pt(cx,cy,r,degClockwiseFromTop){ const a=(-90+degClockwiseFromTop)*Math.PI/180; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; }
+  function wheelSVG(){
+    const cx=100,cy=100,r=94; let s='<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g class="wheel" id="wheel">';
+    for(let i=0;i<N;i++){ const a0=i*SEG, a1=(i+1)*SEG; const [x0,y0]=pt(cx,cy,r,a0),[x1,y1]=pt(cx,cy,r,a1);
+      const stroke=(COLORS[i].css==="#F2F2F5")?' stroke="#E0E0E8" stroke-width="1"':'';
+      s+='<path d="M'+cx+' '+cy+' L'+x0.toFixed(2)+' '+y0.toFixed(2)+' A'+r+' '+r+' 0 0 1 '+x1.toFixed(2)+' '+y1.toFixed(2)+' Z" fill="'+COLORS[i].css+'"'+stroke+'/>';
+      // petit repère glace au centre du segment
+      const [tx,ty]=pt(cx,cy,r*0.66,a0+SEG/2);
+      s+='<text x="'+tx.toFixed(1)+'" y="'+(ty+5).toFixed(1)+'" font-size="14" text-anchor="middle">🍦</text>';
+    }
+    s+='</g>';
+    s+='<circle cx="100" cy="100" r="94" fill="none" stroke="#fff" stroke-width="4"/>';
+    s+='<circle cx="100" cy="100" r="16" fill="#fff" stroke="#D8D2E8" stroke-width="3"/>';
+    s+='</svg>'; return s;
+  }
+  wheelSvgBox.innerHTML=wheelSVG();
+  const wheel=document.getElementById("wheel");
+
+  function iceSVG(coat){
+    return '<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">'
+      + '<path d="M40 80 L80 80 L60 142 Z" fill="#E3A857"/>'
+      + '<path d="M46 86 L74 86 M50 102 L70 102" stroke="#C68A3E" stroke-width="2" opacity=".6"/>'
+      + '<circle cx="60" cy="58" r="32" fill="'+coat+'"'+(coat==="#F2F2F5"?' stroke="#E0E0E8" stroke-width="1.5"':'')+'/>'
+      + '<circle cx="44" cy="66" r="15" fill="'+coat+'"/><circle cx="76" cy="66" r="15" fill="'+coat+'"/>'
+      + '<ellipse cx="50" cy="46" rx="10" ry="7" fill="#fff" opacity=".3"/></svg>';
+  }
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function ticks(dur){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t0=ctx.currentTime; let t=t0, gap=0.05;
+    while(t<t0+dur){ const o=ctx.createOscillator(); o.type="square"; o.frequency.value=900;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.08,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.03);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.04);
+      gap=gap*1.12; t+=gap; } }
+  function ding(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; [660,988].forEach((f,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t+i*0.08); g.gain.linearRampToValueAtTime(0.14,t+i*0.08+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.08+0.35);
+      o.connect(g); g.connect(lp); o.start(t+i*0.08); o.stop(t+i*0.08+0.37); }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function spin(){
+    if(spinning) return; spinning=true; spinBtn.disabled=true; cone.style.display="none";
+    const idx=Math.floor(Math.random()*N);
+    const center=idx*SEG+SEG/2;              // position (clockwise from top) du centre du segment
+    // amener ce centre en haut (pointeur) : rotation telle que center+rot ≡ 0
+    const base=rot % 360;
+    let delta=(360 - ((center + base) % 360)) % 360;
+    rot += 360*5 + delta;
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){ wheel.style.transform="rotate("+rot+"deg)"; setTimeout(()=>land(idx),320); }
+    else { wheel.style.transform="rotate("+rot+"deg)"; ticks(2.4); setTimeout(()=>land(idx),2650); }
+    now.innerHTML="La roue tourne… 🎡"; now.style.color="#7B4FD0";
+  }
+  function land(idx){
+    const c=COLORS[idx]; ding();
+    cone.style.display="block"; cone.innerHTML=iceSVG(c.css);
+    cone.classList.remove("pop"); void cone.offsetWidth; cone.classList.add("pop");
+    const nameColor=(c.css==="#F2F2F5")?"#9AA0AA":c.css;
+    now.innerHTML="Glace "+c.fr+" ! 🍦<small>couleur "+c.fr.toLowerCase()+" · "+c.en+"</small>"; now.style.color=nameColor;
+    say("Glace "+c.fr+", couleur "+c.fr, c.en+" ice cream, "+c.en);
+    spinning=false; spinBtn.disabled=false;
+  }
+
+  spinBtn.addEventListener("click",spin);
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

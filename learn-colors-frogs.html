@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les grenouilles colorées</title>
+<style>
+  :root{ --ink:#28503A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#F4FFF0,#DCF2E4 50%,#C8EAE4);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:540px;margin:0 auto;padding:14px 12px 30px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .bigname{font-size:clamp(28px,8vw,52px);font-weight:900;line-height:1;min-height:1.05em;margin:2px 0;transition:color .3s ease;}
+  .bigname .en{display:block;font-size:clamp(13px,3.6vw,18px);font-weight:800;opacity:.55;}
+
+  .display{display:flex;justify-content:center;margin:2px 0 6px;}
+  .display .big{width:clamp(120px,34vw,170px);}
+  .display .big svg{width:100%;height:auto;display:block;overflow:visible;}
+  .display .big.hop{animation:hop .45s ease;}
+
+  .pond{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:8px auto;max-width:420px;}
+  .fr{cursor:pointer;border:none;background:none;padding:2px;transition:transform .1s ease;position:relative;}
+  .fr .pad{width:100%;}
+  .fr .pad svg{width:100%;height:auto;display:block;overflow:visible;}
+  .fr:active{transform:scale(.92);}
+  .fr:focus-visible,.btn:focus-visible{outline:3px solid #6DBE5A;outline-offset:2px;border-radius:12px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:#28503A;background:#fff;box-shadow:0 5px 0 rgba(80,130,90,.28);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(80,130,90,.28);}
+  .btn.dice{background:#BFE49A;}
+
+  footer{margin-top:12px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes hop{0%,100%{transform:translateY(0);}40%{transform:translateY(-16px);}}
+  @media (prefers-reduced-motion: reduce){ .display .big.hop{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les grenouilles colorées 🐸🌈</h1>
+    <p class="subtitle">Touche une grenouille !</p>
+
+    <div class="bigname" id="bigname">Touche une grenouille 👇<span class="en">Tap a frog</span></div>
+
+    <div class="display"><div class="big" id="big"></div></div>
+
+    <div class="pond" id="pond"></div>
+
+    <div class="actions">
+      <button class="btn dice" id="dice">🎲 Surprise</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {fr:"Rouge",en:"Red",css:"#E8484A"},
+    {fr:"Jaune",en:"Yellow",css:"#F4CE2E"},
+    {fr:"Bleu",en:"Blue",css:"#3B82D6"},
+    {fr:"Vert",en:"Green",css:"#6DBE5A"},
+    {fr:"Rose",en:"Pink",css:"#F58FBE"},
+    {fr:"Cyan",en:"Cyan",css:"#4FD6E0"},
+    {fr:"Violet",en:"Purple",css:"#7B4FD0"},
+    {fr:"Orange",en:"Orange",css:"#F39A3E"}
+  ];
+  let cur=COLORS[3], soundOn=true;
+  const big=document.getElementById("big");
+  const bigname=document.getElementById("bigname");
+  const pond=document.getElementById("pond");
+
+  function lighten(hex,a){ const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+    r=Math.round(r+(255-r)*a); g=Math.round(g+(255-g)*a); b=Math.round(b+(255-b)*a); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+  function frogSVG(col, pad){
+    const belly=lighten(col,.4);
+    let s='<svg viewBox="0 0 180 150" xmlns="http://www.w3.org/2000/svg">';
+    if(pad){ s+='<ellipse cx="90" cy="140" rx="76" ry="12" fill="#3FA06A"/><path d="M90 140 L90 128" stroke="#2E7A4E" stroke-width="4"/>'; }
+    s+='<ellipse cx="40" cy="120" rx="20" ry="10" fill="'+col+'"/><ellipse cx="140" cy="120" rx="20" ry="10" fill="'+col+'"/>'
+      + '<ellipse cx="90" cy="92" rx="64" ry="46" fill="'+col+'"/>'
+      + '<ellipse cx="90" cy="104" rx="42" ry="26" fill="'+belly+'"/>'
+      + '<path d="M58 86 Q90 106 122 86" stroke="rgba(0,0,0,.35)" stroke-width="4" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="58" cy="44" r="24" fill="'+col+'"/><circle cx="122" cy="44" r="24" fill="'+col+'"/>'
+      + '<circle cx="58" cy="42" r="15" fill="#fff"/><circle cx="122" cy="42" r="15" fill="#fff"/>'
+      + '<circle cx="60" cy="44" r="7" fill="#2b2030"/><circle cx="120" cy="44" r="7" fill="#2b2030"/>'
+      + '<circle cx="57" cy="41" r="2.4" fill="#fff"/><circle cx="117" cy="41" r="2.4" fill="#fff"/>'
+      + '<circle cx="46" cy="80" r="7" fill="#fff" opacity=".25"/><circle cx="134" cy="80" r="7" fill="#fff" opacity=".25"/>'
+      + '</svg>';
+    return s;
+  }
+  function render(){ big.innerHTML=frogSVG(cur.css,false); }
+  render();
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2600;
+    const m=ctx.createGain(); m.gain.value=0.55; lp.connect(m); m.connect(ctx.destination); }
+  function croak(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sawtooth";
+    o.frequency.setValueAtTime(160,t); o.frequency.linearRampToValueAtTime(110,t+0.12); o.frequency.linearRampToValueAtTime(180,t+0.22);
+    const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=500; bp.Q.value=4;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.18,t+0.03); g.gain.setValueAtTime(0.18,t+0.16); g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+    o.connect(bp); bp.connect(g); g.connect(lp); o.start(t); o.stop(t+0.3); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function pick(c){
+    cur=c; render(); big.classList.remove("hop"); void big.offsetWidth; big.classList.add("hop");
+    bigname.innerHTML=c.fr+'<span class="en">'+c.en+'</span>'; bigname.style.color=c.css;
+    croak(); say(c.fr, c.en);
+  }
+
+  COLORS.forEach(c=>{ const b=document.createElement("button"); b.className="fr"; b.setAttribute("aria-label","Grenouille "+c.fr);
+    b.innerHTML='<div class="pad">'+frogSVG(c.css,true)+'</div>'; b.addEventListener("click",()=>pick(c)); pond.appendChild(b); });
+
+  document.getElementById("dice").addEventListener("click",()=>pick(COLORS[Math.floor(Math.random()*COLORS.length)]));
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

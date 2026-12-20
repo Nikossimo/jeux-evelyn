@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La bande gélifiée à la fraise</title>
+<style>
+  :root{ --ink:#5A1E2A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFAFA,#FBEAEE 50%,#F4DCE2);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:480px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(16px,4.4vw,24px);font-weight:900;min-height:1.15em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,14px);font-weight:800;opacity:.7;}
+  .toy{width:100%;max-width:380px;margin:0 auto;}
+  .toy svg{width:100%;height:auto;display:block;overflow:visible;}
+  .row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 14px;font-weight:900;font-size:15px;color:#5A1E2A;background:#fff;box-shadow:0 5px 0 rgba(160,80,100,.3);}
+  .btn:disabled{opacity:.45;}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible{outline:3px solid #E8304A;outline-offset:2px;}
+  .count{font-weight:800;font-size:13px;min-height:1.2em;margin-top:6px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>La bande gélifiée à la fraise 🍓🎀</h1>
+  <div class="now" id="now">Ouvre la boîte ! 🔓<small>Flip it open!</small></div>
+  <div class="toy" id="toy"></div>
+  <div class="row">
+    <button class="btn" id="flip">🔓 Ouvrir</button>
+    <button class="btn" id="roll" disabled>➡️ Dérouler</button>
+    <button class="btn" id="bite" disabled>😋 Croquer</button>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="row"><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const MAX=10; let open=false, onRoll=MAX, out=0, total=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  function svg(){ const r=14+onRoll*2.6;
+    let s='<svg viewBox="0 0 380 200" xmlns="http://www.w3.org/2000/svg">';
+    s+='<circle cx="90" cy="100" r="70" fill="#F7A6B8" stroke="#C8203A" stroke-width="4"/>';
+    if(onRoll>0){ s+='<circle cx="90" cy="100" r="'+r+'" fill="#E8304A"/>'; for(let i=1;i<onRoll;i++) s+='<circle cx="90" cy="100" r="'+(r-i*2.6)+'" fill="none" stroke="#F06A80" stroke-width="1"/>'; }
+    s+='<circle cx="90" cy="100" r="12" fill="#fff" stroke="#C8203A" stroke-width="3"/><text x="90" y="105" font-size="12" text-anchor="middle">🍓</text>';
+    if(out>0){ const len=out*24; s+='<path d="M'+(90+r-4)+' 96 L'+(160+len)+' 96 L'+(160+len)+' 116 L'+(90+r-4)+' 116 Z" fill="#E8304A"/>';
+      for(let i=0;i<out;i++){ const x=160+i*24; s+='<path d="M'+x+' 96 L'+x+' 116" stroke="#F06A80" stroke-width="1.5" stroke-dasharray="3 2"/>'; }
+      s+='<path d="M'+(160+len)+' 96 Q'+(166+len)+' 106 '+(160+len)+' 116" fill="#C8203A"/>'; }
+    if(open) s+='<path d="M30 40 Q90 -20 150 40 L140 46 Q90 0 40 46 Z" fill="#F06A80" stroke="#C8203A" stroke-width="3" transform="rotate(-25 30 40)"/>';
+    else s+='<path d="M24 100 A66 66 0 0 1 156 100 L146 100 A56 56 0 0 0 34 100 Z" fill="#F06A80" stroke="#C8203A" stroke-width="3"/>';
+    s+='<rect x="150" y="90" width="14" height="32" rx="4" fill="#C8203A"/>';
+    return s+'</svg>'; }
+  function render(){ $("toy").innerHTML=svg(); $("roll").disabled=!open||onRoll<=0||out>=8; $("bite").disabled=out===0; $("flip").textContent=open?"🔒 Fermer":"🔓 Ouvrir"; $("count").textContent=total?("Rouleaux finis : "+total+" 🎀"):""; }
+  let ctx=null,lp=null,nb=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);
+    const len=Math.floor(ctx.sampleRate*0.3); nb=ctx.createBuffer(1,len,ctx.sampleRate); const d=nb.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; } if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(f1,40),t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  function zip(){ if(!soundOn) return; ac(); const s=ctx.createBufferSource(); s.buffer=nb; const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.setValueAtTime(800,ctx.currentTime); bp.frequency.linearRampToValueAtTime(2400,ctx.currentTime+0.25);
+    const g=ctx.createGain(); g.gain.value=0.1; s.connect(bp); bp.connect(g); g.connect(lp); s.start(); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.95; x.pitch=1.15; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.95; y.pitch=1.15; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  $("flip").addEventListener("click",()=>{ open=!open; render(); tone(1400,900,0.05,0.12,0,"square"); tone(700,500,0.06,0.08,0.05,"square");
+    now.innerHTML=open?"Clic ! C'est ouvert ! 🔓<small>Click! Now unroll ➡️</small>":"Clic ! C'est fermé ! 🔒<small>Click! Closed</small>"; say(open?"Clic ! C'est ouvert ! On déroule !":"Clic ! C'est fermé !", open?"Click! Unroll it!":"Click! Closed!"); });
+  $("roll").addEventListener("click",()=>{ onRoll--; out++; render(); zip(); now.innerHTML="Zzzip ! On déroule ! ➡️<small>Unroll! · "+out+"</small>"; say("Zip !","Zip!"); });
+  $("bite").addEventListener("click",()=>{ out--; [0,0.18].forEach(d=>tone(220,95,0.14,0.18,d));
+    if(onRoll<=0&&out<=0){ total++; onRoll=MAX; open=false; render(); [523,659,784,1047].forEach((f,i)=>tone(f,f,0.25,0.1,i*0.1,"triangle"));
+      now.innerHTML="Tout fini ! Un nouveau rouleau ! 🎀<small>All gone! A new roll!</small>"; say("Miam, tout fini ! Voilà un nouveau rouleau !","All gone! A new roll!"); return; }
+    render(); now.innerHTML="Croc ! Fraise, tout mou ! 😋<small>Chomp! Soft strawberry!</small>"; say("Croc ! Miam, fraise !","Chomp! Strawberry!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le nez qui chatouille</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#FFF6E8,#F0F6FF);color:var(--ink);min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:58px;margin:6px 0;color:#D0508A}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+#dl{width:min(70vw,290px);margin:0 auto;cursor:pointer}#dl svg{width:100%;display:block}
+#dl.wig svg{animation:wig .3s ease 3}@keyframes wig{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+#dl.sn svg{animation:sn .5s ease}@keyframes sn{30%{transform:translateY(-6px) scale(1.05)}}
+.row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.btn{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:18px;padding:11px 16px;margin:8px 3px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+.btn.big{font-size:20px}.btn:disabled{opacity:.4}footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){#dl.wig svg,#dl.sn svg{animation:none}}</style></head><body>
+<div class="wrap"><h1>Le nez qui chatouille 🪶👃</h1>
+<div class="now" id="now">Touche la plume pour chatouiller le nez de Dolly !<small>Tap the feather to tickle Dolly's nose!</small></div>
+<div id="dl"></div>
+<div class="row"><button class="btn big" id="feather">🪶 Chatouiller</button><button class="btn big" id="tissue" disabled>🧻 Mouchoir</button></div>
+<div class="row"><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const $=id=>document.getElementById(id); let n=0, state="calm", soundOn=true, sneezes=0;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"sine"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+function puff(){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); const n=ctx.sampleRate*.35, b=ctx.createBuffer(1,n,ctx.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
+ const s=ctx.createBufferSource(); s.buffer=b; const f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=1200; const g=ctx.createGain(); g.gain.value=.08; s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(); }catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.92; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.92; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function msg(fr,en){ $("now").innerHTML=fr+"<small>"+en+"</small>"; say(fr.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\p{N}\s!?,.'’-]/gu,"")); }
+function draw(){ let s='<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><ellipse cx="90" cy="184" rx="44" ry="5" fill="rgba(0,0,0,.08)"/>'
+ +'<ellipse cx="76" cy="178" rx="13" ry="7" fill="#F7A8C8"/><ellipse cx="104" cy="178" rx="13" ry="7" fill="#F7A8C8"/><rect x="54" y="60" width="72" height="116" rx="36" fill="#FFC0D8"/>'
+ +'<path d="M90 60 L72 48 L72 72 Z M90 60 L108 48 L108 72 Z" fill="#F06AA0"/><circle cx="90" cy="60" r="6" fill="#D84A88"/>';
+ if(state==="sneeze") s+='<path d="M64 98 L80 104 L64 108 M116 98 L100 104 L116 108" stroke="#3A2030" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+ else if(state==="tickle") s+='<path d="M66 100 Q76 94 86 100 M94 100 Q104 94 114 100" stroke="#3A2030" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+ else s+='<ellipse cx="77" cy="100" rx="10" ry="11" fill="#fff"/><ellipse cx="103" cy="100" rx="10" ry="11" fill="#fff"/><circle cx="77" cy="103" r="5" fill="#3A2030"/><circle cx="103" cy="103" r="5" fill="#3A2030"/><circle cx="75" cy="100" r="1.8" fill="#fff"/><circle cx="101" cy="100" r="1.8" fill="#fff"/>';
+ s+='<path d="M68 90 L63 84 M112 90 L117 84" stroke="#3A2030" stroke-width="2.2" stroke-linecap="round"/>';
+ const nr=state==="tickle"?(6+n):5; s+='<ellipse cx="90" cy="116" rx="'+nr+'" ry="'+(nr*.8)+'" fill="'+(state==="drip"?"#FF8AA8":"#F890B0")+'"/>';
+ s+='<circle cx="66" cy="120" r="7" fill="#F880A8" opacity=".45"/><circle cx="114" cy="120" r="7" fill="#F880A8" opacity=".45"/>';
+ if(state==="sneeze") s+='<ellipse cx="90" cy="132" rx="9" ry="8" fill="#7A2A4A"/>';
+ else if(state==="tickle") s+='<path d="M82 130 Q90 126 98 130" stroke="#7A2A4A" stroke-width="3" fill="none" stroke-linecap="round"/>';
+ else s+='<path d="M80 128 Q90 138 100 128" stroke="#7A2A4A" stroke-width="3" fill="none" stroke-linecap="round"/>';
+ if(state==="drip") s+='<path d="M92 122 q3 6 0 10 q-3 -4 0 -10 Z" fill="#9AD8F0"/>';
+ if(state==="sneeze") s+='<g opacity=".85"><circle cx="150" cy="112" r="16" fill="#EAF6FF"/><circle cx="170" cy="100" r="12" fill="#EAF6FF"/><circle cx="168" cy="126" r="11" fill="#EAF6FF"/><text x="160" y="82" font-size="15" text-anchor="middle" font-weight="900" fill="#5A9AD8">ATCHOUM !</text></g>';
+ if(state==="tickle") s+='<g transform="rotate(-25 140 112)"><path d="M108 116 Q140 96 176 110 Q144 124 108 116 Z" fill="#FFE8A0" stroke="#E8C060" stroke-width="1.5"/><path d="M108 116 L176 110" stroke="#E8C060" stroke-width="1.5"/></g>';
+ s+='<text x="90" y="166" font-size="12" text-anchor="middle" font-weight="900" fill="#fff">Dolly</text>';
+ $("dl").innerHTML=s+'</svg>'; }
+function anim(c){ const e=$("dl"); e.classList.remove("wig","sn"); void e.offsetWidth; e.classList.add(c); }
+const TK=[["Guili guili ! Ça chatouille le nez !","Tickle tickle! Her nose is itchy!"],["Hi hi ! Le nez gratte, gratte !","Hee hee! Itchy itchy nose!"],["Ah… ah… ah…","Ah… ah… ah…"]];
+$("feather").addEventListener("click",()=>{ if(state==="sneeze"||state==="drip") return; state="tickle"; const t=TK[n]; n++; draw(); anim("wig");
+ [0,.1,.2].forEach(d=>tone(1200+d*800,1500,0.08,0.05,d,"triangle")); msg(t[0],t[1]);
+ if(n>=3){ $("feather").disabled=true; setTimeout(()=>{ state="sneeze"; draw(); anim("sn"); puff(); tone(500,200,0.4,0.08,0,"sine"); sneezes++; msg("ATCHOUM ! À tes souhaits, Dolly !","ACHOO! Bless you, Dolly!");
+   setTimeout(()=>{ state="drip"; draw(); $("tissue").disabled=false; msg("Oh, le nez coule un peu. Vite, un mouchoir !","Oh, a runny nose. Quick, a tissue!"); },2600); },1600); } });
+$("tissue").addEventListener("click",()=>{ if(state!=="drip") return; state="calm"; n=0; draw(); $("tissue").disabled=true; $("feather").disabled=false; tone(300,200,0.3,0.06); tone(200,150,0.3,0.06,0.3);
+ [523,659,784].forEach((f,k)=>tone(f,f,0.2,0.08,0.7+k*0.1,"triangle")); msg("Pouet pouet ! On se mouche. Merci ! Dolly a le nez tout propre !","Honk honk! Blow your nose. Thank you! All clean!"); });
+$("dl").addEventListener("click",()=>$("feather").click());
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les bonbons fourrés</title>
+<style>
+  :root{ --ink:#4A3A54; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF8,#F8EEF2 50%,#EEE6F2);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .modes{display:flex;justify-content:center;gap:8px;margin:4px 0;}
+  .mode{cursor:pointer;border:none;border-radius:14px;padding:8px 14px;font-weight:800;font-size:14px;color:#4A3A54;background:rgba(255,255,255,.7);}
+  .mode.active{background:#F9C3DC;box-shadow:inset 0 0 0 3px #E06AA0;}
+  .stars{font-size:18px;min-height:1.2em;letter-spacing:2px;}
+  .now{font-size:clamp(19px,5vw,28px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .plate{display:flex;justify-content:center;align-items:center;height:180px;}
+  .big{width:clamp(130px,36vw,160px);}
+  .big svg{width:100%;height:auto;display:block;overflow:visible;}
+  .big.squish{animation:squish .5s ease;}
+  .big.eaten{animation:eat .5s ease forwards;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:10px auto;}
+  .mo{cursor:pointer;border:none;background:#fff;border-radius:18px;padding:8px 4px 6px;box-shadow:0 4px 10px rgba(130,100,140,.15);}
+  .mo svg{width:70%;height:auto;display:block;margin:0 auto;}
+  .mo .n{font-weight:800;font-size:10.5px;}
+  .mo:active{transform:scale(.95);}
+  .mo.no{animation:shake .4s ease;}
+  .mo:focus-visible,.btn:focus-visible,.mode:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:900;font-size:15px;color:#4A3A54;background:#fff;box-shadow:0 5px 0 rgba(130,100,140,.3);}
+  .btn:active{transform:translateY(3px);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes squish{0%{transform:scale(1,1);}30%{transform:scale(1.18,.82);}60%{transform:scale(.92,1.08);}100%{transform:scale(1,1);}}
+  @keyframes eat{0%{transform:scale(1);opacity:1;}100%{transform:scale(.2);opacity:0;}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}75%{transform:translateX(4px);}}
+  @media (prefers-reduced-motion: reduce){ .big.squish,.big.eaten,.mo.no{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les bonbons fourrés 🍬✨</h1>
+  <div class="modes"><button class="mode active" id="mLearn">🔎 Découvrir</button><button class="mode" id="mFind">🎯 Trouve !</button></div>
+  <div class="stars" id="stars"></div>
+  <div class="now" id="now">Touche un bonbon 👇<small>Tap a gummy</small></div>
+  <div class="plate"><div class="big" id="big"></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="actions"><button class="btn" id="eat">😋 Manger</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const M=[
+    {col:"rouge",colEn:"red",fl:"fraise, cœur de crème",flEn:"strawberry with cream",c:"#E8484A",f:"#FFF3E8",dot:"🍓"},
+    {col:"orange",colEn:"orange",fl:"pêche, cœur de mangue",flEn:"peach with mango",c:"#F39A3E",f:"#F8DC7A",dot:"🍑"},
+    {col:"jaune",colEn:"yellow",fl:"citron, cœur de miel",flEn:"lemon with honey",c:"#F4CE2E",f:"#F8E8A0",dot:"🍋"},
+    {col:"vert",colEn:"green",fl:"pomme, cœur de kiwi",flEn:"apple with kiwi",c:"#7CC04A",f:"#C8E89A",dot:"🍏"},
+    {col:"bleu",colEn:"blue",fl:"myrtille, cœur de yaourt",flEn:"blueberry with yogurt",c:"#4A78D8",f:"#E8EEFA",dot:"🫐"},
+    {col:"violet",colEn:"purple",fl:"raisin, cœur de cassis",flEn:"grape with blackcurrant",c:"#7B4FD0",f:"#C8A8F0",dot:"🍇"},
+    {col:"rose",colEn:"pink",fl:"framboise, cœur de lait",flEn:"raspberry with milk",c:"#F58FBE",f:"#FFF6F8",dot:"🍒"},
+    {col:"blanc",colEn:"white",fl:"coco, cœur de fraise",flEn:"coconut with strawberry",c:"#F6F0E4",f:"#F58FBE",dot:"🥥"},
+    {col:"marron",colEn:"brown",fl:"cola, cœur de citron",flEn:"cola with lemon",c:"#8A5A3A",f:"#F4CE2E",dot:"🥤"}
+  ];
+  let mode="learn", cur=null, target=null, score=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now"), big=$("big");
+  function mochi(m){ const st=m.c==="#F6F0E4"?' stroke="#E4DCC8" stroke-width="2"':'';
+    return '<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="100" rx="40" ry="6" fill="#00000012"/>'
+      +'<path d="M14 60 Q14 14 60 14 Q106 14 106 60 Q106 96 60 96 Q14 96 14 60 Z" fill="'+m.c+'" opacity=".92"'+st+'/>'
+      +'<path d="M30 58 Q30 34 60 34 Q90 34 90 58 Q90 80 60 80 Q30 80 30 58 Z" fill="'+m.f+'"/>'
+      +'<ellipse cx="40" cy="30" rx="14" ry="7" fill="#fff" opacity=".45"/>'
+      +'<circle cx="50" cy="56" r="3" fill="#4a3a3a"/><circle cx="70" cy="56" r="3" fill="#4a3a3a"/><path d="M54 64 Q60 69 66 64" stroke="#4a3a3a" stroke-width="2" fill="none" stroke-linecap="round"/>'
+      +'<circle cx="22" cy="40" r="2" fill="#fff" opacity=".8"/><circle cx="96" cy="70" r="2" fill="#fff" opacity=".8"/><circle cx="80" cy="24" r="1.6" fill="#fff" opacity=".8"/></svg>'; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  const squishS=()=>{ tone(300,520,0.12,0.13); tone(520,340,0.2,0.1,0.12); };
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  const colCss=m=>m.c==="#F6F0E4"?"#B8A880":(m.c==="#F4CE2E"?"#B89A10":m.c);
+  function show(m){ cur=m; big.className="big"; big.innerHTML=mochi(m); void big.offsetWidth; big.classList.add("squish"); squishS();
+    now.innerHTML="Bonbon "+m.col+" : "+m.fl+" "+m.dot+"<small>"+m.colEn+" · "+m.flEn+"</small>"; now.style.color=colCss(m);
+    say("Bonbon "+m.col+" : "+m.fl+" !", m.colEn+" gummy, "+m.flEn); }
+  function nextT(){ let m; do{ m=M[Math.floor(Math.random()*M.length)]; }while(m===target); target=m; big.innerHTML="";
+    now.innerHTML="Trouve le bonbon "+m.col+" ! 👆<small>Find the "+m.colEn+" gummy!</small>"; now.style.color="var(--ink)"; say("Trouve le bonbon "+m.col+" !","Find the "+m.colEn+" gummy!"); }
+  function tap(m,el){
+    if(mode==="learn"){ show(m); return; }
+    if(m===target){ show(m); score++; $("stars").textContent="⭐".repeat(Math.min(score,10)); [523,659,784].forEach((f,i)=>tone(f,f,0.25,0.11,i*0.09,"triangle"));
+      setTimeout(()=>{ now.innerHTML="Bravo ! Le bonbon "+m.col+" ! 🎉<small>Yes!</small>"; },50); setTimeout(nextT,1800); }
+    else { el.classList.remove("no"); void el.offsetWidth; el.classList.add("no"); tone(330,280,0.25,0.08);
+      now.innerHTML="Ça, c'est le "+m.col+"… cherche le "+target.col+" 🙂<small>that's "+m.colEn+"</small>"; say("Ça, c'est le "+m.col+". Cherche le "+target.col+" !", "Find the "+target.colEn+"!"); }
+  }
+  M.forEach(m=>{ const b=document.createElement("button"); b.className="mo"; b.setAttribute("aria-label","Bonbon "+m.col);
+    b.innerHTML=mochi(m)+'<div class="n">'+m.col+'</div>'; b.addEventListener("click",()=>tap(m,b)); $("grid").appendChild(b); });
+  $("eat").addEventListener("click",()=>{ if(!cur||!big.innerHTML){ now.innerHTML="Choisis d'abord un bonbon ! 🍬<small>pick a gummy first</small>"; return; }
+    big.classList.remove("squish"); big.classList.add("eaten"); [0,0.2].forEach(d=>tone(220,95,0.16,0.18,d));
+    now.innerHTML="Miam ! Le cœur est tout fondant ! 😋<small>Yum! A soft filling!</small>"; say("Miam ! Le cœur est tout fondant !","Yum! A soft filling!"); setTimeout(()=>{ big.innerHTML=""; big.className="big"; },550); });
+  function setMode(m){ mode=m; score=0; $("stars").textContent=""; $("mLearn").classList.toggle("active",m==="learn"); $("mFind").classList.toggle("active",m==="find");
+    if(m==="find") nextT(); else { big.innerHTML=""; now.innerHTML="Touche un bonbon 👇<small>Tap a gummy</small>"; now.style.color="var(--ink)"; } }
+  $("mLearn").addEventListener("click",()=>setMode("learn")); $("mFind").addEventListener("click",()=>setMode("find"));
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

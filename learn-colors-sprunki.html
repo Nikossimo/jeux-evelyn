@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Apprendre les couleurs avec les Sprunki</title>
+<style>
+  :root{ --bg1:#221F42; --bg2:#33305A; --bg3:#454070; --ink:#F6F1FF; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:16px 12px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,30px);margin:6px 0 2px;text-shadow:0 0 18px rgba(180,160,255,.5);}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.9;font-weight:700;margin:0 0 8px;}
+
+  .card{background:rgba(255,255,255,.06);border-radius:24px;padding:14px;margin:6px 0 12px;display:flex;flex-direction:column;
+    align-items:center;gap:4px;min-height:180px;justify-content:center;transition:background .35s ease;}
+  .bigchar{width:clamp(80px,22vw,116px);}
+  .bigchar svg{width:100%;height:auto;display:block;}
+  .bigchar.pop{animation:pop .5s ease;}
+  .cname{font-size:clamp(28px,8vw,48px);font-weight:900;line-height:1;text-shadow:0 2px 8px rgba(0,0,0,.35);}
+  .cen{font-size:clamp(14px,3.8vw,19px);font-weight:800;opacity:.8;}
+  .who{font-size:clamp(13px,3.3vw,15px);font-weight:800;opacity:.7;}
+
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 12px;}
+  .pal{border:none;cursor:pointer;background:rgba(255,255,255,.06);border-radius:14px;padding:6px 3px 4px;color:var(--ink);
+    transition:transform .1s ease;display:flex;flex-direction:column;align-items:center;gap:1px;}
+  .pal:active{transform:scale(.93);}
+  .pal.on{box-shadow:inset 0 0 0 2px #FBD46A;}
+  .pal:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+  .pal .mini{width:100%;}
+  .pal .mini svg{width:100%;height:auto;display:block;}
+  .pal .pn{font-size:10px;font-weight:800;opacity:.85;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:#3a2f5e;background:rgba(255,255,255,.9);box-shadow:0 5px 0 rgba(0,0,0,.24);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.24);}
+
+  footer{margin-top:16px;font-size:14px;opacity:.66;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .card{transition:none;} .bigchar.pop{animation:none;} .pal{transition:none;} }
+  @keyframes pop{0%{transform:scale(1);}35%{transform:translateY(-10px) scale(1.08);}100%{transform:scale(1);}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les couleurs des Sprunki 🌈</h1>
+    <p class="subtitle">Touche un copain pour entendre sa couleur !</p>
+
+    <div class="card" id="card">
+      <div class="bigchar" id="bigchar"></div>
+      <div class="cname" id="cname">Touche 👇</div>
+      <div class="cen" id="cen"></div>
+      <div class="who" id="who"></div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="actions">
+      <button class="btn" id="all">🎵 Toutes les couleurs</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FRIENDS=[
+    {id:"raddy",  name:"Raddy",  color:"#E8484A", eye:"#5a1a1c", cheek:"#C0393B", fr:"Rouge", en:"Red"},
+    {id:"oren",   name:"Oren",   color:"#F39A3E", eye:"#6a3d16", cheek:"#E07C2A", fr:"Orange",en:"Orange"},
+    {id:"simon",  name:"Simon",  color:"#F4CE2E", eye:"#6a5810", cheek:"#DDB81E", fr:"Jaune", en:"Yellow"},
+    {id:"vineria",name:"Vineria",color:"#6DBE5A", eye:"#2a4a24", cheek:"#57A346", fr:"Vert",  en:"Green"},
+    {id:"bloo",   name:"Bloo",   color:"#3B82D6", eye:"#12294a", cheek:"#2A6DC0", fr:"Bleu",  en:"Blue"},
+    {id:"durple", name:"Durple", color:"#7B4FD0", eye:"#2a2450", cheek:"#6539B8", fr:"Violet",en:"Purple"},
+    {id:"pinki",  name:"Pinki",  color:"#F58FBE", eye:"#5a2440", cheek:"#F27DAF", fr:"Rose",  en:"Pink"},
+    {id:"gray",   name:"Gray",   color:"#9AA0AA", eye:"#3a3f47", cheek:"#868C96", fr:"Gris",  en:"Grey"},
+    {id:"brud",   name:"Brud",   color:"#8A5A2B", eye:"#3a2410", cheek:"#734A22", fr:"Marron",en:"Brown"},
+    {id:"black",  name:"Black",  color:"#3A3A42", eye:"#c9c9d2", cheek:"#2A2A32", fr:"Noir",  en:"Black"}
+  ];
+
+  let soundOn=true;
+  const card=document.getElementById("card");
+  const bigchar=document.getElementById("bigchar");
+  const cname=document.getElementById("cname");
+  const cen=document.getElementById("cen");
+  const who=document.getElementById("who");
+  const grid=document.getElementById("grid");
+
+  function blobSVG(c){
+    const light = luminance(c.color) > 0.62;
+    const stroke = light ? ' stroke="#D8DCE4" stroke-width="2"' : '';
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="128" rx="14" ry="8" fill="currentColor"'+stroke+'/><ellipse cx="75" cy="128" rx="14" ry="8" fill="currentColor"'+stroke+'/>'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"'+stroke+'/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".55"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".55"/>'
+      + '<path d="M50 92 Q60 100 70 92" stroke="#2b2430" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
+  }
+  function luminance(hex){ const n=parseInt(hex.slice(1),16); const r=((n>>16)&255)/255,g=((n>>8)&255)/255,b=(n&255)/255;
+    return 0.2126*r+0.7152*g+0.0722*b; }
+  function bgTint(hex){ const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+    r=Math.round(r*0.32); g=Math.round(g*0.32); b=Math.round(b*0.32);
+    return "rgb("+r+","+g+","+b+")"; }
+  function nameColor(c){ return c.fr==="Jaune" ? "#F4CE2E" : (c.fr==="Noir"? "#9a9aa6" : c.color); }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5000;
+    master=ctx.createGain(); master.gain.value=0.5; lp.connect(master); master.connect(ctx.destination); }
+  function blip(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=freq;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.15,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.35); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.4); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en,cb){ if(!soundOn || !("speechSynthesis" in window)){ if(cb)cb(); return; }
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.12; if(enVoice)u2.voice=enVoice;
+      if(cb) u2.onend=cb;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){ if(cb)cb(); } }
+
+  function pick(f, el, silent, cb){
+    card.style.background=bgTint(f.color);
+    bigchar.innerHTML=blobSVG(f);
+    bigchar.classList.remove("pop"); void bigchar.offsetWidth; bigchar.classList.add("pop");
+    cname.textContent=f.fr; cname.style.color=nameColor(f);
+    cen.textContent=f.en; who.textContent=f.name+" est "+f.fr.toLowerCase();
+    blip(300+FRIENDS.indexOf(f)*28);
+    document.querySelectorAll(".pal").forEach(p=>p.classList.remove("on")); if(el) el.classList.add("on");
+    if(!silent) say(f.name+" est "+f.fr, f.name+" is "+f.en, cb); else if(cb) setTimeout(cb,750);
+  }
+
+  FRIENDS.forEach((f,i)=>{
+    const b=document.createElement("button");
+    b.className="pal"; b.id="pal-"+i; b.setAttribute("aria-label",f.name+", "+f.fr);
+    b.innerHTML='<div class="mini">'+blobSVG(f)+'</div><div class="pn">'+f.name+'</div>';
+    b.addEventListener("click",()=>pick(f,b));
+    grid.appendChild(b);
+  });
+
+  let running=false;
+  document.getElementById("all").addEventListener("click",()=>{
+    if(running) return; running=true; let i=0;
+    function next(){ if(i>=FRIENDS.length){ running=false; cname.textContent="Bravo ! 🎉"; cen.textContent=""; who.textContent="";
+        cname.style.color="#FBD46A"; return; }
+      pick(FRIENDS[i], document.getElementById("pal-"+i), false, ()=>{ i++; setTimeout(next,150); }); }
+    next();
+  });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  bigchar.innerHTML=blobSVG({color:"#7B6FB0",eye:"#2a2450",cheek:"#6539B8"});
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

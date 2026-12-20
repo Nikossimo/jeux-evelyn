@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bébé Bloovineri arrive</title>
+<style>
+  :root{ --ink:#5A3A44; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#F4FEFC,#E2F4F2 50%,#D4EAE8);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 10px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+  .now{font-size:clamp(18px,4.8vw,26px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .stage{display:flex;justify-content:center;align-items:flex-end;gap:6px;min-height:200px;}
+  .par{cursor:pointer;border:none;background:none;padding:0;width:clamp(90px,26vw,120px);}
+  .par svg{width:100%;height:auto;display:block;overflow:visible;}
+  .par .nm{font-weight:900;font-size:13px;}
+  .par.done{opacity:.85;}
+  .mid{width:clamp(96px,28vw,130px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:170px;}
+  .heart{width:100%;}
+  .heart svg{width:100%;height:auto;display:block;}
+  .baby{width:86%;}
+  .baby svg{width:100%;height:auto;display:block;overflow:visible;}
+  .baby.pop{animation:pop .6s cubic-bezier(.34,1.5,.5,1);}
+  .baby.wig{animation:wig .5s ease;}
+  .par:focus-visible,.btn:focus-visible{outline:3px solid #F0705A;outline-offset:2px;border-radius:12px;}
+  .spark{position:fixed;pointer-events:none;z-index:20;font-size:18px;}
+  .care{display:none;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0;}
+  .care.show{display:flex;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 14px;font-weight:900;font-size:15px;color:#5A3A44;background:#fff;box-shadow:0 5px 0 rgba(170,110,120,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(170,110,120,.3);}
+  .actions{display:flex;justify-content:center;gap:10px;margin-top:6px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(0);}60%{transform:scale(1.15);}100%{transform:scale(1);}}
+  @keyframes wig{0%,100%{transform:rotate(0);}25%{transform:rotate(-6deg) translateY(-4px);}75%{transform:rotate(6deg) translateY(-4px);}}
+  @media (prefers-reduced-motion: reduce){ .baby.pop,.baby.wig{animation:none;} .spark{display:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Bébé Bloovineri arrive ! 💙💚👶</h1>
+  <p class="subtitle">Touche Bloo puis Vineria pour remplir le cœur magique !</p>
+  <div class="now" id="now">Touche Bloo 💙 et Vineria 💚</div>
+  <div class="stage">
+    <button class="par" id="oren" aria-label="Bloo"></button>
+    <div class="mid" id="mid"></div>
+    <button class="par" id="pinki" aria-label="Vineria"></button>
+  </div>
+  <div class="care" id="care">
+    <button class="btn" data-a="hug">🤗 Câlin</button>
+    <button class="btn" data-a="milk">🍼 Biberon</button>
+    <button class="btn" data-a="sleep">🌙 Berceuse</button>
+  </div>
+  <div class="actions">
+    <button class="btn" id="reset">🔁 Recommencer</button>
+    <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  let o=false,p=false,born=false,asleep=false,soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function parSVG(c,eye,bow){ return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">'
+    +(bow?'<path d="M60 20 L47 12 L47 28 Z" fill="#E85AA0"/><path d="M60 20 L73 12 L73 28 Z" fill="#E85AA0"/><circle cx="60" cy="20" r="4.5" fill="#D0407E"/>':'')
+    +'<ellipse cx="45" cy="130" rx="14" ry="8" fill="'+c+'"/><ellipse cx="75" cy="130" rx="14" ry="8" fill="'+c+'"/>'
+    +'<rect x="24" y="24" width="72" height="100" rx="34" fill="'+c+'"/>'
+    +'<ellipse cx="48" cy="60" rx="12" ry="15" fill="#fff"/><ellipse cx="74" cy="60" rx="12" ry="15" fill="#fff"/>'
+    +'<circle cx="48" cy="63" r="5" fill="'+eye+'"/><circle cx="74" cy="63" r="5" fill="'+eye+'"/><circle cx="46" cy="61" r="1.6" fill="#fff"/><circle cx="72" cy="61" r="1.6" fill="#fff"/>'
+    +'<path d="M50 92 Q60 102 70 92" stroke="'+eye+'" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'; }
+  function heartSVG(){ const L=o?"#3B82D6":"#fff", R=p?"#6DBE5A":"#fff";
+    return '<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="hl"><rect x="0" y="0" width="60" height="110"/></clipPath><clipPath id="hr"><rect x="60" y="0" width="60" height="110"/></clipPath></defs>'
+      +'<path clip-path="url(#hl)" d="M60 100 C10 70 6 34 30 22 C44 15 56 22 60 34 C64 22 76 15 90 22 C114 34 110 70 60 100 Z" fill="'+L+'"/>'
+      +'<path clip-path="url(#hr)" d="M60 100 C10 70 6 34 30 22 C44 15 56 22 60 34 C64 22 76 15 90 22 C114 34 110 70 60 100 Z" fill="'+R+'"/>'
+      +'<path d="M60 100 C10 70 6 34 30 22 C44 15 56 22 60 34 C64 22 76 15 90 22 C114 34 110 70 60 100 Z" fill="none" stroke="#F0B0C0" stroke-width="3"/>'
+      +'<text x="52" y="68" font-size="18">✨</text></svg>'; }
+  function babySVG(){ const c="#2EA0A8", eye="#0e3a40";
+    const eyes=asleep?'<path d="M39 72 q8 6 16 0" stroke="'+eye+'" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M65 72 q8 6 16 0" stroke="'+eye+'" stroke-width="3" fill="none" stroke-linecap="round"/>'
+      :'<ellipse cx="47" cy="72" rx="11" ry="13" fill="#fff"/><ellipse cx="73" cy="72" rx="11" ry="13" fill="#fff"/><circle cx="47" cy="75" r="5.5" fill="'+eye+'"/><circle cx="73" cy="75" r="5.5" fill="'+eye+'"/><circle cx="45" cy="72" r="2" fill="#fff"/><circle cx="71" cy="72" r="2" fill="#fff"/>';
+    return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">'
+      +'<text x="52" y="30" font-size="14">🐚</text>'
+      +'<rect x="26" y="34" width="68" height="86" rx="34" fill="'+c+'"/>'+eyes
+      +'<circle cx="36" cy="92" r="6" fill="#fff" opacity=".35"/><circle cx="84" cy="92" r="6" fill="#fff" opacity=".35"/>'
+      +'<ellipse cx="60" cy="100" rx="9" ry="5" fill="#8FD0F0"/><circle cx="60" cy="100" r="3.5" fill="#fff"/></svg>'; }
+  function renderMid(){ const m=$("mid"); m.innerHTML= born ? '<div class="baby" id="baby">'+babySVG()+'</div><div style="font-weight:900;font-size:14px;color:#1E8A92">Bébé Bloovineri</div>' : '<div class="heart">'+heartSVG()+'</div>'; }
+  function renderPars(){ $("oren").innerHTML=parSVG("#3B82D6","#12294a",false)+'<div class="nm" style="color:#3B82D6">Bloo</div>';
+    $("pinki").innerHTML=parSVG("#6DBE5A","#2a4a24",false)+'<div class="nm" style="color:#3F8A30">Vineria</div>'; }
+
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(type,f0,f1,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const q=ctx.createOscillator(); q.type=type;
+    q.frequency.setValueAtTime(f0,t); q.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    q.connect(g); g.connect(lp); q.start(t); q.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.92; x.pitch=1.12; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.92; y.pitch=1.12; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function sparkle(el,chars){ if(RM()||!el) return; const r=el.getBoundingClientRect();
+    for(let i=0;i<10;i++){ const s=document.createElement("div"); s.className="spark"; s.textContent=chars[i%chars.length];
+      s.style.left=(r.left+r.width/2)+"px"; s.style.top=(r.top+r.height/2)+"px"; document.body.appendChild(s);
+      const a=Math.random()*Math.PI*2,d=30+Math.random()*60; s.animate([{transform:"translate(0,0) scale(0)",opacity:1},{transform:"translate("+Math.cos(a)*d+"px,"+Math.sin(a)*d+"px) scale(1)",opacity:0}],{duration:900,delay:i*35}).onfinish=()=>s.remove(); } }
+
+  function give(who){
+    if(born) return;
+    if(who==="o"&&!o){ o=true; tone("sine",500,700,0.25,0.12); sparkle($("oren"),["💙","✨"]); now.innerHTML="Bloo donne sa couleur bleue 💙<small>Bloo gives blue</small>"; now.style.color="#3B82D6"; say("Bloo donne son bleu !","Bloo gives blue!"); }
+    else if(who==="p"&&!p){ p=true; tone("sine",600,800,0.25,0.12); sparkle($("pinki"),["💚","✨"]); now.innerHTML="Vineria donne sa couleur verte 💚<small>Vineria gives green</small>"; now.style.color="#3F8A30"; say("Vineria donne son vert !","Vineria gives green!"); }
+    renderMid();
+    if(o&&p){ setTimeout(()=>{ born=true; renderMid(); const b=$("baby"); b.classList.add("pop"); sparkle(b,["✨","💕","⭐"]);
+      [523,659,784,1047].forEach((f,i)=>tone("triangle",f,f,0.3,0.12,i*0.1)); tone("sine",700,950,0.2,0.1,0.6);
+      $("care").classList.add("show");
+      now.innerHTML="Coucou bébé Bloovineri ! 👶✨<small>bleu + vert = turquoise · Hello, baby Bloovineri!</small>"; now.style.color="#1E8A92";
+      say("Voici bébé Bloovineri ! Bleu et vert, ça fait turquoise !","Hello, baby Bloovineri!"); },900); }
+  }
+  $("oren").addEventListener("click",()=>give("o"));
+  $("pinki").addEventListener("click",()=>give("p"));
+  document.querySelectorAll("#care .btn").forEach(btn=>btn.addEventListener("click",()=>{
+    const a=btn.dataset.a; asleep=(a==="sleep"); renderMid(); const b=$("baby"); if(!asleep){ b.classList.add("wig"); }
+    if(a==="hug"){ sparkle(b,["💕","💙","💚"]); tone("sine",523,659,0.3,0.1); now.innerHTML="Bloo et Vineria font un câlin à bébé Bloovineri 🤗<small>a big cuddle</small>"; say("Un gros câlin pour bébé Bloovineri !","A big cuddle for baby Bloovineri!"); }
+    if(a==="milk"){ sparkle(b,["🍼"]); tone("sine",300,170,0.3,0.14); now.innerHTML="Glou glou, le biberon ! 🍼<small>bottle time</small>"; say("Glou glou ! Bébé Bloovineri boit son biberon.","Baby Bloovineri drinks the bottle!"); }
+    if(a==="sleep"){ [523,440,392,330].forEach((f,i)=>tone("sine",f,f,0.45,0.1,i*0.4)); now.innerHTML="Chut… bébé Bloovineri fait dodo 😴<small>shh… sleeping</small>"; say("Chut… bébé Bloovineri fait dodo.","Shh… baby Bloovineri is sleeping."); }
+    now.style.color="#3F8A30"; }));
+  $("reset").addEventListener("click",()=>{ o=false;p=false;born=false;asleep=false; $("care").classList.remove("show"); renderMid();
+    now.innerHTML="Touche Bloo 💙 et Vineria 💚"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  renderPars(); renderMid();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

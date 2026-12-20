@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bébé Raddywhiteki arrive</title>
+<style>
+  :root{ --ink:#4A3A64; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFAFC,#FCEEF2 50%,#F4E2EA);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:540px;margin:0 auto;padding:16px 8px 40px;text-align:center;}
+  h1{font-size:clamp(17px,4.2vw,27px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .mid{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:150px;}
+  .heart{width:clamp(120px,34vw,150px);}
+  .heart svg,.baby svg{width:100%;height:auto;display:block;overflow:visible;}
+  .baby{width:clamp(100px,28vw,124px);}
+  .baby.pop{animation:pop .6s cubic-bezier(.34,1.5,.5,1);}
+  .baby.wig{animation:wig .5s ease;}
+  .pars{display:flex;justify-content:center;gap:6px;margin:8px 0;}
+  .par{cursor:pointer;border:none;background:rgba(255,255,255,.6);border-radius:16px;padding:4px;width:clamp(84px,26vw,112px);}
+  .par.given{box-shadow:inset 0 0 0 3px #FBD46A;}
+  .par svg{width:88%;height:auto;display:block;margin:0 auto;overflow:visible;}
+  .par .nm{font-weight:900;font-size:13px;}
+  .par:focus-visible,.btn:focus-visible{outline:3px solid #7B4FD0;outline-offset:2px;}
+  .spark{position:fixed;pointer-events:none;z-index:20;font-size:18px;}
+  .care{display:none;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0;}
+  .care.show{display:flex;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 14px;font-weight:900;font-size:15px;color:#4A3A64;background:#fff;box-shadow:0 5px 0 rgba(130,110,170,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(130,110,170,.3);}
+  .actions{display:flex;justify-content:center;gap:10px;margin-top:6px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(0);}60%{transform:scale(1.15);}100%{transform:scale(1);}}
+  @keyframes wig{0%,100%{transform:rotate(0);}25%{transform:rotate(-6deg) translateY(-4px);}75%{transform:rotate(6deg) translateY(-4px);}}
+  @media (prefers-reduced-motion: reduce){ .baby.pop,.baby.wig{animation:none;} .spark{display:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Bébé Raddywhiteki arrive ! ❤️🩷🤍👶</h1>
+  <p class="subtitle">Touche les 3 copains pour remplir le cœur magique !</p>
+  <div class="now" id="now">Touche Raddy, Pinki et White 👇</div>
+  <div class="mid" id="mid"></div>
+  <div class="pars" id="pars"></div>
+  <div class="care" id="care">
+    <button class="btn" data-a="hug">🤗 Câlin</button>
+    <button class="btn" data-a="milk">🍼 Biberon</button>
+    <button class="btn" data-a="sleep">🌙 Berceuse</button>
+  </div>
+  <div class="actions">
+    <button class="btn" id="reset">🔁 Recommencer</button>
+    <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const P=[
+    {name:"Raddy",c:"#E8484A",eye:"#3a1414",col:"rouge",en:"red",emo:"❤️",bow:false,given:false},
+    {name:"Pinki",c:"#F58FBE",eye:"#5a2440",col:"rose",en:"pink",emo:"🩷",bow:true,given:false},
+    {name:"White",c:"#F2F2F5",eye:"#3a3a44",col:"blanc",en:"white",emo:"🤍",bow:false,given:false}
+  ];
+  let born=false, asleep=false, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function parSVG(p){ return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">'
+    +(p.bow?'<path d="M60 20 L47 12 L47 28 Z" fill="#E85AA0"/><path d="M60 20 L73 12 L73 28 Z" fill="#E85AA0"/><circle cx="60" cy="20" r="4.5" fill="#D0407E"/>':'')
+    +'<rect x="24" y="24" width="72" height="100" rx="34" fill="'+p.c+'"'+(p.c==="#F2F2F5"?' stroke="#D4D6DE" stroke-width="2"':'')+'/>'
+    +'<ellipse cx="48" cy="60" rx="12" ry="15" fill="#fff"/><ellipse cx="74" cy="60" rx="12" ry="15" fill="#fff"/>'
+    +'<circle cx="48" cy="63" r="5" fill="'+p.eye+'"/><circle cx="74" cy="63" r="5" fill="'+p.eye+'"/><circle cx="46" cy="61" r="1.6" fill="#fff"/><circle cx="72" cy="61" r="1.6" fill="#fff"/>'
+    +'<path d="M50 92 Q60 102 70 92" stroke="'+p.eye+'" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'; }
+  const HP="M60 100 C10 70 6 34 30 22 C44 15 56 22 60 34 C64 22 76 15 90 22 C114 34 110 70 60 100 Z";
+  function heartSVG(){ const f=P.map(p=>p.given?(p.c==="#F2F2F5"?"#E4E6EE":p.c):"#fff");
+    return '<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg"><defs>'
+      +'<clipPath id="h1"><rect x="0" y="0" width="40" height="110"/></clipPath><clipPath id="h2"><rect x="40" y="0" width="40" height="110"/></clipPath><clipPath id="h3"><rect x="80" y="0" width="40" height="110"/></clipPath></defs>'
+      +'<path clip-path="url(#h1)" d="'+HP+'" fill="'+f[0]+'"/><path clip-path="url(#h2)" d="'+HP+'" fill="'+f[1]+'"/><path clip-path="url(#h3)" d="'+HP+'" fill="'+f[2]+'"/>'
+      +'<path d="'+HP+'" fill="none" stroke="#D8C8E8" stroke-width="3"/><text x="52" y="68" font-size="18">✨</text></svg>'; }
+  function babySVG(){ const c="#F7B0C0", eye="#5a1e2e";
+    const eyes=asleep?'<path d="M39 72 q8 6 16 0" stroke="'+eye+'" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M65 72 q8 6 16 0" stroke="'+eye+'" stroke-width="3" fill="none" stroke-linecap="round"/>'
+      :'<ellipse cx="47" cy="72" rx="11" ry="13" fill="#fff"/><ellipse cx="73" cy="72" rx="11" ry="13" fill="#fff"/><circle cx="47" cy="75" r="5.5" fill="'+eye+'"/><circle cx="73" cy="75" r="5.5" fill="'+eye+'"/><circle cx="45" cy="72" r="2" fill="#fff"/><circle cx="71" cy="72" r="2" fill="#fff"/>';
+    return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">'
+      +'<text x="52" y="30" font-size="14">🍬</text>'
+      +'<rect x="26" y="34" width="68" height="86" rx="34" fill="'+c+'"/>'+eyes
+      +'<circle cx="36" cy="92" r="6" fill="#fff" opacity=".35"/><circle cx="84" cy="92" r="6" fill="#fff" opacity=".35"/>'
+      +'<ellipse cx="60" cy="100" rx="9" ry="5" fill="#8FD0F0"/><circle cx="60" cy="100" r="3.5" fill="#fff"/></svg>'; }
+  function renderMid(){ $("mid").innerHTML= born ? '<div class="baby" id="baby">'+babySVG()+'</div><div style="font-weight:900;font-size:14px;color:#E0607A">Bébé Raddywhiteki</div>' : '<div class="heart">'+heartSVG()+'</div>'; }
+  function renderPars(){ const box=$("pars"); box.innerHTML="";
+    P.forEach(p=>{ const b=document.createElement("button"); b.className="par"+(p.given?" given":""); b.setAttribute("aria-label",p.name);
+      b.innerHTML=parSVG(p)+'<div class="nm" style="color:'+(p.c==="#F2F2F5"?"#8A8E9A":p.c)+'">'+p.name+'</div>'; b.addEventListener("click",()=>give(p,b)); box.appendChild(b); }); }
+
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(type,f0,f1,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const q=ctx.createOscillator(); q.type=type;
+    q.frequency.setValueAtTime(f0,t); q.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    q.connect(g); g.connect(lp); q.start(t); q.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.92; x.pitch=1.12; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.92; y.pitch=1.12; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function sparkle(el,chars){ if(RM()||!el) return; const r=el.getBoundingClientRect();
+    for(let i=0;i<10;i++){ const s=document.createElement("div"); s.className="spark"; s.textContent=chars[i%chars.length];
+      s.style.left=(r.left+r.width/2)+"px"; s.style.top=(r.top+r.height/2)+"px"; document.body.appendChild(s);
+      const a=Math.random()*Math.PI*2,d=30+Math.random()*60; s.animate([{transform:"translate(0,0) scale(0)",opacity:1},{transform:"translate("+Math.cos(a)*d+"px,"+Math.sin(a)*d+"px) scale(1)",opacity:0}],{duration:900,delay:i*35}).onfinish=()=>s.remove(); } }
+
+  function give(p,el){
+    if(born||p.given) return;
+    p.given=true; sparkle(el,[p.emo,"✨"]); tone("sine",500+P.indexOf(p)*100,700+P.indexOf(p)*100,0.25,0.12);
+    now.innerHTML=p.name+" donne sa couleur "+p.col+" "+p.emo+"<small>"+p.name+" gives "+p.en+"</small>"; now.style.color=(p.c==="#F2F2F5"?"#8A8E9A":(p.c==="#F4CE2E"?"#B89A10":p.c));
+    say(p.name+" donne son "+p.col+" !", p.name+" gives "+p.en+"!");
+    renderPars(); renderMid();
+    if(P.every(x=>x.given)){ setTimeout(()=>{ born=true; renderMid(); const b=$("baby"); b.classList.add("pop"); sparkle(b,["✨","💕","⭐"]);
+      [523,659,784,1047].forEach((f,i)=>tone("triangle",f,f,0.3,0.12,i*0.1)); tone("sine",700,950,0.2,0.1,0.6);
+      $("care").classList.add("show");
+      now.innerHTML="Coucou bébé Raddywhiteki ! 👶✨<small>rouge + rose + blanc = rose bonbon · Hello, baby Raddywhiteki!</small>"; now.style.color="#E0607A";
+      say("Voici bébé Raddywhiteki ! Rouge, rose et blanc, ça fait rose bonbon !","Hello, baby Raddywhiteki!"); },900); }
+  }
+  document.querySelectorAll("#care .btn").forEach(btn=>btn.addEventListener("click",()=>{
+    const a=btn.dataset.a; asleep=(a==="sleep"); renderMid(); const b=$("baby"); if(!asleep) b.classList.add("wig");
+    if(a==="hug"){ sparkle(b,["💕","❤️","🩷","🤍"]); tone("sine",523,659,0.3,0.1); now.innerHTML="Raddy, Pinki et White font un câlin au bébé 🤗<small>a big group cuddle</small>"; say("Un gros câlin tous ensemble !","A big group cuddle!"); }
+    if(a==="milk"){ sparkle(b,["🍼"]); tone("sine",300,170,0.3,0.14); now.innerHTML="Glou glou, le biberon ! 🍼<small>bottle time</small>"; say("Glou glou ! Le bébé boit son biberon.","The baby drinks the bottle!"); }
+    if(a==="sleep"){ [523,440,392,330].forEach((f,i)=>tone("sine",f,f,0.45,0.1,i*0.4)); now.innerHTML="Chut… le bébé fait dodo 😴<small>shh… sleeping</small>"; say("Chut… le bébé fait dodo.","Shh… the baby is sleeping."); }
+    now.style.color="#E0607A"; }));
+  $("reset").addEventListener("click",()=>{ P.forEach(p=>p.given=false); born=false; asleep=false; $("care").classList.remove("show"); renderPars(); renderMid();
+    now.innerHTML="Touche Raddy, Pinki et White 👇"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  renderPars(); renderMid();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Trempe et lèche : fraise et pastèque</title>
+<style>
+  :root{ --ink:#3A2A4E; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(90deg,#EAF6E4 0%,#EAF6E4 50%,#FBEAEE 50%,#FBEAEE 100%);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:480px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(16px,4.4vw,23px);font-weight:900;min-height:1.15em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,14px);font-weight:800;opacity:.7;}
+  .hand{height:170px;display:flex;justify-content:center;align-items:flex-end;}
+  .hand svg{width:90px;height:auto;display:block;overflow:visible;}
+  .lbl{font-weight:900;font-size:14px;margin:8px 0 4px;}
+  .row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+  .pick{cursor:pointer;border:none;border-radius:18px;padding:8px 14px;background:#fff;box-shadow:0 4px 0 rgba(90,80,130,.25);font-weight:900;font-size:13px;color:#3A2A4E;display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .pick.on{box-shadow:inset 0 0 0 3px #7B4FD0,0 4px 0 rgba(90,80,130,.25);}
+  .pick:disabled{opacity:.45;}
+  .pick svg{width:46px;height:auto;display:block;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 14px;font-weight:900;font-size:15px;color:#3A2A4E;background:#fff;box-shadow:0 5px 0 rgba(90,80,130,.3);}
+  .btn:disabled{opacity:.45;}
+  .btn:active,.pick:active{transform:translateY(3px);}
+  .pick:focus-visible,.btn:focus-visible{outline:3px solid #7B4FD0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Trempe et lèche : fraise et pastèque 🍓🍉</h1>
+  <div class="now" id="now">1) Choisis un bâtonnet 👇<small>Pick a candy stick</small></div>
+  <div class="hand" id="hand"></div>
+  <div class="lbl">1) Le bâtonnet</div><div class="row" id="sticks"></div>
+  <div class="lbl">2) Le gel</div><div class="row" id="dips"></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="lick" disabled>👅 Lécher</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const F={b:{fr:"pastèque",en:"watermelon",c:"#4FA84A",l:"#F7A0B0",e:"🍉"},r:{fr:"fraise",en:"strawberry",c:"#E8304A",l:"#F7A6B8",e:"🍓"}};
+  const left={b:100,r:100};
+  let stick=null, dip=null, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  function stickSVG(k,len,coat){ const f=F[k]; const h=20+len*1.1;
+    return '<svg viewBox="0 0 60 160" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="'+(150-h)+'" width="20" height="'+h+'" rx="10" fill="'+f.c+'"/>'
+      +'<rect x="24" y="'+(156-h)+'" width="4" height="'+(h-12)+'" rx="2" fill="#fff" opacity=".4"/>'
+      +(coat?'<rect x="16" y="'+(150-h-4)+'" width="28" height="'+Math.min(46,h*0.5)+'" rx="12" fill="'+F[coat].l+'" opacity=".95"/><circle cx="24" cy="'+(150-h+8)+'" r="3" fill="#fff" opacity=".8"/>':'')
+      +'<rect x="16" y="140" width="28" height="18" rx="5" fill="#fff" stroke="#C8C4D8" stroke-width="2"/></svg>'; }
+  function potSVG(k){ const f=F[k]; return '<svg viewBox="0 0 60 50" xmlns="http://www.w3.org/2000/svg"><path d="M8 14 L52 14 L48 46 L12 46 Z" fill="#fff" stroke="#C8C4D8" stroke-width="2"/><ellipse cx="30" cy="16" rx="21" ry="6" fill="'+f.l+'"/><circle cx="22" cy="15" r="2" fill="#fff"/></svg>'; }
+  function render(){ $("hand").innerHTML=stick?stickSVG(stick,left[stick],dip):'';
+    const sb=$("sticks"); sb.innerHTML=""; ["b","r"].forEach(k=>{ const b=document.createElement("button"); b.className="pick"+(stick===k?" on":""); b.disabled=left[k]<=0; b.setAttribute("aria-label","Bâtonnet "+F[k].fr);
+      b.innerHTML=stickSVG(k,left[k],null)+F[k].e+" "+F[k].fr; b.addEventListener("click",()=>{ stick=k; dip=null; render(); tone(600,800,0.12,0.08); now.innerHTML="Bâtonnet "+F[k].fr+" ! "+F[k].e+"<small>2) trempe-le dans un gel 👇 · "+F[k].en+" stick</small>"; now.style.color=F[k].c; say("Bâtonnet "+F[k].fr+" !", F[k].en+" stick!"); }); sb.appendChild(b); });
+    const db=$("dips"); db.innerHTML=""; ["b","r"].forEach(k=>{ const b=document.createElement("button"); b.className="pick"+(dip===k?" on":""); b.disabled=!stick; b.setAttribute("aria-label","Gel "+F[k].fr);
+      b.innerHTML=potSVG(k)+"gel "+F[k].fr; b.addEventListener("click",()=>{ dip=k; render(); splosh(); now.innerHTML="Trempé dans le gel "+F[k].fr+" ! "+F[k].e+"<small>dipped in "+F[k].en+" gel · lèche 👅</small>"; now.style.color=F[k].c; say("On trempe dans le gel "+F[k].fr+" !","Dip in "+F[k].en+" gel!"); }); db.appendChild(b); });
+    $("lick").disabled=!(stick&&dip); }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(f1,40),t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  const splosh=()=>{ tone(260,120,0.25,0.14); tone(500,300,0.15,0.06,0.1); };
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.95; x.pitch=1.15; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.95; y.pitch=1.15; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  $("lick").addEventListener("click",()=>{ const s=F[stick], d=F[dip]; [0,0.22].forEach(t=>tone(500,300,0.18,0.05,t,"triangle")); left[stick]-=20;
+    const combo=stick===dip?("Tout "+s.fr+" !"):(s.fr.charAt(0).toUpperCase()+s.fr.slice(1)+" et "+d.fr+" ensemble !");
+    now.innerHTML="Slurp ! "+combo+" 😋<small>"+(stick===dip?"All "+s.en+"!":s.en+" + "+d.en+"!")+"</small>"; now.style.color="var(--ink)"; say("Slurp ! "+combo+" Miam !", stick===dip?"All "+s.en+"!":s.en+" and "+d.en+"!");
+    dip=null; if(left[stick]<=0) stick=null;
+    if(left.b<=0&&left.r<=0){ left.b=100; left.r=100; setTimeout(()=>{ [523,659,784,1047].forEach((f,i)=>tone(f,f,0.25,0.1,i*0.1,"triangle")); now.innerHTML="Les deux bâtonnets sont finis ! Nouveau duo ! 🎉<small>A new duo!</small>"; say("Les deux sont finis ! Voilà un nouveau duo !","A new duo!"); render(); },1200); }
+    render(); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

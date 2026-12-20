@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>La chanson des couleurs · The Color Song</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#4a3a5a;
+    background:linear-gradient(170deg,#fff4fa,#eef6ff);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffe0;font-size:23px;box-shadow:0 4px 0 #e8c8dc;flex:none}
+  #count{margin-left:auto;background:#ffffffe0;border-radius:24px;padding:6px 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #e8c8dc;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:86px;box-shadow:0 3px 0 #e8c8dc;display:flex;flex-direction:column;justify-content:center}
+  #fr{font-size:clamp(16px,4.3vw,24px);font-weight:900}
+  #en{font-size:clamp(12px,3.2vw,18px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  #card{position:absolute;left:50%;top:4%;width:min(46%,190px);aspect-ratio:1;transform:translateX(-50%);background:#fff;border-radius:30px;box-shadow:0 6px 0 #e8c8dc;display:flex;align-items:center;justify-content:center}
+  #obj{font-size:min(28vw,120px);line-height:1;transition:filter .6s}
+  #obj svg{width:min(34vw,140px);display:block}
+  #obj.grey{filter:grayscale(1) brightness(1.25) contrast(.6)}
+  #bun{position:absolute;left:2%;top:6%;width:min(26%,110px)}
+  #bun svg{width:100%;display:block;overflow:visible}
+  #notes{position:absolute;right:4%;top:8%;font-size:30px;opacity:0}
+  #pal{position:absolute;left:3%;right:3%;bottom:3%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .pot{height:clamp(52px,12vw,66px);border-radius:16px;border:4px solid #fff;box-shadow:0 4px 0 #0002;display:flex;align-items:flex-end;justify-content:center;font-weight:800;font-size:12px;padding-bottom:3px;cursor:pointer;color:#fff;text-shadow:0 1px 2px #0006}
+  .pot.light{color:#4a3a5a;text-shadow:none}
+  .pot.done{opacity:.35}
+  .pot.glow{animation:gl .7s ease-in-out 4}@keyframes gl{50%{transform:scale(1.12)}}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:44%;transform:translateX(-50%);background:#ff7fa6;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #d9507a;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🎨 0 / 11</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="bun"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path id="smile" d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse id="sing" cx="70" cy="110" rx="7" ry="8" fill="#7a3d3d" opacity="0"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      </svg></div><div id="notes">🎵</div>
+    <div id="card"><div id="obj" class="grey"></div></div>
+    <div id="pal"></div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const I=[["#3d6fe0", "bleu", "blue", "le tracteur bleu", "tractor", "🚜"], ["#ef3b3b", "rouge", "red", "la tomate rouge", "tomato", "🍅"], ["#ffd84a", "jaune", "yellow", "le soleil jaune", "sun", "☀️"], ["#5ac85a", "vert", "green", "l'herbe verte", "grass", "🌿"], ["#ff8c1a", "orange", "orange", "la carotte orange", "carrot", "🥕"], ["#9b5de5", "violet", "purple", "l'aubergine violette", "eggplants", "🍆"], ["#8a5a3c", "marron", "brown", "le capybara marron", "capybara", "CAPY"], ["#2a2730", "noir", "black", "la panthère noire", "panther", "🐈‍⬛"], ["#ffffff", "blanc", "white", "la barbe à papa blanche", "cotton candy", "COTTON"], ["#ff8fc0", "rose", "pink", "le flamant rose", "flamingo", "🦩"], ["#9aa3ad", "gris", "gray", "le rhinocéros gris", "rhinoceros", "🦏"]];const ART={CAPY:`<svg viewBox="0 0 100 80"><ellipse cx="52" cy="48" rx="38" ry="24" fill="#a0703c"/><rect x="74" y="22" width="22" height="30" rx="10" fill="#a0703c"/><circle cx="76" cy="22" r="5" fill="#8a5a2a"/><circle cx="88" cy="30" r="2.5" fill="#2a1a10"/><ellipse cx="94" cy="42" rx="4" ry="3" fill="#5a3a1a"/><rect x="24" y="64" width="9" height="14" rx="3" fill="#8a5a2a"/><rect x="66" y="64" width="9" height="14" rx="3" fill="#8a5a2a"/><path d="M60 30 q-6 -12 2 -18 q4 8 -2 18z" fill="#ffb84d"/></svg>`,COTTON:`<svg viewBox="0 0 100 100"><rect x="47" y="56" width="6" height="42" rx="3" fill="#e8c48a"/><g fill="#ffffff" stroke="#e8e0ea" stroke-width="2"><circle cx="50" cy="34" r="22"/><circle cx="30" cy="40" r="15"/><circle cx="70" cy="40" r="15"/><circle cx="40" cy="20" r="13"/><circle cx="62" cy="20" r="13"/><circle cx="50" cy="52" r="13"/></g></svg>`};
+let soundOn=true,line=['',''],ac=null,k=0,state='pick',busy=false,idleT=null,miss=0;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+/* petite mélodie originale : 3 notes qui montent puis une note longue, deux fois */
+function jingle(){const m=[[523,.25],[587,.25],[659,.25],[784,.6],[523,.25],[587,.25],[659,.25],[523,.7]];let t=0;m.forEach(([f,d])=>{tone(f,d*.95,'triangle',.09,t);tone(f/2,d*.95,'sine',.04,t);t+=d;});return t;}
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en,rate=.95){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=rate;u.pitch=1.25;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en,rate){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en,rate);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=50+Math.random()*80;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1100}).onfinish=()=>s.remove();}}
+/* ---------- pots de peinture (mélangés) ---------- */
+const order=I.map((_,i)=>i).sort(()=>Math.random()-.5);
+order.forEach(i=>{const [c,fr,en]=I[i],p=document.createElement('button');p.className='pot'+(['#ffffff','#ffd84a'].includes(c)?' light':'');p.dataset.i=i;p.style.background=c;
+  if(c==='#ffffff')p.style.borderColor='#e8e0ea';p.innerHTML=`${fr}`;p.onclick=()=>{unlock();clearHint();idle();pick(i,p);};$('pal').appendChild(p);});
+function showObj(){const [c,fr,en,ob,oen,e]=I[k],o=$('obj');o.className='grey';o.innerHTML=ART[e]||e;miss=0;
+  if(!RM)$('card').animate([{transform:'translateX(-50%) scale(0)'},{transform:'translateX(-50%) scale(1.08)'},{transform:'translateX(-50%) scale(1)'}],{duration:400});
+  talk(`De quelle couleur est ${ob.replace(/ (bleu|rouge|jaune|verte|orange|violette|marron|noire|blanche|rose|gris)$/,'')} ?`,`What color is the ${oen}?`);setTimeout(hint,3000);}
+function pick(i,p){if(state!=='pick'||busy)return;const [c,fr,en,ob,oen,e]=I[k];
+  if(i!==k){miss++;tone(330,.15,'sine',.08,0,280);const [,wfr,wen]=I[i];talk(`Ça, c'est ${wfr}. Essaie encore !`,`That's ${wen}. Try again!`);if(miss>=2)$('pal').querySelector(`.pot[data-i="${k}"]`).classList.add('glow');return;}
+  busy=true;p.classList.add('done');p.classList.remove('glow');$('obj').className='';const r=rel($('card'));burst(r.x,r.y,['🎨','✨',e.length<3?e:'⭐'],12);
+  $('count').textContent=`🎨 ${k+1} / 11`;sing();}
+function sing(){const [c,fr,en,ob,oen,e]=I[k];const s=$('sing'),sm=$('smile');s.setAttribute('opacity',1);sm.setAttribute('opacity',0);
+  $('notes').style.opacity=1;if(!RM){$('notes').animate([{transform:'translateY(0) rotate(-10deg)'},{transform:'translateY(-14px) rotate(10deg)'}],{duration:400,iterations:8,direction:'alternate'});
+  $('bun').animate([{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'}],{duration:400,iterations:8,direction:'alternate'});}
+  const t=jingle();
+  setTimeout(()=>talk(`${fr[0].toUpperCase()+fr.slice(1)}, ${fr}, ${fr}, ${ob} ! ${fr[0].toUpperCase()+fr.slice(1)}, ${fr}, ${fr}, ${ob} !`,`${en[0].toUpperCase()+en.slice(1)}, ${en}, ${en} ${oen}! ${en[0].toUpperCase()+en.slice(1)}, ${en}, ${en} ${oen}!`,1.05),t*1000);
+  setTimeout(()=>{s.setAttribute('opacity',0);sm.setAttribute('opacity',1);$('notes').style.opacity=0;busy=false;k++;
+    if(k<I.length)showObj();else finish();},t*1000+(RM?2500:9000));}
+function finish(){state='end';const r=rel($('card'));for(let q=0;q<3;q++)setTimeout(()=>burst(r.x,r.y,['🚜','🍅','☀️','🌿','🥕','🍆','🦩','🦏','🎵'],14),q*350);
+  $('obj').innerHTML='🌈';jingle();
+  talk('Bravo Evelyn ! Bleu, rouge, jaune, vert, orange, violet, marron, noir, blanc, rose et gris ! Toutes les couleurs de la chanson !','Well done, Evelyn! Blue, red, yellow, green, orange, purple, brown, black, white, pink and gray! All the colors of the song!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},4500);}
+function start(){k=0;state='pick';busy=false;$('go').style.display='none';$('count').textContent='🎨 0 / 11';document.querySelectorAll('.pot').forEach(p=>p.classList.remove('done','glow'));
+  talk('La chanson des couleurs avec Lapine rose ! Touche la bonne couleur de peinture, et Lapine rose chante !','The color song with Pink Bunny! Tap the right paint color, and Pink Bunny sings!');setTimeout(showObj,RM?500:4500);}
+/* ---------- main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,8000);}
+function hint(){clearHint();if(state!=='pick'||busy||k>=I.length)return;const p=$('pal').querySelector(`.pot[data-i="${k}"]`);const r=rel(p),h=$('hand');p.classList.add('glow');
+  h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:900,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

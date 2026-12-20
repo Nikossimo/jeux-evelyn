@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Glace magique — mélange des couleurs</title>
+<style>
+  :root{
+    --bg1:#FFF6FB; --bg2:#F0F6FB; --ink:#4B4660; --cream:#FFFFFF;
+    --shadow:0 10px 24px rgba(90,80,120,.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 500px at 50% -8%,#FFFFFF,var(--bg1) 45%,var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:16px 16px 40px;text-align:center;}
+  h1{font-size:clamp(21px,5.4vw,34px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 8px;}
+
+  .top{display:flex;align-items:flex-end;justify-content:center;gap:18px;min-height:220px;}
+  .cone{width:clamp(120px,34vw,160px);}
+  .cone svg{width:100%;height:auto;display:block;}
+  .scoop-anim{animation:plop .4s ease;}
+  .preview{display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .pball{width:clamp(56px,16vw,72px);height:clamp(56px,16vw,72px);border-radius:50%;
+    box-shadow:inset -5px -6px 0 rgba(0,0,0,.10),0 5px 10px rgba(0,0,0,.15);transition:background .3s ease;
+    border:3px dashed rgba(120,110,150,.4);}
+  .plabel{font-size:12px;font-weight:800;opacity:.7;}
+
+  .now{font-size:clamp(20px,5.4vw,27px);font-weight:900;min-height:1.3em;margin:6px 0 2px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .recipe{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px;}
+  .chip{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.05);border-radius:14px;padding:5px 11px;font-weight:800;font-size:14px;}
+  .chip .dot{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08);}
+  .chip.zero{opacity:.4;}
+
+  .paints{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 12px;}
+  @media(max-width:440px){ .paints{grid-template-columns:repeat(2,1fr);} }
+  .paint{border:none;cursor:pointer;border-radius:18px;padding:10px 6px 8px;background:var(--cream);
+    box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);
+    transition:transform .1s ease;}
+  .paint:active{transform:scale(.93);}
+  .paint:focus-visible,.btn:focus-visible,.pose:focus-visible{outline:3px solid #C69BE6;outline-offset:2px;}
+  .paint .blob{width:clamp(34px,9vw,44px);height:clamp(34px,9vw,44px);border-radius:50%;
+    box-shadow:inset -4px -5px 0 rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.18);}
+  .paint .lbl{font-weight:800;font-size:clamp(12px,3.2vw,15px);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;}
+  .pose{border:none;cursor:pointer;border-radius:18px;padding:13px 22px;font-weight:900;font-size:clamp(15px,4.2vw,19px);
+    color:#5a4520;background:#FBD46A;box-shadow:0 6px 0 rgba(90,80,120,.2);transition:transform .1s ease, box-shadow .1s ease;}
+  .pose:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(90,80,120,.2);}
+  .pose:disabled{opacity:.5;}
+  .btn{border:none;cursor:pointer;border-radius:16px;padding:11px 14px;font-weight:800;font-size:14px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,80,120,.16);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(90,80,120,.16);}
+
+  footer{margin-top:20px;font-size:14px;opacity:.62;font-weight:700;}
+
+  @keyframes plop{0%{transform:translateY(-14px) scale(.7);opacity:.5;}60%{transform:translateY(0) scale(1.08);}100%{transform:translateY(0) scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .paint{transition:none;} .scoop-anim{animation:none;} .pball{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Glace magique des couleurs 🎨🍨</h1>
+    <p class="subtitle">Mélange une couleur, puis pose ta boule sur le cornet !</p>
+
+    <div class="top">
+      <div class="cone" id="cone" aria-hidden="true"></div>
+      <div class="preview">
+        <div class="pball" id="pball" style="background:rgba(255,255,255,.4)"></div>
+        <div class="plabel">prochaine boule</div>
+      </div>
+    </div>
+
+    <div class="now" id="now">Mélange une couleur 👇</div>
+
+    <div class="recipe" id="recipe"></div>
+
+    <div class="paints" id="paints"></div>
+
+    <div class="actions">
+      <button class="pose" id="pose" disabled>🍨 Poser la boule</button>
+      <button class="btn" id="undoMix">↩︎ Annuler</button>
+      <button class="btn" id="emptyMix">🫗 Vider</button>
+      <button class="btn" id="newCone">🔁 Nouveau cornet</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const PAINTS=[
+    {id:"rouge",name:"Rouge",css:"#E23B3B",prim:"r",freq:262},
+    {id:"jaune",name:"Jaune",css:"#F4CE2E",prim:"y",freq:330},
+    {id:"bleu", name:"Bleu", css:"#3B6FD6",prim:"b",freq:392},
+    {id:"blanc",name:"Blanc",css:"#FFFFFF",prim:"w",freq:523},
+  ];
+  const mix={r:0,y:0,b:0,w:0};
+  const history=[];
+  let stack=[], soundOn=true, justAdded=false;
+  const MAX=5;
+
+  const cone=document.getElementById("cone");
+  const pball=document.getElementById("pball");
+  const now=document.getElementById("now");
+  const recipe=document.getElementById("recipe");
+  const poseBtn=document.getElementById("pose");
+
+  /* mélange RYB */
+  const C={"000":[1,1,1],"100":[0.89,0.23,0.23],"010":[0.96,0.81,0.18],"001":[0.16,0.37,0.72],
+    "110":[0.95,0.55,0.15],"101":[0.55,0.20,0.60],"011":[0.16,0.66,0.35],"111":[0.22,0.16,0.12]};
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  function ryb2rgb(r,y,b){ const o=[0,0,0];
+    for(let i=0;i<3;i++){ const x0=lerp(lerp(C["000"][i],C["001"][i],b),lerp(C["010"][i],C["011"][i],b),y);
+      const x1=lerp(lerp(C["100"][i],C["101"][i],b),lerp(C["110"][i],C["111"][i],b),y); o[i]=lerp(x0,x1,r); }
+    return o.map(v=>Math.round(Math.max(0,Math.min(1,v))*255)); }
+  function currentColor(){
+    const m=Math.max(mix.r,mix.y,mix.b);
+    let rgb = m===0 ? null : ryb2rgb(mix.r/m,mix.y/m,mix.b/m);
+    if(m===0 && mix.w>0) rgb=[255,255,255];
+    if(rgb && mix.w>0){ const total=mix.r+mix.y+mix.b; const w=mix.w/(mix.w+Math.max(total,1))*0.9; rgb=rgb.map(v=>Math.round(lerp(v,255,w))); }
+    return rgb;
+  }
+  const NAMES=[["Rouge","Red",[220,50,50]],["Orange","Orange",[240,140,40]],["Jaune","Yellow",[245,215,60]],
+    ["Vert","Green",[60,170,90]],["Vert clair","Light green",[150,210,130]],["Bleu","Blue",[55,100,205]],
+    ["Bleu clair","Light blue",[130,175,230]],["Turquoise","Turquoise",[60,190,185]],["Violet","Purple",[140,75,175]],
+    ["Rose","Pink",[240,150,190]],["Marron","Brown",[130,85,45]],["Gris","Grey",[155,150,160]],
+    ["Blanc","White",[248,248,248]],["Noir","Black",[45,40,45]]];
+  function nameOf(rgb){ let best=NAMES[0],bd=Infinity; for(const n of NAMES){ const d=(rgb[0]-n[2][0])**2+(rgb[1]-n[2][1])**2+(rgb[2]-n[2][2])**2; if(d<bd){bd=d;best=n;} } return best; }
+
+  function renderCone(){
+    const R=22, spacing=27, cx=60, coneTopY=200, h=230;
+    let svg='<svg viewBox="0 0 120 '+h+'" xmlns="http://www.w3.org/2000/svg">';
+    svg+='<path d="M42 '+coneTopY+' L78 '+coneTopY+' L60 '+(h-4)+' Z" fill="#E3A857"/>';
+    svg+='<path d="M46 '+(coneTopY+6)+' L74 '+(coneTopY+6)+' M50 '+(coneTopY+22)+' L70 '+(coneTopY+22)+'" stroke="#C68A3E" stroke-width="2" opacity=".6"/>';
+    stack.forEach((f,i)=>{
+      const cy=coneTopY - i*spacing - 4;
+      const isTop=(i===stack.length-1);
+      svg+='<g class="'+(isTop&&justAdded?'scoop-anim':'')+'" style="transform-box:fill-box;transform-origin:'+cx+'px '+cy+'px;">';
+      svg+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="'+f.css+'"/>';
+      svg+='<ellipse cx="'+(cx-6)+'" cy="'+(cy-7)+'" rx="6" ry="4" fill="#fff" opacity=".35"/>';
+      svg+='</g>';
+    });
+    svg+='</svg>';
+    cone.innerHTML=svg; justAdded=false;
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5000;
+    master=ctx.createGain(); master.gain.value=0.7; lp.connect(master); master.connect(ctx.destination); }
+  function boop(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="triangle";
+    o.frequency.setValueAtTime(freq*0.7,t); o.frequency.exponentialRampToValueAtTime(freq,t+0.08);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.2,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.4); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.45); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.9; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.9; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function renderMix(){
+    const rgb=currentColor();
+    if(!rgb){ pball.style.background="rgba(255,255,255,.4)"; now.innerHTML="Mélange une couleur 👇"; now.style.color="var(--ink)"; poseBtn.disabled=true; }
+    else { const css="rgb("+rgb[0]+","+rgb[1]+","+rgb[2]+")"; pball.style.background=css;
+      const nm=nameOf(rgb); now.innerHTML="Boule "+nm[0]+" · "+nm[1]+"<small>pose-la sur le cornet 🍨</small>"; now.style.color=css; poseBtn.disabled=false; }
+    recipe.innerHTML=PAINTS.map(p=>{ const c=mix[p.prim];
+      return '<span class="chip'+(c===0?' zero':'')+'"><span class="dot" style="background:'+p.css+'"></span>'+p.name+' '+c+'</span>'; }).join("");
+  }
+  function addPaint(p){ mix[p.prim]++; history.push(p.prim); boop(p.freq); renderMix(); }
+
+  function pose(){
+    const rgb=currentColor(); if(!rgb) return;
+    if(stack.length>=MAX){ now.innerHTML="Quelle grande glace ! 🍦<small>le cornet est plein 😄</small>"; now.style.color="#E05a8a"; return; }
+    const css="rgb("+rgb[0]+","+rgb[1]+","+rgb[2]+")"; const nm=nameOf(rgb);
+    stack.push({css:css, fr:nm[0], en:nm[1]}); justAdded=true; renderCone();
+    boop(523); say("Boule "+nm[0], nm[1]+" scoop");
+    now.innerHTML="Une boule "+nm[0]+" ! · "+nm[1]+"<small>encore une autre couleur ? 🎨</small>"; now.style.color=css;
+    // vider le mélange pour la prochaine boule
+    mix.r=mix.y=mix.b=mix.w=0; history.length=0; renderMix();
+  }
+
+  const paintsBox=document.getElementById("paints");
+  PAINTS.forEach(p=>{
+    const b=document.createElement("button");
+    b.className="paint"; b.setAttribute("aria-label","Ajouter "+p.name);
+    const border = p.id==="blanc" ? "border:2px solid #E6E0F0;" : "";
+    b.innerHTML='<span class="blob" style="background:'+p.css+';'+border+'"></span><span class="lbl">'+p.name+'</span>';
+    b.addEventListener("click",()=>addPaint(p));
+    paintsBox.appendChild(b);
+  });
+  document.getElementById("pose").addEventListener("click",pose);
+  document.getElementById("undoMix").addEventListener("click",()=>{ const last=history.pop(); if(last){ mix[last]=Math.max(0,mix[last]-1); renderMix(); } });
+  document.getElementById("emptyMix").addEventListener("click",()=>{ mix.r=mix.y=mix.b=mix.w=0; history.length=0; renderMix(); });
+  document.getElementById("newCone").addEventListener("click",()=>{ stack=[]; renderCone();
+    mix.r=mix.y=mix.b=mix.w=0; history.length=0; renderMix();
+    now.textContent="Mélange une couleur 👇"; now.style.color="var(--ink)"; });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderCone(); renderMix();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

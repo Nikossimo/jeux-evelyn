@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les Mimous de l'énergie</title>
+<style>
+  :root{ --ink:#4A3A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#F4EEFF,#FFF6EE);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .stage{width:min(70vw,240px);margin:0 auto;cursor:pointer;border:none;background:none;padding:0;}
+  .stage svg{width:100%;height:auto;display:block;}
+  .stage.shake svg{animation:shake .5s ease;}
+  .stage.pop svg{animation:pop .6s cubic-bezier(.34,1.5,.5,1);}
+  .shelf{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:420px;margin:12px auto 0;}
+  .sp{border-radius:14px;background:rgba(255,255,255,.7);padding:2px;font-size:10px;font-weight:800;min-height:70px;cursor:pointer;border:none;color:var(--ink);}
+  .sp svg{width:100%;height:auto;display:block;}
+  .sp.empty{opacity:.35;cursor:default;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(120,90,160,.3);}
+  .btn:active{transform:translateY(3px);} .btn:disabled{opacity:.4;}
+  .btn:focus-visible,.stage:focus-visible,.sp:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+  @keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion: reduce){ .stage.shake svg,.stage.pop svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les Mimous de l'énergie 📦✨</h1>
+  <div class="now" id="now">Touche la boîte surprise !<small>Tap the blind box!</small></div>
+  <button class="stage" id="stage" aria-label="Boîte surprise"></button>
+  <div class="row"><button class="btn" id="next">📦 Nouvelle boîte</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <div class="shelf" id="shelf"></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  // Original fuzzy monsters ("Mimous"), one per energy colour
+  const M=[
+    {c:"#F4CE2E",col:"jaune",en:"yellow",fr:"la joie",fe:"happiness",e:"😄"},
+    {c:"#6DBE5A",col:"vert",en:"green",fr:"la chance",fe:"luck",e:"🍀"},
+    {c:"#F58FBE",col:"rose",en:"pink",fr:"l'amour",fe:"love",e:"💗"},
+    {c:"#4FD6E0",col:"turquoise",en:"turquoise",fr:"la guérison",fe:"healing",e:"🩹"},
+    {c:"#7B4FD0",col:"violet",en:"purple",fr:"l'espoir",fe:"hope",e:"🌟"},
+    {c:"#F39A3E",col:"orange",en:"orange",fr:"le courage",fe:"courage",e:"💪"}];
+  const got=M.map(()=>false); let cur=null, st=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  function mimou(m){ const fur=[]; for(let i=0;i<14;i++){ const a=i/14*Math.PI*2; fur.push('<circle cx="'+(60+Math.cos(a)*36).toFixed(1)+'" cy="'+(78+Math.sin(a)*40).toFixed(1)+'" r="9" fill="'+m.c+'"/>'); }
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">'
+     +'<path d="M36 46 Q30 10 44 14 Q50 30 50 44 Z" fill="'+m.c+'"/><path d="M84 46 Q90 10 76 14 Q70 30 70 44 Z" fill="'+m.c+'"/><path d="M40 40 Q37 20 44 20 Q47 30 47 40 Z" fill="#fff" opacity=".6"/><path d="M80 40 Q83 20 76 20 Q73 30 73 40 Z" fill="#fff" opacity=".6"/>'
+     +fur.join("")+'<ellipse cx="60" cy="78" rx="36" ry="40" fill="'+m.c+'"/>'
+     +'<ellipse cx="60" cy="72" rx="24" ry="20" fill="#FFF4EC"/>'
+     +'<circle cx="51" cy="68" r="5" fill="#2a2a3a"/><circle cx="69" cy="68" r="5" fill="#2a2a3a"/><circle cx="49.5" cy="66.5" r="1.6" fill="#fff"/><circle cx="67.5" cy="66.5" r="1.6" fill="#fff"/>'
+     +'<path d="M52 80 Q60 88 68 80" stroke="#2a2a3a" stroke-width="2.5" fill="#fff" stroke-linecap="round"/><circle cx="44" cy="78" r="4" fill="#F4A0B0" opacity=".7"/><circle cx="76" cy="78" r="4" fill="#F4A0B0" opacity=".7"/>'
+     +'<rect x="38" y="104" width="44" height="16" rx="8" fill="#fff" opacity=".9"/><text x="60" y="116" font-size="11" text-anchor="middle">'+m.e+'</text>'
+     +'<rect x="57" y="0" width="6" height="12" rx="3" fill="#C8C0D8"/><circle cx="60" cy="4" r="4" fill="none" stroke="#C8C0D8" stroke-width="2"/></svg>'; }
+  function box(open){ return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">'
+     +(open?'':'<rect x="20" y="20" width="80" height="22" rx="4" fill="#E8DCF8" stroke="#B8A8D8" stroke-width="2"/>')
+     +'<rect x="24" y="40" width="72" height="88" rx="6" fill="#F4EEFF" stroke="#B8A8D8" stroke-width="2"/>'
+     +'<text x="60" y="94" font-size="34" text-anchor="middle" font-weight="900" fill="#A888D8">?</text><text x="60" y="118" font-size="12" text-anchor="middle">✨⚡✨</text></svg>'; }
+  function draw(){ const s=$("stage"); s.innerHTML= st<2?box(false): mimou(cur);
+    const sh=$("shelf"); sh.innerHTML=""; M.forEach((m,i)=>{ const b=document.createElement("button"); b.className="sp"+(got[i]?"":" empty"); b.disabled=!got[i];
+      b.innerHTML=got[i]?mimou(m)+m.e:'<svg viewBox="0 0 120 140"><text x="60" y="90" font-size="50" text-anchor="middle" fill="#C8C0D8">?</text></svg>';
+      b.setAttribute("aria-label",got[i]?"Mimou "+m.col:"pas encore trouvé");
+      b.addEventListener("click",()=>{ tone(700,900,0.12,0.08); now.innerHTML="Mimou "+m.col+" : "+m.fr+" "+m.e+"<small>"+m.en+" Mimou · "+m.fe+"</small>"; now.style.color=txt(m.c); say("Le Mimou "+m.col+", c'est "+m.fr+" !","The "+m.en+" Mimou is "+m.fe+"!"); }); sh.appendChild(b); }); }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  const txt=c=>c==="#F4CE2E"?"#B89A10":c;
+  function anim(c){ const s=$("stage"); s.classList.remove("shake","pop"); void s.offsetWidth; s.classList.add(c); }
+  $("stage").addEventListener("click",()=>{
+    if(st===0){ st=1; anim("shake"); tone(300,500,0.1,0.1); tone(500,300,0.1,0.1,0.15); now.innerHTML="Je secoue… qui est dedans ? 📦<small>Shake shake… who's inside?</small>"; say("Je secoue ! Qui est dedans ?","Shake shake! Who's inside?"); return; }
+    if(st===1){ const left=M.map((m,i)=>i).filter(i=>!got[i]); const i=(left.length?left:M.map((m,j)=>j))[Math.floor(Math.random()*(left.length||M.length))];
+      cur=M[i]; got[i]=true; st=2; draw(); anim("pop"); [523,659,784,1047].forEach((f,k)=>tone(f,f,0.25,0.11,k*0.08,"triangle"));
+      now.innerHTML="Le Mimou "+cur.col+" ! L'énergie de "+cur.fr+" "+cur.e+"<small>The "+cur.en+" Mimou · "+cur.fe+" energy!</small>"; now.style.color=txt(cur.c);
+      say("Surprise ! Le Mimou "+cur.col+" ! L'énergie de "+cur.fr+" !","Surprise! The "+cur.en+" Mimou! "+cur.fe+" energy!");
+      if(got.every(Boolean)) setTimeout(()=>{ now.innerHTML="Toute la collection ! Bravo ! 🎉<small>The whole collection!</small>"; now.style.color="#7B4FD0"; say("Tu as toute la collection ! Bravo !","You have the whole collection!"); },3000); return; }
+    anim("pop"); tone(700,1000,0.15,0.1); now.innerHTML="Câlin au Mimou "+cur.col+" ! 🤗<small>Hug!</small>"; say("Un câlin tout doux !","A soft hug!"); });
+  $("next").addEventListener("click",()=>{ if(got.every(Boolean)) got.fill(false); st=0; cur=null; draw(); tone(500,700,0.15,0.08); now.innerHTML="Touche la boîte surprise !<small>Tap the blind box!</small>"; now.style.color="var(--ink)"; });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

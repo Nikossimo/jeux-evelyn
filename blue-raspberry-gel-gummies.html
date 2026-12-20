@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les bonbons framboise bleue</title>
+<style>
+  :root{ --ink:#1E2A54; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#F8FBFF,#E6F0FC 50%,#D8E6F8);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:460px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(16px,4.4vw,24px);font-weight:900;min-height:1.15em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,14px);font-weight:800;opacity:.7;}
+  .tube{width:70px;margin:0 auto;}
+  .tube svg{width:100%;height:auto;display:block;}
+  .tube.squeeze{animation:sq .3s ease;}
+  .tray{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px;margin:10px auto;padding:12px;border-radius:24px;background:#fff;box-shadow:0 6px 16px rgba(70,100,160,.15);}
+  .gm{cursor:pointer;border:none;background:#F0F6FF;border-radius:18px;padding:6px;aspect-ratio:1;}
+  .gm svg{width:100%;height:auto;display:block;overflow:visible;}
+  .gm.empty{background:#F2F4F8;cursor:default;}
+  .gm.wob svg{animation:wob .4s ease;}
+  .gm:focus-visible,.btn:focus-visible{outline:3px solid #2A7AE0;outline-offset:2px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#5A1E2A;background:#fff;box-shadow:0 5px 0 rgba(70,100,160,.3);}
+  .count{font-weight:800;font-size:13px;min-height:1.2em;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes sq{0%,100%{transform:scaleX(1);}50%{transform:scaleX(.82);}}
+  @keyframes wob{0%,100%{transform:scale(1,1);}30%{transform:scale(1.15,.85);}60%{transform:scale(.92,1.08);}}
+  @media (prefers-reduced-motion: reduce){ .tube.squeeze,.gm.wob svg{animation:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les bonbons framboise bleue 🫐🍬</h1>
+  <div class="now" id="now">Touche un bonbon pour mettre du gel ! 💧<small>Tap a gummy to add gel</small></div>
+  <div class="tube" id="tube"><svg viewBox="0 0 70 100" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="4" width="50" height="70" rx="12" fill="#8CC0F4" stroke="#2A6AD0" stroke-width="3"/><rect x="10" y="30" width="50" height="16" fill="#fff" opacity=".7"/><text x="35" y="43" font-size="12" text-anchor="middle">🫐</text><path d="M26 74 L44 74 L38 92 L32 92 Z" fill="#2A6AD0"/></svg></div>
+  <div class="tray" id="tray"></div>
+  <div class="count" id="count"></div>
+  <div class="row"><button class="btn" id="refill">🔁 Nouveaux bonbons</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const SH=["bear","heart","star","ring","bear","heart"];
+  let st=SH.map(()=>0), eaten=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  function gummy(sh,gel){ const c="#2A7AE0", l="#A8D4FA"; let b="";
+    if(sh==="bear") b='<circle cx="30" cy="22" r="8" fill="'+c+'"/><circle cx="70" cy="22" r="8" fill="'+c+'"/><circle cx="50" cy="34" r="20" fill="'+c+'"/><ellipse cx="50" cy="66" rx="24" ry="26" fill="'+c+'"/><circle cx="43" cy="32" r="2.5" fill="#0a2a5a"/><circle cx="57" cy="32" r="2.5" fill="#0a2a5a"/>';
+    if(sh==="heart") b='<path d="M50 88 C10 62 6 34 26 22 C38 15 48 22 50 32 C52 22 62 15 74 22 C94 34 90 62 50 88 Z" fill="'+c+'"/>';
+    if(sh==="star") { let p=""; for(let i=0;i<10;i++){ const r=i%2?18:42, a=-Math.PI/2+i*Math.PI/5; p+=(i?"L":"M")+(50+Math.cos(a)*r).toFixed(1)+" "+(54+Math.sin(a)*r).toFixed(1); } b='<path d="'+p+'Z" fill="'+c+'" stroke-linejoin="round"/>'; }
+    if(sh==="ring") b='<circle cx="50" cy="52" r="36" fill="'+c+'"/><circle cx="50" cy="52" r="14" fill="#F0F6FF"/>';
+    let s='<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g opacity=".92">'+b+'</g><ellipse cx="36" cy="40" rx="8" ry="4" fill="#fff" opacity=".45"/>';
+    if(gel) s+='<path d="M50 30 Q64 44 50 58 Q36 44 50 30 Z" fill="'+l+'" opacity=".95"/><path d="M42 54 Q50 64 58 54" fill="'+l+'"/><circle cx="46" cy="40" r="2.5" fill="#fff" opacity=".8"/>';
+    return s+'</svg>'; }
+  function render(){ const box=$("tray"); box.innerHTML="";
+    st.forEach((v,i)=>{ const b=document.createElement("button"); b.className="gm"+(v===2?" empty":""); b.id="g"+i; b.setAttribute("aria-label","Bonbon "+(i+1));
+      b.innerHTML=v===2?'':gummy(SH[i],v===1); b.addEventListener("click",()=>tap(i)); box.appendChild(b); });
+    $("count").textContent=eaten?("Bonbons mangés : "+eaten+" 😋"):""; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(f1,40),t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.95; x.pitch=1.15; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.95; y.pitch=1.15; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  const NAMES={bear:["le nounours","the gummy bear"],heart:["le cœur","the heart"],star:["l'étoile","the star"],ring:["l'anneau","the ring"]};
+  function tap(i){ const v=st[i]; if(v===2) return; const nm=NAMES[SH[i]];
+    if(v===0){ const t=$("tube"); t.classList.remove("squeeze"); void t.offsetWidth; t.classList.add("squeeze"); tone(900,300,0.12,0.14); st[i]=1; render(); const g=$("g"+i); g.classList.add("wob");
+      now.innerHTML="Ploc ! Du gel sur "+nm[0]+" ! 💧<small>Plop! Gel on "+nm[1]+" · touche encore pour le manger</small>"; say("Ploc ! Du gel framboise bleue !","Plop! Blue raspberry gel!"); return; }
+    st[i]=2; eaten++; [0,0.2].forEach(d=>tone(220,95,0.15,0.18,d)); render();
+    if(st.every(x=>x===2)){ setTimeout(()=>[523,659,784,1047].forEach((f,k)=>tone(f,f,0.25,0.1,k*0.1,"triangle")),300);
+      now.innerHTML="Tous mangés ! Bravo ! 🎉<small>All gone! · touche « Nouveaux bonbons »</small>"; say("Miam ! Tous les bonbons sont mangés !","All gone!"); return; }
+    now.innerHTML="Miam ! "+cap(nm[0])+" framboise bleue ! 😋<small>Yum! Blue raspberry "+nm[1].replace("the ","")+"!</small>"; say("Miam ! "+cap(nm[0])+" framboise bleue !","Yum! Blue raspberry!"); }
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  $("refill").addEventListener("click",()=>{ st=SH.map(()=>0); render(); tone(500,800,0.2,0.1); now.innerHTML="Nouveaux bonbons ! 🍬<small>Fresh gummies!</small>"; });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

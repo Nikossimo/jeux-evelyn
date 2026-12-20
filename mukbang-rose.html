@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mukbang rose · Pink Food Mukbang</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#2f4a5a;
+    background:linear-gradient(170deg,#ffe3ef,#fff3f8);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffd9;font-size:23px;box-shadow:0 4px 0 #cfe3ee;flex:none}
+  #count{white-space:nowrap;margin-left:auto;background:#ffffffd9;border-radius:24px;padding:6px 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #cfe3ee}
+  #msg{text-align:center;padding:8px 12px 0;min-height:70px}
+  #fr{font-size:clamp(18px,4.4vw,26px);font-weight:800}
+  #en{font-size:clamp(14px,3.3vw,19px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  #shelf{position:absolute;left:3%;right:3%;top:4%;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;background:#d9b98f;border-radius:16px;padding:12px 6px;box-shadow:inset 0 -8px 0 #b8946a}
+  .item{background:#fffdf6;border-radius:14px;padding:6px 2px;width:23%;display:flex;flex-direction:column;align-items:center;cursor:pointer;box-shadow:0 3px 0 #c9b28f}
+  .item svg{height:clamp(54px,15vw,80px)}
+  .item b{font-size:11.5px;line-height:1.1;text-align:center}.item small{font-size:11px;opacity:.6;text-align:center}
+  .item.got{opacity:.25;pointer-events:none}
+  #cart{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font-size:clamp(70px,20vw,110px);line-height:1}
+  #table{position:absolute;left:0;right:0;bottom:0;height:44%;background:#e8c79c;border-top:8px solid #c9a678;display:none}
+  #row{position:absolute;left:4%;right:4%;bottom:6%;display:none;flex-wrap:wrap;justify-content:space-around;align-items:flex-end;row-gap:10px}
+  .bottle{width:14%;margin:0 4%;cursor:pointer;position:relative}
+  .bottle svg{width:100%;display:block}
+  .bottle.done{opacity:.55}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);background:#5fb8e6;color:#fff;font-size:21px;font-weight:800;border-radius:24px;padding:12px 24px;box-shadow:0 5px 0 #3d8fc4;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:54px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  #buddy{position:absolute;z-index:5;pointer-events:none;transition:none}
+  #buddy svg{width:100%;display:block}
+  #buddy .name{text-align:center;font-weight:800;font-size:15px;margin-top:-4px}
+  footer{text-align:center;font-size:14px;opacity:.7;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🛒 0 / 8</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="shelf"></div><div id="cart">🛒</div>
+    <div id="table"></div><div id="row"></div>
+    <div id="buddy"><svg viewBox="0 0 140 150"><ellipse cx="70" cy="140" rx="40" ry="5" fill="#0002"/>
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g class="eyes"><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <ellipse id="bm" cx="70" cy="110" rx="9" ry="4" fill="#7a3d3d"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      </svg><div class="name">Lapin rose · Pink Bunny</div></div><div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SODAS=[
+  {c:'#ff8fb5',e:'🍓',fr:'Macaron framboise',en:'Raspberry macaron',d:0,shape:'mac'},
+  {c:'#ff9ec7',e:'🍬',fr:'Bonbons fraise roses',en:'Pink strawberry candies',d:0},
+  {c:'#ff6f9c',e:'🍜',fr:'Nouilles carbo piquantes',en:'Spicy carbo noodles',d:0},
+  {c:'#ffc0d8',e:'🍦',fr:'Glace fraise',en:'Strawberry ice cream',d:0,shape:'pop'},
+  {c:'#ff7fae',e:'🥢',fr:'Bâtonnets fraise',en:'Strawberry sticks',d:0,shape:'sticks'},
+  {c:'#e8667a',e:'🌭',fr:'Saucisse chili doux',en:'Sweet chili sausage',d:0},
+  {c:'#ffb3d0',e:'🧃',fr:'Boisson fraise',en:'Strawberry drink',d:1},
+  {c:'#ffd0e0',e:'🧀',fr:'Chips jambon-fromage',en:'Ham and cheese chips',d:0}];
+function bottle(c,e){const s=SODAS.find(x=>x.c===c&&x.e===e)||{};let inner;
+  if(s.shape==='mac')inner=`<g class="liq"><ellipse cx="30" cy="66" rx="25" ry="13" fill="${c}"/><rect x="8" y="72" width="44" height="8" rx="4" fill="#fff4f8"/><ellipse cx="30" cy="86" rx="25" ry="13" fill="${c}"/><ellipse cx="22" cy="62" rx="7" ry="3" fill="#fff" opacity=".5"/></g>`;
+  else if(s.shape==='pop')inner=`<rect x="26" y="100" width="8" height="40" rx="3" fill="#e2c08f"/><g class="liq"><rect x="10" y="20" width="40" height="86" rx="18" fill="${c}"/><rect x="16" y="30" width="6" height="56" rx="3" fill="#fff" opacity=".5"/></g>`;
+  else if(s.shape==='sticks')inner=`<g class="liq">${[14,24,34,44].map((x,i)=>`<rect x="${x}" y="${18+i*4}" width="6" height="110" rx="3" fill="#e9c48c"/><rect x="${x-1}" y="${18+i*4}" width="8" height="72" rx="4" fill="${c}"/>`).join('')}</g>`;
+  else inner=`<rect x="6" y="14" width="48" height="126" rx="10" fill="${c}" stroke="#fff" stroke-width="3"/><g class="liq"><circle cx="30" cy="70" r="20" fill="#fff" opacity=".85"/><text x="30" y="80" font-size="28" text-anchor="middle">${e}</text></g><rect x="12" y="110" width="36" height="8" rx="4" fill="#fff" opacity=".6"/>`;
+  return `<svg viewBox="0 0 60 150">${inner}</svg>`;}
+let soundOn=true,line=['',''],got=0,done=0,state='shop',idleT=null;
+let ac=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+function noise(d=.3,v=.12,hp=3000){if(!soundOn||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=hp;g.gain.value=v;s.buffer=n;s.connect(f).connect(g).connect(ac.destination);s.start();}
+const sPop=()=>{tone(900,.06,'square',.12,0,300);setTimeout(()=>noise(.8,.08,3500),60);};
+const sGulp=()=>{for(let i=0;i<3;i++)tone(320,.1,'sine',.12,i*.25,200);};
+const sClink=()=>{tone(1600,.15,'sine',.1);tone(2100,.12,'sine',.06,.05);};
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.15,i*.09));
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.92;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top,w:r.width,h:r.height,top:r.top-p.top};}
+function burst(x,y,E,n,up=false){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=up?-Math.PI/2+(Math.random()-.5):Math.random()*Math.PI*2,L=50+Math.random()*90;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}}
+/* ---------- 1. Le supermarché ---------- */
+function start(){
+  state='shop';got=0;done=0;$('go').style.display='none';$('count').textContent='🛒 0 / 8';
+  ['shelf','cart'].forEach(id=>$(id).style.display='');$('table').style.display='none';$('row').style.display='none';
+  const sh=$('shelf');sh.innerHTML='';
+  SODAS.forEach((s,i)=>{const d=document.createElement('div');d.className='item';d.innerHTML=bottle(s.c,s.e)+`<b>${s.fr}</b><small>${s.en}</small>`;d.onclick=()=>{unlock();buy(i,d);};sh.appendChild(d);});
+  talk('Coucou, c\'est Lapin rose ! On va au supermarché acheter de la nourriture rose ! Touche les huit choses roses !','Hi, it\'s Pink Bunny! Let\'s go to the supermarket to buy pink food! Tap the eight pink things!');
+  place('shop');setTimeout(()=>place('shop'),300);
+  setTimeout(hint,2600);
+}
+function buy(i,d){if(state!=='shop')return;clearHint();idle();d.classList.add('got');got++;tone(1200,.08,'square',.05);
+  const a=rel(d),c=rel($('cart'));const f=document.createElement('div');f.className='fx';f.innerHTML=bottle(SODAS[i].c,SODAS[i].e);f.style.width='40px';f.style.left=(a.x-20)+'px';f.style.top=(a.y-50)+'px';stage.appendChild(f);
+  f.animate([{transform:'translate(0,0)'},{transform:`translate(${(c.x-a.x)/2}px,${(c.y-a.y)/2-80}px)`},{transform:`translate(${c.x-a.x}px,${c.y-a.y}px) scale(.4)`,opacity:.5}],{duration:RM?100:650}).onfinish=()=>f.remove();
+  $('count').textContent=`🛒 ${got} / 8`;hop();talk(`${SODAS[i].fr} !`,`${SODAS[i].en}!`);
+  if(got===8){state='paid';sWin();setTimeout(()=>{talk('Le chariot est plein de rose ! C\'est l\'heure du mukbang !','The cart is full of pink! Mukbang time!');
+    const g=$('go');g.textContent='Mukbang ! 🍽️';g.style.display='block';g.onclick=()=>{unlock();g.style.display='none';home();};},1200);}
+}
+/* ---------- 2. Ouvrir et boire ---------- */
+function home(){
+  state='drink';['shelf','cart'].forEach(id=>$(id).style.display='none');$('table').style.display='block';const r=$('row');r.style.display='flex';r.innerHTML='';$('count').textContent='🍽️ 0 / 8';
+  SODAS.forEach((s,i)=>{const d=document.createElement('div');d.className='bottle';d.dataset.i=i;d.dataset.step=0;d.innerHTML=bottle(s.c,s.e);d.onclick=()=>{unlock();tapBottle(d);};r.appendChild(d);});
+  talk('Mukbang de nourriture rose ! Touche un aliment pour que Lapin rose le mange : trois bouchées chacun !','Pink food mukbang! Tap a food so Pink Bunny can eat it: three bites each!');
+  place('home');setTimeout(()=>place('home'),300);
+  setTimeout(hint,2800);
+}
+function tapBottle(d){
+  if(state!=='drink'||d.classList.contains('done'))return;clearHint();idle();
+  const s=SODAS[+d.dataset.i],n=(+d.dataset.step)+1,r=rel(d);d.dataset.step=n;
+  const liq=d.querySelector('.liq');liq.style.transformBox='fill-box';liq.style.transformOrigin='50% 100%';
+  liq.animate([{transform:`scale(${1-(n-1)*.3})`},{transform:`scale(${1-n*.3})`}],{duration:RM?60:400,fill:'forwards'});
+  if(s.d)sGulp();else{tone(260,.07,'square',.06);tone(200,.07,'square',.06,.18);tone(240,.07,'square',.06,.36);}
+  gulpFace();flyToBuddy(d,s.e);burst(r.x,r.top,[s.e,'💗'],3,true);
+  const fr=s.d?['Glou glou !','Encore une gorgée !']:['Miam miam !','Croc croc !'],en=s.d?['Gulp gulp!','One more sip!']:['Yum yum!','Crunch crunch!'];
+  if(n>=3){setTimeout(()=>{d.classList.add('done');sClink();done++;$('count').textContent=`🍽️ ${done} / 8`;
+    if(done<8)talk(`${s.fr} : fini ! Trop bon ! Et maintenant ?`,`${s.en}: all gone! So good! What next?`);else finish();},500);}
+  else talk(`${fr[n-1]} ${s.fr} !`,`${en[n-1]} ${s.en}!`);
+}
+function finish(){state='end';sWin();hop();const r=rel($('row'));burst(r.x,r.y,['🍓','🍬','🍜','🍦','🌭','🧃','💗','✨'],24);
+  talk('Tout est mangé ! Lapin rose a le ventre plein de nourriture rose ! Merci Evelyn !','Everything is eaten! Pink Bunny\'s tummy is full of pink food! Thank you, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},2600);}
+
+/* ---------- Moka ---------- */
+function place(where){const b=$('buddy'),st=stage.getBoundingClientRect();
+  if(where==='shop'){const w=Math.min(110,st.width*.26);b.style.width=w+'px';b.style.left=(st.width*.06)+'px';b.style.top=(st.height-b.offsetHeight-8)+'px';}
+  else{const w=Math.min(120,st.width*.3);b.style.width=w+'px';b.style.left=(st.width/2-w/2)+'px';
+    const bt=document.querySelector('.bottle');const top=bt?rel(bt).top:st.height*.5;b.style.top=Math.max(4,top-b.offsetHeight-10)+'px';}}
+function hop(){if(RM)return;$('buddy').animate([{transform:'translateY(0)'},{transform:'translateY(-18px)'},{transform:'translateY(0)'}],{duration:450,easing:'ease-out'});}
+function gulpFace(){const m=$('bm');m.animate([{ry:4},{ry:12},{ry:3},{ry:11},{ry:4}],{duration:RM?100:800});
+  if(!RM)$('buddy').animate([{transform:'scale(1)'},{transform:'scale(1.06,.95)'},{transform:'scale(1)'}],{duration:400,iterations:2});}
+function wow(){$('bm').animate([{rx:9,ry:4},{rx:7,ry:9},{rx:9,ry:4}],{duration:RM?100:700});hop();}
+function flyToBuddy(d,e){const a=rel(d),b=rel($('buddy'));const f=document.createElement('div');f.className='fx';f.textContent=e;f.style.left=(a.x-13)+'px';f.style.top=(a.top-13)+'px';stage.appendChild(f);
+  f.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${b.x-a.x}px,${b.y-a.top}px) scale(.5)`,opacity:0}],{duration:RM?100:600,easing:'ease-in'}).onfinish=()=>f.remove();}
+addEventListener('resize',()=>place(state==='shop'||state==='paid'?'shop':'home'));
+/* ---------- Main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,6000);}
+function hint(){clearHint();let el=null;
+  if(state==='shop')el=document.querySelector('.item:not(.got)');else if(state==='drink')el=document.querySelector('.bottle:not(.done)');
+  if(!el)return;const r=rel(el),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=(r.y)+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:900,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

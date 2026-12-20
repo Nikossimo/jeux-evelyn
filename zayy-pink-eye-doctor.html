@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Zayy chez le docteur des yeux</title>
+<style>
+  :root{ --ink:#5A3A5A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#FFEEF6,#F4F0FF);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,24px);font-weight:900;min-height:2.3em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .basket{width:min(70vw,280px);margin:8px auto 0;}.basket svg{width:100%;height:auto;display:block;}
+  .pk svg{width:100%;height:auto;display:block;}
+  .pk.sour svg{animation:sour .5s ease 2;}
+  .tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:440px;margin:10px auto 0;}
+  .c{cursor:pointer;border:none;background:rgba(255,255,255,.7);border-radius:16px;padding:4px 2px;font-weight:800;font-size:11px;color:var(--ink);}
+  .c svg{width:100%;height:auto;display:block;}
+  .c:disabled{opacity:.3;}
+  .count{font-weight:900;margin-top:6px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:900;font-size:16px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,150,.3);}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible,.c:focus-visible{outline:3px solid #A868D0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes sq{0%,100%{transform:scale(1)}35%{transform:scale(1.25,.7)}65%{transform:scale(.9,1.1)}}
+  .c.sq svg{animation:sq .45s ease;}
+  @keyframes sour{0%,100%{transform:scale(1)}30%{transform:scale(.92,1.08) rotate(-4deg)}60%{transform:scale(1.06,.94) rotate(4deg)}}
+  @media (prefers-reduced-motion: reduce){ .pk.sour svg,.c.sq svg{animation:none;} }
+  .pb{width:min(58vw,230px);margin:4px auto 0;}.pb svg{width:100%;height:auto;display:block;}
+  .tools{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .tool{border:none;cursor:pointer;border-radius:18px;padding:8px 10px;font-weight:900;font-size:14px;color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,100,150,.25);min-width:84px;}
+  .tool b{display:block;font-size:30px;}
+  .tool.on{outline:4px solid #5AA8C0;}
+  .tool:disabled{opacity:.3;}
+  .steps{display:flex;justify-content:center;gap:6px;margin-top:8px;}.steps span{width:14px;height:14px;border-radius:50%;background:#EAD6E6;}.steps span.done{background:#5AA8C0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Zayy chez le docteur des yeux 🩺👁️</h1>
+  <div class="now" id="now">Oh ! Zayy a les yeux tout roses. On la soigne ?<small>Zayy has pink eye. Let's help her!</small></div>
+  <div class="steps" id="steps"></div>
+  <button class="pb" id="pb" aria-label="Zayy" style="border:none;background:none;padding:0;cursor:pointer"></button>
+  <div class="tools" id="tools"></div>
+  <div class="row"><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  let soundOn=true; const $=id=>document.getElementById(id), now=$("now");
+  const S=[{k:"wash",e:"🧼",fr:"Savon",en:"Soap",ask:["D'abord, on se lave les mains ! Touche le savon.","First, wash your hands! Tap the soap."],done:["Frotte frotte ! Les mains sont toutes propres.","Scrub scrub! Clean hands!"]},
+    {k:"compress",e:"🩹",fr:"Compresse",en:"Compress",ask:["Maintenant, la compresse avec le sérum. Touche chaque œil de Zayy, tout doucement.","Now the soft compress. Gently tap each eye."],done:["Tout doux ! Les yeux sont nettoyés.","So gentle! Eyes are clean."]},
+    {k:"drops",e:"💧",fr:"Gouttes",en:"Drops",ask:["Les gouttes du docteur. Touche chaque œil : une petite goutte !","The doctor's drops. Tap each eye: one little drop!"],done:["Plic ploc ! C'est fini, bravo Zayy !","Drip drop! All done, well done Zayy!"]},
+    {k:"sticker",e:"⭐",fr:"Autocollant",en:"Sticker",ask:["Zayy a été très courageuse. Donne-lui un autocollant !","Zayy was so brave. Give her a sticker!"],done:["Bravo ! Les yeux de Zayy sont tout blancs et elle est contente !","Hooray! Zayy's eyes are better and she is happy!"]}];
+  let step=0, eyes=[0,0], wet=[false,false], star=false, hands=false;
+  function zayy(){ const red=[0,0].map((_,i)=>eyes[i]>=2?0:eyes[i]===1?0.35:0.75); const happy=step>=3;
+    let s='<svg viewBox="0 0 160 170" xmlns="http://www.w3.org/2000/svg"><ellipse cx="80" cy="164" rx="44" ry="6" fill="rgba(0,0,0,.1)"/>'
+    +'<path d="M80 40 Q78 22 86 14" stroke="#4791A8" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="87" cy="13" r="6" fill="#5AA8C0"/>'
+    +'<rect x="32" y="36" width="96" height="120" rx="44" fill="#5AA8C0"/>';
+    [[60,0],[100,1]].forEach(([x,i])=>{ s+='<g data-eye="'+i+'"><ellipse cx="'+x+'" cy="80" rx="15" ry="17" fill="#fff"/>'+(red[i]?'<ellipse cx="'+x+'" cy="80" rx="15" ry="17" fill="#F0507A" opacity="'+red[i]+'"/>'+(red[i]>0.5?'<path d="M'+(x-11)+' 74 l6 3 M'+(x+11)+' 86 l-6 -2 M'+(x-9)+' 88 l5 -3" stroke="#D02A5A" stroke-width="1.4"/>':''):'')
+      +'<circle cx="'+x+'" cy="84" r="7" fill="#5a2440"/><circle cx="'+(x-2)+'" cy="81" r="2.4" fill="#fff"/>'+(wet[i]?'<path d="M'+(x+16)+' 86 q3 6 0 10 q-3 -4 0 -10 Z" fill="#7AC8F4"/>':'')
+      +(red[i]>0.5&&!happy?'<path d="M'+(x-13)+' 66 Q'+x+' 62 '+(x+13)+' 66" stroke="#5a2440" stroke-width="2.5" fill="none"/>':'')+'</g>'; });
+    s+='<circle cx="46" cy="104" r="8" fill="#fff" opacity=".35"/><circle cx="114" cy="104" r="8" fill="#fff" opacity=".35"/>'
+    +(happy?'<path d="M66 114 Q80 128 94 114" stroke="#5a2440" stroke-width="4" fill="#E8607A" stroke-linecap="round"/>':'<path d="M70 120 Q80 113 90 120" stroke="#5a2440" stroke-width="3.5" fill="none" stroke-linecap="round"/>')
+    +(star?'<text x="112" y="140" font-size="26">⭐</text>':'')
+    +'<text x="80" y="146" font-size="12" text-anchor="middle" font-weight="900" fill="#fff">Zayy</text></svg>'; return s; }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.2; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.2; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function draw(){ $("pb").innerHTML=zayy(); const t=$("tools"); t.innerHTML="";
+    S.forEach((st,i)=>{ const b=document.createElement("button"); b.className="tool"+(i===step?" on":""); b.disabled=i!==step; b.innerHTML="<b>"+st.e+"</b>"+st.fr; b.setAttribute("aria-label",st.fr);
+      b.addEventListener("click",()=>useTool(i)); t.appendChild(b); });
+    $("steps").innerHTML=S.map((_,i)=>'<span class="'+(i<step?"done":"")+'"></span>').join(''); }
+  function msg(a,c){ now.innerHTML=a[0]+"<small>"+a[1]+"</small>"; if(c) now.style.color=c; say(a[0],a[1]); }
+  function next(){ step++; draw(); if(step<S.length){ const k=step; setTimeout(()=>{ if(step===k) msg(S[k].ask); },1700); } else { [523,659,784,1047,1319].forEach((n,k)=>tone(n,n,0.3,0.1,k*0.1,"triangle")); } }
+  function useTool(i){ if(i!==step) return; const st=S[i];
+    if(st.k==="wash"){ [0,.15,.3,.45].forEach(t=>tone(300,500,0.12,0.06,t)); msg(st.done,"#5A9AC8"); next(); }
+    else if(st.k==="sticker"){ star=true; tone(880,1320,0.2,0.1,0,"triangle"); msg(st.done,"#E0508A"); next(); }
+    else msg(st.ask); }
+  function tapEye(i){ const st=S[step]; if(!st) return;
+    if(st.k==="compress"&&eyes[i]===0){ eyes[i]=1; tone(400,300,0.25,0.07); say("Tout doux…","Gently…"); draw(); if(eyes[0]&&eyes[1]){ msg(st.done,"#E0508A"); next(); } }
+    else if(st.k==="drops"&&eyes[i]===1){ eyes[i]=2; wet[i]=true; tone(1200,700,0.15,0.08,0,"sine"); say("Plic !","Drip!"); draw(); setTimeout(()=>{ wet[i]=false; draw(); },900); if(eyes[0]===2&&eyes[1]===2){ msg(st.done,"#E0508A"); next(); } } }
+  $("pb").addEventListener("click",e=>{ const g=e.target.closest("[data-eye]"); if(g) tapEye(+g.getAttribute("data-eye")); });
+  $("reset").addEventListener("click",()=>{ step=0; eyes=[0,0]; wet=[false,false]; star=false; draw(); msg(["Oh ! Zayy a les yeux tout roses. On la soigne ?","Zayy has pink eye. Let's help her!"],"var(--ink)"); setTimeout(()=>{ if(step===0) msg(S[0].ask); },2200); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  draw(); setTimeout(()=>{ if(step===0) now.innerHTML=S[0].ask[0]+"<small>"+S[0].ask[1]+"</small>"; },2500);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

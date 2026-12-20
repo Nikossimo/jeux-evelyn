@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Oren et les gelées</title>
+<style>
+  :root{ --ink:#5A3A1E; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFCF8,#FBF0E6 50%,#F2E6EE);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;color:var(--ink);}
+  .oren{width:clamp(140px,40vw,175px);margin:0 auto;}
+  .oren svg{width:100%;height:auto;display:block;overflow:visible;}
+  .oren .body{transition:fill .5s;}
+  .oren.munch .mouth{transform:scaleY(1.9);} .mouth{transition:transform .12s;transform-origin:60px 96px;}
+  .oren.pop{animation:pop .5s ease;}
+  .jellies{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:12px auto;}
+  .je{cursor:pointer;border:none;background:#fff;border-radius:18px;padding:8px 4px;box-shadow:0 4px 10px rgba(150,110,90,.16);}
+  .je svg{width:62%;height:auto;display:block;margin:0 auto;overflow:visible;}
+  .je .n{font-weight:800;font-size:11px;}
+  .je.wob svg{animation:wob .5s ease;}
+  .je:focus-visible,.btn:focus-visible{outline:3px solid #E07C2A;outline-offset:2px;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#5A3A1E;background:#fff;box-shadow:0 5px 0 rgba(170,120,90,.3);}
+  .btn:active{transform:translateY(3px);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.08,.94);}100%{transform:scale(1);}}
+  @keyframes wob{0%,100%{transform:scale(1,1);}25%{transform:scale(1.15,.85);}50%{transform:scale(.9,1.1);}75%{transform:scale(1.05,.95);}}
+  @media (prefers-reduced-motion: reduce){ .oren.pop,.je.wob svg{animation:none;} .oren .body{transition:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Oren et les gelées 🧡🍮</h1>
+  <div class="now" id="now">Donne une gelée à Oren 👇<small>Feed Oren a jelly!</small></div>
+  <div class="oren" id="oren"></div>
+  <div class="jellies" id="jellies"></div>
+  <div class="row"><button class="btn" id="back">🧡 Redevenir orange</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const J=[
+    {col:"rouge",colEn:"red",sh:"carré",shEn:"square",g:"un",c:"#E8484A",d:'<rect x="15" y="15" width="70" height="70" rx="10"/>'},
+    {col:"orange",colEn:"orange",sh:"triangle",shEn:"triangle",g:"un",c:"#F39A3E",d:'<path d="M50 10 L92 86 L8 86 Z" stroke-linejoin="round"/>'},
+    {col:"jaune",colEn:"yellow",sh:"rond",shEn:"circle",g:"un",c:"#F4CE2E",d:'<circle cx="50" cy="50" r="40"/>'},
+    {col:"vert",colEn:"green",sh:"rectangle",shEn:"rectangle",g:"un",c:"#6DBE5A",d:'<rect x="6" y="28" width="88" height="46" rx="9"/>'},
+    {col:"bleue",colEn:"blue",sh:"étoile",shEn:"star",g:"une",c:"#3B82D6",d:'<path d="M50 6 L61 37 L94 38 L68 58 L77 90 L50 72 L23 90 L32 58 L6 38 L39 37 Z" stroke-linejoin="round"/>'},
+    {col:"rose",colEn:"pink",sh:"cœur",shEn:"heart",g:"un",c:"#F58FBE",d:'<path d="M50 88 C10 62 4 34 22 20 C34 11 46 16 50 28 C54 16 66 11 78 20 C96 34 90 62 50 88 Z"/>'}
+  ];
+  let body="#F39A3E", soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now"), oren=$("oren");
+  function jelly(j){ return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g fill="'+j.c+'" stroke="'+j.c+'" stroke-width="4" opacity=".9">'+j.d+'</g>'
+      +'<ellipse cx="36" cy="36" rx="10" ry="5" fill="#fff" opacity=".55"/><circle cx="62" cy="40" r="3" fill="#fff" opacity=".6"/></svg>'; }
+  function orenSVG(){ const dark=body==="#3B82D6"||body==="#E8484A";
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg"><ellipse cx="45" cy="130" rx="14" ry="8" class="body" fill="'+body+'"/><ellipse cx="75" cy="130" rx="14" ry="8" class="body" fill="'+body+'"/>'
+      +'<rect x="24" y="24" width="72" height="100" rx="34" class="body" fill="'+body+'"/>'
+      +'<ellipse cx="48" cy="60" rx="12" ry="15" fill="#fff"/><ellipse cx="74" cy="60" rx="12" ry="15" fill="#fff"/>'
+      +'<circle cx="48" cy="63" r="5" fill="#3a2a1a"/><circle cx="74" cy="63" r="5" fill="#3a2a1a"/><circle cx="46" cy="61" r="1.6" fill="#fff"/><circle cx="72" cy="61" r="1.6" fill="#fff"/>'
+      +'<circle cx="34" cy="80" r="6" fill="#fff" opacity=".3"/><circle cx="86" cy="80" r="6" fill="#fff" opacity=".3"/>'
+      +'<ellipse class="mouth" cx="60" cy="96" rx="9" ry="5" fill="'+(dark?"#2a1a1a":"#6a2a1a")+'"/></svg>'; }
+  function render(){ oren.innerHTML=orenSVG(); }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  const wobble=()=>{ tone(260,420,0.1,0.12); tone(420,300,0.15,0.1,0.1); tone(300,360,0.12,0.08,0.22); };
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  const shTxt=j=>j.g==="une"?"une "+j.sh+" "+j.col:"un "+j.sh+" "+j.col;
+  J.forEach(j=>{ const b=document.createElement("button"); b.className="je"; b.setAttribute("aria-label",shTxt(j));
+    b.innerHTML=jelly(j)+'<div class="n">'+j.sh+' '+j.col+'</div>';
+    b.addEventListener("click",()=>{ b.classList.remove("wob"); void b.offsetWidth; b.classList.add("wob"); wobble();
+      setTimeout(()=>{ oren.classList.add("munch"); [0,0.22].forEach(d=>tone(220,95,0.16,0.18,d)); },350);
+      setTimeout(()=>{ oren.classList.remove("munch"); body=j.c; render(); oren.classList.remove("pop"); void oren.offsetWidth; oren.classList.add("pop");
+        [659,784,988].forEach((f,i)=>tone(f,f,0.2,0.09,i*0.08,"triangle")); },800);
+      const colAdj=j.col.replace("bleue","bleu");
+      now.innerHTML=(j.g==="une"?"Une ":"Un ")+j.sh+" "+j.col+" ! Oren devient "+colAdj+" !<small>a "+j.colEn+" "+j.shEn+" · Oren turns "+j.colEn+"!</small>"; now.style.color=j.c==="#F4CE2E"?"#B89A10":j.c;
+      say("Miam ! "+(j.g==="une"?"Une ":"Un ")+j.sh+" "+j.col+" ! Oren devient "+colAdj+" !", "A "+j.colEn+" "+j.shEn+"! Oren turns "+j.colEn+"!");
+    }); $("jellies").appendChild(b); });
+  $("back").addEventListener("click",()=>{ body="#F39A3E"; render(); tone(500,700,0.2,0.1); now.innerHTML="Oren est redevenu orange ! 🧡<small>back to orange</small>"; now.style.color="#E07C2A"; say("Oren est redevenu orange !","Back to orange!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

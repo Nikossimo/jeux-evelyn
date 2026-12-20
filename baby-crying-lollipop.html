@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>On console le bébé</title>
+<style>
+  :root{ --ink:#3A4458; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFDF8,#F2EEF8 50%,#E8E2F2);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:16px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(19px,5vw,27px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .stage{position:relative;display:flex;justify-content:center;min-height:180px;align-items:flex-end;}
+  .baby{width:clamp(140px,40vw,190px);}
+  .baby svg{width:100%;height:auto;display:block;overflow:visible;}
+  .baby.happy{animation:hop .45s ease;}
+  .tear{position:absolute;font-size:16px;pointer-events:none;z-index:5;}
+  .flyer{position:fixed;pointer-events:none;z-index:20;width:46px;}
+  .flyer svg{width:100%;height:auto;display:block;}
+  .heart{position:fixed;pointer-events:none;z-index:20;font-size:22px;}
+
+  .lollis{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;max-width:400px;margin:10px auto 4px;}
+  .lp{cursor:pointer;border:none;background:#fff;border-radius:14px;padding:8px 6px;box-shadow:0 4px 10px rgba(100,110,150,.14);
+    display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s ease;width:62px;}
+  .lp:active{transform:scale(.92);}
+  .lp .im{width:80%;}
+  .lp .im svg{width:100%;height:auto;display:block;}
+  .lp .n{font-weight:800;font-size:9.5px;}
+  .lp:focus-visible,.btn:focus-visible{outline:3px solid #9C7AD8;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#3A4458;background:#fff;box-shadow:0 5px 0 rgba(110,120,160,.28);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(110,120,160,.28);}
+
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes hop{0%,100%{transform:translateY(0);}40%{transform:translateY(-10px);}}
+  @media (prefers-reduced-motion: reduce){ .baby.happy{animation:none;} .tear,.flyer,.heart{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>On console le bébé 😢🍭</h1>
+    <p class="subtitle">Le bébé pleure… donne-lui une sucette pour le consoler !</p>
+
+    <div class="now" id="now">Le bébé pleure… 😢</div>
+
+    <div class="stage"><div class="baby" id="baby"></div></div>
+
+    <div class="lollis" id="lollis"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const BABY={color:"#9AD0E0",eye:"#245a68",cheek:"#7FB8CC"};
+  const LOLLIS=[
+    {fr:"Rouge",en:"Red",css:"#E8484A"},
+    {fr:"Vert",en:"Green",css:"#6DBE5A"},
+    {fr:"Bleu",en:"Blue",css:"#3B82D6"},
+    {fr:"Jaune",en:"Yellow",css:"#F4CE2E"},
+    {fr:"Rose",en:"Pink",css:"#F58FBE"}
+  ];
+  let soundOn=true, happy=false;
+  const stage=document.querySelector(".stage");
+  const baby=document.getElementById("baby");
+  const now=document.getElementById("now");
+  const lollis=document.getElementById("lollis");
+  let tearTimer=null;
+
+  function darken(hex,a){ const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.round(r*(1-a));g=Math.round(g*(1-a));b=Math.round(b*(1-a)); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+  function spiralPath(cx,cy,maxR,turns){ let p=""; const steps=turns*30; for(let i=0;i<=steps;i++){ const th=i/steps*turns*2*Math.PI; const r=maxR*i/steps; p+=(i?"L":"M")+(cx+Math.cos(th)*r).toFixed(1)+" "+(cy+Math.sin(th)*r).toFixed(1)+" "; } return p; }
+  function lollipopSVG(css){
+    return '<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="57" y="44" width="6" height="100" rx="3" fill="#EDE0C6"/>'
+      + '<circle cx="60" cy="44" r="32" fill="'+css+'"/>'
+      + '<path d="'+spiralPath(60,44,28,3)+'" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/></svg>';
+  }
+  function babySVG(sad){
+    const c=BABY;
+    const eyes = sad
+      ? '<ellipse cx="48" cy="60" rx="11" ry="13" fill="#fff"/><ellipse cx="74" cy="60" rx="11" ry="13" fill="#fff"/><circle cx="48" cy="64" r="5" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5" fill="'+c.eye+'"/><path d="M38 50 Q46 47 52 51 M70 51 Q78 47 84 50" stroke="'+c.eye+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+      : '<ellipse cx="48" cy="60" rx="11" ry="13" fill="#fff"/><ellipse cx="74" cy="60" rx="11" ry="13" fill="#fff"/><circle cx="48" cy="62" r="5" fill="'+c.eye+'"/><circle cx="74" cy="62" r="5" fill="'+c.eye+'"/><circle cx="46" cy="60" r="1.6" fill="#fff"/><circle cx="72" cy="60" r="1.6" fill="#fff"/>';
+    const mouth = sad ? '<ellipse cx="60" cy="94" rx="9" ry="7" fill="#5a2a34"/>' : '<path d="M50 92 Q60 102 70 92" stroke="'+c.eye+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<path d="M52 12 q8 -6 16 0" stroke="'+c.eye+'" stroke-width="3" fill="none" stroke-linecap="round"/>'  // petite mèche
+      + '<rect x="26" y="22" width="68" height="94" rx="32" fill="currentColor"/>'
+      + eyes
+      + '<circle cx="34" cy="82" r="7" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="82" r="7" fill="'+c.cheek+'" opacity=".6"/>'
+      + mouth + '</svg>';
+  }
+  function render(){ baby.innerHTML=babySVG(!happy); }
+  render();
+
+  function cry(){ if(happy) return; if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r=baby.getBoundingClientRect(); const sr=stage.getBoundingClientRect();
+    [ -18, 18 ].forEach(off=>{ const t=document.createElement("div"); t.className="tear"; t.textContent="💧";
+      t.style.left=(r.left-sr.left+r.width/2+off)+"px"; t.style.top=(r.top-sr.top+r.height*0.5)+"px"; stage.appendChild(t);
+      t.animate([{transform:"translateY(0)",opacity:0},{transform:"translateY(6px)",opacity:1,offset:.2},{transform:"translateY(40px)",opacity:0}],{duration:1400,easing:"ease-in"}).onfinish=()=>t.remove(); }); }
+  function startCrying(){ if(tearTimer) clearInterval(tearTimer); cry(); tearTimer=setInterval(cry,1500); }
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3600;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination); }
+  function lick(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(320,t); o.frequency.linearRampToValueAtTime(200,t+0.2);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.14,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.24);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.26); }
+  function giggle(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[523,659,784,988]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.26);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.28); t+=0.12; }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.1; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.12; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+  function hearts(){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const d=baby.getBoundingClientRect();
+    for(let i=0;i<6;i++){ const h=document.createElement("div"); h.className="heart"; h.textContent=["💗","💛","💙"][i%3];
+      h.style.left=(d.left+d.width*(0.3+Math.random()*0.4))+"px"; h.style.top=(d.top+d.height*0.3)+"px"; document.body.appendChild(h);
+      h.animate([{transform:"translate(0,0) scale(.6)",opacity:0},{transform:"translate("+(Math.random()*40-20)+"px,-50px) scale(1)",opacity:.95,offset:.5},{transform:"translate("+(Math.random()*60-30)+"px,-100px) scale(1.1)",opacity:0}],{duration:1300,delay:i*90,easing:"ease-out"}).onfinish=()=>h.remove(); } }
+
+  function give(lp, ev){
+    const bx=baby.getBoundingClientRect(); const r=ev.currentTarget.getBoundingClientRect();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="flyer"; el.innerHTML=lollipopSVG(lp.css);
+      el.style.left=(r.left+r.width/2-23)+"px"; el.style.top=(r.top+r.height/2-30)+"px"; document.body.appendChild(el);
+      const dx=(bx.left+bx.width/2)-(r.left+r.width/2); const dy=(bx.top+bx.height*0.45)-(r.top+r.height/2);
+      el.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale(.5)",opacity:0}],{duration:500,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove();
+    }
+    setTimeout(()=>{
+      happy=true; if(tearTimer){ clearInterval(tearTimer); tearTimer=null; } render();
+      baby.classList.remove("happy"); void baby.offsetWidth; baby.classList.add("happy"); lick(); setTimeout(giggle,250); hearts();
+      now.innerHTML="Le bébé sourit ! 😊 Sucette "+lp.fr+" 🍭<small>merci ! · "+lp.en+" lollipop</small>"; now.style.color=lp.css;
+      say("Le bébé sourit ! Sucette "+lp.fr, "The baby smiles! "+lp.en+" lollipop");
+    },320);
+  }
+
+  LOLLIS.forEach(lp=>{ const b=document.createElement("button"); b.className="lp"; b.setAttribute("aria-label","Sucette "+lp.fr);
+    b.innerHTML='<span class="im">'+lollipopSVG(lp.css)+'</span><span class="n">'+lp.fr+'</span>'; b.addEventListener("click",(ev)=>give(lp,ev)); lollis.appendChild(b); });
+
+  document.getElementById("reset").addEventListener("click",()=>{ happy=false; render(); startCrying();
+    now.innerHTML="Le bébé pleure… 😢"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  startCrying();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

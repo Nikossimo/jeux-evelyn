@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les cônes de glace à deux parfums</title>
+<style>
+  :root{ --ink:#3A4466; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FBFEFF,#EAF4FB 50%,#F4E8F4);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+  .now{font-size:clamp(17px,4.6vw,25px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;}
+  .coneWrap{display:flex;justify-content:center;}
+  .cone{width:clamp(120px,34vw,150px);}
+  .cone svg{width:100%;height:auto;display:block;overflow:visible;}
+  .cone.pop{animation:pop .45s ease;}
+  .syrups{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:380px;margin:10px auto;}
+  .sy{cursor:pointer;border:none;border-radius:16px;padding:10px 3px 8px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.16);display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .1s;}
+  .sy:active{transform:translateY(3px) scale(.95);box-shadow:0 2px 0 rgba(0,0,0,.16);}
+  .sy .se{font-size:24px;line-height:1;}
+  .sy .sn{font-weight:900;font-size:10.5px;text-shadow:0 1px 2px rgba(0,0,0,.3);}
+  .babies{display:flex;justify-content:center;gap:16px;margin:10px 0;}
+  .baby{cursor:pointer;border:none;background:rgba(255,255,255,.6);border-radius:18px;padding:6px;width:clamp(110px,32vw,140px);transition:transform .1s;}
+  .baby.ready{box-shadow:inset 0 0 0 3px #F4CE2E;background:#fff;}
+  .baby:active{transform:scale(.96);}
+  .baby svg{width:80%;height:auto;display:block;margin:0 auto;overflow:visible;}
+  .baby .nm{font-weight:900;font-size:13px;}
+  .baby .ct{font-size:11px;opacity:.8;}
+  .mouth{transition:transform .12s;transform-origin:center;}
+  .baby.chomp .mouth{transform:scaleY(1.9);}
+  .sy:focus-visible,.baby:focus-visible,.btn:focus-visible{outline:3px solid #7B4FD0;outline-offset:2px;}
+  .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#3A4466;background:#fff;box-shadow:0 5px 0 rgba(100,110,160,.3);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(100,110,160,.3);}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes pop{0%{transform:scale(.8);}55%{transform:scale(1.08);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .cone.pop{animation:none;} .baby.chomp .mouth{transform:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Les cônes à deux parfums 🍧🍧</h1>
+  <p class="subtitle">Choisis 2 sirops, puis donne le cône à un bébé !</p>
+  <div class="now" id="now">Choisis le 1er sirop 👇</div>
+  <div class="coneWrap"><div class="cone" id="cone"></div></div>
+  <div class="syrups" id="syrups"></div>
+  <div class="babies" id="babies"></div>
+  <div class="actions">
+    <button class="btn" id="reset">🔁 Recommencer</button>
+    <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const SYRUPS=[
+    {emo:"🫐",fr:"Myrtille",en:"Blueberry",css:"#4A6ED8"},
+    {emo:"🍇",fr:"Raisin",en:"Grape",css:"#7B4FD0"},
+    {emo:"🍒",fr:"Cerise",en:"Cherry",css:"#D8304A"},
+    {emo:"🍊",fr:"Orange",en:"Orange",css:"#F39A3E"}
+  ];
+  const BABIES=[
+    {id:"rose",name:"Bébé Rose",en:"Baby Pink",color:"#F7A6C8",eye:"#5a2440",bow:"#E85AA0",n:0},
+    {id:"bleue",name:"Bébé Bleue",en:"Baby Blue",color:"#9CC4F0",eye:"#1e3a5a",bow:"#3B82D6",n:0}
+  ];
+  let left=null,right=null,soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now"), cone=$("cone");
+
+  function coneSVG(){
+    const L=left?left.css:"#FBFDFF", R=right?right.css:"#FBFDFF";
+    return '<svg viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">'
+      +'<path d="M30 70 L90 70 L60 152 Z" fill="#F4F0E4" stroke="#DDD4BC" stroke-width="2"/>'
+      +'<path d="M36 78 L84 78 M42 94 L78 94 M48 110 L72 110" stroke="#E4DCC6" stroke-width="2"/>'
+      +'<defs><clipPath id="lh"><rect x="0" y="0" width="60" height="80"/></clipPath><clipPath id="rh"><rect x="60" y="0" width="60" height="80"/></clipPath></defs>'
+      +'<path clip-path="url(#lh)" d="M24 72 Q22 26 60 20 Q98 26 96 72 Z" fill="'+L+'" stroke="#E4EEF6" stroke-width="2"/>'
+      +'<path clip-path="url(#rh)" d="M24 72 Q22 26 60 20 Q98 26 96 72 Z" fill="'+R+'" stroke="#E4EEF6" stroke-width="2"/>'
+      +'<path d="M40 50 l5 3 M70 40 l5 3 M54 60 l5 3 M78 58 l5 3" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>'
+      +'</svg>'; }
+  function babySVG(b){ return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">'
+    +'<path d="M60 20 L47 12 L47 28 Z" fill="'+b.bow+'"/><path d="M60 20 L73 12 L73 28 Z" fill="'+b.bow+'"/><circle cx="60" cy="20" r="4.5" fill="'+b.bow+'"/>'
+    +'<rect x="26" y="24" width="68" height="92" rx="32" fill="'+b.color+'"/>'
+    +'<ellipse cx="48" cy="60" rx="11" ry="13" fill="#fff"/><ellipse cx="74" cy="60" rx="11" ry="13" fill="#fff"/>'
+    +'<circle cx="48" cy="62" r="5" fill="'+b.eye+'"/><circle cx="74" cy="62" r="5" fill="'+b.eye+'"/><circle cx="46" cy="60" r="1.6" fill="#fff"/><circle cx="72" cy="60" r="1.6" fill="#fff"/>'
+    +'<circle cx="34" cy="80" r="7" fill="#fff" opacity=".3"/><circle cx="86" cy="80" r="7" fill="#fff" opacity=".3"/>'
+    +'<ellipse class="mouth" cx="60" cy="92" rx="8" ry="5" fill="#5a2a34"/></svg>'; }
+  function renderBabies(){ const box=$("babies"); box.innerHTML="";
+    BABIES.forEach(b=>{ const el=document.createElement("button"); el.className="baby"+(left&&right?" ready":""); el.id="b-"+b.id; el.setAttribute("aria-label","Donner à "+b.name);
+      el.innerHTML=babySVG(b)+'<div class="nm" style="color:'+b.bow+'">'+b.name+'</div><div class="ct">'+b.n+' 🍧</div>';
+      el.addEventListener("click",()=>give(b)); box.appendChild(el); }); }
+  function renderCone(){ cone.innerHTML=coneSVG(); cone.classList.remove("pop"); void cone.offsetWidth; cone.classList.add("pop"); }
+
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(type,f0,f1,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type;
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  const pour=()=>tone("sine",700,420,0.4,0.1);
+  const crunch=()=>{ tone("sine",220,95,0.16,0.18); tone("sine",500,360,0.3,0.08,0.25); };
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=0.93; a.pitch=1.1; if(frV)a.voice=frV;
+    const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=0.93; b.pitch=1.1; if(enV)b.voice=enV;
+    speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+
+  function pick(s){
+    if(left&&right){ left=null; right=null; }
+    if(!left){ left=s; renderCone(); pour(); renderBabies();
+      now.innerHTML="1er parfum : "+s.fr+" "+s.emo+"<small>choisis le 2ème 👇 · "+s.en+"</small>"; now.style.color=s.css; say(s.fr,s.en); }
+    else { right=s; renderCone(); pour(); renderBabies();
+      now.innerHTML=left.fr+" + "+right.fr+" ! 🍧<small>donne-le à un bébé 👇 · "+left.en+" and "+right.en+"</small>"; now.style.color=s.css;
+      say(left.fr+" et "+right.fr+" !", left.en+" and "+right.en+"!"); }
+  }
+  function give(b){
+    if(!(left&&right)){ now.innerHTML="Choisis d'abord 2 sirops ! 👆<small>pick two flavours</small>"; now.style.color="#7B4FD0"; return; }
+    const L=left,R=right; b.n++; left=null; right=null; renderCone(); renderBabies();
+    const el=$("b-"+b.id); el.classList.add("chomp"); crunch(); setTimeout(()=>el.classList.remove("chomp"),260);
+    now.innerHTML=b.name+" mange "+L.fr.toLowerCase()+" et "+R.fr.toLowerCase()+" ! 😋<small>Brrr, c'est frais ! · "+b.en+"</small>"; now.style.color=b.bow;
+    say("Miam ! Brrr, c'est frais !", b.en+" loves it! Brrr!");
+  }
+  SYRUPS.forEach(s=>{ const b=document.createElement("button"); b.className="sy"; b.style.background=s.css; b.setAttribute("aria-label",s.fr);
+    b.innerHTML='<span class="se">'+s.emo+'</span><span class="sn">'+s.fr+'</span>'; b.addEventListener("click",()=>pick(s)); $("syrups").appendChild(b); });
+  $("reset").addEventListener("click",()=>{ left=null; right=null; BABIES.forEach(b=>b.n=0); renderCone(); renderBabies();
+    now.innerHTML="Choisis le 1er sirop 👇"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  cone.innerHTML=coneSVG(); renderBabies();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

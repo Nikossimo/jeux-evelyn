@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La lunchbox de bébé Durple</title>
+<style>
+  :root{ --ink:#F3EEFA; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#3A2E64,#54468A 55%,#6E5EA6);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;text-shadow:0 0 16px rgba(200,190,255,.4);}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.9;font-weight:700;margin:0 0 8px;}
+
+  .now{font-size:clamp(20px,5.4vw,30px);font-weight:900;min-height:1.15em;margin:4px 0 8px;transition:color .3s ease;text-shadow:0 2px 8px rgba(0,0,0,.25);}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.8;color:var(--ink);text-shadow:none;}
+
+  .box{background:linear-gradient(180deg,#C6A0E8,#A878D8);border-radius:18px;padding:12px;max-width:340px;margin:0 auto;
+    box-shadow:0 10px 22px rgba(0,0,0,.3), inset 0 3px 8px rgba(255,255,255,.35);}
+  .compartments{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .cell{cursor:pointer;border:none;background:rgba(255,255,255,.85);border-radius:12px;aspect-ratio:1;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 2px 6px rgba(0,0,0,.12);transition:transform .1s ease;}
+  .cell:active{transform:scale(.92);}
+  .cell .ie{font-size:30px;line-height:1;}
+  .cell .ie svg{width:32px;height:auto;display:block;}
+  .cell .il{font-weight:800;font-size:8.5px;color:#5a3a70;line-height:1.02;}
+  .cell:focus-visible,.friend:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+
+  .friendWrap{display:flex;justify-content:center;margin:14px 0 2px;}
+  .friend{position:relative;cursor:pointer;border:none;background:none;padding:6px;border-radius:16px;transition:transform .1s ease;}
+  .friend:active{transform:scale(.96);}
+  .fw{width:clamp(120px,32vw,160px);}
+  .char{width:100%;}
+  .char svg{width:100%;height:auto;display:block;overflow:visible;}
+  .fname{font-weight:800;font-size:14px;margin-top:2px;}
+  .fcount{font-size:12px;opacity:.85;}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .char.chomp .mouth{transform:scaleY(1.9);}
+  .falling{position:fixed;pointer-events:none;z-index:20;font-size:28px;}
+  .falling svg{width:34px;height:auto;display:block;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#4a3878;background:rgba(255,255,255,.9);box-shadow:0 5px 0 rgba(0,0,0,.24);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.24);}
+
+  footer{margin-top:16px;font-size:14px;opacity:.66;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .char.chomp .mouth{transform:none;} .falling{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La lunchbox de bébé Durple 🍱💜</h1>
+    <p class="subtitle">Touche un aliment pour le donner à bébé Durple !</p>
+
+    <div class="now" id="now">Touche un aliment 👇</div>
+
+    <div class="box"><div class="compartments" id="cells"></div></div>
+
+    <div class="friendWrap" id="friendWrap"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  function pockySVG(dip){ return '<svg viewBox="0 0 40 60" xmlns="http://www.w3.org/2000/svg"><rect x="17" y="6" width="6" height="50" rx="3" fill="#EAD8B0"/><rect x="16" y="6" width="8" height="24" rx="4" fill="'+dip+'"/><circle cx="18" cy="12" r="1.2" fill="#fff" opacity=".7"/><circle cx="22" cy="18" r="1.2" fill="#fff" opacity=".7"/></svg>'; }
+
+  const ITEMS=[
+    {draw:pockySVG("#7A4A28"),fr:"Pocky chocolat",en:"Chocolate Pocky",drink:false},
+    {draw:pockySVG("#F58FBE"),fr:"Pocky fraise",en:"Strawberry Pocky",drink:false},
+    {emo:"🫐",fr:"Myrtilles",en:"Blueberries",drink:false},
+    {emo:"🥛",fr:"Yaourt",en:"Yogurt",drink:false},
+    {emo:"🧋",fr:"Lait au taro",en:"Taro milk",drink:true},
+    {emo:"🍡",fr:"Dango",en:"Dango",drink:false}
+  ];
+  const DURPLE={color:"#7B4FD0",eye:"#2e1a52",cheek:"#6A3EBE"};
+  DURPLE.count=0;
+  let soundOn=true;
+  const now=document.getElementById("now");
+  const cells=document.getElementById("cells");
+  const friendWrap=document.getElementById("friendWrap");
+
+  function babySVG(c){ const h=128;
+    return '<svg viewBox="0 0 120 '+h+'" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="'+(h-12)+'" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="'+(h-12)+'" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="28" width="72" height="84" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="92" rx="8" ry="5" fill="#3a2030"/></svg>';
+  }
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    const m=ctx.createGain(); m.gain.value=0.6; lp.connect(m); m.connect(ctx.destination); }
+  function chompSound(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(90,t+0.16);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.22,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+  function slurp(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(280,t); o.frequency.linearRampToValueAtTime(160,t+0.24);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.3); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function feed(it, ev){
+    const char=document.getElementById("char-d"); const r=ev.currentTarget.getBoundingClientRect(); const b=char.getBoundingClientRect();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="falling"; el.innerHTML=it.emo?it.emo:it.draw;
+      el.style.left=(r.left+r.width/2-16)+"px"; el.style.top=(r.top+r.height/2-16)+"px"; document.body.appendChild(el);
+      const dx=(b.left+b.width/2)-(r.left+r.width/2); const dy=(b.top+b.height*0.5)-(r.top+r.height/2);
+      el.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale(.4)",opacity:0}],
+        {duration:500,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove();
+    }
+    setTimeout(()=>{
+      char.classList.remove("chomp"); void char.offsetWidth; char.classList.add("chomp");
+      if(it.drink) slurp(); else chompSound(); DURPLE.count++; document.getElementById("c-d").textContent=DURPLE.count+" 😋";
+      now.innerHTML="Bébé Durple "+(it.drink?"boit ":"mange ")+it.fr+" ! 💜<small>Miam ! · "+it.en+"</small>"; now.style.color="#C6B0F0";
+      say(it.drink?("Glou glou ! "+it.fr):("Miam ! "+it.fr), "Baby Durple "+(it.drink?"drinks ":"eats ")+it.en+"!");
+      setTimeout(()=>char.classList.remove("chomp"),240);
+    },360);
+  }
+
+  ITEMS.forEach(it=>{ const b=document.createElement("button"); b.className="cell"; b.setAttribute("aria-label",it.fr);
+    b.innerHTML='<span class="ie">'+(it.emo?it.emo:it.draw)+'</span><span class="il">'+it.fr+'</span>';
+    b.addEventListener("click",(ev)=>feed(it,ev)); cells.appendChild(b); });
+
+  function renderFriend(){
+    friendWrap.innerHTML="";
+    const btn=document.createElement("div"); btn.className="friend";
+    btn.innerHTML='<div class="fw"><div class="char" id="char-d">'+babySVG(DURPLE)+'</div></div>'
+      +'<div class="fname">Bébé Durple 💜</div><div class="fcount" id="c-d">'+DURPLE.count+' 😋</div>';
+    friendWrap.appendChild(btn);
+  }
+
+  document.getElementById("reset").addEventListener("click",()=>{ DURPLE.count=0; renderFriend();
+    now.innerHTML="Touche un aliment 👇"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderFriend();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

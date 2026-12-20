@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La glace de Roux et Cubi</title>
+<style>
+  :root{
+    --bg1:#FFF6EC; --bg2:#FCE9DA; --ink:#584634; --cream:#FFFFFF;
+    --cone:#E0A96D; --cone2:#C98B4E; --shadow:0 10px 24px rgba(120,90,60,.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 480px at 50% -8%,#FFFFFF,var(--bg1) 45%,var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:16px 16px 40px;text-align:center;}
+  h1{font-size:clamp(20px,5.2vw,34px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 8px;}
+
+  .pals{display:flex;justify-content:center;align-items:flex-end;gap:26px;margin:6px 0 2px;}
+  .pal{width:clamp(78px,22vw,104px);animation:bob 2.6s ease-in-out infinite;}
+  .pal.two{animation-delay:.6s;}
+  .pal svg{width:100%;height:auto;display:block;}
+  .mouth{transform-box:fill-box;transform-origin:center;transition:transform .18s ease;}
+  .pal.eat{animation:chomp .6s ease;}
+  .pal.eat .mouth{transform:scaleY(3);}
+
+  .icecream{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:170px;margin:2px auto;}
+  .scoops{display:flex;flex-direction:column-reverse;align-items:center;}
+  .scoop{width:clamp(74px,22vw,92px);height:clamp(54px,16vw,66px);border-radius:50% 50% 46% 46%;margin-top:-22px;
+    box-shadow:inset -8px -10px 0 rgba(0,0,0,.10),0 5px 10px rgba(0,0,0,.10);}
+  .scoop:first-child{margin-top:0;}
+  .scoop.drop{animation:drop .45s cubic-bezier(.34,1.3,.5,1);}
+  .cone{width:clamp(66px,19vw,84px);height:clamp(84px,24vw,104px);margin-top:-6px;
+    background:repeating-linear-gradient(60deg,rgba(0,0,0,.10) 0 2px,transparent 2px 15px),
+      repeating-linear-gradient(-60deg,rgba(0,0,0,.10) 0 2px,transparent 2px 15px),
+      linear-gradient(var(--cone),var(--cone2));
+    clip-path:polygon(0 0,100% 0,50% 100%);}
+  .empty-note{color:#C7A98A;font-weight:800;font-size:15px;margin-bottom:6px;}
+
+  .now{font-size:clamp(18px,4.8vw,24px);font-weight:900;min-height:1.25em;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.68;}
+
+  .flavors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 14px;}
+  .flavor{border:none;cursor:pointer;border-radius:18px;padding:10px 5px 8px;
+    background:var(--cream);box-shadow:var(--shadow);
+    display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);transition:transform .1s ease;}
+  .flavor:active{transform:scale(.93);}
+  .flavor:focus-visible,.btn:focus-visible{outline:3px solid #E7A76A;outline-offset:2px;}
+  .flavor .ball{width:clamp(34px,9vw,44px);height:clamp(34px,9vw,44px);border-radius:50%;
+    box-shadow:inset -5px -6px 0 rgba(0,0,0,.10),0 4px 6px rgba(0,0,0,.12);}
+  .flavor .lbl{font-weight:800;font-size:clamp(12px,3vw,14px);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(120,90,60,.16);
+    transition:transform .1s ease, box-shadow .1s ease;}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(120,90,60,.16);}
+  .btn.big{background:#FBD46A;color:#5a4a2b;}
+  .btn:disabled{opacity:.5;}
+
+  footer{margin-top:22px;font-size:14px;opacity:.62;font-weight:700;}
+
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  @keyframes chomp{0%{transform:translateY(0) scale(1);}30%{transform:translateY(-10px) scale(1.08);}100%{transform:translateY(0) scale(1);}}
+  @keyframes drop{0%{transform:translateY(-56px);opacity:0;}60%{opacity:1;}100%{transform:translateY(0);}}
+  @media (prefers-reduced-motion: reduce){
+    .pal,.pal.eat,.pal.eat .mouth,.scoop.drop{animation:none !important;} .flavor{transition:none;}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La glace de Roux et Cubi 🦊📦🍦</h1>
+    <p class="subtitle">Empile les parfums, puis donne la glace à un copain !</p>
+
+    <div class="pals">
+      <div class="pal" id="fox" aria-hidden="true"></div>
+      <div class="pal two" id="box" aria-hidden="true"></div>
+    </div>
+
+    <div class="icecream">
+      <div class="empty-note" id="emptyNote">Le cornet est prêt 🍦</div>
+      <div class="scoops" id="scoops"></div>
+      <div class="cone" aria-hidden="true"></div>
+    </div>
+
+    <div class="now" id="now">Touche un parfum 👇</div>
+
+    <div class="flavors" id="flavors"></div>
+
+    <div class="actions">
+      <button class="btn big" id="give" disabled>😋 Donne la glace !</button>
+      <button class="btn" id="undo">↩︎ Enlever</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FLAVORS=[
+    {fr:"Fraise",  en:"Strawberry", hex:"#F27D9D", freq:261.63},
+    {fr:"Vanille", en:"Vanilla",    hex:"#F3E4BE", freq:293.66},
+    {fr:"Chocolat",en:"Chocolate",  hex:"#8A5A34", freq:329.63},
+    {fr:"Menthe",  en:"Mint",       hex:"#8FD9A8", freq:392.00},
+    {fr:"Myrtille",en:"Blueberry",  hex:"#6E86D6", freq:440.00},
+    {fr:"Citron",  en:"Lemon",      hex:"#F4DC5A", freq:523.25},
+  ];
+  const MAX=5;
+  let cone=[], soundOn=true, turn=0;
+
+  function foxSVG(){
+    return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">'
+      + '<path d="M22 36 L14 8 L42 28 Z" fill="#F0873E"/><path d="M78 36 L86 8 L58 28 Z" fill="#F0873E"/>'
+      + '<path d="M25 32 L21 15 L36 28 Z" fill="#fff"/><path d="M75 32 L79 15 L64 28 Z" fill="#fff"/>'
+      + '<circle cx="50" cy="52" r="30" fill="#F0873E"/>'
+      + '<ellipse cx="50" cy="64" rx="22" ry="16" fill="#fff"/>'
+      + '<ellipse cx="39" cy="48" rx="4.2" ry="6" fill="#3a2a20"/>'
+      + '<ellipse cx="61" cy="48" rx="4.2" ry="6" fill="#3a2a20"/>'
+      + '<circle cx="33" cy="60" r="4" fill="#F5A9C0" opacity=".7"/>'
+      + '<circle cx="67" cy="60" r="4" fill="#F5A9C0" opacity=".7"/>'
+      + '<path d="M50 60 l-5 -5 h10 Z" fill="#3a2a20"/>'
+      + '<ellipse class="mouth" cx="50" cy="68" rx="5" ry="2.4" fill="#7a3b2e"/>'
+      + '</svg>';
+  }
+  function boxSVG(){
+    return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">'
+      + '<path d="M22 30 L34 16 L50 26 Z" fill="#4A97AD"/><path d="M78 30 L66 16 L50 26 Z" fill="#4A97AD"/>'
+      + '<rect x="20" y="26" width="60" height="60" rx="14" fill="#5AB0C8"/>'
+      + '<rect x="28" y="40" width="44" height="30" rx="10" fill="#2f4f5a"/>'
+      + '<circle cx="42" cy="53" r="6" fill="#fff"/><circle cx="58" cy="53" r="6" fill="#fff"/>'
+      + '<circle cx="42" cy="54" r="2.6" fill="#2b2440"/><circle cx="58" cy="54" r="2.6" fill="#2b2440"/>'
+      + '<ellipse class="mouth" cx="50" cy="64" rx="6" ry="2.6" fill="#88e0c0"/>'
+      + '</svg>';
+  }
+  const foxEl=document.getElementById("fox"), boxEl=document.getElementById("box");
+  foxEl.innerHTML=foxSVG(); boxEl.innerHTML=boxSVG();
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    master=ctx.createGain(); master.gain.value=0.7; lp.connect(master); master.connect(ctx.destination); }
+  function tone(freq,down){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    if(down){ o.frequency.setValueAtTime(freq,t); o.frequency.exponentialRampToValueAtTime(freq*0.6,t+0.25);} else o.frequency.value=freq;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(0.2,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.45); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function sayTwo(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.9; u1.pitch=1.05; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.9; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  const scoopsEl=document.getElementById("scoops");
+  const emptyNote=document.getElementById("emptyNote");
+  const now=document.getElementById("now");
+  const giveBtn=document.getElementById("give");
+
+  function renderCone(justAdded){
+    emptyNote.style.display = cone.length ? "none":"block";
+    scoopsEl.innerHTML=cone.map((f,i)=>{
+      const isNew=justAdded && i===cone.length-1;
+      return `<div class="scoop${isNew?' drop':''}" style="background:${f.hex}"></div>`;
+    }).join("");
+    giveBtn.disabled = cone.length===0;
+  }
+
+  function addScoop(f){
+    if(cone.length>=MAX){ now.innerHTML=`Glace pleine ! 🍦<small>donne-la à un copain</small>`; now.style.color="var(--ink)"; tone(f.freq,false); return; }
+    cone.push(f);
+    renderCone(true);
+    now.innerHTML=`${f.fr} · ${f.en}<small>miam ! 😋</small>`; now.style.color=f.hex;
+    tone(f.freq,false); sayTwo(f.fr,f.en);
+  }
+
+  function give(){
+    if(!cone.length) return;
+    const who = (turn++ % 2 === 0) ? foxEl : boxEl;
+    const name = who===foxEl ? "Roux" : "Cubi";
+    who.classList.remove("eat"); void who.offsetWidth; who.classList.add("eat");
+    now.innerHTML=`${name} se régale ! 😋<small>Miam ! · Yummy!</small>`; now.style.color="#E58A3E";
+    tone(523.25,true);
+    sayTwo("Miam !","Yummy!");
+    setTimeout(()=>{ cone=[]; renderCone(false); }, 700);
+  }
+
+  const flavorsBox=document.getElementById("flavors");
+  FLAVORS.forEach(f=>{
+    const b=document.createElement("button");
+    b.className="flavor"; b.setAttribute("aria-label",f.fr);
+    b.innerHTML='<span class="ball" style="background:'+f.hex+'"></span><span class="lbl">'+f.fr+'</span>';
+    b.addEventListener("click",()=>addScoop(f));
+    flavorsBox.appendChild(b);
+  });
+  giveBtn.addEventListener("click",give);
+  document.getElementById("undo").addEventListener("click",()=>{ if(cone.length){ cone.pop(); renderCone(false);
+    if(!cone.length){ now.textContent="Touche un parfum 👇"; now.style.color="var(--ink)"; } } });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderCone(false);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

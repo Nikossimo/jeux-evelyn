@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Les œufs surprise à deux couleurs</title>
+<style>
+  :root{ --ink:#3A3350; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFF6FB,#FDEAF4 45%,#EDE9FA);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:14px 14px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,30px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(20px,5.4vw,30px);font-weight:900;min-height:1.15em;margin:6px 0 8px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.68;color:var(--ink);}
+
+  .eggs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:440px;margin:6px auto;}
+  @media(max-width:420px){ .eggs{grid-template-columns:repeat(2,1fr);} }
+  .egg{cursor:pointer;border:none;background:rgba(255,255,255,.5);border-radius:18px;padding:8px 4px;
+    box-shadow:0 5px 12px rgba(120,90,140,.18);transition:transform .1s ease;}
+  .egg:active{transform:scale(.96);}
+  .egg:focus-visible,.btn:focus-visible{outline:3px solid #F0B24E;outline-offset:2px;}
+  .egg .inner{width:100%;}
+  .egg .inner svg{width:100%;height:auto;display:block;overflow:visible;}
+  .egg.wobble .inner{animation:wob .38s ease;}
+  .surprise{transform-box:fill-box;transform-origin:center bottom;}
+  .egg.cracked .surprise{animation:popS .55s cubic-bezier(.34,1.5,.6,1);}
+  .spark{transform-box:fill-box;transform-origin:center;}
+  .egg.cracked .spark{animation:twin 1s ease infinite;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(150,120,170,.28);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(150,120,170,.28);}
+  .btn.again{background:#F5C6E2;}
+
+  footer{margin-top:16px;font-size:14px;opacity:.6;font-weight:700;}
+  @keyframes wob{0%,100%{transform:rotate(0);}20%{transform:rotate(-7deg);}40%{transform:rotate(6deg);}60%{transform:rotate(-4deg);}80%{transform:rotate(3deg);}}
+  @keyframes popS{0%{transform:scale(0) translateY(10px);}60%{transform:scale(1.15) translateY(0);}100%{transform:scale(1);}}
+  @keyframes twin{0%,100%{opacity:.3;transform:scale(.8);}50%{opacity:1;transform:scale(1.1);}}
+  @media (prefers-reduced-motion: reduce){ .egg.wobble .inner{animation:none;} .egg.cracked .surprise,.egg.cracked .spark{animation:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Les œufs surprise 🥚✨</h1>
+    <p class="subtitle">Tape un œuf pour l'ouvrir et voir la surprise !</p>
+
+    <div class="now" id="now">Tape un œuf 👇</div>
+
+    <div class="eggs" id="eggs"></div>
+
+    <div class="actions">
+      <button class="btn again" id="again">🔁 Nouveaux œufs</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {fr:"Rouge",en:"Red",css:"#E8484A"},
+    {fr:"Vert",en:"Green",css:"#6DBE5A"},
+    {fr:"Bleu",en:"Blue",css:"#3B82D6"},
+    {fr:"Jaune",en:"Yellow",css:"#F4CE2E"},
+    {fr:"Orange",en:"Orange",css:"#F39A3E"},
+    {fr:"Violet",en:"Violet",css:"#7B4FD0"},
+    {fr:"Marron",en:"Brown",css:"#8A5A2B"},
+    {fr:"Rose",en:"Pink",css:"#F58FBE"},
+    {fr:"Cyan",en:"Cyan",css:"#4FD6E0"},
+    {fr:"Mauve",en:"Purple",css:"#9B59B6"}
+  ];
+  const N=8;
+  let eggs=[], soundOn=true;
+  const eggsBox=document.getElementById("eggs");
+  const now=document.getElementById("now");
+
+  function pick(){ return Math.floor(Math.random()*COLORS.length); }
+  function makeEggs(){
+    eggs=[];
+    for(let i=0;i<N;i++){ let a=pick(), b=pick(); while(b===a) b=pick();
+      eggs.push({a:a,b:b,surprise:pick(),cracked:false}); }
+  }
+
+  function eggClosedSVG(e){
+    const A=COLORS[e.a].css, B=COLORS[e.b].css;
+    return '<svg viewBox="0 0 100 132" xmlns="http://www.w3.org/2000/svg">'
+      + '<path d="M50 16 C76 16 90 52 90 80 C90 112 72 126 50 126 C28 126 10 112 10 80 C10 52 24 16 50 16 Z" fill="'+A+'"/>'
+      // bande zigzag couleur B
+      + '<path d="M12 74 L24 64 L36 74 L48 64 L60 74 L72 64 L88 74" stroke="'+B+'" stroke-width="8" fill="none" stroke-linejoin="round"/>'
+      // pois couleur B
+      + '<circle cx="34" cy="44" r="5" fill="'+B+'"/><circle cx="64" cy="42" r="5" fill="'+B+'"/><circle cx="50" cy="96" r="6" fill="'+B+'"/>'
+      + '<circle cx="30" cy="100" r="4" fill="'+B+'"/><circle cx="70" cy="98" r="4" fill="'+B+'"/>'
+      // brillance
+      + '<ellipse cx="36" cy="40" rx="9" ry="14" fill="#fff" opacity=".28"/>'
+      + '</svg>';
+  }
+  function miniSprunki(col){
+    return '<g class="surprise">'
+      + '<rect x="34" y="30" width="32" height="46" rx="16" fill="'+col+'"/>'
+      + '<ellipse cx="43" cy="48" rx="6" ry="8" fill="#fff"/><ellipse cx="57" cy="48" rx="6" ry="8" fill="#fff"/>'
+      + '<circle cx="43" cy="50" r="2.8" fill="#2b2030"/><circle cx="57" cy="50" r="2.8" fill="#2b2030"/>'
+      + '<circle cx="42" cy="49" r="0.9" fill="#fff"/><circle cx="56" cy="49" r="0.9" fill="#fff"/>'
+      + '<path d="M44 62 q6 5 12 0" stroke="#2b2030" stroke-width="2" fill="none" stroke-linecap="round"/>'
+      + '</g>';
+  }
+  function eggOpenSVG(e){
+    const A=COLORS[e.a].css; const sc=COLORS[e.surprise].css;
+    return '<svg viewBox="0 0 100 132" xmlns="http://www.w3.org/2000/svg">'
+      // étincelles
+      + '<g class="spark"><path d="M18 30 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2 z" fill="#FBD46A"/></g>'
+      + '<g class="spark"><path d="M84 40 l1.5 4.5 l4.5 1.5 l-4.5 1.5 l-1.5 4.5 l-1.5 -4.5 l-4.5 -1.5 l4.5 -1.5 z" fill="#FBD46A"/></g>'
+      // surprise mini Sprunki
+      + miniSprunki(sc)
+      // coquille du bas (coupe avec bord en zigzag)
+      + '<path d="M12 78 L24 70 L36 78 L48 70 L60 78 L72 70 L88 78 L88 90 C88 114 70 126 50 126 C30 126 12 114 12 90 Z" fill="'+A+'"/>'
+      + '<ellipse cx="50" cy="80" rx="38" ry="7" fill="#000" opacity=".08"/>'
+      // demi-coquille du haut, penchée
+      + '<g transform="rotate(-24 20 20)"><path d="M10 24 C10 8 26 2 40 6 L36 20 L28 12 L22 22 L16 14 Z" fill="'+A+'"/></g>'
+      + '</svg>';
+  }
+  function renderEgg(i){
+    const cell=document.getElementById("egg-"+i); const e=eggs[i];
+    cell.querySelector(".inner").innerHTML = e.cracked ? eggOpenSVG(e) : eggClosedSVG(e);
+  }
+  function renderAll(){
+    eggsBox.innerHTML="";
+    eggs.forEach((e,i)=>{
+      const b=document.createElement("button"); b.className="egg"; b.id="egg-"+i; b.setAttribute("aria-label","Œuf surprise");
+      b.innerHTML='<div class="inner">'+eggClosedSVG(e)+'</div>';
+      b.addEventListener("click",()=>crack(i));
+      eggsBox.appendChild(b);
+    });
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null,noiseBuf=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5200;
+    master=ctx.createGain(); master.gain.value=0.6; lp.connect(master); master.connect(ctx.destination);
+    const len=Math.floor(ctx.sampleRate*0.2); noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
+    const d=noiseBuf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; }
+  function crackSound(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const src=ctx.createBufferSource(); src.buffer=noiseBuf;
+    const bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=2000; bp.Q.value=1;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.24,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.18);
+    src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t+0.2); }
+  function tada(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[523,659,784]; let t=ctx.currentTime+0.12;
+    seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.18,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.3); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); t+=0.12; }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function crack(i){
+    const e=eggs[i]; if(e.cracked) return;
+    const cell=document.getElementById("egg-"+i);
+    cell.classList.add("wobble"); crackSound();
+    const A=COLORS[e.a], B=COLORS[e.b], S=COLORS[e.surprise];
+    setTimeout(()=>{
+      e.cracked=true; renderEgg(i); cell.classList.remove("wobble"); cell.classList.add("cracked");
+      tada();
+      now.innerHTML="Œuf "+A.fr+" et "+B.fr+" ! 🥚<small>surprise : un Sprunki "+S.fr.toLowerCase()+" ! · "+A.en+" & "+B.en+"</small>";
+      now.style.color=A.css;
+      say("Œuf "+A.fr+" et "+B.fr+" ! Surprise, un Sprunki "+S.fr+" !", A.en+" and "+B.en+" egg! A "+S.en+" Sprunki!");
+    }, 380);
+  }
+
+  document.getElementById("again").addEventListener("click",()=>{ makeEggs(); renderAll();
+    now.innerHTML="De nouveaux œufs ! 🥚<small>tape pour ouvrir</small>"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  makeEggs(); renderAll();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

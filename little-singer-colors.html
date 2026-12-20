@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le petit chanteur</title>
+<style>
+  :root{ --ink:#F3EEFA; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#2A2458,#3E3478 55%,#5A4A96);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .now{font-size:clamp(18px,4.8vw,27px);font-weight:900;min-height:1.15em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.75;}
+  .stage{position:relative;max-width:300px;margin:0 auto;height:230px;border-radius:22px;background:radial-gradient(circle at 50% 110%,rgba(255,220,120,.3),transparent 60%),#2a2258;}
+  .singer{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:170px;transition:transform .12s;}
+  .singer svg{width:100%;height:auto;display:block;overflow:visible;}
+  .singer.l{transform:translateX(-58%) rotate(-6deg);} .singer.r{transform:translateX(-42%) rotate(6deg);}
+  .singer.u{transform:translateX(-50%) translateY(-10px);} .singer.d{transform:translateX(-50%) translateY(6px) scaleY(.94);}
+  .note{position:absolute;font-size:22px;pointer-events:none;}
+  .arrows{display:flex;justify-content:center;gap:10px;margin:12px 0 6px;}
+  .ar{cursor:pointer;border:none;width:60px;height:60px;border-radius:16px;font-size:28px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.3);}
+  .ar:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3);}
+  .pal{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;max-width:440px;margin:8px auto;}
+  .sw{cursor:pointer;border:none;aspect-ratio:1;border-radius:50%;box-shadow:0 3px 0 rgba(0,0,0,.3),inset -3px -3px 0 rgba(0,0,0,.12);}
+  .sw.on{outline:3px solid #FBD46A;outline-offset:2px;}
+  .ar:focus-visible,.sw:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+  .actions{display:flex;justify-content:center;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;color:#3E3478;background:rgba(255,255,255,.92);box-shadow:0 5px 0 rgba(0,0,0,.3);}
+  footer{margin-top:14px;font-size:14px;opacity:.66;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .singer{transition:none;} .note{display:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Le petit chanteur 🎤🎵</h1>
+  <div class="now" id="now">Choisis une couleur, puis fais-le chanter !<small>Pick a colour, then sing!</small></div>
+  <div class="stage" id="stage"><div class="singer" id="singer"></div></div>
+  <div class="arrows">
+    <button class="ar" data-d="l" style="background:#C24AC8" aria-label="Gauche">⬅️</button>
+    <button class="ar" data-d="d" style="background:#3BB0D6" aria-label="Bas">⬇️</button>
+    <button class="ar" data-d="u" style="background:#4FC05A" aria-label="Haut">⬆️</button>
+    <button class="ar" data-d="r" style="background:#E8484A" aria-label="Droite">➡️</button>
+  </div>
+  <div class="pal" id="pal"></div>
+  <div class="actions"><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const C=[{fr:"Bleu",en:"Blue",c:"#3B82D6"},{fr:"Vert",en:"Green",c:"#6DBE5A"},{fr:"Orange",en:"Orange",c:"#F39A3E"},{fr:"Violet",en:"Purple",c:"#7B4FD0"},
+    {fr:"Rose",en:"Pink",c:"#F58FBE"},{fr:"Jaune",en:"Yellow",c:"#F4CE2E"},{fr:"Rouge",en:"Red",c:"#E8484A"},{fr:"Sarcelle",en:"Teal",c:"#1F9AA6"},{fr:"Blanc",en:"White",c:"#F2F2F5"}];
+  let cur=C[0], soundOn=true, pose="", sing=false;
+  const $=id=>document.getElementById(id), now=$("now"), singer=$("singer");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function dark(hex,k){ const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.round(r*(1-k));g=Math.round(g*(1-k));b=Math.round(b*(1-k)); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+  function svg(){ const c=cur.c, d=dark(c,.22), st=c==="#F2F2F5"?' stroke="#C8CCD8" stroke-width="2"':'';
+    return '<svg viewBox="0 0 170 190" xmlns="http://www.w3.org/2000/svg">'
+      +'<ellipse cx="66" cy="182" rx="16" ry="7" fill="'+d+'"/><ellipse cx="104" cy="182" rx="16" ry="7" fill="'+d+'"/>'
+      +'<rect x="44" y="104" width="82" height="74" rx="28" fill="'+c+'"'+st+'/><path d="M85 110 L85 176" stroke="'+d+'" stroke-width="3"/><circle cx="74" cy="128" r="3" fill="#fff"/><circle cx="96" cy="128" r="3" fill="#fff"/>'
+      +'<rect x="118" y="110" width="14" height="40" rx="7" fill="'+c+'"'+st+' transform="rotate(-30 125 112)"/>'
+      +'<circle cx="140" cy="86" r="8" fill="#F6D8C4"/><rect x="141" y="64" width="6" height="22" rx="3" fill="#3a3a48" transform="rotate(25 144 75)"/><circle cx="140" cy="58" r="9" fill="#9AA0AA"/>'
+      +'<rect x="38" y="110" width="14" height="40" rx="7" fill="'+c+'"'+st+' transform="rotate(14 45 112)"/>'
+      +'<ellipse cx="85" cy="70" rx="44" ry="40" fill="#8FD0F0"/>'
+      +'<ellipse cx="69" cy="70" rx="10" ry="12" fill="#fff"/><ellipse cx="101" cy="70" rx="10" ry="12" fill="#fff"/><circle cx="69" cy="72" r="5" fill="#1a1a2a"/><circle cx="101" cy="72" r="5" fill="#1a1a2a"/><circle cx="67" cy="70" r="1.6" fill="#fff"/><circle cx="99" cy="70" r="1.6" fill="#fff"/>'
+      +(sing?'<ellipse cx="85" cy="94" rx="9" ry="8" fill="#6a2a3a"/>':'<path d="M74 92 Q85 102 96 92" stroke="#1a3a5a" stroke-width="3" fill="none" stroke-linecap="round"/>')
+      +'<path d="M40 52 Q44 20 85 20 Q126 20 130 52 Z" fill="'+c+'"'+st+'/><path d="M40 52 L20 58 Q30 48 42 46 Z" fill="'+d+'"/><rect x="40" y="48" width="90" height="8" rx="4" fill="'+d+'"/>'
+      +'</svg>'; }
+  function render(){ singer.innerHTML=svg(); singer.className="singer "+pose; }
+  function renderPal(){ const box=$("pal"); box.innerHTML="";
+    C.forEach(x=>{ const b=document.createElement("button"); b.className="sw"+(x===cur?" on":""); b.style.background=x.c; b.setAttribute("aria-label",x.fr);
+      b.addEventListener("click",()=>{ cur=x; render(); renderPal(); tone(660,990,0.2,0.1);
+        now.innerHTML=x.fr+" !<small>"+x.en+"</small>"; now.style.color=x.c==="#F2F2F5"?"#fff":x.c; say(x.fr, x.en); }); box.appendChild(b); }); }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.93; x.pitch=1.1; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.93; y.pitch=1.1; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  const NOTES={l:392,d:440,u:523,r:494}, WORD={l:"Bip !",d:"Bop !",u:"Hey !",r:"Doo !"};
+  let tm=null;
+  document.querySelectorAll(".ar").forEach(b=>b.addEventListener("click",()=>{ const d=b.dataset.d; pose=d; sing=true; render();
+    tone(NOTES[d],NOTES[d],0.32,0.13,0,"triangle"); tone(NOTES[d]*2,NOTES[d]*2,0.2,0.04);
+    now.innerHTML=WORD[d]+" 🎵<small>"+cur.fr+" · "+cur.en+"</small>"; now.style.color="#FBD46A";
+    if(!RM()){ const n=document.createElement("div"); n.className="note"; n.textContent=["🎵","🎶","✨"][Math.floor(Math.random()*3)];
+      n.style.left=(40+Math.random()*50)+"%"; n.style.top="30%"; $("stage").appendChild(n);
+      n.animate([{transform:"translateY(0) scale(.6)",opacity:0},{transform:"translateY(-30px) scale(1)",opacity:1,offset:.4},{transform:"translateY(-60px)",opacity:0}],{duration:900}).onfinish=()=>n.remove(); }
+    clearTimeout(tm); tm=setTimeout(()=>{ pose=""; sing=false; render(); },320); }));
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  render(); renderPal();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La machine à pinces de Pinki</title>
+<style>
+  :root{ --ink:#5A2A4E; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FFFAFD,#FBEAF4 50%,#EEE4F6);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:480px;margin:0 auto;padding:12px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(16px,4.4vw,23px);font-weight:900;min-height:1.15em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,14px);font-weight:800;opacity:.7;}
+  .machine{position:relative;width:min(360px,92vw);height:330px;margin:0 auto;border-radius:24px 24px 14px 14px;background:#F58FBE;padding:12px;box-shadow:0 8px 0 #C8588E;}
+  .glass{position:relative;height:250px;border-radius:14px;background:linear-gradient(180deg,#E8F4FF,#F8F0FF);overflow:hidden;border:4px solid #fff;}
+  .rail{position:absolute;top:8px;left:8px;right:8px;height:6px;border-radius:3px;background:#B8C0D0;}
+  .claw{position:absolute;top:8px;width:56px;margin-left:-28px;transition:left .3s ease;}
+  .claw .cord{width:4px;margin:0 auto;background:#8A90A0;transition:height .7s ease;}
+  .claw svg{width:56px;height:auto;display:block;}
+  .claw .held{position:absolute;left:50%;transform:translateX(-50%);width:50px;}
+  .pile{position:absolute;bottom:0;left:0;right:0;height:80px;}
+  .pl{position:absolute;bottom:4px;width:54px;}
+  .pl svg{width:100%;height:auto;display:block;}
+  .chute{position:absolute;right:16px;bottom:-62px;width:70px;height:48px;border-radius:10px;background:#7A2A5A;color:#fff;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;}
+  .ctrls{display:flex;justify-content:center;gap:10px;margin-top:16px;}
+  .cb{cursor:pointer;border:none;width:64px;height:64px;border-radius:50%;font-size:26px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);}
+  .cb.l,.cb.r{background:#7AA8E8;} .cb.go{background:#E8484A;width:84px;font-size:15px;font-weight:900;border-radius:32px;}
+  .cb:disabled{opacity:.5;}
+  .cb:active{transform:translateY(3px);}
+  .cb:focus-visible,.btn:focus-visible{outline:3px solid #7B4FD0;outline-offset:2px;}
+  .shelf{display:flex;justify-content:center;gap:4px;margin-top:12px;min-height:56px;flex-wrap:wrap;}
+  .shelf .s{width:46px;opacity:.3;} .shelf .s.got{opacity:1;} .shelf svg{width:100%;height:auto;}
+  .row{display:flex;justify-content:center;gap:10px;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:10px 14px;font-weight:800;font-size:14px;color:#5A2A4E;background:#fff;box-shadow:0 5px 0 rgba(160,90,140,.3);}
+  .conf{position:fixed;pointer-events:none;z-index:20;font-size:20px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .claw,.claw .cord{transition:none;} .conf{display:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>La machine à pinces de Pinki 🕹️🧸</h1>
+  <div class="now" id="now">Place la pince au-dessus d'une peluche ! ⬅️➡️<small>Move the claw over a plush!</small></div>
+  <div class="machine"><div class="glass" id="glass"><div class="rail"></div><div class="claw" id="claw"><div class="cord" id="cord" style="height:10px"></div><svg viewBox="0 0 56 40" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="0" width="20" height="12" rx="4" fill="#8A90A0"/><path d="M22 10 L8 30 L14 36 M34 10 L48 30 L42 36" stroke="#8A90A0" stroke-width="5" fill="none" stroke-linecap="round" id="prongs"/></svg><div class="held" id="held"></div></div><div class="pile" id="pile"></div></div><div class="chute">🎁 Sortie</div></div>
+  <div class="ctrls"><button class="cb l" id="left" aria-label="Gauche">⬅️</button><button class="cb go" id="go">⬇️ Attraper</button><button class="cb r" id="right" aria-label="Droite">➡️</button></div>
+  <div class="shelf" id="shelf"></div>
+  <div class="row"><button class="btn" id="reset">🔁 Remplir la machine</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  const V=[{id:"classic",fr:"Pinki classique",en:"Classic Pinki",acc:''},
+    {id:"bow",fr:"Pinki au nœud",en:"Bow Pinki",acc:'<path d="M30 8 L20 2 L20 14 Z" fill="#E85AA0"/><path d="M30 8 L40 2 L40 14 Z" fill="#E85AA0"/><circle cx="30" cy="8" r="3" fill="#C8306A"/>'},
+    {id:"crown",fr:"Pinki princesse",en:"Princess Pinki",acc:'<path d="M18 12 L20 0 L26 8 L30 -2 L34 8 L40 0 L42 12 Z" fill="#FBD46A" stroke="#E0B030"/>'},
+    {id:"bunny",fr:"Pinki lapin",en:"Bunny Pinki",acc:'<ellipse cx="22" cy="2" rx="5" ry="12" fill="#fff" stroke="#EADCE4"/><ellipse cx="38" cy="2" rx="5" ry="12" fill="#fff" stroke="#EADCE4"/>'},
+    {id:"star",fr:"Pinki étoile",en:"Star Pinki",acc:'<text x="22" y="14" font-size="16">⭐</text>'},
+    {id:"heart",fr:"Pinki cœur",en:"Heart Pinki",acc:'<path d="M30 16 C20 8 20 0 26 0 C28 0 30 2 30 4 C30 2 32 0 34 0 C40 0 40 8 30 16 Z" fill="#E8304A"/>'}];
+  const SLOTS=[14,30,46,62,78];
+  let clawPos=2, pile=[], got=new Set(), busy=false, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  const RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function plush(v){ return '<svg viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg" overflow="visible"><rect x="10" y="14" width="40" height="52" rx="18" fill="#F58FBE" stroke="#E07AA8" stroke-width="2"/>'
+    +'<circle cx="23" cy="34" r="5" fill="#fff"/><circle cx="37" cy="34" r="5" fill="#fff"/><circle cx="23" cy="35" r="2.6" fill="#5a2440"/><circle cx="37" cy="35" r="2.6" fill="#5a2440"/>'
+    +'<path d="M25 46 Q30 51 35 46" stroke="#5a2440" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M14 60 l4 -4 M46 60 l-4 -4" stroke="#E07AA8" stroke-width="2" stroke-dasharray="2 2"/>'+v.acc+'</svg>'; }
+  function fill(){ pile=V.slice().sort(()=>Math.random()-.5).slice(0,5).map((v,i)=>({v,slot:i})); renderPile(); }
+  function renderPile(){ const p=$("pile"); p.innerHTML=""; pile.forEach(o=>{ const d=document.createElement("div"); d.className="pl"; d.style.left="calc("+SLOTS[o.slot]+"% - 27px)"; d.innerHTML=plush(o.v); p.appendChild(d); }); }
+  function moveClaw(){ $("claw").style.left=SLOTS[clawPos]+"%"; }
+  function renderShelf(){ const s=$("shelf"); s.innerHTML=""; V.forEach(v=>{ const d=document.createElement("div"); d.className="s"+(got.has(v.id)?" got":""); d.innerHTML=plush(v); s.appendChild(d); }); }
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3800;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(f1,40),t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.95; x.pitch=1.12; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.95; y.pitch=1.12; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  function setBusy(b){ busy=b; ["left","right","go"].forEach(id=>$(id).disabled=b); }
+  $("left").addEventListener("click",()=>{ if(busy) return; clawPos=Math.max(0,clawPos-1); moveClaw(); tone(500,520,0.08,0.06,0,"square"); });
+  $("right").addEventListener("click",()=>{ if(busy) return; clawPos=Math.min(4,clawPos+1); moveClaw(); tone(520,500,0.08,0.06,0,"square"); });
+  $("go").addEventListener("click",()=>{ if(busy) return; if(!pile.length){ now.innerHTML="La machine est vide ! Remplis-la 🔁<small>Empty! Refill it</small>"; return; }
+    setBusy(true); const cord=$("cord"); cord.style.height="150px"; tone(300,180,0.7,0.06,0,"sawtooth");
+    const target=pile.find(o=>o.slot===clawPos);
+    setTimeout(()=>{ tone(800,600,0.08,0.1,0,"square");
+      if(target){ pile=pile.filter(o=>o!==target); renderPile(); $("held").innerHTML=plush(target.v); $("held").style.top="34px"; }
+      cord.style.height="10px"; tone(180,300,0.7,0.06,0,"sawtooth");
+      setTimeout(()=>{
+        if(target){ $("held").innerHTML=""; got.add(target.v.id); renderShelf(); [523,659,784,1047].forEach((f,i)=>tone(f,f,0.25,0.1,i*0.1,"triangle"));
+          now.innerHTML="Attrapé ! "+target.v.fr+" ! 🎉<small>Got it! "+target.v.en+"!</small>"; say("Bravo ! Tu as attrapé "+target.v.fr+" !","Yay! "+target.v.en+"!");
+          if(!RM()) for(let k=0;k<10;k++){ const c=document.createElement("div"); c.className="conf"; c.textContent=["💖","✨","🎉"][k%3]; c.style.left=(Math.random()*innerWidth)+"px"; c.style.top="-20px"; document.body.appendChild(c);
+            c.animate([{transform:"translateY(0)"},{transform:"translateY("+(innerHeight*0.6)+"px) rotate(300deg)",opacity:0}],{duration:1800,delay:k*70}).onfinish=()=>c.remove(); }
+          if(got.size===V.length) setTimeout(()=>{ now.innerHTML="Toute la collection ! 🏆<small>All 6 Pinkis!</small>"; say("Tu as toute la collection de Pinki ! Bravo !","All six! Collection complete!"); },2200); }
+        else { tone(400,300,0.3,0.08); now.innerHTML="Oups, rien sous la pince ! Essaie un peu à côté 🙂<small>Nothing there, try again!</small>"; say("Oups ! Rien ici. Essaie un peu à côté !","Oops, try again!"); }
+        setBusy(false); }, RM()?100:800);
+    }, RM()?100:800); });
+  $("reset").addEventListener("click",()=>{ if(busy) return; fill(); tone(500,800,0.25,0.08); now.innerHTML="La machine est pleine de Pinki ! 🧸<small>Refilled!</small>"; });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  fill(); moveClaw(); renderShelf();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

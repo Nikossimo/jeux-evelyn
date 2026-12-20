@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Les couleurs rares</title>
+<style>:root{--ink:#4A3A60}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(#F2F8FF,#FFF4EC);color:var(--ink);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:14px 10px 40px;text-align:center}h1{font-size:clamp(18px,5vw,25px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:62px;margin:6px 0}.now small{display:block;font-size:13px;font-weight:700;opacity:.75;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.cd{font:inherit;border:none;border-radius:18px;padding:8px 2px;cursor:pointer;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.12);min-height:110px}
+.cd .e{font-size:clamp(30px,9vw,44px);display:block;min-height:1.2em}.cd b{display:block;font-size:12px;margin-top:2px}.cd.hid .e::before{content:"❓"}.cd.hid .e span{display:none}
+.cd.pop{animation:pop .5s ease}@keyframes pop{50%{transform:scale(1.12) rotate(-4deg)}}
+.btn{font:inherit;font-weight:800;font-size:17px;border:none;border-radius:18px;padding:11px 16px;margin:12px 4px 0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D6CA;cursor:pointer}
+footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.cd.pop{animation:none}}@media (max-width:420px){.grid{grid-template-columns:repeat(3,1fr)}}</style></head><body>
+<div class="wrap"><h1>Les couleurs rares ✨ Fancy colour animals</h1>
+<div class="now" id="now">Touche une couleur pour trouver l'animal !<small>Tap a colour to find the animal!</small></div>
+<div class="grid" id="g"></div>
+<div><button class="btn" id="reset">🔁 Cacher tout</button><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";
+const A=[{e:"🐠",fr:"le poisson doré",en:"gold fish",cfr:"doré",bg:"#FFE49A",tx:"#A87810",f:[600,800]},{e:"🦉",fr:"le hibou argenté",en:"silver owl",cfr:"argenté",bg:"#E4E8F0",tx:"#6A7080",f:[400,300]},
+{e:"🦋",fr:"le papillon violet",en:"violet butterfly",cfr:"violet clair",bg:"#E0C8FF",tx:"#7A4AC8",f:[900,1200]},{e:"🦜",fr:"le perroquet pourpre",en:"purple parrot",cfr:"pourpre",bg:"#C8A0E0",tx:"#6A2A90",f:[800,600]},
+{e:"🦀",fr:"le crabe cramoisi",en:"crimson crab",cfr:"cramoisi",bg:"#F8A0B0",tx:"#A8183A",f:[500,450]},{e:"🎋",fr:"le bambou bordeaux",en:"maroon bamboo",cfr:"bordeaux",bg:"#D8A0A8",tx:"#6A1A2A",f:[350,420]},
+{e:"🐫",fr:"le chameau beige",en:"beige camel",cfr:"beige",bg:"#F4E6CC",tx:"#8A6A40",f:[200,160]},{e:"🐍",fr:"le serpent olive",en:"olive snake",cfr:"olive",bg:"#D4D8A0",tx:"#5A6020",f:[1200,900]}];
+const $=id=>document.getElementById(id); let shown=A.map(()=>false), soundOn=true;
+let ctx=null; function tone(f0,f1,d,g,dl,ty){ if(!soundOn) return; try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume();
+ const t=ctx.currentTime+(dl||0), o=ctx.createOscillator(), G=ctx.createGain(); o.type=ty||"triangle"; o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+d);
+ G.gain.setValueAtTime(0.0001,t); G.gain.linearRampToValueAtTime(g,t+0.03); G.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(G); G.connect(ctx.destination); o.start(t); o.stop(t+d+0.05);}catch(e){} }
+let frV=null,enV=null; function lv(){ const v=speechSynthesis.getVoices(); frV=v.find(x=>/^fr/i.test(x.lang))||null; enV=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel(); const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=.9; a.pitch=1.15; if(frV)a.voice=frV;
+ const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=.9; b.pitch=1.15; if(enV)b.voice=enV; speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+function draw(){ $("g").innerHTML=A.map((a,i)=>'<button class="cd'+(shown[i]?'':' hid')+'" id="c'+i+'" data-i="'+i+'" style="background:'+a.bg+';color:'+a.tx+'"><span class="e"><span>'+a.e+'</span></span><b>'+(shown[i]?a.en:a.cfr)+'</b></button>').join(''); }
+$("g").addEventListener("click",e=>{ const b=e.target.closest(".cd"); if(!b) return; const i=+b.dataset.i, a=A[i]; shown[i]=true; draw(); const el=$("c"+i); el.classList.add("pop");
+ tone(a.f[0],a.f[1],0.35,0.09,0,"triangle"); tone(a.f[1],a.f[0],0.25,0.06,0.3,"triangle");
+ const ok=shown.every(x=>x);
+ $("now").innerHTML=(a.fr.charAt(0).toUpperCase()+a.fr.slice(1))+" ! "+a.e+"<small>The "+a.en+"!</small>"; $("now").style.color=a.tx==="#FFFFFF"?"#3A3A4A":a.tx;
+ say(a.fr.charAt(0).toUpperCase()+a.fr.slice(1)+" !"+(ok?" Bravo, tu as trouvé tous les animaux !":""),"The "+a.en+"!"+(ok?" Well done, you found all the animals!":""));
+ if(ok) [523,659,784,1047].forEach((f,k)=>tone(f,f,0.3,0.09,0.7+k*0.1)); });
+$("reset").addEventListener("click",()=>{ shown=A.map(()=>false); draw(); tone(600,900,0.2,0.08); $("now").innerHTML="Touche une couleur pour trouver l'animal !<small>Tap a colour to find the animal!</small>"; $("now").style.color="var(--ink)"; say("Touche une couleur pour trouver l'animal !","Tap a colour to find the animal!"); });
+$("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence"; if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+draw();
+})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

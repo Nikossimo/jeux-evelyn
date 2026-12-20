@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Les ballons de la famille</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(#E8F4FF,#FFF4EC);color:#4A3A60;min-height:100vh}
+.wrap{max-width:600px;margin:0 auto;padding:14px 8px 40px;text-align:center}h1{font-size:clamp(17px,4.6vw,24px);margin:6px 0}
+.now{font-size:clamp(16px,4.4vw,21px);font-weight:900;min-height:64px;margin:6px 0}.now small{display:block;font-size:14px;opacity:.75}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;align-items:end;margin-top:56px}.k{border:none;background:none;padding:0;cursor:pointer;font:inherit;font-weight:800;font-size:12px;color:#4A3A60}.k svg{display:block;width:100%;overflow:visible}
+.bs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.b{font:inherit;border:none;border-radius:14px;background:#fff;box-shadow:0 4px 0 #E2D6EA;padding:6px 2px;cursor:pointer;font-weight:800;font-size:11px;color:#4A3A60;line-height:1.15}.b svg{display:block;width:62%;margin:0 auto 2px}.b.on{outline:4px solid #FFD24A}.b.used{opacity:.35}
+.btn{font:inherit;font-weight:800;font-size:16px;border:none;border-radius:18px;padding:11px 14px;margin:6px 3px 0;background:#fff;color:#4A3A60;box-shadow:0 4px 0 #E2D6EA;cursor:pointer}
+.fl{animation:fl 2.6s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-6px)}}footer{margin-top:18px;font-weight:700;opacity:.7}@media (prefers-reduced-motion: reduce){.fl{animation:none}}</style></head><body>
+<div class="wrap"><h1>Les ballons 🎈 Maman, Papa, Johnny, Chiya et Dolly</h1>
+<div class="now" id="now">Choisis un ballon, puis donne-le à quelqu'un !<small>Pick a balloon, then give it to someone!</small></div>
+<div class="row" id="row"></div><div class="bs" id="bs"></div>
+<div><button class="btn" id="reset">🔁 Recommencer</button><button class="btn" id="sound">🔊 Son</button></div>
+<footer>Fait avec 💜 pour Evelyn</footer></div>
+<script>(function(){"use strict";const $=id=>document.getElementById(id);let soundOn=true,ctx=null,sel=-1,own=[-1,-1,-1,-1,-1];
+const B=[{k:"big",c:"#4A88F0",d:"#2A5AB8",fr:"le gros ballon bleu",en:"the big blue balloon",lf:"gros bleu",le:"big blue"},{k:"heart",c:"#F0405A",d:"#B82A3A",fr:"le ballon cœur rouge",en:"the red heart balloon",lf:"cœur rouge",le:"red heart"},{k:"spiral",c:"#FF8AC0",d:"#D04A8A",fr:"le ballon spirale rose",en:"the pink spiral balloon",lf:"spirale rose",le:"pink spiral"},{k:"star",c:"#FFD030",d:"#C89A10",fr:"le ballon étoile jaune",en:"the yellow star balloon",lf:"étoile jaune",le:"yellow star"},{k:"flower",c:"#A878E0",d:"#6A40B0",fr:"le ballon fleur violet",en:"the purple flower balloon",lf:"fleur violette",le:"purple flower"}];
+const P=[{n:"Maman",ne:"Mommy",c:"#FF9A4A",d:"#D06A10",lash:2},{n:"Papa",ne:"Daddy",c:"#6AB8C8",d:"#2A7A8A",tall:1},{n:"Johnny",ne:"Johnny",c:"#6A9AF0",d:"#3A6AD0",feet:1},{n:"Chiya",ne:"Chiya",c:"#8AD06A",d:"#4A9A3A"},{n:"Dolly",ne:"Dolly",c:"#FFB8CC",d:"#E0457E",lash:1,bow:1}];
+function tone(f0,f1,d,g,dl,ty){if(!soundOn)return;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();const t=ctx.currentTime+(dl||0),o=ctx.createOscillator(),G=ctx.createGain();o.type=ty||"triangle";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);G.gain.setValueAtTime(.0001,t);G.gain.linearRampToValueAtTime(g,t+.03);G.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(G);G.connect(ctx.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+let fv=null,ev=null;function lv(){const v=speechSynthesis.getVoices();fv=v.find(x=>/^fr/i.test(x.lang))||null;ev=v.find(x=>/en[-_]?GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}if("speechSynthesis"in window){lv();speechSynthesis.onvoiceschanged=lv}
+function say(fr,en){if(!soundOn||!("speechSynthesis"in window))return;try{speechSynthesis.cancel();const a=new SpeechSynthesisUtterance(fr);a.lang="fr-FR";a.rate=.9;a.pitch=1.15;if(fv)a.voice=fv;const b=new SpeechSynthesisUtterance(en);b.lang="en-GB";b.rate=.9;b.pitch=1.15;if(ev)b.voice=ev;speechSynthesis.speak(a);speechSynthesis.speak(b)}catch(e){}}
+function msg(fr,en){$("now").innerHTML=fr+"<small>"+en+"</small>";say(fr.replace(/[^\p{L}\s!?,.'’-]/gu,""),en.replace(/[^\p{L}\s!?,.'’-]/gu,""))}
+function balloon(b,x,y,s){const g='<g transform="translate('+x+','+y+') scale('+s+')">';let sh="";
+ if(b.k==="big")sh='<ellipse cx="0" cy="0" rx="22" ry="26" fill="'+b.c+'"/>';
+ if(b.k==="heart")sh='<path d="M0 18 L-18 -2 A10 10 0 0 1 0 -14 A10 10 0 0 1 18 -2Z" fill="'+b.c+'"/>';
+ if(b.k==="spiral")sh='<ellipse cx="0" cy="0" rx="17" ry="20" fill="'+b.c+'"/><path d="M0 0 m-10 0 a10 10 0 1 1 10 10 a6 6 0 1 1 -6 -6 a3 3 0 1 1 3 3" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8"/>';
+ if(b.k==="star")sh='<path d="M0 -20 L6 -6 L20 -5 L9 4 L13 18 L0 10 L-13 18 L-9 4 L-20 -5 L-6 -6Z" fill="'+b.c+'" stroke="'+b.d+'" stroke-width="1.5" stroke-linejoin="round"/>';
+ if(b.k==="flower")sh=[0,72,144,216,288].map(a=>'<circle cx="'+(10*Math.cos((a-90)*Math.PI/180)).toFixed(1)+'" cy="'+(10*Math.sin((a-90)*Math.PI/180)).toFixed(1)+'" r="9" fill="'+b.c+'"/>').join('')+'<circle r="7" fill="#FFE070"/>';
+ const by=b.k==="big"?26:b.k==="heart"?18:b.k==="star"?16:b.k==="flower"?19:20;
+ return g+sh+'<ellipse cx="-6" cy="-8" rx="4" ry="6" fill="#fff" opacity=".4"/><path d="M-2 '+by+' L2 '+by+' L0 '+(by+4)+'Z" fill="'+b.d+'"/></g>'}
+function person(i){const p=P[i],o=own[i];const top=p.tall?28:40,h=p.tall?92:80;let s='<svg viewBox="0 0 100 210" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="204" rx="28" ry="4" fill="rgba(0,0,0,.08)"/>';
+ if(o>=0){const b=B[o];s+='<path d="M78 '+(top+60)+' Q72 '+(top+20)+' 78 '+(top-8)+'" stroke="#8A7A9A" stroke-width="1.3" fill="none"/><g class="fl">'+balloon(b,78,top-34,b.k==="big"?1.25:1)+'</g>'}
+ s+='<rect x="18" y="'+(top+100)+'" width="64" height="'+(200-top-110)+'" rx="0" fill="none"/>';
+ if(p.feet)s+='<ellipse cx="38" cy="'+(top+h+92)+'" rx="12" ry="6" fill="'+p.d+'"/><ellipse cx="62" cy="'+(top+h+92)+'" rx="12" ry="6" fill="'+p.d+'"/>';
+ s+='<rect x="22" y="'+(top+80)+'" width="56" height="'+(h+12)+'" rx="26" fill="'+p.c+'"/><rect x="24" y="'+(top+20)+'" width="52" height="72" rx="26" fill="'+p.c+'"/>';
+ if(p.bow)s+='<path d="M50 '+(top+22)+' L38 '+(top+12)+' L38 '+(top+32)+' Z M50 '+(top+22)+' L62 '+(top+12)+' L62 '+(top+32)+' Z" fill="#FF6A9A"/><circle cx="50" cy="'+(top+22)+'" r="4" fill="#E0457E"/>';
+ const ey=top+50;s+='<ellipse cx="40" cy="'+ey+'" rx="8" ry="9" fill="#fff"/><ellipse cx="60" cy="'+ey+'" rx="8" ry="9" fill="#fff"/><circle cx="40" cy="'+(ey+2)+'" r="4" fill="#2A1A2A"/><circle cx="60" cy="'+(ey+2)+'" r="4" fill="#2A1A2A"/><circle cx="38.5" cy="'+ey+'" r="1.4" fill="#fff"/><circle cx="58.5" cy="'+ey+'" r="1.4" fill="#fff"/>';
+ if(p.lash===1)s+='<path d="M33 '+(ey-6)+' L29 '+(ey-11)+' M67 '+(ey-6)+' L71 '+(ey-11)+'" stroke="#2A1A2A" stroke-width="2" stroke-linecap="round"/>';
+ if(p.lash===2)s+='<path d="M33 '+(ey-5)+' L28 '+(ey-9)+' M35 '+(ey-8)+' L32 '+(ey-13)+' M67 '+(ey-5)+' L72 '+(ey-9)+' M65 '+(ey-8)+' L68 '+(ey-13)+'" stroke="#2A1A2A" stroke-width="2" stroke-linecap="round"/>';
+ if(p.tall)s+='<path d="M40 '+(ey+12)+' Q50 '+(ey+8)+' 60 '+(ey+12)+'" stroke="#3A5A6A" stroke-width="3" fill="none" stroke-linecap="round"/>';
+ s+='<circle cx="31" cy="'+(ey+12)+'" r="4" fill="#fff" opacity=".35"/><circle cx="69" cy="'+(ey+12)+'" r="4" fill="#fff" opacity=".35"/>';
+ s+=o>=0?'<path d="M42 '+(ey+17)+' Q50 '+(ey+26)+' 58 '+(ey+17)+'" stroke="#4A2A3A" stroke-width="3" fill="#7A2A3A" stroke-linecap="round"/>':'<path d="M44 '+(ey+19)+' Q50 '+(ey+23)+' 56 '+(ey+19)+'" stroke="#4A2A3A" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+ s+='<text x="50" y="'+(top+92)+'" font-size="9" text-anchor="middle" font-weight="900" fill="#fff">'+p.n+'</text>';
+ return s+'</svg>'}
+function draw(){$("row").innerHTML=P.map((p,i)=>'<button class="k" id="k'+i+'" data-i="'+i+'">'+person(i)+'</button>').join("");$("bs").innerHTML=B.map((b,i)=>'<button class="b'+(i===sel?' on':'')+(own.includes(i)?' used':'')+'" data-i="'+i+'"><svg viewBox="-28 -32 56 64">'+balloon(b,0,-4,1)+'</svg>'+b.lf+'<br><small>'+b.le+'</small></button>').join("")}
+$("bs").addEventListener("click",e=>{const el=e.target.closest(".b");if(!el)return;const i=+el.dataset.i;if(own.includes(i)){tone(330,260,.15,.05);return}sel=i;draw();tone(500,800,.25,.06,0,"sine");const b=B[i];msg(b.fr[0].toUpperCase()+b.fr.slice(1)+" ! À qui on le donne ?",b.en[0].toUpperCase()+b.en.slice(1)+"! Who gets it?")});
+$("row").addEventListener("click",e=>{const el=e.target.closest(".k");if(!el)return;const i=+el.dataset.i,p=P[i];
+ if(own[i]>=0){const b=B[own[i]];msg(p.n+" a "+b.fr+" !",p.ne+" has "+b.en+"!");return}
+ if(sel<0){tone(330,260,.15,.05);msg("Choisis d'abord un ballon !","Pick a balloon first!");return}
+ own[i]=sel;const b=B[sel];sel=-1;draw();[523,659,784].forEach((f,k)=>tone(f,f,.2,.07,k*.1));const n=own.filter(x=>x>=0).length;
+ msg((i===0?"Pour Maman, ":i===1?"Pour Papa, ":"Pour "+p.n+", ")+b.fr+" ! Merci !"+(n===5?" Tout le monde a un ballon ! 🎉":""),"For "+p.ne+", "+b.en+"! Thank you!"+(n===5?" Everyone has a balloon!":""));if(n===5)[523,659,784,1047,1319].forEach((f,k)=>tone(f,f,.3,.08,.5+k*.1))});
+$("reset").onclick=()=>{own=[-1,-1,-1,-1,-1];sel=-1;draw();tone(600,900,.2,.06);msg("Choisis un ballon, puis donne-le à quelqu'un !","Pick a balloon, then give it to someone!")};
+$("sound").onclick=function(){soundOn=!soundOn;this.textContent=soundOn?"🔊 Son":"🔇 Silence";if(!soundOn&&"speechSynthesis"in window)speechSynthesis.cancel()};draw();})();</script><script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body></html>

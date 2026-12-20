@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>La Piscine Plouf · Swimming Pool</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#1a3a5a;background:#e6f6ff;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#fff;font-size:23px;box-shadow:0 4px 0 #8cc8e8;flex:none}
+  #count{margin-left:auto;background:#fff;border-radius:24px;padding:6px 14px;font-size:18px;font-weight:800;box-shadow:0 4px 0 #8cc8e8;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:96px;box-shadow:0 3px 0 #8cc8e8}
+  #fr{font-size:clamp(16px,4.2vw,23px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,16px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden;background:linear-gradient(180deg,#e6f6ff 45%,#4fc3f7 45%)}
+  #play{position:absolute;inset:0;width:100%;height:100%}
+  .tap{cursor:pointer}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:#29a8e8;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #1a80b8;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">⭐ 0 / 4</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <svg id="play" viewBox="0 0 360 440" preserveAspectRatio="xMidYMid meet">
+      <rect width="360" height="200" fill="#e6f6ff"/>
+      <g fill="#fff" stroke="#cfe6f3" stroke-width="2"><rect x="0" y="50" width="30" height="30"/><rect x="0" y="80" width="30" height="30"/><rect x="0" y="110" width="30" height="30"/><rect x="0" y="140" width="30" height="30"/><rect x="30" y="50" width="30" height="30"/><rect x="30" y="80" width="30" height="30"/><rect x="30" y="110" width="30" height="30"/><rect x="30" y="140" width="30" height="30"/><rect x="60" y="50" width="30" height="30"/><rect x="60" y="80" width="30" height="30"/><rect x="60" y="110" width="30" height="30"/><rect x="60" y="140" width="30" height="30"/><rect x="90" y="50" width="30" height="30"/><rect x="90" y="80" width="30" height="30"/><rect x="90" y="110" width="30" height="30"/><rect x="90" y="140" width="30" height="30"/><rect x="120" y="50" width="30" height="30"/><rect x="120" y="80" width="30" height="30"/><rect x="120" y="110" width="30" height="30"/><rect x="120" y="140" width="30" height="30"/><rect x="150" y="50" width="30" height="30"/><rect x="150" y="80" width="30" height="30"/><rect x="150" y="110" width="30" height="30"/><rect x="150" y="140" width="30" height="30"/><rect x="180" y="50" width="30" height="30"/><rect x="180" y="80" width="30" height="30"/><rect x="180" y="110" width="30" height="30"/><rect x="180" y="140" width="30" height="30"/><rect x="210" y="50" width="30" height="30"/><rect x="210" y="80" width="30" height="30"/><rect x="210" y="110" width="30" height="30"/><rect x="210" y="140" width="30" height="30"/><rect x="240" y="50" width="30" height="30"/><rect x="240" y="80" width="30" height="30"/><rect x="240" y="110" width="30" height="30"/><rect x="240" y="140" width="30" height="30"/><rect x="270" y="50" width="30" height="30"/><rect x="270" y="80" width="30" height="30"/><rect x="270" y="110" width="30" height="30"/><rect x="270" y="140" width="30" height="30"/><rect x="300" y="50" width="30" height="30"/><rect x="300" y="80" width="30" height="30"/><rect x="300" y="110" width="30" height="30"/><rect x="300" y="140" width="30" height="30"/><rect x="330" y="50" width="30" height="30"/><rect x="330" y="80" width="30" height="30"/><rect x="330" y="110" width="30" height="30"/><rect x="330" y="140" width="30" height="30"/></g>
+      <g transform="translate(180 26)"><rect x="-82" y="-16" width="164" height="34" rx="12" fill="#29a8e8"/><text y="7" font-size="17" font-weight="900" fill="#fff" text-anchor="middle" font-family="Nunito,Trebuchet MS,sans-serif">🌊 Piscine Plouf 🌊</text></g>
+      <rect x="0" y="170" width="360" height="30" fill="#f3e2c8"/>
+      <rect x="0" y="198" width="360" height="242" fill="#4fc3f7"/>
+      <g id="waves" stroke="#fff" stroke-width="3" fill="none" opacity=".6"><path d="M10 230 q15 -8 30 0 t30 0 t30 0"/><path d="M200 260 q15 -8 30 0 t30 0 t30 0"/><path d="M60 330 q15 -8 30 0 t30 0 t30 0"/><path d="M220 380 q15 -8 30 0 t30 0"/></g>
+      <g stroke="#fff" stroke-width="4"><line x1="0" y1="300" x2="360" y2="300" stroke-dasharray="10 8" stroke="#ff6f6f"/></g>
+      <g transform="translate(300 120)"><rect x="0" y="0" width="6" height="80" fill="#c0c8d0"/><rect x="24" y="0" width="6" height="80" fill="#c0c8d0"/><g fill="#c0c8d0"><rect x="0" y="16" width="30" height="4"/><rect x="0" y="36" width="30" height="4"/><rect x="0" y="56" width="30" height="4"/></g></g>
+      <g id="towels" opacity="0"><rect x="20" y="150" width="70" height="26" rx="6" fill="#ff8fc0"/><rect x="100" y="150" width="70" height="26" rx="6" fill="#ffd84a"/><g stroke="#fff" stroke-width="3"><line x1="20" y1="158" x2="90" y2="158"/><line x1="100" y1="158" x2="170" y2="158"/></g></g>
+      <g id="ducks"></g>
+      <g id="mom" class="tap"><g class="body"><svg x="-45" y="-96" width="90" height="96" viewBox="0 0 140 150" overflow="visible">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g class="eyes"><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      </svg><g class="ring" opacity="0"><ellipse cx="0" cy="-14" rx="44" ry="14" fill="#ff6f6f"/><ellipse cx="0" cy="-14" rx="30" ry="8" fill="#4fc3f7"/><path d="M-30 -22 l10 14 M14 -27 l8 14" stroke="#fff" stroke-width="6"/></g></g></g>
+      <g id="baby" class="tap"><g class="body"><svg x="-32" y="-68" width="64" height="68" viewBox="0 0 140 150" overflow="visible">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M64 106 q6 5 12 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      </svg>
+        <g class="arm" id="armL" opacity="0"><rect x="-34" y="-26" width="16" height="14" rx="5" fill="#ffb300" stroke="#e08a00" stroke-width="2"/></g><g class="arm" id="armR" opacity="0"><rect x="18" y="-26" width="16" height="14" rx="5" fill="#ffb300" stroke="#e08a00" stroke-width="2"/></g></g></g>
+      <rect id="waterFront" x="0" y="0" width="0" height="0"/>
+    </svg>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let soundOn=true,line=['',''],ac=null,state='arms',arms=0,jumped=0,caught=0,dried=0,stars=0,P={mom:{x:70,y:180},baby:{x:150,y:180}},idleT=null,bob=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+function splashS(){if(!soundOn||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,2);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=1800;g.gain.value=.4;s.buffer=n;s.connect(f).connect(g).connect(ac.destination);s.start();}
+const sPuff=()=>tone(300,.2,'sine',.1,0,600);
+const sQuack=()=>{tone(600,.08,'square',.06,0,450);tone(600,.08,'square',.06,.12,450);};
+const sYay=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.2,'sine',.12,k*.13));};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function svgPt(x,y){const m=$('play').getScreenCTM(),p=stage.getBoundingClientRect();return{x:m.a*x+m.e-p.left,y:m.d*y+m.f-p.top};}
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+function setP(id,x,y){P[id]={x,y};$(id).setAttribute('transform',`translate(${x} ${y})`);}
+function tween(id,x,y,ms,arc,cb){const a={...P[id]},t0=performance.now();ms=RM?60:ms;
+  (function f(now){const p=Math.min(1,(now-t0)/ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;setP(id,a.x+(x-a.x)*e,a.y+(y-a.y)*e-Math.sin(Math.PI*p)*arc);if(p<1)requestAnimationFrame(f);else cb&&cb();})(t0);}
+function star(){stars++;$('count').textContent=`⭐ ${stars} / 4`;}
+function splash(x,y){splashS();const p=svgPt(x,y);burst(p.x,p.y,['💦','💧','🫧'],10);
+  const r=document.createElementNS('http://www.w3.org/2000/svg','ellipse');r.setAttribute('cx',x);r.setAttribute('cy',y);r.setAttribute('rx',10);r.setAttribute('ry',4);r.setAttribute('fill','none');r.setAttribute('stroke','#fff');r.setAttribute('stroke-width',3);
+  $('play').insertBefore(r,$('ducks'));r.animate([{rx:'10px',ry:'4px',opacity:1},{rx:'60px',ry:'18px',opacity:0}],{duration:RM?200:900}).onfinish=()=>r.remove();}
+function startBob(){clearInterval(bob);if(RM)return;bob=setInterval(()=>{['mom','baby'].forEach(id=>{if(P[id].y>200)$(id).querySelector('.body').animate([{transform:'translateY(0)'},{transform:'translateY(4px)'},{transform:'translateY(0)'}],{duration:1200});});},1300);}
+/* 1. brassards */
+$('baby').addEventListener('click',e=>{e.stopPropagation();unlock();clearHint();idle();
+  if(state==='arms'){arms++;sPuff();$(arms===1?'armL':'armR').setAttribute('opacity',1);
+    if(arms===1)talk('Un brassard ! Pfff, on gonfle ! Encore un !','One armband! Puff, blow it up! One more!');
+    else{star();state='jump';$('mom').querySelector('.ring').setAttribute('opacity',1);talk('Deux brassards pour bébé Lapin rose, et une bouée pour maman ! Touche Lapin rose pour qu\'elle saute dans l\'eau !','Two armbands for baby Pink Bunny, and a swim ring for mommy! Tap Pink Bunny so she jumps into the water!');}hint();}
+  else if(state==='jump2'){state='busy';tween('baby',170,262,900,90,()=>{splash(170,262);jumped++;star();startBob();
+      talk('Plouf ! Bébé Lapin rose saute dans les bras de maman ! Maintenant, attrape les canards en plastique !','Splash! Baby Pink Bunny jumps into mommy\'s arms! Now, catch the rubber ducks!');setTimeout(spawnDucks,RM?200:1500);});}
+  else if(state==='dry')dry('baby');});
+$('mom').addEventListener('click',e=>{e.stopPropagation();unlock();clearHint();idle();
+  if(state==='jump'){state='busy';tween('mom',130,268,900,100,()=>{splash(130,268);startBob();state='jump2';talk('Plouf ! Maman est dans l\'eau ! Touche bébé Lapin rose pour qu\'elle saute aussi !','Splash! Mommy is in the water! Tap baby Pink Bunny so she jumps in too!');hint();});}
+  else if(state==='dry')dry('mom');});
+/* 3. canards */
+function spawnDucks(){state='ducks';caught=0;const pos=[[60,340],[250,330],[300,410],[100,410]];
+  $('ducks').innerHTML=pos.map(([x,y],i)=>`<g class="duck tap" data-i="${i}" transform="translate(${x} ${y})"><ellipse cx="0" cy="6" rx="18" ry="5" fill="#0002"/><ellipse cx="0" cy="0" rx="16" ry="11" fill="#ffd84a"/><circle cx="10" cy="-12" r="9" fill="#ffd84a"/><path d="M17 -12 l9 2 l-9 4z" fill="#ff8c1a"/><circle cx="12" cy="-14" r="2" fill="#2a2a2a"/><path d="M-14 -4 q-6 -6 -2 -10" stroke="#ffb300" stroke-width="3" fill="none"/></g>`).join('');
+  document.querySelectorAll('.duck').forEach(d=>{if(!RM)d.animate([{transform:d.getAttribute('transform')},{transform:d.getAttribute('transform')+' translate(0 4)'},{transform:d.getAttribute('transform')}],{duration:1400,iterations:Infinity});
+    d.addEventListener('click',e=>{e.stopPropagation();unlock();clearHint();idle();if(state!=='ducks'||d.dataset.got)return;d.dataset.got=1;sQuack();caught++;const bb=d.getBBox();
+      const p=svgPt(+d.getAttribute('transform').match(/[\d.]+/g)[0],+d.getAttribute('transform').match(/[\d.]+/g)[1]);burst(p.x,p.y,['🦆','✨','💦'],5);d.style.transition='opacity .4s';d.style.opacity=0;
+      if(caught<4)talk(`Coin coin ! ${['Un','Deux','Trois'][caught-1]} canard${caught>1?'s':''} !`,`Quack quack! ${['One','Two','Three'][caught-1]} duck${caught>1?'s':''}!`);
+      else{star();state='busy';talk('Quatre canards ! Coin coin ! C\'est l\'heure de sortir de l\'eau…','Four ducks! Quack quack! Time to get out of the water…');
+        setTimeout(()=>{clearInterval(bob);tween('mom',55,174,900,60);tween('baby',135,174,900,60,()=>{$('towels').setAttribute('opacity',1);state='dry';dried=0;
+          talk('Brrr ! Touche Lapin rose et bébé Lapin rose pour les sécher avec la serviette !','Brrr! Tap Pink Bunny and baby Pink Bunny to dry them with the towel!');hint();});},RM?300:2200);}
+      hint();});});hint();}
+/* 4. serviette */
+const driedSet=new Set();
+function dry(id){if(driedSet.has(id))return;driedSet.add(id);tone(500,.3,'triangle',.08,0,300);const el=$(id).querySelector('.body');
+  if(!RM)el.animate([{transform:'rotate(0)'},{transform:'rotate(-8deg)'},{transform:'rotate(8deg)'},{transform:'rotate(0)'}],{duration:500,iterations:2});
+  const p=svgPt(P[id].x,P[id].y-50);burst(p.x,p.y,['🧺','✨','💖'],5);
+  if(id==='baby'){$('armL').setAttribute('opacity',0);$('armR').setAttribute('opacity',0);}else $('mom').querySelector('.ring').setAttribute('opacity',0);
+  if(driedSet.size<2)talk(id==='mom'?'Frotte, frotte ! Lapin rose est toute sèche !':'Frotte, frotte ! Bébé Lapin rose est toute sèche !',id==='mom'?'Rub, rub! Pink Bunny is all dry!':'Rub, rub! Baby Pink Bunny is all dry!');
+  else{star();state='end';setTimeout(finish,600);}hint();}
+function finish(){sYay();['mom','baby'].forEach(id=>{const p=svgPt(P[id].x,P[id].y-50);burst(p.x,p.y,['⭐','💖','🌊','✨'],10);});
+  talk('Quelle belle journée à la piscine ! Les brassards, les plongeons, les canards et la serviette ! Bravo Evelyn !','What a great day at the pool! Armbands, jumps, ducks and the towel! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},4000);}
+function start(){clearInterval(bob);state='arms';arms=0;jumped=0;caught=0;stars=0;driedSet.clear();$('count').textContent='⭐ 0 / 4';$('go').style.display='none';
+  setP('mom',70,180);setP('baby',150,180);$('armL').setAttribute('opacity',0);$('armR').setAttribute('opacity',0);$('mom').querySelector('.ring').setAttribute('opacity',0);$('towels').setAttribute('opacity',0);$('ducks').innerHTML='';
+  talk('À la piscine ! D\'abord, les brassards ! Touche bébé Lapin rose deux fois !','At the pool! First, the armbands! Tap baby Pink Bunny two times!');setTimeout(hint,3500);}
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let p=null;
+  if(state==='arms'||state==='jump2')p=svgPt(P.baby.x,P.baby.y-30);else if(state==='jump')p=svgPt(P.mom.x,P.mom.y-40);
+  else if(state==='ducks'){const d=document.querySelector('.duck:not([data-got])');if(d){const m=d.getAttribute('transform').match(/[\d.]+/g);p=svgPt(+m[0],+m[1]);}}
+  else if(state==='dry'){const id=['mom','baby'].find(i=>!driedSet.has(i));if(id)p=svgPt(P[id].x,P[id].y-40);}
+  if(!p)return;const h=$('hand');h.style.left=(p.x-18)+'px';h.style.top=p.y+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:800,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

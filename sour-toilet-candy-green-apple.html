@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le pot à bonbon acidulé</title>
+<style>
+  :root{ --ink:#3A4A3E; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FAFFF4,#ECF8E0 50%,#E0F0D0);min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;}
+  .wrap{max-width:460px;margin:0 auto;padding:14px 10px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,28px);margin:6px 0 2px;}
+  .now{font-size:clamp(16px,4.4vw,23px);font-weight:900;min-height:1.15em;margin:4px 0 6px;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,14px);font-weight:800;opacity:.7;}
+  .toy{width:clamp(200px,58vw,250px);margin:0 auto;}
+  .toy svg{width:100%;height:auto;display:block;overflow:visible;}
+  .face{font-size:46px;min-height:56px;}
+  .row{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 12px;font-weight:900;font-size:14px;color:#3A4A3E;background:#fff;box-shadow:0 5px 0 rgba(90,120,100,.3);}
+  .btn:disabled{opacity:.45;}
+  .btn:active{transform:translateY(3px);}
+  .btn:focus-visible{outline:3px solid #4FA84A;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Le pot à bonbon acidulé 🍏✨</h1>
+  <div class="now" id="now">Ouvre le couvercle ! 🔓<small>Flip the lid!</small></div>
+  <div class="toy" id="toy"></div>
+  <div class="face" id="face"></div>
+  <div class="row">
+    <button class="btn" id="lid">🔓 Ouvrir</button>
+    <button class="btn" id="dip" disabled>✨ Tremper</button>
+    <button class="btn" id="lick" disabled>👅 Lécher</button>
+    <button class="btn" id="flush">🚽 Tirer la chasse</button>
+  </div>
+  <div class="row"><button class="btn" id="sound" aria-pressed="true">🔊 Son</button></div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  let open=false, coated=false, powder=5, licks=0, soundOn=true;
+  const $=id=>document.getElementById(id), now=$("now");
+  function svg(){ let s='<svg viewBox="0 0 220 230" xmlns="http://www.w3.org/2000/svg">';
+    s+='<rect x="140" y="20" width="60" height="90" rx="12" fill="#A9D93A" stroke="#3F8A30" stroke-width="3"/><rect x="186" y="34" width="22" height="8" rx="4" fill="#3F8A30"/>';
+    s+='<path d="M30 110 L190 110 Q186 170 150 180 L150 214 L70 214 L70 180 Q34 170 30 110 Z" fill="#C8E8A0" stroke="#4FA84A" stroke-width="3"/>';
+    s+='<ellipse cx="110" cy="110" rx="80" ry="20" fill="#4FA84A"/>';
+    for(let i=0;i<powder;i++) s+='<ellipse cx="'+(80+i*15)+'" cy="'+(112+(i%2)*3)+'" rx="12" ry="5" fill="#F6FFF0"/>';
+    if(open){ s+='<ellipse cx="110" cy="62" rx="80" ry="22" fill="#8CD040" stroke="#3F8A30" stroke-width="3" transform="rotate(-14 30 110)"/>';
+      s+='<rect x="106" y="'+(coated?20:60)+'" width="6" height="70" rx="3" fill="#EDE0C6"/>';
+      s+='<circle cx="109" cy="'+(coated?20:60)+'" r="22" fill="#8CD040" stroke="#4FA84A" stroke-width="4"/><path d="M109 '+((coated?20:60)-14)+' A14 14 0 1 1 108.9 '+((coated?20:60)-14)+'" stroke="#D4F0A0" stroke-width="4" fill="none"/>';
+      if(coated) for(let i=0;i<14;i++){ const a=i*0.9, r=8+(i%3)*5; s+='<circle cx="'+(109+Math.cos(a)*r)+'" cy="'+(20+Math.sin(a)*r)+'" r="1.6" fill="#fff"/>'; } }
+    else s+='<ellipse cx="110" cy="104" rx="84" ry="22" fill="#8CD040" stroke="#3F8A30" stroke-width="3"/><ellipse cx="110" cy="100" rx="30" ry="6" fill="#fff" opacity=".4"/>';
+    s+='<circle cx="94" cy="150" r="5" fill="#5a2a3a"/><circle cx="126" cy="150" r="5" fill="#5a2a3a"/><path d="M98 164 Q110 172 122 164" stroke="#5a2a3a" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    return s+'</svg>'; }
+  function render(){ $("toy").innerHTML=svg(); $("lid").textContent=open?"🔒 Fermer":"🔓 Ouvrir"; $("dip").disabled=!open||coated||powder<=0; $("lick").disabled=!open||!coated; }
+  let ctx=null,lp=null,nb=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4000;
+    const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);
+    const len=Math.floor(ctx.sampleRate*1.2); nb=ctx.createBuffer(1,len,ctx.sampleRate); const d=nb.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len); } if(ctx.state==="suspended") ctx.resume(); }
+  function tone(f0,f1,dur,gain,delay,type){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type||"sine";
+    o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(f1,40),t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  function noise(dur,f,gain,type){ if(!soundOn) return; ac(); const t=ctx.currentTime; const s=ctx.createBufferSource(); s.buffer=nb; const bp=ctx.createBiquadFilter(); bp.type=type||"bandpass"; bp.frequency.value=f;
+    const g=ctx.createGain(); g.gain.setValueAtTime(gain,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); s.connect(bp); bp.connect(g); g.connect(lp); s.start(t); s.stop(t+dur); }
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const x=new SpeechSynthesisUtterance(fr); x.lang="fr-FR"; x.rate=0.95; x.pitch=1.15; if(frV)x.voice=frV;
+    const y=new SpeechSynthesisUtterance(en); y.lang="en-GB"; y.rate=0.95; y.pitch=1.15; if(enV)y.voice=enV;
+    speechSynthesis.speak(x); speechSynthesis.speak(y);}catch(e){} }
+  $("lid").addEventListener("click",()=>{ open=!open; if(!open) coated=false; render(); tone(1400,900,0.05,0.12,0,"square"); tone(700,500,0.06,0.08,0.05,"square");
+    now.innerHTML=open?"Clic ! Voilà la sucette pomme verte ! 🍏<small>Click! A green apple lollipop!</small>":"Clic ! C'est fermé ! 🔒<small>Click! Closed</small>"; say(open?"Clic ! Voilà la sucette pomme verte !":"Clic ! C'est fermé !", open?"A green apple lollipop!":"Closed!"); });
+  $("dip").addEventListener("click",()=>{ coated=true; powder--; render(); noise(0.4,3000,0.12,"highpass");
+    now.innerHTML="Tremper dans la poudre acidulée ! ✨<small>Dip it in the sour powder!</small>"; say("On trempe dans la poudre acidulée !","Dip it in the sour powder!"); });
+  $("lick").addEventListener("click",()=>{ coated=false; licks++; render(); [0,0.22].forEach(d=>tone(500,300,0.18,0.05,d,"triangle")); noise(0.3,4000,0.06,"highpass");
+    $("face").textContent="😖"; setTimeout(()=>{ $("face").textContent="😋"; },900); setTimeout(()=>{ $("face").textContent=""; },2000);
+    now.innerHTML="Oh ! C'est acide ! Puis sucré ! 😖😋<small>Ooh, sour! Then sweet!</small>"; say("Oh ! C'est acide ! Puis tout sucré ! Pomme verte, miam !","Ooh, sour! Then sweet!");
+    if(powder<=0){ setTimeout(()=>{ now.innerHTML="Plus de poudre ! Tire la chasse pour en remettre 🚽<small>No more powder · flush to refill</small>"; },2200); } });
+  $("flush").addEventListener("click",()=>{ noise(1.1,600,0.16,"lowpass"); tone(300,120,0.9,0.05,0,"triangle"); powder=5; coated=false; render();
+    now.innerHTML="Pschhhh ! La poudre est revenue ! 😄<small>Whoosh! Powder refilled!</small>"; say("Pschhh ! Ha ha ! La poudre est revenue !","Whoosh!"); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+  render();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La maison d'Oren et Pinki</title>
+<style>
+  :root{
+    --bg1:#FFF3F9; --bg2:#EEF3FB; --ink:#4B4460; --cream:#FFFFFF;
+    --roof:#C4756B; --shadow:0 10px 24px rgba(90,80,120,.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 500px at 50% -8%,#FFFFFF,var(--bg1) 45%,var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:16px 16px 40px;text-align:center;}
+  h1{font-size:clamp(21px,5.2vw,34px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 8px;}
+
+  /* qui déplacer */
+  .who{display:flex;justify-content:center;gap:14px;margin:6px 0 4px;}
+  .whoBtn{border:none;cursor:pointer;border-radius:18px;padding:8px 14px 6px;background:#fff;
+    box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);
+    transition:transform .1s ease;}
+  .whoBtn:active{transform:scale(.94);}
+  .whoBtn .mini{width:44px;}
+  .whoBtn .mini svg{width:100%;height:auto;display:block;}
+  .whoBtn .nm{font-weight:800;font-size:13px;}
+  .whoBtn.sel{box-shadow:var(--shadow),0 0 0 3px #FBD46A;}
+  .whoBtn:focus-visible,.room:focus-visible,.btn:focus-visible{outline:3px solid #C69BE6;outline-offset:2px;}
+
+  /* maison */
+  .roof{width:92%;max-width:420px;height:30px;margin:8px auto 0;
+    background:var(--roof);clip-path:polygon(50% 0,100% 100%,0 100%);}
+  .house{max-width:420px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;
+    background:#8a6f5a;padding:8px;border-radius:0 0 16px 16px;box-shadow:var(--shadow);}
+  .room{position:relative;border:none;cursor:pointer;border-radius:12px;min-height:96px;padding:8px 6px 6px;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;color:#4a4056;
+    transition:transform .1s ease;}
+  .room:active{transform:scale(.97);}
+  .room .ricon{font-size:22px;line-height:1;}
+  .room .rname{font-weight:800;font-size:12px;line-height:1.1;}
+  .room .occupants{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;margin-top:2px;}
+  .room .occ{width:34px;position:relative;}
+  .room .occ svg{width:100%;height:auto;display:block;}
+  .room .act{position:absolute;top:2px;right:4px;font-size:16px;opacity:0;transition:opacity .3s;}
+  .room .act.show{opacity:1;}
+
+  .now{font-size:clamp(18px,4.8vw,24px);font-weight:900;min-height:1.2em;margin:10px 0 2px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(90,80,120,.16);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(90,80,120,.16);}
+
+  footer{margin-top:22px;font-size:14px;opacity:.62;font-weight:700;}
+
+  @media (prefers-reduced-motion: reduce){ .whoBtn,.room{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La maison d'Oren et Pinki 🏠</h1>
+    <p class="subtitle">Choisis un copain, puis touche une pièce !</p>
+
+    <div class="who">
+      <button class="whoBtn sel" id="who-oren"><span class="mini" id="mini-oren"></span><span class="nm">Oren</span></button>
+      <button class="whoBtn" id="who-pinki"><span class="mini" id="mini-pinki"></span><span class="nm">Pinki</span></button>
+    </div>
+
+    <div class="roof" aria-hidden="true"></div>
+    <div class="house" id="house"></div>
+
+    <div class="now" id="now">Choisis un copain et une pièce 👇</div>
+
+    <div class="actions">
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const ROOMS=[
+    {id:"chambre", fr:"Chambre",      en:"Bedroom",     icon:"🛏️", color:"#D9CCF5", act:"💤", doFr:"dort",           doEn:"is sleeping", freq:262},
+    {id:"bain",    fr:"Salle de bain",en:"Bathroom",    icon:"🛁", color:"#B7E9E3", act:"🫧", doFr:"prend un bain",  doEn:"takes a bath",freq:523},
+    {id:"jeux",    fr:"Salle de jeux",en:"Playroom",    icon:"🧸", color:"#FBE08A", act:"🎈", doFr:"joue",           doEn:"is playing",  freq:440},
+    {id:"cuisine", fr:"Cuisine",      en:"Kitchen",     icon:"🍳", color:"#F7CBA0", act:"🍽️", doFr:"mange",          doEn:"is eating",   freq:330},
+    {id:"salon",   fr:"Salon",        en:"Living room", icon:"🛋️", color:"#F5C0D6", act:"📺", doFr:"se repose",      doEn:"is relaxing", freq:392},
+    {id:"jardin",  fr:"Jardin",       en:"Garden",      icon:"🌳", color:"#B6E6A8", act:"⚽", doFr:"joue dehors",    doEn:"plays outside",freq:494},
+  ];
+
+  const CH={ oren:{color:"#F39A3E",eye:"#6a3d16",cheek:"#E07C2A"}, pinki:{color:"#F58FBE",eye:"#5a2440",cheek:"#F27DAF"} };
+  const where={ oren:"salon", pinki:"salon" };
+  let selected="oren", soundOn=true;
+
+  function blobSVG(c){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<rect x="24" y="24" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<ellipse cx="60" cy="94" rx="8" ry="4" fill="#7a2b4e"/>'
+      + '</svg>';
+  }
+  document.getElementById("mini-oren").innerHTML=blobSVG(CH.oren);
+  document.getElementById("mini-pinki").innerHTML=blobSVG(CH.pinki);
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    master=ctx.createGain(); master.gain.value=0.7; lp.connect(master); master.connect(ctx.destination); }
+  function blip(freq){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=freq;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.18,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.4); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.45); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  const house=document.getElementById("house");
+  const now=document.getElementById("now");
+
+  function render(actRoom){
+    house.innerHTML="";
+    ROOMS.forEach(r=>{
+      const cell=document.createElement("button");
+      cell.className="room"; cell.style.background=r.color; cell.setAttribute("aria-label",r.fr);
+      let occ="";
+      ["oren","pinki"].forEach(k=>{ if(where[k]===r.id) occ+='<span class="occ">'+blobSVG(CH[k])+'</span>'; });
+      cell.innerHTML='<span class="ricon">'+r.icon+'</span><span class="rname">'+r.fr+'</span>'
+        +'<span class="act'+(actRoom===r.id?' show':'')+'">'+r.act+'</span>'
+        +'<span class="occupants">'+occ+'</span>';
+      cell.addEventListener("click",()=>moveTo(r));
+      house.appendChild(cell);
+    });
+  }
+
+  function moveTo(r){
+    where[selected]=r.id;
+    render(r.id);
+    const name=selected==="oren"?"Oren":"Pinki";
+    now.innerHTML=name+" "+r.doFr+" "+r.act+"<small>"+r.fr+" · "+r.en+"</small>"; now.style.color=CH[selected].color;
+    blip(r.freq);
+    say(name+" "+r.doFr+", dans la "+r.fr, name+" "+r.doEn+", in the "+r.en);
+  }
+
+  function select(who){
+    selected=who;
+    document.getElementById("who-oren").classList.toggle("sel",who==="oren");
+    document.getElementById("who-pinki").classList.toggle("sel",who==="pinki");
+  }
+  document.getElementById("who-oren").addEventListener("click",()=>select("oren"));
+  document.getElementById("who-pinki").addEventListener("click",()=>select("pinki"));
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render(null);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

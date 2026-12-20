@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le toboggan des surprises</title>
+<style>
+  :root{ --ink:#4A3A2A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#CDEBFA 0%,#E6F4E0 62%,#D6EAB8 62%,#C6E0A0 100%);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:540px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+  .now{font-size:clamp(18px,4.8vw,27px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;}
+
+  .scene{position:relative;height:230px;max-width:440px;margin:0 auto;}
+  .slide{position:absolute;left:0;top:10px;width:62%;height:200px;}
+  .slide svg{width:100%;height:100%;display:block;}
+  .sister{position:absolute;width:58px;left:2%;top:4px;z-index:3;}
+  .sister svg{width:100%;height:auto;display:block;overflow:visible;}
+  .sister.go{animation:slideDown 1.1s cubic-bezier(.45,0,.4,1) forwards;}
+  .gift{position:absolute;font-size:34px;z-index:4;pointer-events:none;opacity:0;}
+  .baby{position:absolute;right:4%;bottom:6px;width:clamp(92px,26vw,120px);z-index:2;}
+  .baby svg{width:100%;height:auto;display:block;overflow:visible;}
+  .baby.hop{animation:hop .45s ease;}
+  .tear{position:absolute;font-size:15px;pointer-events:none;z-index:5;}
+
+  .shelf{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:420px;margin:10px auto;background:rgba(255,255,255,.7);border-radius:14px;padding:8px;}
+  .slot{font-size:clamp(20px,6vw,28px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#fff;}
+  .slot.empty{opacity:.3;font-size:16px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:22px;padding:14px 22px;font-weight:900;font-size:18px;color:#fff;
+    background:linear-gradient(180deg,#F5A25A,#E0843A);box-shadow:0 6px 0 #B8662A;}
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 #B8662A;}
+  .btn.small{padding:11px 16px;font-size:15px;color:#4A3A2A;background:#fff;box-shadow:0 5px 0 rgba(120,100,60,.3);}
+  .btn:disabled{opacity:.6;}
+  .btn:focus-visible{outline:3px solid #7B4FD0;outline-offset:2px;}
+  footer{margin-top:14px;font-size:14px;opacity:.6;font-weight:700;}
+
+  @keyframes slideDown{0%{left:2%;top:4px;transform:rotate(0);}15%{left:6%;top:10px;transform:rotate(25deg);}
+    85%{left:52%;top:150px;transform:rotate(25deg);}100%{left:58%;top:160px;transform:rotate(0);}}
+  @keyframes hop{0%,100%{transform:translateY(0);}40%{transform:translateY(-10px);}}
+  @media (prefers-reduced-motion: reduce){ .sister.go{animation:none;left:58%;top:160px;} .baby.hop{animation:none;} .tear,.gift{display:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Le toboggan des surprises 🛝🦁</h1>
+  <p class="subtitle">La grande sœur glisse et apporte un jouet au bébé !</p>
+  <div class="now" id="now">Le bébé pleure… 😢 Touche « Glisse ! »</div>
+
+  <div class="scene" id="scene">
+    <div class="slide">
+      <svg viewBox="0 0 260 200" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="14" y="30" width="10" height="170" fill="#8A6A4A"/><rect x="44" y="30" width="10" height="170" fill="#8A6A4A"/>
+        <rect x="14" y="60" width="40" height="6" fill="#A8845E"/><rect x="14" y="100" width="40" height="6" fill="#A8845E"/><rect x="14" y="140" width="40" height="6" fill="#A8845E"/>
+        <rect x="8" y="24" width="52" height="12" rx="4" fill="#E8484A"/>
+        <path d="M54 30 Q150 60 250 190 L236 198 Q140 76 54 46 Z" fill="#F4CE2E" stroke="#E0B02A" stroke-width="3"/>
+      </svg>
+    </div>
+    <div class="sister" id="sister"></div>
+    <div class="gift" id="gift"></div>
+    <div class="baby" id="baby"></div>
+  </div>
+
+  <div class="shelf" id="shelf"></div>
+
+  <div class="actions">
+    <button class="btn" id="go">🛝 Glisse !</button>
+    <button class="btn small" id="reset">🔁 Recommencer</button>
+    <button class="btn small" id="sound" aria-pressed="true">🔊 Son</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const ANIMALS=[
+    {emo:"🐆",fr:"le guépard",en:"cheetah",cry:"Grrr !"},
+    {emo:"🦓",fr:"le zèbre",en:"zebra",cry:"Hiii !"},
+    {emo:"🦛",fr:"l'hippopotame",en:"hippopotamus",cry:"Grooo !"},
+    {emo:"🐒",fr:"le singe",en:"monkey",cry:"Hou hou ha ha !"},
+    {emo:"🐘",fr:"l'éléphant",en:"elephant",cry:"Pouuu !"},
+    {emo:"🐅",fr:"le tigre",en:"tiger",cry:"Grrr !"},
+    {emo:"🦒",fr:"la girafe",en:"giraffe",cry:"Mmm…"},
+    {emo:"🦁",fr:"le lion",en:"lion",cry:"Roaaar !"}
+  ];
+  let got=[], soundOn=true, busy=false, tearTimer=null;
+  const $=id=>document.getElementById(id);
+  const scene=$("scene"), sister=$("sister"), baby=$("baby"), gift=$("gift"), now=$("now"), shelf=$("shelf"), goBtn=$("go");
+  const RM=()=>window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function blob(col,eye,opts){ opts=opts||{};
+    const sad=opts.sad;
+    const eyes='<ellipse cx="48" cy="60" rx="11" ry="13" fill="#fff"/><ellipse cx="74" cy="60" rx="11" ry="13" fill="#fff"/>'
+      +'<circle cx="48" cy="'+(sad?64:62)+'" r="5" fill="'+eye+'"/><circle cx="74" cy="'+(sad?64:62)+'" r="5" fill="'+eye+'"/>'
+      +(sad?'<path d="M38 50 Q46 47 52 51 M70 51 Q78 47 84 50" stroke="'+eye+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>':'<circle cx="46" cy="60" r="1.6" fill="#fff"/><circle cx="72" cy="60" r="1.6" fill="#fff"/>');
+    const mouth=sad?'<ellipse cx="60" cy="94" rx="8" ry="6" fill="#5a2a34"/>':'<path d="M50 92 Q60 102 70 92" stroke="'+eye+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    const top=opts.bow?'<path d="M60 18 L48 11 L48 25 Z" fill="#E85AA0"/><path d="M60 18 L72 11 L72 25 Z" fill="#E85AA0"/><circle cx="60" cy="18" r="4" fill="#D0407E"/>'
+      :(opts.baby?'<path d="M52 14 q8 -6 16 0" stroke="'+eye+'" stroke-width="3" fill="none" stroke-linecap="round"/>':'');
+    return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">'+top
+      +'<rect x="26" y="22" width="68" height="94" rx="32" fill="'+col+'"/>'+eyes
+      +'<circle cx="34" cy="82" r="7" fill="#fff" opacity=".2"/><circle cx="86" cy="82" r="7" fill="#fff" opacity=".2"/>'+mouth+'</svg>';
+  }
+  sister.innerHTML=blob("#F58FBE","#5a2440",{bow:true});
+  function renderBaby(){ baby.innerHTML=blob("#9AD0E0","#245a68",{baby:true,sad:got.length===0}); }
+  function renderShelf(){ shelf.innerHTML=""; ANIMALS.forEach(a=>{ const d=document.createElement("div");
+    const has=got.includes(a.emo); d.className="slot"+(has?"":" empty"); d.textContent=has?a.emo:"❓"; shelf.appendChild(d); }); }
+
+  function cry(){ if(got.length>0||RM()) return; const r=baby.getBoundingClientRect(), sr=scene.getBoundingClientRect();
+    [-16,16].forEach(off=>{ const t=document.createElement("div"); t.className="tear"; t.textContent="💧";
+      t.style.left=(r.left-sr.left+r.width/2+off)+"px"; t.style.top=(r.top-sr.top+r.height*0.5)+"px"; scene.appendChild(t);
+      t.animate([{transform:"translateY(0)",opacity:0},{transform:"translateY(6px)",opacity:1,offset:.2},{transform:"translateY(34px)",opacity:0}],{duration:1400}).onfinish=()=>t.remove(); }); }
+  function startCry(){ if(tearTimer)clearInterval(tearTimer); cry(); tearTimer=setInterval(cry,1600); }
+
+  /* audio */
+  let ctx=null,lp=null;
+  function ac(){ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+      const m=ctx.createGain(); m.gain.value=0.5; lp.connect(m); m.connect(ctx.destination);} if(ctx.state==="suspended") ctx.resume(); }
+  function tone(type,f0,f1,dur,gain,delay){ if(!soundOn) return; ac(); const t=ctx.currentTime+(delay||0); const o=ctx.createOscillator(); o.type=type;
+    o.frequency.setValueAtTime(f0,t); o.frequency.linearRampToValueAtTime(f1,t+dur); const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(gain,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  const whee=()=>tone("sine",700,300,1.0,0.12);
+  const tada=()=>[523,659,784,1047].forEach((f,i)=>tone("triangle",f,f,0.3,0.12,i*0.09));
+  const giggle=()=>[659,784,880].forEach((f,i)=>tone("sine",f,f,0.2,0.1,i*0.11));
+
+  /* voix */
+  let frV=null,enV=null;
+  function lv(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
+    frV=vs.find(v=>/^fr/i.test(v.lang))||null; enV=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ lv(); speechSynthesis.onvoiceschanged=lv; }
+  function say(fr,en){ if(!soundOn||!("speechSynthesis" in window)) return; try{ speechSynthesis.cancel();
+    const a=new SpeechSynthesisUtterance(fr); a.lang="fr-FR"; a.rate=0.94; a.pitch=1.1; if(frV)a.voice=frV;
+    const b=new SpeechSynthesisUtterance(en); b.lang="en-GB"; b.rate=0.94; b.pitch=1.1; if(enV)b.voice=enV;
+    speechSynthesis.speak(a); speechSynthesis.speak(b);}catch(e){} }
+
+  function slide(){
+    if(busy) return;
+    const left=ANIMALS.filter(a=>!got.includes(a.emo));
+    const pool=left.length?left:ANIMALS; const a=pool[Math.floor(Math.random()*pool.length)];
+    busy=true; goBtn.disabled=true; whee();
+    now.innerHTML="Wiii ! La grande sœur glisse ! 🛝<small>Wheee!</small>"; now.style.color="#E06AA0";
+    sister.classList.remove("go"); void sister.offsetWidth; sister.classList.add("go");
+    setTimeout(()=>{
+      if(!got.includes(a.emo)) got.push(a.emo);
+      if(tearTimer){ clearInterval(tearTimer); tearTimer=null; }
+      renderBaby(); renderShelf(); tada(); setTimeout(giggle,350);
+      baby.classList.remove("hop"); void baby.offsetWidth; baby.classList.add("hop");
+      if(!RM()){ const sr=scene.getBoundingClientRect(), br=baby.getBoundingClientRect();
+        gift.textContent=a.emo; gift.style.left=(br.left-sr.left+br.width/2-17)+"px"; gift.style.top=(br.top-sr.top-30)+"px";
+        gift.animate([{transform:"scale(0)",opacity:0},{transform:"scale(1.3)",opacity:1,offset:.5},{transform:"scale(1)",opacity:0}],{duration:1400}); }
+      now.innerHTML="Un jouet "+a.emo+" : "+a.fr+" ! « "+a.cry+" »<small>a toy "+a.en+"! The baby smiles 😊</small>"; now.style.color="#3A8A3A";
+      say("Surprise ! C'est "+a.fr+" ! "+a.cry, "Surprise! A "+a.en+"!");
+      if(got.length===ANIMALS.length){ setTimeout(()=>{ tada(); now.innerHTML="Tous les animaux ! Bravo ! 🎉<small>All the animals!</small>"; say("Tous les animaux ! Bravo !","All the animals! Well done!"); },1600); }
+      setTimeout(()=>{ sister.classList.remove("go"); busy=false; goBtn.disabled=false; },1300);
+    },1150);
+  }
+
+  goBtn.addEventListener("click",slide);
+  $("reset").addEventListener("click",()=>{ got=[]; busy=false; goBtn.disabled=false; sister.classList.remove("go"); renderBaby(); renderShelf(); startCry();
+    now.innerHTML="Le bébé pleure… 😢 Touche « Glisse ! »"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  $("sound").addEventListener("click",function(){ soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn); this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn&&"speechSynthesis" in window) speechSynthesis.cancel(); });
+
+  renderBaby(); renderShelf(); startCry();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

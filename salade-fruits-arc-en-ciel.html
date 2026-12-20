@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Salade de fruits arc-en-ciel · Rainbow Fruit Salad</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#4a3020;
+    background:linear-gradient(180deg,#fff8e6 0%,#ffeef4 100%);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0}
+  .round{width:50px;height:50px;border-radius:50%;background:#fff;font-size:23px;box-shadow:0 4px 0 #f0c48a;flex:none}
+  #count{margin-left:auto;background:#fff;border-radius:24px;padding:6px 14px;font-size:18px;font-weight:800;box-shadow:0 4px 0 #f0c48a;white-space:nowrap}
+  #msg{margin:8px 12px 0;background:#fff;border-radius:20px;padding:8px 14px;text-align:center;min-height:96px;box-shadow:0 3px 0 #f0c48a}
+  #fr{font-size:clamp(16px,4.2vw,23px);font-weight:800}
+  #en{font-size:clamp(12px,3.1vw,16px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  svg{display:block;overflow:visible;width:100%}
+  .chr{position:absolute;top:1%;width:min(26%,104px);text-align:center;font-size:11px;font-weight:800;cursor:pointer}
+  #mom{left:2%}#baby{right:3%;width:min(22%,88px);top:4%}
+  #tummy{position:absolute;right:3%;top:calc(4% + min(22%,88px)*1.6);font-size:13px;font-weight:900;color:#c0682a}
+  #board{position:absolute;left:50%;top:2%;width:min(34%,140px);transform:translateX(-50%);cursor:pointer}
+  #onboard{position:absolute;left:50%;top:calc(2% + min(34%,140px)*.12);transform:translateX(-50%);font-size:min(14vw,56px);pointer-events:none}
+  #bowl{position:absolute;left:50%;top:31%;width:min(80%,320px);transform:translateX(-50%);cursor:pointer}
+  #fruits{position:absolute;left:3%;right:3%;bottom:3%;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  .fr{background:#fff;border-radius:14px;padding:5px 1px;box-shadow:0 4px 0 #f0c48a;display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:10px;line-height:1.1}
+  .fr .e{font-size:28px}.fr.used{opacity:.25;pointer-events:none}
+  .fx{position:absolute;font-size:26px;pointer-events:none;z-index:12}
+  #go{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:#ff8c1a;color:#fff;font-size:19px;font-weight:800;border-radius:24px;padding:10px 20px;box-shadow:0 5px 0 #d06a00;z-index:20;display:none;white-space:nowrap}
+  #hand{position:absolute;font-size:50px;z-index:25;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.75;padding:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><button class="round" id="repeat" aria-label="Répéter">🗣️</button><button class="round" id="snd" aria-label="Son">🔊</button><div id="count">🌈 0 / 6</div></div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div class="chr" id="mom"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g class="eyes"><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <path d="M42 30 q-10 -26 14 -22 q14 -18 28 0 q24 -4 14 22z" fill="#fff"/><rect x="42" y="26" width="56" height="12" rx="5" fill="#fff" stroke="#ffd1e0" stroke-width="2"/></svg>Lapin rose</div>
+    <div class="chr" id="baby"><svg viewBox="0 0 140 150">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M64 106 q6 5 12 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <ellipse id="bm" cx="70" cy="112" rx="0" ry="0" fill="#7a3d3d"/></svg>Bébé Lapin rose</div>
+    <div id="tummy">Grrr… 😋</div>
+    <div id="board"><svg viewBox="0 0 140 100"><rect x="6" y="20" width="128" height="70" rx="14" fill="#d8a46a"/><rect x="6" y="14" width="128" height="70" rx="14" fill="#e8b97e"/><circle cx="120" cy="30" r="5" fill="#c08a50"/>
+      <g id="knife" opacity="0"><rect x="96" y="-20" width="10" height="44" rx="3" fill="#c9ccd2" transform="rotate(20 100 0)"/><rect x="94" y="-44" width="14" height="26" rx="4" fill="#ff6fae" transform="rotate(20 100 0)"/></g></svg></div>
+    <div id="onboard"></div>
+    <div id="bowl"><svg viewBox="0 0 300 170">
+      <defs><clipPath id="bc"><path d="M14 54 Q14 164 150 164 Q286 164 286 54Z"/></clipPath></defs>
+      <path d="M14 54 Q14 164 150 164 Q286 164 286 54Z" fill="#fff" stroke="#ffd1e0" stroke-width="5"/>
+      <g clip-path="url(#bc)" id="pieces"></g>
+      <ellipse cx="150" cy="54" rx="136" ry="18" fill="none" stroke="#ffb3cf" stroke-width="6"/>
+      <g id="spoon" opacity="0"><rect x="236" y="0" width="10" height="90" rx="4" fill="#b8c0c8" transform="rotate(24 240 45)"/><ellipse cx="222" cy="82" rx="12" ry="16" fill="#b8c0c8" transform="rotate(24 222 82)"/></g>
+    </svg></div>
+    <div id="fruits"></div>
+    <div id="hand">👆</div><button id="go"></button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const F=[["🍓", "fraise", "strawberry", "rouge", "red", "#ef3b3b"], ["🍊", "orange", "orange", "orange", "orange", "#ff8c1a"], ["🍍", "ananas", "pineapple", "jaune", "yellow", "#ffd84a"], ["🥝", "kiwi", "kiwi", "vert", "green", "#6cc04a"], ["🫐", "myrtilles", "blueberries", "bleu", "blue", "#3d6bfd"], ["🍇", "raisins", "grapes", "violet", "purple", "#8a3fd1"]];
+let soundOn=true,line=['',''],ac=null,state='pick',cur=-1,chop=0,done=[],bites=0,idleT=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);}
+const sChop=()=>{tone(1200,.04,'square',.07);tone(300,.08,'triangle',.08,.03,150);};
+const sPlop=()=>{for(let k=0;k<4;k++)tone(500+k*80,.08,'sine',.08,k*.06,300);};
+const sNom=()=>{tone(330,.08,'square',.06);tone(250,.08,'square',.06,.12);};
+const sGrr=()=>tone(90,.5,'sawtooth',.05,0,70);
+const sYay=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.2,'sine',.12,k*.13));};
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.95;u.pitch=1.2;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});}
+function talk(fr,en){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);hint();};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+function rel(el){const r=el.getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left+r.width/2-p.left,y:r.top+r.height/2-p.top};}
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-13)+'px';s.style.top=(y-13)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=30+Math.random()*60;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000}).onfinish=()=>s.remove();}}
+function hop(el){if(!RM)el.animate([{transform:'translateY(0)'},{transform:'translateY(-12px)'},{transform:'translateY(0)'}],{duration:400});}
+function bmouth(o){const m=$('bm');m.setAttribute('rx',o?8:0);m.setAttribute('ry',o?7:0);}
+$('fruits').innerHTML=F.map((f,i)=>`<button class="fr" data-i="${i}"><span class="e">${f[0]}</span>${f[1]}</button>`).join('');
+document.querySelectorAll('.fr').forEach(b=>b.onclick=()=>{unlock();clearHint();idle();if(state!=='pick')return;const i=+b.dataset.i;cur=i;chop=0;b.classList.add('used');
+  $('onboard').textContent=F[i][0];$('knife').setAttribute('opacity',1);if(!RM)$('onboard').animate([{transform:'translateX(-50%) scale(0)'},{transform:'translateX(-50%) scale(1)'}],{duration:300});
+  state='chop';hop($('mom'));talk(`${F[i][1][0].toUpperCase()+F[i][1].slice(1)} ${F[i][3]} ! Touche la planche pour couper !`,`${F[i][4][0].toUpperCase()+F[i][4].slice(1)} ${F[i][2]}! Tap the board to cut!`);hint();});
+$('board').onclick=()=>{unlock();clearHint();idle();if(state!=='chop')return;chop++;sChop();
+  if(!RM)$('knife').animate([{transform:'translateY(0)'},{transform:'translateY(22px)'},{transform:'translateY(0)'}],{duration:220});
+  const r=rel($('board'));burst(r.x,r.y,['✨'],2);$('onboard').style.transform=`translateX(-50%) scale(${1-chop*.25})`;
+  if(chop<2)talk('Tchac !','Chop!');
+  else{state='busy';$('onboard').textContent='';$('onboard').style.transform='';$('knife').setAttribute('opacity',0);addPieces(cur);}};
+function addPieces(i){const k=done.length;done.push(i);sPlop();const y=150-k*16,c=F[i][5];let h='';
+  for(let n=0;n<14;n++){const x=24+n*19+((k%2)*9),r=8+Math.random()*3;h+=i===4||i===5?`<circle cx="${x}" cy="${y+Math.random()*6}" r="${r}" fill="${c}"/><circle cx="${x-3}" cy="${y-3}" r="2" fill="#fff" opacity=".5"/>`:`<rect x="${x-r}" y="${y-r+Math.random()*6}" width="${r*2}" height="${r*1.7}" rx="4" fill="${c}" transform="rotate(${Math.random()*30-15} ${x} ${y})"/>`;}
+  $('pieces').insertAdjacentHTML('beforeend',`<g data-c="${i}">${h}</g>`);const g=$('pieces').lastChild;if(!RM)g.animate([{transform:'translateY(-120px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:500,easing:'ease-in'});
+  const r=rel($('bowl'));burst(r.x,r.y,[F[i][0],'✨'],5);$('count').textContent=`🌈 ${k+1} / 6`;
+  setTimeout(()=>{if(done.length<6){state='pick';sGrr();if(!RM)$('tummy').animate([{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:400});
+      talk(`Du ${F[i][3]} dans le bol ! Choisis un autre fruit !`.replace('Du orange','De l\'orange'),`Some ${F[i][4]} in the bowl! Pick another fruit!`);hint();}
+    else{state='eat';$('spoon').setAttribute('opacity',1);hop($('mom'));talk('Une salade de fruits arc-en-ciel ! Rouge, orange, jaune, vert, bleu et violet ! Bébé Lapin rose a très faim : touche-la pour qu\'elle mange !','A rainbow fruit salad! Red, orange, yellow, green, blue and purple! Baby Pink Bunny is very hungry: tap her so she can eat!');hint();}},RM?200:900);}
+$('baby').onclick=()=>{unlock();clearHint();idle();if(state!=='eat'){hop($('baby'));sGrr();talk('J\'ai très faim !','I\'m very hungry!');return;}
+  bites++;sNom();bmouth(true);setTimeout(()=>bmouth(false),400);hop($('baby'));const g=$('pieces').lastElementChild;const i=+g.dataset.c;g.style.transition='opacity .3s';g.style.opacity=0;setTimeout(()=>g.remove(),300);
+  const r=rel($('baby'));burst(r.x,r.y,['😋',F[i][0]],3);
+  if(bites<6)talk(`Miam ! ${F[i][1][0].toUpperCase()+F[i][1].slice(1)}, ${F[i][3]} !`,`Yum! ${F[i][2][0].toUpperCase()+F[i][2].slice(1)}, ${F[i][4]}!`);
+  else{state='end';$('tummy').textContent='Plein ! 🥰';setTimeout(finish,600);}hint();};
+function finish(){sYay();hop($('baby'));hop($('mom'));const r=rel($('bowl'));for(let k=0;k<3;k++)setTimeout(()=>burst(r.x,r.y,['🌈','🍓','🍍','🥝','🫐','🍇'],12),k*350);
+  talk('Tout mangé ! Bébé Lapin rose n\'a plus faim ! Merci Lapin rose pour la salade de fruits arc-en-ciel ! Bravo Evelyn !','All gone! Baby Pink Bunny isn\'t hungry anymore! Thank you, Pink Bunny, for the rainbow fruit salad! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.textContent='Encore ! · Again! 🔁';g.style.display='block';g.onclick=()=>{unlock();start();};},4000);}
+function start(){state='pick';done=[];bites=0;cur=-1;$('go').style.display='none';$('count').textContent='🌈 0 / 6';$('pieces').innerHTML='';$('spoon').setAttribute('opacity',0);$('tummy').textContent='Grrr… 😋';$('onboard').textContent='';
+  document.querySelectorAll('.fr').forEach(b=>b.classList.remove('used'));sGrr();
+  talk('Bébé Lapin rose a très faim ! Lapin rose, fais ta salade de fruits arc-en-ciel ! Choisis un fruit !','Baby Pink Bunny is very hungry! Pink Bunny, make your rainbow fruit salad! Pick a fruit!');setTimeout(hint,3800);}
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function idle(){clearTimeout(idleT);idleT=setTimeout(hint,7000);}
+function hint(){clearHint();let el=null;if(state==='pick')el=document.querySelector('.fr:not(.used)');else if(state==='chop')el=$('board');else if(state==='eat')el=$('baby');if(!el)return;
+  const r=rel(el),h=$('hand');h.style.left=(r.x-18)+'px';h.style.top=r.y+'px';
+  h.animate([{opacity:1,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0) scale(.85)'},{opacity:1,transform:'translateY(30px)'}],{duration:800,iterations:RM?1:3});idle();}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

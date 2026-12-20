@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La barbe à papa de Ghosty et bébé requin</title>
+<style>
+  :root{ --ink:#FFF3FA; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#4A3A6E,#6A4E8E 55%,#7E5EA0);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.4vw,28px);margin:6px 0 2px;text-shadow:0 0 18px rgba(255,180,220,.45);}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.9;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(20px,5.6vw,30px);font-weight:900;min-height:1.15em;margin:4px 0 8px;transition:color .3s ease;text-shadow:0 2px 8px rgba(0,0,0,.25);}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.78;color:var(--ink);text-shadow:none;}
+
+  .machineArea{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:220px;margin:4px 0;}
+  .machine{position:relative;width:min(78%,300px);}
+  .machine svg{width:100%;height:auto;display:block;overflow:visible;}
+  .swirl{transform-origin:150px 150px;}
+  .spinning .swirl{animation:spin .5s linear infinite;}
+  .fluff{transform-origin:150px 96px;transition:transform .4s cubic-bezier(.34,1.4,.6,1);}
+  .fluff.grow{transform:scale(1);}
+  .fluff.small{transform:scale(0);}
+
+  .keys{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;max-width:320px;margin:10px auto 8px;}
+  .key{border:none;cursor:pointer;border-radius:50%;aspect-ratio:1;box-shadow:0 4px 0 rgba(0,0,0,.22), inset 0 2px 5px rgba(255,255,255,.4);transition:transform .08s ease;}
+  .key:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.22), inset 0 2px 5px rgba(255,255,255,.4);}
+  .key:focus-visible,.friend:focus-visible,.btn:focus-visible{outline:3px solid #FBD46A;outline-offset:2px;}
+
+  .friends{display:flex;justify-content:center;align-items:flex-end;gap:26px;margin:12px 0 2px;}
+  .friend{position:relative;cursor:pointer;border:none;background:none;padding:6px;border-radius:16px;transition:transform .1s ease;}
+  .friend:active{transform:scale(.96);}
+  .friend.ready{box-shadow:inset 0 0 0 2px #FBD46A;background:rgba(255,255,255,.08);}
+  .fw{width:clamp(84px,23vw,110px);}
+  .char{width:100%;}
+  .char svg{width:100%;height:auto;display:block;overflow:visible;}
+  .cname{font-weight:800;font-size:13px;margin-top:2px;}
+  .ccount{font-size:12px;opacity:.8;}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .char.chomp .mouth{transform:scaleY(2.1);}
+  .falling{position:fixed;pointer-events:none;z-index:20;font-size:30px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#5a3f6e;background:rgba(255,255,255,.92);box-shadow:0 5px 0 rgba(0,0,0,.22);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22);}
+
+  footer{margin-top:16px;font-size:14px;opacity:.66;font-weight:700;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion: reduce){ .spinning .swirl{animation:none;} .fluff{transition:none;} .char.chomp .mouth{transform:none;} .falling{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La barbe à papa 👻🦈🍭</h1>
+    <p class="subtitle">Choisis une couleur… puis donne la barbe à papa !</p>
+
+    <div class="now" id="now">Choisis une couleur 👇</div>
+
+    <div class="machineArea"><div class="machine" id="machine"></div></div>
+
+    <div class="keys" id="keys"></div>
+
+    <div class="friends" id="friends"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FLAVOURS=[
+    {fr:"Rose",en:"Pink",css:"#F5A9D0",light:"#FBD0E6",scentFr:"Fraise",scentEn:"Strawberry",emo:"🍓"},
+    {fr:"Bleu",en:"Blue",css:"#7FB0F0",light:"#BBD6F8",scentFr:"Myrtille",scentEn:"Blueberry",emo:"🫐"},
+    {fr:"Violet",en:"Purple",css:"#C29CE8",light:"#E0CCF4",scentFr:"Raisin",scentEn:"Grape",emo:"🍇"},
+    {fr:"Jaune",en:"Yellow",css:"#F6E07A",light:"#FBEEB0",scentFr:"Citron",scentEn:"Lemon",emo:"🍋"},
+    {fr:"Vert",en:"Green",css:"#A9E08A",light:"#CDEEB8",scentFr:"Pomme",scentEn:"Apple",emo:"🍏"},
+    {fr:"Orange",en:"Orange",css:"#F6B96A",light:"#FBD6A8",scentFr:"Orange",scentEn:"Orange",emo:"🍊"}
+  ];
+  const FRIENDS=[
+    {id:"ghosty", name:"Ghosty", kind:"ghost", color:"#F2F2F8"},
+    {id:"shark",  name:"bébé requin", kind:"shark", color:"#7F9BC4"}
+  ];
+  FRIENDS.forEach(f=>f.count=0);
+  const F={}; FRIENDS.forEach(f=>F[f.id]=f);
+
+  let current=null, soundOn=true, spinning=false;
+  const now=document.getElementById("now");
+  const machine=document.getElementById("machine");
+  const friendsBox=document.getElementById("friends");
+
+  function fluffCluster(fl){
+    if(!fl) return "";
+    const c=fl.css, l=fl.light;
+    const puffs=[[150,70,26],[126,84,20],[174,84,20],[138,64,18],[162,64,18],[150,92,22],[116,74,15],[184,74,15]];
+    let s='';
+    puffs.forEach(p=>{ s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="'+c+'"/>'; });
+    puffs.forEach(p=>{ s+='<circle cx="'+(p[0]-p[2]*0.3)+'" cy="'+(p[1]-p[2]*0.3)+'" r="'+(p[2]*0.4)+'" fill="'+l+'" opacity=".7"/>'; });
+    return s;
+  }
+  function machineSVG(){
+    const fl=current;
+    return '<svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg">'
+      // barbe à papa sur le bâton
+      + '<g class="fluff '+(fl?'grow':'small')+'" id="fluffG">'+ (fl?fluffCluster(fl):'') +'</g>'
+      + '<rect x="147" y="96" width="6" height="96" rx="3" fill="#EBD6B0"/>'
+      // cuve (bol)
+      + '<path d="M60 150 A90 90 0 0 0 240 150 Z" fill="#D94E90"/>'
+      + '<ellipse cx="150" cy="150" rx="90" ry="20" fill="#F26BA8"/>'
+      + '<ellipse cx="150" cy="150" rx="90" ry="20" fill="none" stroke="#B03E78" stroke-width="3"/>'
+      // swirl central
+      + '<g class="swirl"><circle cx="150" cy="150" r="16" fill="#FBD46A"/>'
+      + '<path d="M150 150 q10 -12 20 0 q-10 12 -20 0" fill="#E8A93E"/>'
+      + '<path d="M150 150 q-10 12 -20 0 q10 -12 20 0" fill="#E8A93E"/></g>'
+      // pied
+      + '<rect x="120" y="168" width="60" height="16" rx="6" fill="#B03E78"/>'
+      + '<rect x="112" y="184" width="76" height="10" rx="5" fill="#8E2F62"/>'
+      + '</svg>';
+  }
+  function render(){ machine.innerHTML=machineSVG(); }
+
+  function ghostSVG(c){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">'
+      + '<path d="M20 70 Q20 24 60 24 Q100 24 100 70 L100 112 Q92 100 84 112 Q76 124 68 112 Q60 100 52 112 Q44 124 36 112 Q28 100 20 112 Z" fill="'+c+'" stroke="#D8D8E4" stroke-width="2"/>'
+      + '<ellipse cx="48" cy="66" rx="8" ry="11" fill="#3a3550"/><ellipse cx="74" cy="66" rx="8" ry="11" fill="#3a3550"/>'
+      + '<circle cx="46" cy="62" r="2.4" fill="#fff"/><circle cx="72" cy="62" r="2.4" fill="#fff"/>'
+      + '<circle cx="36" cy="82" r="6" fill="#F5B8CE" opacity=".65"/><circle cx="84" cy="82" r="6" fill="#F5B8CE" opacity=".65"/>'
+      + '<ellipse class="mouth" cx="60" cy="90" rx="7" ry="5" fill="#5a4a66"/></svg>';
+  }
+  function sharkSVG(c){
+    return '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">'
+      // queue
+      + '<path d="M96 108 L116 96 L112 120 Z" fill="'+c+'"/>'
+      // aileron dorsal
+      + '<path d="M60 20 L50 44 L74 44 Z" fill="'+c+'"/>'
+      // corps rebondi
+      + '<ellipse cx="58" cy="80" rx="46" ry="42" fill="'+c+'"/>'
+      // ventre clair
+      + '<ellipse cx="58" cy="94" rx="34" ry="24" fill="#EAF2FA"/>'
+      // nageoires
+      + '<path d="M22 96 L8 112 L30 108 Z" fill="'+c+'"/>'
+      // yeux
+      + '<ellipse cx="46" cy="66" rx="9" ry="12" fill="#fff"/><ellipse cx="72" cy="66" rx="9" ry="12" fill="#fff"/>'
+      + '<circle cx="46" cy="69" r="4.6" fill="#25405e"/><circle cx="72" cy="69" r="4.6" fill="#25405e"/>'
+      + '<circle cx="44.5" cy="67.5" r="1.4" fill="#fff"/><circle cx="70.5" cy="67.5" r="1.4" fill="#fff"/>'
+      + '<circle cx="32" cy="82" r="5.5" fill="#F5B8CE" opacity=".55"/><circle cx="84" cy="82" r="5.5" fill="#F5B8CE" opacity=".55"/>'
+      // bouche souriante avec petites dents
+      + '<path class="mouth" d="M42 92 Q58 106 76 92 Z" fill="#3a2030"/>'
+      + '<path d="M46 93 l3 5 l3 -5 M56 95 l3 5 l3 -5 M66 93 l3 5 l3 -5" fill="#fff"/>'
+      + '</svg>';
+  }
+  function charSVG(f){ return f.kind==="ghost"?ghostSVG(f.color):sharkSVG(f.color); }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4600;
+    master=ctx.createGain(); master.gain.value=0.6; lp.connect(master); master.connect(ctx.destination); }
+  function whirr(dur){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="triangle";
+    o.frequency.setValueAtTime(160,t); o.frequency.linearRampToValueAtTime(230,t+dur*0.5); o.frequency.linearRampToValueAtTime(150,t+dur);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.1,t+0.06);
+    g.gain.setValueAtTime(0.1,t+dur-0.1); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05); }
+  function chompSound(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(90,t+0.16);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.22,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.2); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function setReady(on){ document.querySelectorAll(".friend").forEach(el=>el.classList.toggle("ready",on)); }
+
+  function makeCandy(fl){
+    if(spinning) return; spinning=true; current=null; render();
+    machine.classList.add("spinning"); whirr(1.1);
+    now.innerHTML="La machine tourne… 🌀<small>on file la barbe à papa "+fl.fr.toLowerCase()+"</small>"; now.style.color=fl.css;
+    setTimeout(()=>{
+      current=fl; render();
+      requestAnimationFrame(()=>{ const g=document.getElementById("fluffG"); if(g){ g.classList.remove("small"); g.classList.add("grow"); } });
+      machine.classList.remove("spinning"); spinning=false; setReady(true);
+      now.innerHTML="Barbe à papa "+fl.fr+" ! 🍭<small>"+fl.scentFr+" "+fl.emo+" · donne à Ghosty ou bébé requin 👇</small>";
+      now.style.color=fl.css;
+      say(fl.fr+", parfum "+fl.scentFr, fl.en+", "+fl.scentEn);
+    }, 1100);
+  }
+  function feed(id){
+    if(!current){ now.innerHTML="Fais d'abord la barbe à papa 👆<small>choisis une couleur</small>"; now.style.color="#FBD46A"; return; }
+    if(spinning) return;
+    const f=F[id]; const fl=current; const char=document.getElementById("char-"+id);
+    const r1=machine.getBoundingClientRect(); const r2=char.getBoundingClientRect();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="falling"; el.textContent="🍭";
+      el.style.left=(r1.left+r1.width/2-15)+"px"; el.style.top=(r1.top+r1.height*0.2)+"px"; document.body.appendChild(el);
+      const dx=(r2.left+r2.width/2)-(r1.left+r1.width/2); const dy=(r2.top+r2.height*0.6)-(r1.top+r1.height*0.2);
+      el.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale(.4)",opacity:0}],
+        {duration:520,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove();
+    }
+    setReady(false);
+    const g=document.getElementById("fluffG"); if(g){ g.classList.remove("grow"); g.classList.add("small"); }
+    setTimeout(()=>{
+      char.classList.remove("chomp"); void char.offsetWidth; char.classList.add("chomp");
+      chompSound(); f.count++; document.getElementById("cc-"+id).textContent=f.count+" 😋";
+      now.innerHTML=f.name+" mange la barbe à papa "+fl.fr+" ! 🍭<small>Miam, "+fl.scentFr+" ! · "+fl.en+"</small>"; now.style.color=f.color==="#F2F2F8"?"#E4B8D0":f.color;
+      say("Miam ! "+fl.scentFr, f.name+" loves it!");
+      setTimeout(()=>char.classList.remove("chomp"),200);
+    },460);
+    current=null;
+  }
+
+  const keys=document.getElementById("keys");
+  FLAVOURS.forEach(fl=>{
+    const b=document.createElement("button"); b.className="key"; b.style.background=fl.css;
+    b.setAttribute("aria-label",fl.fr+", "+fl.scentFr); b.addEventListener("click",()=>makeCandy(fl)); keys.appendChild(b);
+  });
+  function renderFriends(){
+    friendsBox.innerHTML="";
+    FRIENDS.forEach(f=>{
+      const btn=document.createElement("button"); btn.className="friend"; btn.id="friend-"+f.id;
+      btn.setAttribute("aria-label","Donner à "+f.name);
+      btn.innerHTML='<div class="fw"><div class="char" id="char-'+f.id+'">'+charSVG(f)+'</div></div>'
+        +'<div class="cname">'+f.name+'</div><div class="ccount" id="cc-'+f.id+'">'+f.count+' 😋</div>';
+      btn.addEventListener("click",()=>feed(f.id));
+      friendsBox.appendChild(btn);
+    });
+  }
+  document.getElementById("reset").addEventListener("click",()=>{ current=null; render(); setReady(false);
+    FRIENDS.forEach(f=>f.count=0); renderFriends();
+    now.innerHTML="Choisis une couleur 👇"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render(); renderFriends();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

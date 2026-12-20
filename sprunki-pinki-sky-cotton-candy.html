@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La barbe à papa de Pinki et Sky</title>
+<style>
+  :root{
+    --bg1:#3A2450; --bg2:#5A3A78; --bg3:#4A6A88;
+    --cream:#FFF6E9; --ink:#FFF6E9; --card:rgba(255,255,255,.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:620px;margin:0 auto;padding:18px 16px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.8vw,32px);margin:6px 0 2px;text-shadow:0 0 16px rgba(200,160,220,.5);}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.9;font-weight:700;margin:0 0 8px;}
+
+  .scene{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;min-height:250px;}
+  .pal{cursor:pointer;border:none;background:none;padding:0;position:relative;}
+  .pal .charwrap{width:clamp(84px,23vw,110px);}
+  .char{width:100%;}
+  .char .body{animation:idle 2.6s ease-in-out infinite;}
+  .char.chomp .body{animation:chompb .45s ease;}
+  .char svg{width:100%;height:auto;display:block;}
+  .mouth{transform-box:fill-box;transform-origin:center;transition:transform .16s ease;}
+  .char.chomp .mouth{transform:scale(1.5,3);}
+  .pal .name{font-weight:800;font-size:13px;}
+  .pal .cnt{font-size:12px;font-weight:800;opacity:.8;}
+  .pal.sel .charwrap{filter:drop-shadow(0 0 10px #FBD46A);}
+
+  .machineCol{display:flex;flex-direction:column;align-items:center;}
+  .candy{width:clamp(76px,22vw,100px);height:clamp(76px,22vw,100px);display:flex;align-items:flex-end;justify-content:center;}
+  .candy svg{width:100%;height:auto;display:block;transform-origin:bottom center;transition:transform .35s cubic-bezier(.34,1.56,.64,1);}
+  .machine{width:clamp(104px,30vw,140px);}
+  .machine svg{width:100%;height:auto;display:block;}
+  .drum{transform-box:fill-box;transform-origin:center;}
+  .machine.spin .drum{animation:spin .6s linear;}
+  .spark{position:absolute;font-size:18px;pointer-events:none;}
+
+  .now{font-size:clamp(18px,4.8vw,24px);font-weight:900;min-height:1.25em;transition:color .3s ease;margin-top:8px;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.7;}
+
+  .colors{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px;}
+  .col{border:none;cursor:pointer;border-radius:16px;padding:8px;background:var(--card);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);transition:transform .1s ease;}
+  .col:active{transform:scale(.9);}
+  .col.sel{box-shadow:inset 0 0 0 2px rgba(255,255,255,.14),0 0 0 3px #FBD46A;}
+  .col:focus-visible,.btn:focus-visible,.pal:focus-visible{outline:3px solid #F5B8D4;outline-offset:2px;}
+  .col .sw{width:clamp(30px,8vw,38px);height:clamp(30px,8vw,38px);border-radius:50%;box-shadow:inset -3px -4px 0 rgba(0,0,0,.1);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:13px 18px;font-weight:800;font-size:16px;
+    color:#3a2f5e;background:rgba(255,255,255,.85);box-shadow:0 5px 0 rgba(0,0,0,.2);
+    transition:transform .1s ease, box-shadow .1s ease;}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2);}
+  .btn.spin{background:#FBD46A;color:#5a4520;}
+
+  footer{margin-top:20px;font-size:14px;opacity:.65;font-weight:700;}
+
+  @keyframes spin{from{transform:rotate(0);}to{transform:rotate(360deg);}}
+  @keyframes idle{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  @keyframes chompb{0%{transform:translateY(0) scale(1);}30%{transform:translateY(-6px) scale(1.05);}100%{transform:translateY(0) scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .machine.spin .drum,.char .body,.char.chomp .body{animation:none !important;} .candy svg{transition:none;} .spark{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>La barbe à papa de Pinki et Sky 🍭</h1>
+    <p class="subtitle">Choisis une couleur, tourne, puis touche un copain à régaler !</p>
+
+    <div class="scene" id="scene">
+      <button class="pal sel" id="pal-pinki" aria-label="Donner à Pinki">
+        <div class="charwrap"><div class="char" id="char-pinki"></div></div>
+        <div class="name">Pinki 🩷</div><div class="cnt" id="cnt-pinki">0 😋</div>
+      </button>
+
+      <div class="machineCol">
+        <div class="candy" id="candy"></div>
+        <div class="machine" id="machine"></div>
+      </div>
+
+      <button class="pal" id="pal-sky" aria-label="Donner à Sky">
+        <div class="charwrap"><div class="char" id="char-sky"></div></div>
+        <div class="name">Sky 🩵</div><div class="cnt" id="cnt-sky">0 😋</div>
+      </button>
+    </div>
+
+    <div class="now" id="now">Choisis une couleur 👇</div>
+
+    <div class="colors" id="colors"></div>
+
+    <div class="actions">
+      <button class="btn spin" id="spin">🌀 Tourner !</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const COLORS=[
+    {id:"rose",   fr:"Rose",       en:"Pink",    css:"#F58FBE"},
+    {id:"bleu",   fr:"Bleu",       en:"Blue",    css:"#7FB4E6"},
+    {id:"cyan",   fr:"Cyan",       en:"Cyan",    css:"#5CD6DE"},
+    {id:"violet", fr:"Violet",     en:"Purple",  css:"#B58FE0"},
+    {id:"jaune",  fr:"Jaune",      en:"Yellow",  css:"#F4DE6A"},
+    {id:"arc",    fr:"Arc-en-ciel",en:"Rainbow", css:"url(#rainbow)"},
+  ];
+  const MAX=5;
+  let current=COLORS[0], fluff=0, soundOn=true;
+  const CH={ pinki:{color:"#F58FBE",eye:"#5a2440",cheek:"#F27DAF",counts:0,label:"Pinki"},
+             sky:{color:"#5CB3E8",eye:"#123a55",cheek:"#3E97D0",counts:0,label:"Sky"} };
+
+  const candy=document.getElementById("candy");
+  const machine=document.getElementById("machine");
+  const scene=document.getElementById("scene");
+  const now=document.getElementById("now");
+
+  function machineSVG(){
+    return '<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect x="20" y="52" width="80" height="30" rx="8" fill="#E86AA0"/>'
+      + '<rect x="30" y="66" width="60" height="10" rx="5" fill="#C24E82"/>'
+      + '<ellipse cx="60" cy="52" rx="46" ry="12" fill="#C24E82"/>'
+      + '<g class="drum"><circle cx="60" cy="46" r="18" fill="#FBD46A"/>'
+      + '<circle cx="60" cy="46" r="6" fill="#E8B23A"/>'
+      + '<path d="M60 28 L60 64 M42 46 L78 46 M48 34 L72 58 M72 34 L48 58" stroke="#E8B23A" stroke-width="3"/></g>'
+      + '</svg>';
+  }
+  machine.innerHTML=machineSVG();
+
+  function candySVG(color){
+    return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">'
+      + '<defs><linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="1">'
+      + '<stop offset="0%" stop-color="#F58FBE"/><stop offset="25%" stop-color="#F4DE6A"/>'
+      + '<stop offset="50%" stop-color="#9BD97A"/><stop offset="75%" stop-color="#7FB4E6"/>'
+      + '<stop offset="100%" stop-color="#B58FE0"/></linearGradient></defs>'
+      + '<rect x="57" y="70" width="6" height="56" rx="3" fill="#EbD9C0"/>'
+      + '<g fill="'+color+'">'
+      + '<circle cx="60" cy="46" r="30"/><circle cx="38" cy="52" r="20"/><circle cx="82" cy="52" r="20"/>'
+      + '<circle cx="48" cy="30" r="19"/><circle cx="74" cy="30" r="19"/><circle cx="60" cy="62" r="20"/>'
+      + '</g><circle cx="50" cy="38" r="6" fill="#fff" opacity=".3"/></svg>';
+  }
+  function blobSVG(c){
+    return '<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<g class="body">'
+      + '<ellipse cx="45" cy="138" rx="14" ry="8" fill="currentColor"/>'
+      + '<ellipse cx="75" cy="138" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="34" width="72" height="98" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="70" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="70" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="74" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="74" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="72" r="1.6" fill="#fff"/><circle cx="72" cy="72" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="92" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="92" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="106" rx="9" ry="5" fill="#3a2b3e"/>'
+      + '</g></svg>';
+  }
+  document.getElementById("char-pinki").innerHTML=blobSVG(CH.pinki);
+  document.getElementById("char-sky").innerHTML=blobSVG(CH.sky);
+
+  function renderCandy(){
+    if(fluff<=0){ candy.innerHTML=""; return; }
+    candy.innerHTML=candySVG(current.css);
+    const s=0.4+fluff*0.13; candy.querySelector("svg").style.transform="scale("+s+")";
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=4200;
+    master=ctx.createGain(); master.gain.value=0.6; lp.connect(master); master.connect(ctx.destination); }
+  function whirr(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(220,t); o.frequency.linearRampToValueAtTime(330,t+0.3); o.frequency.linearRampToValueAtTime(240,t+0.6);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.14,t+0.05);
+    g.gain.setValueAtTime(0.14,t+0.5); g.gain.exponentialRampToValueAtTime(0.0001,t+0.65); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.7); }
+  function nom(){ if(!soundOn) return; if(!ctx) initAudio(); const t=ctx.currentTime; const o=ctx.createOscillator();
+    o.type="triangle"; o.frequency.setValueAtTime(300,t); o.frequency.exponentialRampToValueAtTime(180,t+0.3);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.2,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.4); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.45); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.12; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function sparkle(){
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for(let i=0;i<5;i++){ const s=document.createElement("div"); s.className="spark"; s.textContent="✨";
+      s.style.left=(38+Math.random()*24)+"%"; s.style.top=(20+Math.random()*40)+"%"; scene.appendChild(s);
+      s.animate([{transform:"translateY(0) scale(.6)",opacity:0},{opacity:1,offset:.3},{transform:"translateY(-40px) scale(1)",opacity:0}],
+        {duration:900,delay:i*60,easing:"ease-out"}).onfinish=()=>s.remove(); }
+  }
+
+  function pickColor(c){
+    current=c;
+    document.querySelectorAll(".col").forEach(el=>el.classList.toggle("sel", el.dataset.id===c.id));
+    now.innerHTML="Barbe à papa "+c.fr+" · "+c.en+"<small>tourne pour la faire gonfler 🌀</small>"; now.style.color=(c.id==="arc")?"#FBD46A":c.css;
+    if(fluff>0) renderCandy(); say(c.fr, c.en);
+  }
+  function spin(){
+    machine.classList.remove("spin"); void machine.offsetWidth; machine.classList.add("spin");
+    whirr(); sparkle();
+    if(fluff<MAX){ fluff++; renderCandy();
+      now.innerHTML="La barbe à papa gonfle ! 🍭<small>"+current.fr+" · touche un copain pour lui donner 😋</small>"; now.style.color=(current.id==="arc")?"#FBD46A":current.css;
+    } else { now.innerHTML="Quelle grosse barbe à papa ! 🍭<small>touche Pinki ou Sky 😋</small>"; now.style.color="#FBD46A"; }
+  }
+  function feed(who){
+    if(fluff<=0){ now.innerHTML="Fais d'abord de la barbe à papa 🍭<small>choisis une couleur et tourne 🌀</small>"; return; }
+    const el=document.getElementById("char-"+who);
+    el.classList.remove("chomp"); void el.offsetWidth; el.classList.add("chomp");
+    nom(); CH[who].counts++; document.getElementById("cnt-"+who).textContent=CH[who].counts+" 😋";
+    now.innerHTML="Miam ! Barbe à papa "+current.fr+" 😋<small>"+CH[who].label+" se régale !</small>"; now.style.color=CH[who].color;
+    say(current.fr+", miam !", current.en+", yummy!");
+    fluff=0; setTimeout(renderCandy, 250);
+  }
+
+  const colors=document.getElementById("colors");
+  COLORS.forEach((c,i)=>{
+    const b=document.createElement("button");
+    b.className="col"+(i===0?" sel":""); b.dataset.id=c.id; b.setAttribute("aria-label",c.fr);
+    const bg = c.id==="arc" ? "background:linear-gradient(135deg,#F58FBE,#F4DE6A,#9BD97A,#7FB4E6,#B58FE0);" : "background:"+c.css+";";
+    b.innerHTML='<span class="sw" style="'+bg+'"></span>';
+    b.addEventListener("click",()=>pickColor(c));
+    colors.appendChild(b);
+  });
+  document.getElementById("spin").addEventListener("click",spin);
+  document.getElementById("pal-pinki").addEventListener("click",()=>feed("pinki"));
+  document.getElementById("pal-sky").addEventListener("click",()=>feed("sky"));
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  renderCandy();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

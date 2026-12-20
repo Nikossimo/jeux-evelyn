@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>On prend soin de Dolly</title>
+<style>
+  :root{ --ink:#3A4A6A; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 600px at 50% -10%,#FBFCFF,#EEF3FA 50%,#E2EAF4);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:16px 12px 40px;text-align:center;}
+  h1{font-size:clamp(19px,4.6vw,29px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(12px,3.3vw,16px);opacity:.85;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(19px,5vw,28px);font-weight:900;min-height:1.15em;margin:4px 0 6px;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.1vw,15px);font-weight:800;opacity:.7;}
+
+  .scene{position:relative;background:#fff;border-radius:22px;padding:14px 10px 10px;max-width:360px;margin:4px auto;box-shadow:0 8px 20px rgba(90,110,140,.14);}
+  .bed{background:linear-gradient(180deg,#EAF0FA,#DCE6F2);border-radius:16px;padding:10px;position:relative;}
+  .charRow{display:flex;justify-content:center;align-items:flex-end;gap:6px;}
+  .char{width:clamp(90px,26vw,120px);position:relative;}
+  .char svg{width:100%;height:auto;display:block;overflow:visible;}
+  .char.papa{width:clamp(78px,22vw,100px);}
+  .fever{position:absolute;top:-6px;right:14px;font-size:20px;opacity:0;transition:opacity .4s;}
+  .fever.show{opacity:1;}
+  .cloth{position:absolute;top:16%;left:50%;transform:translateX(-50%);font-size:20px;opacity:0;transition:opacity .3s;}
+  .cloth.show{opacity:1;}
+  .heart{position:fixed;pointer-events:none;z-index:20;font-size:22px;}
+  .temp{margin-top:6px;font-weight:900;font-size:15px;}
+
+  .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:12px auto 6px;}
+  .tool{cursor:pointer;border:none;background:#fff;border-radius:16px;padding:10px 3px;box-shadow:0 4px 0 rgba(100,120,160,.2);
+    display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s ease;}
+  .tool:active{transform:translateY(3px) scale(.95);box-shadow:0 1px 0 rgba(100,120,160,.2);}
+  .tool .te{font-size:26px;line-height:1;}
+  .tool .tn{font-weight:800;font-size:10px;}
+  .tool:focus-visible,.btn:focus-visible{outline:3px solid #8FB0D8;outline-offset:2px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#3A4A6A;background:#fff;box-shadow:0 5px 0 rgba(100,120,160,.28);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(100,120,160,.28);}
+
+  footer{margin-top:12px;font-size:14px;opacity:.6;font-weight:700;}
+  @media (prefers-reduced-motion: reduce){ .heart{display:none;} .fever,.cloth{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>On prend soin de Dolly 🤒💙</h1>
+    <p class="subtitle">Papa aide Dolly à se sentir mieux — touche les soins 👇</p>
+
+    <div class="now" id="now">Dolly a un peu de fièvre… 🤒</div>
+
+    <div class="scene">
+      <div class="bed">
+        <div class="charRow">
+          <div class="char papa" id="papa"></div>
+          <div class="char" id="dolly">
+            <div class="fever show" id="fever">🌡️</div>
+            <div class="cloth" id="cloth">🩹</div>
+          </div>
+        </div>
+      </div>
+      <div class="temp" id="temp">Température : un peu chaud 🌡️</div>
+    </div>
+
+    <div class="tools" id="tools"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const PAPA={color:"#3B5A8A",eye:"#12294a",cheek:"#2A4A78"};
+  const DOLLY={color:"#F58FBE",eye:"#5a2440",cheek:"#F27DAF"};
+  const TOOLS=[
+    {emo:"🌡️",fr:"Le thermomètre",en:"Thermometer",msg:"On prend la température 🌡️",msgEn:"Take the temperature"},
+    {emo:"🧊",fr:"Le linge frais",en:"Cool cloth",msg:"Un linge frais sur le front… ça soulage 😌",msgEn:"A cool cloth helps"},
+    {emo:"💧",fr:"De l'eau",en:"Water",msg:"On boit de l'eau, glou glou 💧",msgEn:"Drink some water"},
+    {emo:"🥄",fr:"Le sirop",en:"Medicine",msg:"Une cuillère de sirop, hop ! 🥄",msgEn:"A spoon of medicine"},
+    {emo:"🛌",fr:"Le repos",en:"Rest",msg:"On se repose bien au chaud 🛌",msgEn:"Rest and stay cosy"},
+    {emo:"🤗",fr:"Un câlin",en:"A cuddle",msg:"Un gros câlin de Papa 🤗💙",msgEn:"A big cuddle from Daddy"}
+  ];
+  let soundOn=true, care=0, done=false;
+  const now=document.getElementById("now");
+  const tools=document.getElementById("tools");
+  const feverEl=document.getElementById("fever");
+  const clothEl=document.getElementById("cloth");
+  const tempEl=document.getElementById("temp");
+
+  function blobSVG(c,opts){ opts=opts||{};
+    let extra="";
+    if(opts.papa){ extra='<rect x="40" y="18" width="20" height="4" rx="2" fill="#2a2a2a"/>'; } // petites lunettes de papa (barre)
+    let brows = opts.sick ? '<path d="M40 50 Q47 47 54 50" stroke="'+c.eye+'" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M66 50 Q73 47 80 50" stroke="'+c.eye+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>' : '';
+    let mouth = opts.sick ? '<path d="M52 96 q8 -5 16 0" stroke="'+c.eye+'" stroke-width="3" fill="none" stroke-linecap="round"/>' : '<path d="M50 92 Q60 102 70 92" stroke="'+c.eye+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    let cheeks = opts.sick ? '<circle cx="34" cy="80" r="7" fill="#F0705A" opacity=".5"/><circle cx="86" cy="80" r="7" fill="#F0705A" opacity=".5"/>' : '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>';
+    return '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + extra
+      + '<rect x="26" y="20" width="68" height="96" rx="32" fill="currentColor"/>'
+      + brows
+      + '<ellipse cx="48" cy="60" rx="12" ry="15" fill="#fff"/><ellipse cx="74" cy="60" rx="12" ry="15" fill="#fff"/>'
+      + '<circle cx="48" cy="63" r="5" fill="'+c.eye+'"/><circle cx="74" cy="63" r="5" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="61" r="1.5" fill="#fff"/><circle cx="72" cy="61" r="1.5" fill="#fff"/>'
+      + cheeks + mouth + '</svg>';
+  }
+  function renderDolly(){ const inner=document.getElementById("dolly"); inner.innerHTML='<div class="fever'+(done?'':' show')+'" id="fever">🌡️</div><div class="cloth" id="cloth">🩹</div>'+blobSVG(DOLLY,{sick:!done}); }
+  document.getElementById("papa").innerHTML=blobSVG(PAPA,{papa:true});
+  renderDolly();
+
+  /* audio */
+  let ctx=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3600;
+    const m=ctx.createGain(); m.gain.value=0.45; lp.connect(m); m.connect(ctx.destination); }
+  function soft(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; [523,659].forEach((f,i)=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t+i*0.07); g.gain.linearRampToValueAtTime(0.1,t+i*0.07+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.07+0.34);
+      o.connect(g); g.connect(lp); o.start(t+i*0.07); o.stop(t+i*0.07+0.36); }); }
+  function better(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[392,523,659,784]; let t=ctx.currentTime; seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.34);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.36); t+=0.14; }); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.04; if(frVoice)u1.voice=frVoice;
+      if(en){ const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.06; if(enVoice)u2.voice=enVoice; speechSynthesis.speak(u1); speechSynthesis.speak(u2);} else speechSynthesis.speak(u1);
+    }catch(e){} }
+  function hearts(){ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const d=document.getElementById("dolly").getBoundingClientRect();
+    for(let i=0;i<6;i++){ const h=document.createElement("div"); h.className="heart"; h.textContent="💙";
+      h.style.left=(d.left+d.width*(0.3+Math.random()*0.4))+"px"; h.style.top=(d.top+d.height*0.3)+"px"; document.body.appendChild(h);
+      h.animate([{transform:"translate(0,0) scale(.6)",opacity:0},{transform:"translate("+(Math.random()*40-20)+"px,-50px) scale(1)",opacity:.95,offset:.5},{transform:"translate("+(Math.random()*60-30)+"px,-100px) scale(1.1)",opacity:0}],{duration:1300,delay:i*90,easing:"ease-out"}).onfinish=()=>h.remove(); } }
+
+  function useTool(tl){
+    if(done){ hearts(); soft(); return; }
+    soft();
+    if(tl.emo==="🧊"){ const c=document.getElementById("cloth"); if(c) c.classList.add("show"); }
+    now.innerHTML=tl.msg+"<small>"+tl.msgEn+"</small>"; now.style.color=DOLLY.color;
+    say(tl.msg.replace(/[🌡️🧊💧🥄🛌🤗😌💙]/g,""), tl.msgEn);
+    care++;
+    if(care>=3){ // Dolly va mieux
+      done=true; renderDolly(); tempEl.textContent="Température : ça va mieux ! ✅"; better(); setTimeout(hearts,200);
+      setTimeout(()=>{ now.innerHTML="Dolly se sent beaucoup mieux ! 😊💙<small>Dolly feels much better!</small>"; now.style.color="#3FA94A"; say("Dolly se sent beaucoup mieux ! Merci Papa.","Dolly feels much better!"); }, 700);
+    }
+  }
+
+  TOOLS.forEach(tl=>{ const b=document.createElement("button"); b.className="tool"; b.setAttribute("aria-label",tl.fr);
+    b.innerHTML='<span class="te">'+tl.emo+'</span><span class="tn">'+tl.fr+'</span>'; b.addEventListener("click",()=>useTool(tl)); tools.appendChild(b); });
+
+  document.getElementById("reset").addEventListener("click",()=>{ care=0; done=false; renderDolly(); tempEl.textContent="Température : un peu chaud 🌡️";
+    now.innerHTML="Dolly a un peu de fièvre… 🤒"; now.style.color="var(--ink)"; if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

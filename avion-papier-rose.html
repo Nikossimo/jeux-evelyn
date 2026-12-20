@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>L'avion en papier rose · The Pink Paper Plane</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;color:#5a3b5c;
+    background:linear-gradient(180deg,#d9ccf6 0%,#fde4ef 60%,#fff3e0 100%);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+  button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  #top{display:flex;align-items:center;gap:8px;padding:10px 12px 0;z-index:5}
+  .round{width:50px;height:50px;border-radius:50%;background:#ffffffd9;font-size:23px;box-shadow:0 4px 0 #e3c6d9;flex:none}
+  .round:active{transform:translateY(3px);box-shadow:0 1px 0 #e3c6d9}
+  #score{margin-left:auto;background:#ffffffd9;border-radius:24px;padding:6px 14px;font-size:20px;font-weight:800;box-shadow:0 4px 0 #e3c6d9}
+  #msg{text-align:center;padding:6px 12px 0;min-height:64px;z-index:5}
+  #fr{font-size:clamp(17px,4.2vw,25px);font-weight:800}
+  #en{font-size:clamp(13px,3.2vw,18px);opacity:.6}
+  #stage{position:relative;flex:1;overflow:hidden}
+  .cloud{position:absolute;background:#fff;border-radius:50px;opacity:.85}
+  .cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
+  .cloud:before{width:55%;height:120%;left:12%;top:-55%}.cloud:after{width:40%;height:100%;right:12%;top:-40%}
+  .heartItem{position:absolute;font-size:34px;transform:translate(-50%,-50%);pointer-events:none}
+  #plane{position:absolute;left:8%;width:clamp(230px,64vw,380px);transform-origin:45% 60%;z-index:6}
+  #plane svg{width:100%;display:block}
+  #baby{cursor:pointer}
+  #loop{position:absolute;right:4%;bottom:4%;background:#ff8fb8;color:#fff;font-size:19px;font-weight:800;border-radius:22px;padding:12px 16px;box-shadow:0 5px 0 #d1668f;z-index:10}
+  #go{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);background:#ff8fb8;color:#fff;font-size:22px;font-weight:800;border-radius:24px;padding:13px 26px;box-shadow:0 5px 0 #d1668f;z-index:11;white-space:nowrap}
+  .fx{position:absolute;font-size:30px;pointer-events:none;z-index:12}
+  #hand{position:absolute;font-size:56px;z-index:20;pointer-events:none;opacity:0;left:0;top:0}
+  footer{text-align:center;font-size:14px;opacity:.7;padding:4px 0 8px;z-index:5}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <button class="round" id="repeat" aria-label="Répéter">🗣️</button>
+    <button class="round" id="snd" aria-label="Son">🔊</button>
+    <div id="score">💗 0 / 10</div>
+  </div>
+  <div id="msg"><div id="fr"></div><div id="en"></div></div>
+  <div id="stage">
+    <div id="sky"></div>
+    <div id="plane">
+      <svg viewBox="0 0 400 230">
+        <!-- la famille assise sur l'avion -->
+        <svg x="70" y="8" width="96" height="104" viewBox="0 0 140 150" id="mom">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ffa3c6" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ffb3d0"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      </svg>
+        <svg x="150" y="0" width="104" height="112" viewBox="0 0 140 150" id="dad">
+        <ellipse cx="48" cy="30" rx="13" ry="32" fill="#ff8fb8" transform="rotate(-12 48 30)"/><ellipse cx="92" cy="30" rx="13" ry="32" fill="#ff8fb8" transform="rotate(12 92 30)"/>
+        <ellipse cx="48" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(-12 48 32)"/><ellipse cx="92" cy="32" rx="6" ry="22" fill="#ffd6e6" transform="rotate(12 92 32)"/>
+        <ellipse cx="70" cy="86" rx="54" ry="50" fill="#ff9cc4"/>
+        <ellipse cx="70" cy="104" rx="28" ry="22" fill="#ffe3ee"/>
+        <g><ellipse cx="50" cy="82" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="90" cy="82" rx="7" ry="9" fill="#3a2a2a"/><circle cx="52" cy="78" r="2.5" fill="#fff"/><circle cx="92" cy="78" r="2.5" fill="#fff"/></g>
+        <ellipse cx="70" cy="98" rx="6" ry="4.5" fill="#e8667a"/>
+        <path d="M70 102 v6 M70 108 q-6 4 -10 0 M70 108 q6 4 10 0" stroke="#7a3d3d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="63" y="112" width="6" height="7" rx="1" fill="#fff"/><rect x="71" y="112" width="6" height="7" rx="1" fill="#fff"/>
+        <circle cx="40" cy="96" r="7" fill="#ff7fae" opacity=".55"/><circle cx="100" cy="96" r="7" fill="#ff7fae" opacity=".55"/>
+        <path d="M30 38 q8 -10 16 0 q-8 10 -16 0z" fill="#ffd66b"/><circle cx="38" cy="38" r="3" fill="#ff9a3d"/>
+      <path d="M56 128 l14 8 14 -8 v16 l-14 -8 -14 8z" fill="#5aa2ff"/><circle cx="70" cy="136" r="4" fill="#3d7fe0"/></svg>
+        <svg x="238" y="34" width="72" height="78" viewBox="0 0 140 150" id="baby"><ellipse cx="50" cy="32" rx="11" ry="28" fill="#ffa3c6" transform="rotate(-12 50 32)"/><ellipse cx="90" cy="32" rx="11" ry="28" fill="#ffa3c6" transform="rotate(12 90 32)"/>
+<ellipse cx="50" cy="34" rx="5" ry="18" fill="#ffd6e6" transform="rotate(-12 50 34)"/><ellipse cx="90" cy="34" rx="5" ry="18" fill="#ffd6e6" transform="rotate(12 90 34)"/>
+<ellipse cx="70" cy="92" rx="46" ry="44" fill="#ffb3d0"/><ellipse cx="70" cy="110" rx="24" ry="18" fill="#ffe3ee"/>
+<path d="M70 56 l-14 -9 v18z M70 56 l14 -9 v18z" fill="#ff5f95"/><circle cx="70" cy="56" r="5" fill="#ff3f80"/>
+<ellipse cx="54" cy="90" rx="7" ry="9" fill="#3a2a2a"/><ellipse cx="86" cy="90" rx="7" ry="9" fill="#3a2a2a"/><circle cx="56" cy="86" r="2.5" fill="#fff"/><circle cx="88" cy="86" r="2.5" fill="#fff"/>
+<ellipse cx="70" cy="102" rx="5" ry="3.5" fill="#e8667a"/><path d="M63 112 q7 6 14 0" stroke="#9a3d5a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="44" cy="104" r="6" fill="#ff7fae" opacity=".55"/><circle cx="96" cy="104" r="6" fill="#ff7fae" opacity=".55"/></svg>
+        <!-- l'avion en papier rose -->
+        <path d="M10 120 L392 92 L150 214Z" fill="#ff9cc4"/>
+        <path d="M10 120 L392 92 L190 150Z" fill="#ffc2dc"/>
+        <path d="M150 214 L190 150 L392 92Z" fill="#ff7fb0"/>
+        <path d="M10 120 L190 150" stroke="#ff6fa3" stroke-width="3"/>
+        <path d="M60 118 l20 -2 M110 114 l20 -2" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+      </svg>
+    </div>
+    <div id="hand">👆</div>
+    <button id="loop" style="display:none">🔄 Looping</button>
+    <button id="go">C'est parti ! · Let's fly! ✈️</button>
+  </div>
+  <footer>Fait avec 💜 pour Evelyn</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const stage=$('stage'),plane=$('plane');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let soundOn=true,line=['',''],state='intro',py=.45,target=.45,speed=.25,hearts=[],got=0,looping=false,idleT=null,spawnT=0;
+const GOAL=10;
+/* ---------- Ciel ---------- */
+const clouds=[];
+for(let i=0;i<8;i++){const c=document.createElement('div');c.className='cloud';const w=60+Math.random()*100;c.style.width=w+'px';c.style.height=w*.38+'px';
+  c.style.top=(4+Math.random()*80)+'%';$('sky').appendChild(c);clouds.push({el:c,x:Math.random()*110,s:.5+Math.random()*.9});}
+/* ---------- Son et voix ---------- */
+let ac=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,d=.15,type='sine',v=.15,when=0,f2){
+  if(!soundOn||!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05);
+}
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.15,i*.09));
+const sWhoosh=()=>tone(300,.6,'sine',.1,0,900);
+let voices=[];if('speechSynthesis' in window){voices=speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>voices=speechSynthesis.getVoices();}
+function say(fr,en){
+  if(!soundOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();
+  [[fr,'fr'],[en,'en']].forEach(([t,l])=>{if(!t)return;const u=new SpeechSynthesisUtterance(t);u.lang=l==='fr'?'fr-FR':'en-US';u.rate=.92;u.pitch=1.15;
+    const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l));if(v)u.voice=v;speechSynthesis.speak(u);});
+}
+function talk(fr,en,speak=true){line=[fr,en];$('fr').textContent=fr;$('en').textContent=en;if(speak)say(fr,en);}
+$('repeat').onclick=()=>{unlock();say(line[0],line[1]);};
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔇';if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};
+/* ---------- Effets ---------- */
+function burst(x,y,E,n){for(let i=0;i<n;i++){const s=document.createElement('div');s.className='fx';s.textContent=E[i%E.length];
+  s.style.left=(x-15)+'px';s.style.top=(y-15)+'px';stage.appendChild(s);const a=Math.random()*Math.PI*2,L=50+Math.random()*100;
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*L}px,${Math.sin(a)*L}px) scale(1)`,opacity:0}],{duration:RM?300:1000+Math.random()*400,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();}}
+function babyRect(){const r=$('baby').getBoundingClientRect(),p=stage.getBoundingClientRect();return{x:r.left-p.left+r.width/2,y:r.top-p.top+r.height/2,w:r.width,h:r.height};}
+/* ---------- Boucle de vol ---------- */
+let last=performance.now();
+function loop(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;const H=stage.clientHeight,W=stage.clientWidth;
+  clouds.forEach(c=>{c.x-=speed*c.s*dt*60;if(c.x<-25)c.x=110;c.el.style.left=c.x+'%';});
+  if(state==='fly'){
+    py+=(target-py)*Math.min(1,dt*4);
+    const ph=plane.getBoundingClientRect().height;
+    const y=py*(H-ph);plane.style.top=y+'px';
+    if(!looping)plane.style.transform=`rotate(${(target-py)*40}deg)`;
+    spawnT-=dt;if(spawnT<=0){spawnT=1.1+Math.random()*.6;const h=document.createElement('div');h.className='heartItem';h.textContent=Math.random()<.2?'⭐':'💗';
+      stage.appendChild(h);hearts.push({el:h,x:W+30,y:40+Math.random()*(H-80)});}
+    const pr=plane.getBoundingClientRect(),sp=stage.getBoundingClientRect();
+    const cx=pr.left-sp.left+pr.width*.55,cy=pr.top-sp.top+pr.height*.5;
+    hearts=hearts.filter(h=>{h.x-=dt*170;h.el.style.left=h.x+'px';h.el.style.top=h.y+'px';
+      if(Math.abs(h.x-cx)<pr.width*.42&&Math.abs(h.y-cy)<pr.height*.42){h.el.remove();collect(h.x,h.y);return false;}
+      if(h.x<-40){h.el.remove();return false;}return true;});
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function collect(x,y){
+  got++;$('score').textContent=`💗 ${got} / ${GOAL}`;tone(880+got*40,.12,'sine',.12,0,1300);burst(x,y,['💗','✨'],5);
+  if(got===3)talk('Je suis très heureux ! dit papa lapin.','I am very happy! says daddy bunny.');
+  if(got===6)talk('Bébé lapine, tu es trop mignonne !','Baby bunny, you are so cute!');
+  if(got>=GOAL)finish();
+}
+/* ---------- Commandes ---------- */
+stage.addEventListener('pointerdown',e=>{unlock();if(state!=='fly')return;clearHint();
+  if(e.target.closest('#baby')){cute();return;}
+  if(e.target.closest('button'))return;move(e);stage.setPointerCapture&&stage.setPointerCapture(e.pointerId);dragging=true;});
+let dragging=false;
+stage.addEventListener('pointermove',e=>{if(dragging&&state==='fly')move(e);});
+stage.addEventListener('pointerup',()=>dragging=false);stage.addEventListener('pointercancel',()=>dragging=false);
+function move(e){const r=stage.getBoundingClientRect(),ph=plane.getBoundingClientRect().height;target=Math.max(0,Math.min(1,(e.clientY-r.top-ph/2)/(r.height-ph)));}
+function cute(){
+  const b=babyRect();burst(b.x,b.y,['💗','💖','🩷','✨'],10);tone(1200,.15,'triangle',.1,0,1500);
+  $('baby').animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:400});
+  talk('Bébé lapine, tu es trop mignonne !','Baby bunny, you are so cute!');
+}
+$('loop').onclick=()=>{unlock();if(looping||state!=='fly')return;looping=true;sWhoosh();
+  talk('On fait demi-tour ! Wiii !','Turn around! Wheee!');
+  plane.animate([{transform:'rotate(0deg)'},{transform:'rotate(-360deg)'}],{duration:RM?300:1400,easing:'ease-in-out'}).onfinish=()=>{looping=false;
+    burst(plane.getBoundingClientRect().left+120,plane.offsetTop+60,['✨','💗','⭐'],10);};};
+function start(){
+  state='intro';got=0;$('score').textContent=`💗 0 / ${GOAL}`;hearts.forEach(h=>h.el.remove());hearts=[];
+  py=target=.45;speed=.25;plane.style.top='30%';plane.style.transform='rotate(0)';$('loop').style.display='none';
+  const g=$('go');g.style.display='block';g.textContent="C'est parti ! · Let's fly! ✈️";g.onclick=()=>{unlock();fly();};
+  talk('Maman lapine, papa lapin et bébé lapine montent sur le grand avion en papier rose !','Mommy bunny, daddy bunny and baby bunny get on the big pink paper plane!');
+}
+function fly(){
+  $('go').style.display='none';$('loop').style.display='block';state='fly';speed=1.2;sWhoosh();
+  talk('On vole là-bas dans le ciel ! Glisse ton doigt en haut et en bas pour attraper les cœurs !','Let\'s fly over there in the sky! Slide your finger up and down to catch the hearts!');
+  setTimeout(hint,2500);
+}
+function finish(){
+  state='end';speed=.3;sWin();hearts.forEach(h=>h.el.remove());hearts=[];$('loop').style.display='none';
+  const p=plane.getBoundingClientRect(),s=stage.getBoundingClientRect();burst(p.left-s.left+p.width/2,p.top-s.top+p.height/2,['💗','💖','⭐','✨','🐰'],26);
+  talk('Dix cœurs ! Toute la famille lapin est très heureuse ! Bravo Evelyn !','Ten hearts! The whole bunny family is very happy! Well done, Evelyn!');
+  setTimeout(()=>{const g=$('go');g.style.display='block';g.textContent='Encore ! · Again! 🔁';g.onclick=()=>{unlock();start();};},2500);
+}
+/* ---------- Main d'aide ---------- */
+function clearHint(){const h=$('hand');h.getAnimations().forEach(a=>a.cancel());h.style.opacity=0;clearTimeout(idleT);}
+function hint(){if(state!=='fly')return;clearHint();const h=$('hand');h.style.left='55%';h.style.top='50%';
+  h.animate([{opacity:1,transform:'translateY(-60px)'},{opacity:1,transform:'translateY(60px)'},{opacity:1,transform:'translateY(-60px)'}],{duration:1600,iterations:RM?1:2});
+  idleT=setTimeout(hint,9000);}
+start();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

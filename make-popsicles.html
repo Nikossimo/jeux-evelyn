@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>On fabrique des sucettes glacées</title>
+<style>
+  :root{ --ink:#EAF7FA; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#2A6E8E,#3E8EAE 55%,#62B0C8);
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:580px;margin:0 auto;padding:14px 12px 40px;text-align:center;}
+  h1{font-size:clamp(18px,4.3vw,27px);margin:6px 0 2px;text-shadow:0 0 16px rgba(200,240,255,.35);}
+  .subtitle{font-size:clamp(13px,3.4vw,17px);opacity:.92;font-weight:700;margin:0 0 6px;}
+
+  .now{font-size:clamp(20px,5.4vw,30px);font-weight:900;min-height:1.15em;margin:6px 0 8px;transition:color .3s ease;text-shadow:0 2px 8px rgba(0,0,0,.2);}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.8;color:var(--ink);text-shadow:none;}
+
+  .mouldArea{position:relative;display:flex;justify-content:center;min-height:190px;align-items:center;margin:2px 0;}
+  .mould{width:clamp(100px,28vw,140px);}
+  .mould svg{width:100%;height:auto;display:block;overflow:visible;}
+  .liquid{transform-box:fill-box;transform-origin:center bottom;}
+  .mould.pour .liquid{animation:pour .5s ease;}
+  .spark{transform-box:fill-box;transform-origin:center;}
+  .mould.frozen .spark{animation:twin 1.1s ease infinite;}
+
+  .colors{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0 4px;}
+  .col{cursor:pointer;border:none;border-radius:14px;padding:8px 8px 6px;background:rgba(255,255,255,.14);
+    display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);min-width:76px;transition:transform .1s ease;}
+  .col:active{transform:scale(.93);}
+  .col .sw{width:26px;height:26px;border-radius:6px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.12);}
+  .col .cn{font-weight:800;font-size:11px;}
+
+  .freezeRow{margin:6px 0;}
+  .freeze{border:none;cursor:pointer;border-radius:18px;padding:12px 22px;font-weight:800;font-size:16px;
+    color:#2a5e7a;background:#BFE3F0;box-shadow:0 5px 0 rgba(0,0,0,.2);opacity:.5;pointer-events:none;transition:opacity .2s;}
+  .freeze.on{opacity:1;pointer-events:auto;}
+  .freeze:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2);}
+
+  .friends{display:flex;justify-content:center;align-items:flex-end;gap:8px;flex-wrap:wrap;margin:8px 0 2px;}
+  .friend{position:relative;cursor:pointer;border:none;background:none;padding:5px 3px;border-radius:14px;transition:transform .1s ease;
+    flex:1;min-width:76px;max-width:98px;}
+  .friend:active{transform:scale(.96);}
+  .friend.ready{box-shadow:inset 0 0 0 2px #FBD46A;background:rgba(255,255,255,.1);}
+  .fw{width:100%;display:flex;justify-content:center;}
+  .fw .char{width:100%;}
+  .fw.baby .char{width:82%;}
+  .char svg{width:100%;height:auto;display:block;overflow:visible;}
+  .fname{font-weight:800;font-size:12px;margin-top:1px;}
+  .fcount{font-size:11px;opacity:.8;}
+  .mouth{transition:transform .12s ease;transform-origin:center;}
+  .char.chomp .mouth{transform:scaleY(2.1);}
+  .falling{position:fixed;pointer-events:none;z-index:20;font-size:30px;}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:11px 16px;font-weight:800;font-size:15px;
+    color:#2a5e7a;background:rgba(255,255,255,.9);box-shadow:0 5px 0 rgba(0,0,0,.2);}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2);}
+
+  footer{margin-top:14px;font-size:14px;opacity:.72;font-weight:700;}
+  @keyframes pour{0%{transform:scaleY(0);}100%{transform:scaleY(1);}}
+  @keyframes twin{0%,100%{opacity:.3;transform:scale(.8);}50%{opacity:1;transform:scale(1.1);}}
+  @media (prefers-reduced-motion: reduce){ .mould.pour .liquid{animation:none;} .mould.frozen .spark{animation:none;} .char.chomp .mouth{transform:none;} .falling{display:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>On fabrique des sucettes glacées 🧊🍭</h1>
+    <p class="subtitle">Verse, congèle, puis donne la sucette !</p>
+
+    <div class="now" id="now">1. Choisis un parfum 👇</div>
+
+    <div class="mouldArea"><div class="mould" id="mould"></div></div>
+
+    <div class="colors" id="colors"></div>
+    <div class="freezeRow"><button class="freeze" id="freeze">❄️ Congeler</button></div>
+
+    <div class="friends" id="friends"></div>
+
+    <div class="actions">
+      <button class="btn" id="reset">🔁 Recommencer</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Evelyn</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FLAVOURS=[
+    {fr:"Kiwi",en:"Kiwi",css:"#6DBE5A",colFr:"vert",colEn:"green",emo:"🥝"},
+    {fr:"Fraise",en:"Strawberry",css:"#E8484A",colFr:"rouge",colEn:"red",emo:"🍓"},
+    {fr:"Pastèque",en:"Watermelon",css:"#F2647A",colFr:"rose",colEn:"pink",emo:"🍉"}
+  ];
+  const FRIENDS=[
+    {id:"oren", name:"Oren", baby:false, color:"#F39A3E", eye:"#6a3d16", cheek:"#E07C2A"},
+    {id:"simon",name:"Simon",baby:false, color:"#F4CE2E", eye:"#6a5810", cheek:"#DDB81E"},
+    {id:"sky",  name:"bébé Sky", baby:true, color:"#4FD6E0", eye:"#0e4a52", cheek:"#38C0CA"},
+    {id:"pinki",name:"Pinki",baby:false, color:"#F58FBE", eye:"#5a2440", cheek:"#F27DAF"}
+  ];
+  FRIENDS.forEach(f=>f.count=0);
+  const F={}; FRIENDS.forEach(f=>F[f.id]=f);
+
+  let st="empty", flavour=null, soundOn=true;
+  const mould=document.getElementById("mould");
+  const now=document.getElementById("now");
+  const freezeBtn=document.getElementById("freeze");
+  const friendsBox=document.getElementById("friends");
+
+  function mouldSVG(){
+    const hasLiquid = (st==="filled"||st==="frozen");
+    const frozen = (st==="frozen");
+    let s='<svg viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">';
+    // moule (contour)
+    s+='<path d="M38 30 Q38 22 46 22 L74 22 Q82 22 82 30 L78 128 Q78 140 60 140 Q42 140 38 128 Z" fill="rgba(255,255,255,.10)" stroke="#CFE6F0" stroke-width="3"/>';
+    // bâton (si congelé)
+    if(frozen){ s+='<rect x="54" y="6" width="12" height="26" rx="6" fill="#E3C089"/><rect x="54" y="6" width="12" height="26" rx="6" fill="none" stroke="#C99E5E" stroke-width="1.2"/>'; }
+    // liquide / glace
+    if(hasLiquid){
+      s+='<g class="liquid"><path d="M42 40 L78 40 L74 126 Q74 136 60 136 Q46 136 46 126 Z" fill="'+flavour.css+'"/></g>';
+      s+='<ellipse cx="60" cy="42" rx="16" ry="4" fill="#fff" opacity=".25"/>';
+    }
+    // givre (si congelé)
+    if(frozen){
+      s+='<path d="M42 40 L78 40 L74 126 Q74 136 60 136 Q46 136 46 126 Z" fill="#fff" opacity=".22"/>';
+      s+='<g class="spark"><path d="M50 60 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5 z" fill="#fff"/></g>';
+      s+='<g class="spark"><path d="M72 92 l1.2 3.4 l3.4 1.2 l-3.4 1.2 l-1.2 3.4 l-1.2 -3.4 l-3.4 -1.2 l3.4 -1.2 z" fill="#fff"/></g>';
+    }
+    s+='</svg>'; return s;
+  }
+  function render(){ mould.classList.toggle("frozen", st==="frozen"); mould.innerHTML=mouldSVG(); }
+
+  function blobSVG(c){
+    const baby=c.baby; const h=baby?128:140;
+    return '<svg viewBox="0 0 120 '+h+'" xmlns="http://www.w3.org/2000/svg" style="color:'+c.color+'">'
+      + '<ellipse cx="45" cy="'+(h-12)+'" rx="14" ry="8" fill="currentColor"/><ellipse cx="75" cy="'+(h-12)+'" rx="14" ry="8" fill="currentColor"/>'
+      + '<rect x="24" y="'+(baby?28:24)+'" width="72" height="'+(baby?84:98)+'" rx="34" fill="currentColor"/>'
+      + '<ellipse cx="48" cy="60" rx="13" ry="16" fill="#fff"/><ellipse cx="74" cy="60" rx="13" ry="16" fill="#fff"/>'
+      + '<circle cx="48" cy="64" r="5.2" fill="'+c.eye+'"/><circle cx="74" cy="64" r="5.2" fill="'+c.eye+'"/>'
+      + '<circle cx="46" cy="62" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/>'
+      + '<circle cx="34" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/><circle cx="86" cy="80" r="6" fill="'+c.cheek+'" opacity=".6"/>'
+      + '<ellipse class="mouth" cx="60" cy="94" rx="9" ry="5" fill="#3a2030"/></svg>';
+  }
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5000;
+    master=ctx.createGain(); master.gain.value=0.6; lp.connect(master); master.connect(ctx.destination); }
+  function pourSound(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(500,t); o.frequency.linearRampToValueAtTime(280,t+0.4);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.14,t+0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.45); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.48); }
+  function freezeSound(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const seq=[880,740,620,520]; let t=ctx.currentTime;
+    seq.forEach(f=>{ const o=ctx.createOscillator(); o.type="sine"; o.frequency.value=f;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.12,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.3); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.32); t+=0.1; }); }
+  function chompSound(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime; const o=ctx.createOscillator(); o.type="sine";
+    o.frequency.setValueAtTime(200,t); o.frequency.exponentialRampToValueAtTime(90,t+0.16);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.22,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.2); o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.22); }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.94; u1.pitch=1.06; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.94; u2.pitch=1.1; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function setReady(on){ document.querySelectorAll(".friend").forEach(el=>el.classList.toggle("ready",on)); }
+
+  function pour(fl){
+    flavour=fl; st="filled"; render();
+    mould.classList.remove("pour"); void mould.offsetWidth; mould.classList.add("pour");
+    pourSound(); freezeBtn.classList.add("on"); setReady(false);
+    now.innerHTML="On verse le "+fl.fr+" "+fl.colFr+" ! "+fl.emo+"<small>2. touche ❄️ Congeler · "+fl.en+"</small>"; now.style.color=fl.css;
+    say("On verse le "+fl.fr+", "+fl.colFr, "Pour the "+fl.en+", "+fl.colEn);
+  }
+  function freeze(){
+    if(st!=="filled") return;
+    st="frozen"; render(); freezeBtn.classList.remove("on"); freezeSound(); setReady(true);
+    now.innerHTML="La sucette "+flavour.fr+" est prête ! 🧊<small>3. donne à un copain 👇</small>"; now.style.color=flavour.css;
+    say("La sucette "+flavour.fr+" est prête !", "The "+flavour.en+" popsicle is ready!");
+  }
+  function feed(id){
+    if(st!=="frozen"){ now.innerHTML="Fabrique d'abord une sucette 👆<small>verse un parfum, puis congèle ❄️</small>"; now.style.color="#FBD46A"; return; }
+    const f=F[id]; const fl=flavour; const char=document.getElementById("char-"+f.id);
+    const r1=mould.getBoundingClientRect(); const r2=char.getBoundingClientRect();
+    if(!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+      const el=document.createElement("div"); el.className="falling"; el.textContent="🍭";
+      el.style.left=(r1.left+r1.width/2-15)+"px"; el.style.top=(r1.top+r1.height*0.3)+"px"; document.body.appendChild(el);
+      const dx=(r2.left+r2.width/2)-(r1.left+r1.width/2); const dy=(r2.top+r2.height*0.6)-(r1.top+r1.height*0.3);
+      el.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale(.4)",opacity:0}],
+        {duration:520,easing:"cubic-bezier(.5,0,.7,1)"}).onfinish=()=>el.remove();
+    }
+    setReady(false);
+    setTimeout(()=>{
+      char.classList.remove("chomp"); void char.offsetWidth; char.classList.add("chomp");
+      chompSound(); f.count++; document.getElementById("c-"+f.id).textContent=f.count+" 😋";
+      now.innerHTML=f.name+" mange la sucette "+fl.fr+" ! "+fl.emo+"<small>Miam, "+fl.colFr+" ! · "+fl.en+"</small>"; now.style.color=f.color;
+      say("Miam ! "+fl.fr, f.name+" eats the "+fl.en+" one!");
+      setTimeout(()=>char.classList.remove("chomp"),200);
+    },460);
+    st="empty"; flavour=null; render();
+    now.innerHTML="1. Choisis un parfum 👇"; // will be overwritten by feed message timeout? feed message set after 460ms overrides; keep
+  }
+
+  const colors=document.getElementById("colors");
+  FLAVOURS.forEach(fl=>{
+    const b=document.createElement("button"); b.className="col"; b.setAttribute("aria-label",fl.fr);
+    b.innerHTML='<span class="sw" style="background:'+fl.css+'"></span><span class="cn">'+fl.fr+'</span>';
+    b.addEventListener("click",()=>pour(fl)); colors.appendChild(b);
+  });
+  freezeBtn.addEventListener("click",freeze);
+
+  function renderFriends(){
+    friendsBox.innerHTML="";
+    FRIENDS.forEach(f=>{
+      const btn=document.createElement("button"); btn.className="friend"; btn.id="friend-"+f.id;
+      btn.setAttribute("aria-label","Donner à "+f.name);
+      btn.innerHTML='<div class="fw'+(f.baby?" baby":"")+'"><div class="char" id="char-'+f.id+'">'+blobSVG(f)+'</div></div>'
+        +'<div class="fname">'+f.name+'</div><div class="fcount" id="c-'+f.id+'">'+f.count+' 😋</div>';
+      btn.addEventListener("click",()=>feed(f.id));
+      friendsBox.appendChild(btn);
+    });
+  }
+
+  document.getElementById("reset").addEventListener("click",()=>{ st="empty"; flavour=null; render(); freezeBtn.classList.remove("on"); setReady(false);
+    FRIENDS.forEach(f=>f.count=0); renderFriends(); now.innerHTML="1. Choisis un parfum 👇"; now.style.color="var(--ink)";
+    if("speechSynthesis" in window) speechSynthesis.cancel(); });
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  render(); renderFriends();
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>

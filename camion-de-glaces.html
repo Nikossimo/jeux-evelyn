@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Le camion de glaces</title>
+<style>
+  :root{
+    --bg1:#EAF7FB; --bg2:#FCEFF5; --ink:#4B4A60; --cream:#FFFFFF;
+    --cone:#E0A96D; --cone2:#C98B4E; --shadow:0 10px 24px rgba(80,90,120,.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:"Nunito","Baloo 2","Chalkboard SE","Comic Sans MS",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1000px 500px at 50% -8%,#FFFFFF,var(--bg1) 45%,var(--bg2));
+    min-height:100%;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:16px 16px 40px;text-align:center;}
+  h1{font-size:clamp(22px,5.6vw,38px);margin:6px 0 2px;}
+  .subtitle{font-size:clamp(14px,3.6vw,18px);opacity:.85;font-weight:700;margin:0 0 8px;}
+
+  .truck{width:100%;max-width:380px;margin:2px auto 0;}
+  .truck svg{width:100%;height:auto;display:block;}
+
+  .counter{display:flex;align-items:flex-end;justify-content:center;gap:18px;min-height:150px;margin:4px 0 2px;}
+  .customer{display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .customer .face{font-size:clamp(52px,15vw,74px);line-height:1;animation:bob 2.4s ease-in-out infinite;}
+  .customer.happy .face{animation:cheer .6s ease;}
+  .customer .want{font-size:13px;font-weight:800;opacity:.7;}
+  .icecream{display:flex;flex-direction:column-reverse;align-items:center;}
+  .scoop{width:clamp(56px,17vw,72px);height:clamp(40px,12vw,52px);border-radius:50% 50% 46% 46%;margin-top:-18px;
+    box-shadow:inset -7px -8px 0 rgba(0,0,0,.10),0 4px 8px rgba(0,0,0,.10);}
+  .scoop:first-child{margin-top:0;}
+  .scoop.drop{animation:drop .45s cubic-bezier(.34,1.3,.5,1);}
+  .cone{width:clamp(50px,15vw,64px);height:clamp(60px,18vw,78px);margin-top:-6px;
+    background:repeating-linear-gradient(60deg,rgba(0,0,0,.10) 0 2px,transparent 2px 14px),
+      repeating-linear-gradient(-60deg,rgba(0,0,0,.10) 0 2px,transparent 2px 14px),
+      linear-gradient(var(--cone),var(--cone2));
+    clip-path:polygon(0 0,100% 0,50% 100%);}
+  .emptyc{color:#B7BFD0;font-weight:800;font-size:14px;}
+
+  .now{font-size:clamp(18px,4.8vw,24px);font-weight:900;min-height:1.2em;transition:color .3s ease;}
+  .now small{display:block;font-size:clamp(12px,3.2vw,15px);font-weight:800;opacity:.68;}
+
+  .flavors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 14px;}
+  .flavor{border:none;cursor:pointer;border-radius:18px;padding:10px 5px 8px;
+    background:var(--cream);box-shadow:var(--shadow);
+    display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);transition:transform .1s ease;}
+  .flavor:active{transform:scale(.93);}
+  .flavor:focus-visible,.btn:focus-visible{outline:3px solid #93B6E6;outline-offset:2px;}
+  .flavor .ball{width:clamp(32px,8.5vw,42px);height:clamp(32px,8.5vw,42px);border-radius:50%;
+    box-shadow:inset -5px -6px 0 rgba(0,0,0,.10),0 4px 6px rgba(0,0,0,.12);}
+  .flavor .lbl{font-weight:800;font-size:clamp(12px,3vw,14px);}
+
+  .actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;cursor:pointer;border-radius:18px;padding:12px 18px;font-weight:800;font-size:16px;
+    color:var(--ink);background:#fff;box-shadow:0 5px 0 rgba(80,90,120,.16);
+    transition:transform .1s ease, box-shadow .1s ease;}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(80,90,120,.16);}
+  .btn.serve{background:#B7E39A;color:#3f5030;}
+  .btn.jingle{background:#F5C36B;color:#5a4520;}
+
+  footer{margin-top:22px;font-size:14px;opacity:.62;font-weight:700;}
+
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  @keyframes cheer{0%{transform:translateY(0) scale(1);}30%{transform:translateY(-12px) scale(1.1);}100%{transform:translateY(0) scale(1);}}
+  @keyframes drop{0%{transform:translateY(-44px);opacity:0;}60%{opacity:1;}100%{transform:translateY(0);}}
+  @media (prefers-reduced-motion: reduce){ .customer .face,.customer.happy .face,.scoop.drop{animation:none !important;} .flavor{transition:none;} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Le camion de glaces 🍦🚚</h1>
+    <p class="subtitle">Prépare une glace et sers le client !</p>
+
+    <div class="truck" id="truck" aria-hidden="true"></div>
+
+    <div class="counter">
+      <div class="customer" id="customer">
+        <div class="face" id="face">🐰</div>
+        <div class="want">veut une glace</div>
+      </div>
+      <div>
+        <div class="emptyc" id="emptyc">cornet vide</div>
+        <div class="icecream">
+          <div class="icecream" style="display:contents"><div id="scoops" style="display:flex;flex-direction:column-reverse;align-items:center"></div></div>
+          <div class="cone"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="now" id="now">Touche un parfum 👇</div>
+
+    <div class="flavors" id="flavors"></div>
+
+    <div class="actions">
+      <button class="btn serve" id="serve">🍦 Servir</button>
+      <button class="btn jingle" id="jingle">🔔 Musique du camion</button>
+      <button class="btn" id="sound" aria-pressed="true">🔊 Son</button>
+    </div>
+
+    <footer>Fait avec 💜 pour Neavah</footer>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const FLAVORS=[
+    {fr:"Fraise",  en:"Strawberry", hex:"#F27D9D", freq:261.63},
+    {fr:"Vanille", en:"Vanilla",    hex:"#F3E4BE", freq:293.66},
+    {fr:"Chocolat",en:"Chocolate",  hex:"#8A5A34", freq:329.63},
+    {fr:"Menthe",  en:"Mint",       hex:"#8FD9A8", freq:392.00},
+    {fr:"Myrtille",en:"Blueberry",  hex:"#6E86D6", freq:440.00},
+    {fr:"Citron",  en:"Lemon",      hex:"#F4DC5A", freq:523.25},
+  ];
+  const CUSTOMERS=["🐰","🐻","🐱","🐶","🐵","🐼","🦊","🐷","🐨","🐸"];
+  const MAX=4;
+
+  let cone=[], soundOn=true, custIndex=0;
+  const face=document.getElementById("face");
+  const scoopsEl=document.getElementById("scoops");
+  const emptyc=document.getElementById("emptyc");
+  const now=document.getElementById("now");
+  const customer=document.getElementById("customer");
+  const serveBtn=document.getElementById("serve");
+
+  /* camion SVG */
+  function truckSVG(){
+    let stripes="";
+    for(let i=0;i<7;i++){ stripes+='<rect x="'+(32+i*13)+'" y="48" width="6" height="14" fill="#fff"/>'; }
+    return '<svg viewBox="0 0 210 140" xmlns="http://www.w3.org/2000/svg">'
+      + '<circle cx="58" cy="118" r="16" fill="#3a3a44"/><circle cx="58" cy="118" r="7" fill="#c9c9d0"/>'
+      + '<circle cx="156" cy="118" r="16" fill="#3a3a44"/><circle cx="156" cy="118" r="7" fill="#c9c9d0"/>'
+      + '<rect x="18" y="52" width="176" height="58" rx="14" fill="#7FD1C0"/>'
+      + '<rect x="150" y="60" width="36" height="26" rx="6" fill="#BEE9F5"/>'
+      + '<rect x="30" y="62" width="96" height="36" rx="6" fill="#FDF6E9"/>'
+      + '<rect x="28" y="47" width="100" height="15" rx="4" fill="#EF6F6F"/>'
+      + stripes
+      + '<path d="M78 52 l-11 -20 h22 Z" fill="#E6C79A"/>'
+      + '<circle cx="78" cy="28" r="13" fill="#F5A9C0"/>'
+      + '<circle cx="78" cy="20" r="4" fill="#E2536F"/>'
+      + '<text x="168" y="103" font-size="18" text-anchor="middle">🍦</text>'
+      + '</svg>';
+  }
+  document.getElementById("truck").innerHTML=truckSVG();
+
+  /* audio */
+  let ctx=null,master=null,lp=null;
+  function initAudio(){ ctx=new (window.AudioContext||window.webkitAudioContext)();
+    lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=5200;
+    master=ctx.createGain(); master.gain.value=0.75; lp.connect(master); master.connect(ctx.destination); }
+  function noteAt(freq,t,dur,type,gv){
+    const o=ctx.createOscillator(); o.type=type||"sine"; o.frequency.value=freq;
+    const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(gv||0.18,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05);
+  }
+  function tone(freq,down){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime;
+    if(down){ const o=ctx.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(freq,t);
+      o.frequency.exponentialRampToValueAtTime(freq*0.6,t+0.25); const g=ctx.createGain();
+      g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.2,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t+0.45);
+    } else noteAt(freq,t,0.4,"sine",0.2);
+  }
+  function jingle(){ if(!soundOn) return; if(!ctx) initAudio(); if(ctx.state==="suspended") ctx.resume();
+    let t=ctx.currentTime+0.03;
+    // clochette
+    noteAt(880,t,0.25,"sine",0.15); noteAt(1174.66,t+0.18,0.25,"sine",0.13);
+    t+=0.5;
+    // petite mélodie joyeuse (originale)
+    const mel=[[392,1],[329.63,1],[261.63,1],[329.63,1],[392,2],[440,1],[392,2],
+               [349.23,1],[293.66,1],[261.63,1],[293.66,1],[329.63,2]];
+    const beat=0.34;
+    mel.forEach(([f,b])=>{ noteAt(f,t,beat*b*0.9,"triangle",0.16); noteAt(f,t,beat*b*0.9,"sine",0.09); t+=beat*b; });
+  }
+
+  /* voix bilingue */
+  let frVoice=null,enVoice=null;
+  function loadVoices(){ if(!("speechSynthesis" in window)) return;
+    const vs=speechSynthesis.getVoices();
+    frVoice=vs.find(v=>/fr[-_]/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;
+    enVoice=vs.find(v=>/en[-_]?GB/i.test(v.lang))||vs.find(v=>/en[-_]?US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function say(fr,en){ if(!soundOn || !("speechSynthesis" in window)) return;
+    try{ speechSynthesis.cancel();
+      const u1=new SpeechSynthesisUtterance(fr); u1.lang="fr-FR"; u1.rate=0.92; u1.pitch=1.08; if(frVoice)u1.voice=frVoice;
+      const u2=new SpeechSynthesisUtterance(en); u2.lang="en-GB"; u2.rate=0.92; u2.pitch=1.12; if(enVoice)u2.voice=enVoice;
+      speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+    }catch(e){} }
+
+  function renderCone(justAdded){
+    emptyc.style.display = cone.length ? "none":"block";
+    scoopsEl.innerHTML=cone.map((f,i)=>{ const isNew=justAdded && i===cone.length-1;
+      return '<div class="scoop'+(isNew?' drop':'')+'" style="background:'+f.hex+'"></div>'; }).join("");
+    serveBtn.disabled = cone.length===0;
+  }
+  function addScoop(f){
+    if(cone.length>=MAX){ now.innerHTML='Cornet plein ! 🍦<small>sers le client</small>'; now.style.color="var(--ink)"; tone(f.freq,false); return; }
+    cone.push(f); renderCone(true);
+    now.innerHTML=f.fr+' · '+f.en+'<small>miam ! 😋</small>'; now.style.color=f.hex;
+    tone(f.freq,false); say(f.fr,f.en);
+  }
+  function serve(){
+    if(!cone.length) return;
+    customer.classList.remove("happy"); void customer.offsetWidth; customer.classList.add("happy");
+    now.innerHTML='Merci ! · Thank you! 😋<small>le client se régale</small>'; now.style.color="#E58A3E";
+    tone(523.25,true); say("Merci !","Thank you!");
+    setTimeout(()=>{ cone=[]; renderCone(false);
+      custIndex=(custIndex+1)%CUSTOMERS.length; face.textContent=CUSTOMERS[custIndex];
+      now.innerHTML='Un nouveau client ! 👋<small>touche un parfum</small>'; now.style.color="var(--ink)";
+    }, 800);
+  }
+
+  const flavorsBox=document.getElementById("flavors");
+  FLAVORS.forEach(f=>{
+    const b=document.createElement("button");
+    b.className="flavor"; b.setAttribute("aria-label",f.fr);
+    b.innerHTML='<span class="ball" style="background:'+f.hex+'"></span><span class="lbl">'+f.fr+'</span>';
+    b.addEventListener("click",()=>addScoop(f));
+    flavorsBox.appendChild(b);
+  });
+  serveBtn.addEventListener("click",serve);
+  document.getElementById("jingle").addEventListener("click",jingle);
+  document.getElementById("sound").addEventListener("click",function(){
+    soundOn=!soundOn; this.setAttribute("aria-pressed",soundOn?"true":"false");
+    this.textContent=soundOn?"🔊 Son":"🔇 Silence";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  face.textContent=CUSTOMERS[0];
+  renderCone(false);
+})();
+</script>
+<script src="anniversaire-evy.js"></script><script src="chat-evy.js"></script></body>
+</html>
